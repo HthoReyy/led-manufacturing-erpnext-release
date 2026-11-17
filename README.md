@@ -15,7 +15,6 @@ Dự án kết hợp các chức năng sản xuất tiêu chuẩn của ERPNext 
 
 `led_planning` là custom app duy nhất trong dự án.
 
-Stock Reservation tùy chỉnh và `led_receipt_guard` không thuộc phạm vi triển khai.
 
 ## Cấu trúc repository
 
