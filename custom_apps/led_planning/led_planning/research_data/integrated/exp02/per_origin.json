@@ -1,0 +1,4274 @@
+[
+  {
+    "chip_gross": 1800.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "136",
+      "LED-DOWNLIGHT-9W": "164",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 2.4285714285714284,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 375.0,
+      "initial_overload_hours": 22.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 93.75,
+      "scheduled_hours": 30.0,
+      "total_hours": 30.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S1_baseline",
+    "seed": 261101,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "136.0",
+      "LED-DOWNLIGHT-9W": "164.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 26.020408163265305
+  },
+  {
+    "chip_gross": 1680.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "123",
+      "LED-DOWNLIGHT-9W": "157",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.7595361626811197,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 350.0,
+      "initial_overload_hours": 20.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.5,
+      "scheduled_hours": 28.0,
+      "total_hours": 28.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S1_baseline",
+    "seed": 261101,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "122.783670093847242",
+      "LED-DOWNLIGHT-9W": "156.234112134007623",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 18.852173171583424
+  },
+  {
+    "chip_gross": 1680.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "123",
+      "LED-DOWNLIGHT-9W": "157",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.7595361626811197,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 350.0,
+      "initial_overload_hours": 20.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.5,
+      "scheduled_hours": 28.0,
+      "total_hours": 28.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S1_baseline",
+    "seed": 261101,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "122.783670093847254",
+      "LED-DOWNLIGHT-9W": "156.234112134007625",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 18.852173171583427
+  },
+  {
+    "chip_gross": 1800.0,
+    "chip_shortage": 1800.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "136",
+      "LED-DOWNLIGHT-9W": "164",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 2.4285714285714284,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 30.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 375.0,
+      "initial_overload_hours": 22.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 30.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S2_chip_shortage",
+    "seed": 261101,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "136.0",
+      "LED-DOWNLIGHT-9W": "164.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 26.020408163265305
+  },
+  {
+    "chip_gross": 1680.0,
+    "chip_shortage": 1680.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "123",
+      "LED-DOWNLIGHT-9W": "157",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.7595361626811197,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 28.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 350.0,
+      "initial_overload_hours": 20.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 28.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S2_chip_shortage",
+    "seed": 261101,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "122.783670093847242",
+      "LED-DOWNLIGHT-9W": "156.234112134007623",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 18.852173171583424
+  },
+  {
+    "chip_gross": 1680.0,
+    "chip_shortage": 1680.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "123",
+      "LED-DOWNLIGHT-9W": "157",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.7595361626811197,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 28.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 350.0,
+      "initial_overload_hours": 20.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 28.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S2_chip_shortage",
+    "seed": 261101,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "122.783670093847254",
+      "LED-DOWNLIGHT-9W": "156.234112134007625",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 18.852173171583427
+  },
+  {
+    "chip_gross": 1560.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "106",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.4523809523809523,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 325.0,
+      "initial_overload_hours": 18.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 81.25,
+      "scheduled_hours": 26.0,
+      "total_hours": 26.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S1_baseline",
+    "seed": 261101,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "106.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 15.926892950391645
+  },
+  {
+    "chip_gross": 1662.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "122",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.404954626969502,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 346.25,
+      "initial_overload_hours": 19.7,
+      "on_time_orders": 2,
+      "period_utilization_pct": 86.5625,
+      "scheduled_hours": 27.7,
+      "total_hours": 27.7,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S1_baseline",
+    "seed": 261101,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "121.998914400216311",
+      "LED-DOWNLIGHT-9W": "154.970326817220575",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 15.406813141702111
+  },
+  {
+    "chip_gross": 1662.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "122",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.4349360506060884,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 346.25,
+      "initial_overload_hours": 19.7,
+      "on_time_orders": 2,
+      "period_utilization_pct": 86.5625,
+      "scheduled_hours": 27.7,
+      "total_hours": 27.7,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S1_baseline",
+    "seed": 261101,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "121.998914400216311",
+      "LED-DOWNLIGHT-9W": "154.970326817220571",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 15.735591155471466
+  },
+  {
+    "chip_gross": 1560.0,
+    "chip_shortage": 1560.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "106",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.4523809523809523,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 26.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 325.0,
+      "initial_overload_hours": 18.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 26.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S2_chip_shortage",
+    "seed": 261101,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "106.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 15.926892950391645
+  },
+  {
+    "chip_gross": 1662.0,
+    "chip_shortage": 1662.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "122",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.404954626969502,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 27.7,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 346.25,
+      "initial_overload_hours": 19.7,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.7,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S2_chip_shortage",
+    "seed": 261101,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "121.998914400216311",
+      "LED-DOWNLIGHT-9W": "154.970326817220575",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 15.406813141702111
+  },
+  {
+    "chip_gross": 1662.0,
+    "chip_shortage": 1662.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "122",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.4349360506060884,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 27.7,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 346.25,
+      "initial_overload_hours": 19.7,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.7,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S2_chip_shortage",
+    "seed": 261101,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "121.998914400216311",
+      "LED-DOWNLIGHT-9W": "154.970326817220571",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 15.735591155471466
+  },
+  {
+    "chip_gross": 1560.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "106",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 0.8571428571428571,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 325.0,
+      "initial_overload_hours": 18.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 81.25,
+      "scheduled_hours": 26.0,
+      "total_hours": 26.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S1_baseline",
+    "seed": 261101,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "106.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 9.782608695652174
+  },
+  {
+    "chip_gross": 1656.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "120",
+      "LED-DOWNLIGHT-9W": "156",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.2192392124565796,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 345.0,
+      "initial_overload_hours": 19.6,
+      "on_time_orders": 2,
+      "period_utilization_pct": 86.25,
+      "scheduled_hours": 27.6,
+      "total_hours": 27.6,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S1_baseline",
+    "seed": 261101,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "119.853419202382969",
+      "LED-DOWNLIGHT-9W": "155.751869090828482",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 13.915230142167486
+  },
+  {
+    "chip_gross": 1656.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "120",
+      "LED-DOWNLIGHT-9W": "156",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.2192392124565803,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 345.0,
+      "initial_overload_hours": 19.6,
+      "on_time_orders": 2,
+      "period_utilization_pct": 86.25,
+      "scheduled_hours": 27.6,
+      "total_hours": 27.6,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S1_baseline",
+    "seed": 261101,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "119.853419202382971",
+      "LED-DOWNLIGHT-9W": "155.751869090828505",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 13.915230142167493
+  },
+  {
+    "chip_gross": 1560.0,
+    "chip_shortage": 1560.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "106",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 0.8571428571428571,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 26.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 325.0,
+      "initial_overload_hours": 18.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 26.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S2_chip_shortage",
+    "seed": 261101,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "106.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 9.782608695652174
+  },
+  {
+    "chip_gross": 1656.0,
+    "chip_shortage": 1656.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "120",
+      "LED-DOWNLIGHT-9W": "156",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.2192392124565796,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 27.6,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 345.0,
+      "initial_overload_hours": 19.6,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.6,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S2_chip_shortage",
+    "seed": 261101,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "119.853419202382969",
+      "LED-DOWNLIGHT-9W": "155.751869090828482",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 13.915230142167486
+  },
+  {
+    "chip_gross": 1656.0,
+    "chip_shortage": 1656.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "120",
+      "LED-DOWNLIGHT-9W": "156",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.2192392124565803,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 27.6,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 345.0,
+      "initial_overload_hours": 19.6,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.6,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S2_chip_shortage",
+    "seed": 261101,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "119.853419202382971",
+      "LED-DOWNLIGHT-9W": "155.751869090828505",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 13.915230142167493
+  },
+  {
+    "chip_gross": 1620.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "116",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.5238095238095237,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 337.5,
+      "initial_overload_hours": 19.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 84.375,
+      "scheduled_hours": 27.0,
+      "total_hours": 27.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S1_baseline",
+    "seed": 261101,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "116.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 15.458937198067632
+  },
+  {
+    "chip_gross": 1662.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "122",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.6450076158597953,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 346.25,
+      "initial_overload_hours": 19.7,
+      "on_time_orders": 2,
+      "period_utilization_pct": 86.5625,
+      "scheduled_hours": 27.7,
+      "total_hours": 27.7,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S1_baseline",
+    "seed": 261101,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "121.799017510496840",
+      "LED-DOWNLIGHT-9W": "154.526839351473857",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 16.6884830594472
+  },
+  {
+    "chip_gross": 1662.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "122",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.6321459072552877,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 346.25,
+      "initial_overload_hours": 19.7,
+      "on_time_orders": 2,
+      "period_utilization_pct": 86.5625,
+      "scheduled_hours": 27.7,
+      "total_hours": 27.7,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S1_baseline",
+    "seed": 261101,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "121.799017510496824",
+      "LED-DOWNLIGHT-9W": "154.526839351473867",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 16.558001957662338
+  },
+  {
+    "chip_gross": 1620.0,
+    "chip_shortage": 1620.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "116",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.5238095238095237,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 27.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 337.5,
+      "initial_overload_hours": 19.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S2_chip_shortage",
+    "seed": 261101,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "116.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 15.458937198067632
+  },
+  {
+    "chip_gross": 1662.0,
+    "chip_shortage": 1662.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "122",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.6450076158597953,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 27.7,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 346.25,
+      "initial_overload_hours": 19.7,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.7,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S2_chip_shortage",
+    "seed": 261101,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "121.799017510496840",
+      "LED-DOWNLIGHT-9W": "154.526839351473857",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 16.6884830594472
+  },
+  {
+    "chip_gross": 1662.0,
+    "chip_shortage": 1662.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "122",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.6321459072552877,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 27.7,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 346.25,
+      "initial_overload_hours": 19.7,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.7,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S2_chip_shortage",
+    "seed": 261101,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "121.799017510496824",
+      "LED-DOWNLIGHT-9W": "154.526839351473867",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 16.558001957662338
+  },
+  {
+    "chip_gross": 1800.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "136",
+      "LED-DOWNLIGHT-9W": "164",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 2.7142857142857144,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 375.0,
+      "initial_overload_hours": 22.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 93.75,
+      "scheduled_hours": 30.0,
+      "total_hours": 30.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S1_baseline",
+    "seed": 261102,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "136.0",
+      "LED-DOWNLIGHT-9W": "164.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 29.081632653061224
+  },
+  {
+    "chip_gross": 1650.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "118",
+      "LED-DOWNLIGHT-9W": "157",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.575820962128902,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 343.75,
+      "initial_overload_hours": 19.5,
+      "on_time_orders": 2,
+      "period_utilization_pct": 85.9375,
+      "scheduled_hours": 27.5,
+      "total_hours": 27.5,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S1_baseline",
+    "seed": 261102,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "117.485812699307585",
+      "LED-DOWNLIGHT-9W": "156.234112134007623",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 16.883796022809666
+  },
+  {
+    "chip_gross": 1650.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "118",
+      "LED-DOWNLIGHT-9W": "157",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.5758209621289019,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 343.75,
+      "initial_overload_hours": 19.5,
+      "on_time_orders": 2,
+      "period_utilization_pct": 85.9375,
+      "scheduled_hours": 27.5,
+      "total_hours": 27.5,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S1_baseline",
+    "seed": 261102,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "117.485812699307577",
+      "LED-DOWNLIGHT-9W": "156.234112134007625",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 16.883796022809662
+  },
+  {
+    "chip_gross": 1800.0,
+    "chip_shortage": 1800.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "136",
+      "LED-DOWNLIGHT-9W": "164",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 2.7142857142857144,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 30.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 375.0,
+      "initial_overload_hours": 22.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 30.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S2_chip_shortage",
+    "seed": 261102,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "136.0",
+      "LED-DOWNLIGHT-9W": "164.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 29.081632653061224
+  },
+  {
+    "chip_gross": 1650.0,
+    "chip_shortage": 1650.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "118",
+      "LED-DOWNLIGHT-9W": "157",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.575820962128902,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 27.5,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 343.75,
+      "initial_overload_hours": 19.5,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.5,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S2_chip_shortage",
+    "seed": 261102,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "117.485812699307585",
+      "LED-DOWNLIGHT-9W": "156.234112134007623",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 16.883796022809666
+  },
+  {
+    "chip_gross": 1650.0,
+    "chip_shortage": 1650.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "118",
+      "LED-DOWNLIGHT-9W": "157",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.5758209621289019,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 27.5,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 343.75,
+      "initial_overload_hours": 19.5,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.5,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S2_chip_shortage",
+    "seed": 261102,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "117.485812699307577",
+      "LED-DOWNLIGHT-9W": "156.234112134007625",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 16.883796022809662
+  },
+  {
+    "chip_gross": 1560.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "106",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 2.0476190476190474,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 325.0,
+      "initial_overload_hours": 18.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 81.25,
+      "scheduled_hours": 26.0,
+      "total_hours": 26.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S1_baseline",
+    "seed": 261102,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "106.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 20.187793427230048
+  },
+  {
+    "chip_gross": 1650.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "120",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 2.0573567122638474,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 343.75,
+      "initial_overload_hours": 19.5,
+      "on_time_orders": 2,
+      "period_utilization_pct": 85.9375,
+      "scheduled_hours": 27.5,
+      "total_hours": 27.5,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S1_baseline",
+    "seed": 261102,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "119.548409885571145",
+      "LED-DOWNLIGHT-9W": "154.970326817220575",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 20.283798571615396
+  },
+  {
+    "chip_gross": 1650.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "120",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 2.0591638350298744,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 343.75,
+      "initial_overload_hours": 19.5,
+      "on_time_orders": 2,
+      "period_utilization_pct": 85.9375,
+      "scheduled_hours": 27.5,
+      "total_hours": 27.5,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S1_baseline",
+    "seed": 261102,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "119.548409885571138",
+      "LED-DOWNLIGHT-9W": "154.970326817220571",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 20.30161527494242
+  },
+  {
+    "chip_gross": 1560.0,
+    "chip_shortage": 1560.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "106",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 2.0476190476190474,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 26.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 325.0,
+      "initial_overload_hours": 18.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 26.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S2_chip_shortage",
+    "seed": 261102,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "106.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 20.187793427230048
+  },
+  {
+    "chip_gross": 1650.0,
+    "chip_shortage": 1650.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "120",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 2.0573567122638474,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 27.5,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 343.75,
+      "initial_overload_hours": 19.5,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.5,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S2_chip_shortage",
+    "seed": 261102,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "119.548409885571145",
+      "LED-DOWNLIGHT-9W": "154.970326817220575",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 20.283798571615396
+  },
+  {
+    "chip_gross": 1650.0,
+    "chip_shortage": 1650.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "120",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 2.0591638350298744,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 27.5,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 343.75,
+      "initial_overload_hours": 19.5,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.5,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S2_chip_shortage",
+    "seed": 261102,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "119.548409885571138",
+      "LED-DOWNLIGHT-9W": "154.970326817220571",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 20.30161527494242
+  },
+  {
+    "chip_gross": 1560.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "106",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 0.9047619047619048,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 325.0,
+      "initial_overload_hours": 18.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 81.25,
+      "scheduled_hours": 26.0,
+      "total_hours": 26.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S1_baseline",
+    "seed": 261102,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "106.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 10.106382978723405
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "123",
+      "LED-DOWNLIGHT-9W": "156",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.2471202388095903,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.1875,
+      "scheduled_hours": 27.9,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S1_baseline",
+    "seed": 261102,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "122.004142343458867",
+      "LED-DOWNLIGHT-9W": "155.751869090828482",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 13.930598412234785
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "123",
+      "LED-DOWNLIGHT-9W": "156",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.245524065691873,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.1875,
+      "scheduled_hours": 27.9,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S1_baseline",
+    "seed": 261102,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "122.004142343458881",
+      "LED-DOWNLIGHT-9W": "155.751869090828505",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 13.912768818898579
+  },
+  {
+    "chip_gross": 1560.0,
+    "chip_shortage": 1560.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "106",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 0.9047619047619048,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 26.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 325.0,
+      "initial_overload_hours": 18.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 26.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S2_chip_shortage",
+    "seed": 261102,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "106.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 10.106382978723405
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 1674.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "123",
+      "LED-DOWNLIGHT-9W": "156",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.2471202388095903,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 27.9,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S2_chip_shortage",
+    "seed": 261102,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "122.004142343458867",
+      "LED-DOWNLIGHT-9W": "155.751869090828482",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 13.930598412234785
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 1674.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "123",
+      "LED-DOWNLIGHT-9W": "156",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.245524065691873,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 27.9,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S2_chip_shortage",
+    "seed": 261102,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "122.004142343458881",
+      "LED-DOWNLIGHT-9W": "155.751869090828505",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 13.912768818898579
+  },
+  {
+    "chip_gross": 1620.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "116",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.6666666666666667,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 337.5,
+      "initial_overload_hours": 19.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 84.375,
+      "scheduled_hours": 27.0,
+      "total_hours": 27.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S1_baseline",
+    "seed": 261102,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "116.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 16.74641148325359
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.5764166809716025,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.1875,
+      "scheduled_hours": 27.9,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S1_baseline",
+    "seed": 261102,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.726177252163730",
+      "LED-DOWNLIGHT-9W": "154.526839351473857",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 15.83959344516921
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.5817708087715412,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.1875,
+      "scheduled_hours": 27.9,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S1_baseline",
+    "seed": 261102,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.726177252163733",
+      "LED-DOWNLIGHT-9W": "154.526839351473867",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 15.893390901532234
+  },
+  {
+    "chip_gross": 1620.0,
+    "chip_shortage": 1620.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "116",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.6666666666666667,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 27.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 337.5,
+      "initial_overload_hours": 19.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S2_chip_shortage",
+    "seed": 261102,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "116.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 16.74641148325359
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 1674.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.5764166809716025,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 27.9,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S2_chip_shortage",
+    "seed": 261102,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.726177252163730",
+      "LED-DOWNLIGHT-9W": "154.526839351473857",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 15.83959344516921
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 1674.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.5817708087715412,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 27.9,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S2_chip_shortage",
+    "seed": 261102,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.726177252163733",
+      "LED-DOWNLIGHT-9W": "154.526839351473867",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 15.893390901532234
+  },
+  {
+    "chip_gross": 1932.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "158",
+      "LED-DOWNLIGHT-9W": "164",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 2.4285714285714284,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 402.5,
+      "initial_overload_hours": 24.2,
+      "on_time_orders": 2,
+      "period_utilization_pct": 80.5,
+      "scheduled_hours": 32.2,
+      "total_hours": 32.2,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S1_baseline",
+    "seed": 261103,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "158.0",
+      "LED-DOWNLIGHT-9W": "164.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 26.153846153846153
+  },
+  {
+    "chip_gross": 1686.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "157",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.5984157576964417,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 351.25,
+      "initial_overload_hours": 20.1,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.8125,
+      "scheduled_hours": 28.1,
+      "total_hours": 28.1,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S1_baseline",
+    "seed": 261103,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.820060788436511",
+      "LED-DOWNLIGHT-9W": "156.234112134007623",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.213708159807833
+  },
+  {
+    "chip_gross": 1686.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "157",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.598415757696442,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 351.25,
+      "initial_overload_hours": 20.1,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.8125,
+      "scheduled_hours": 28.1,
+      "total_hours": 28.1,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S1_baseline",
+    "seed": 261103,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.820060788436517",
+      "LED-DOWNLIGHT-9W": "156.234112134007625",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.213708159807837
+  },
+  {
+    "chip_gross": 1932.0,
+    "chip_shortage": 1932.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "158",
+      "LED-DOWNLIGHT-9W": "164",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 2.4285714285714284,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 32.2,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 402.5,
+      "initial_overload_hours": 24.2,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 32.2,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S2_chip_shortage",
+    "seed": 261103,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "158.0",
+      "LED-DOWNLIGHT-9W": "164.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 26.153846153846153
+  },
+  {
+    "chip_gross": 1686.0,
+    "chip_shortage": 1686.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "157",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.5984157576964417,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 28.1,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 351.25,
+      "initial_overload_hours": 20.1,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 28.1,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S2_chip_shortage",
+    "seed": 261103,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.820060788436511",
+      "LED-DOWNLIGHT-9W": "156.234112134007623",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.213708159807833
+  },
+  {
+    "chip_gross": 1686.0,
+    "chip_shortage": 1686.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "157",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.598415757696442,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 28.1,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 351.25,
+      "initial_overload_hours": 20.1,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 28.1,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S2_chip_shortage",
+    "seed": 261103,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.820060788436517",
+      "LED-DOWNLIGHT-9W": "156.234112134007625",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.213708159807837
+  },
+  {
+    "chip_gross": 1560.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "106",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "4"
+    },
+    "mae": 1.7857142857142858,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 333.3333333333333,
+      "initial_overload_hours": 18.666666666666668,
+      "on_time_orders": 3,
+      "period_utilization_pct": 83.33333333333333,
+      "scheduled_hours": 26.666666666666668,
+      "total_hours": 26.666666666666668,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S1_baseline",
+    "seed": 261103,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "106.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "4.0"
+    },
+    "wape_pct": 18.89168765743073
+  },
+  {
+    "chip_gross": 1680.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "125",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.4915077347909533,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 350.0,
+      "initial_overload_hours": 20.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.5,
+      "scheduled_hours": 28.0,
+      "total_hours": 28.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S1_baseline",
+    "seed": 261103,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "124.043235201541402",
+      "LED-DOWNLIGHT-9W": "154.970326817220575",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 15.779175028015123
+  },
+  {
+    "chip_gross": 1680.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "125",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.491507734790953,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 350.0,
+      "initial_overload_hours": 20.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.5,
+      "scheduled_hours": 28.0,
+      "total_hours": 28.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S1_baseline",
+    "seed": 261103,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "124.043235201541403",
+      "LED-DOWNLIGHT-9W": "154.970326817220571",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 15.779175028015121
+  },
+  {
+    "chip_gross": 1560.0,
+    "chip_shortage": 1560.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "106",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "4"
+    },
+    "mae": 1.7857142857142858,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 26.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 333.3333333333333,
+      "initial_overload_hours": 18.666666666666668,
+      "on_time_orders": 1,
+      "period_utilization_pct": 8.333333333333334,
+      "scheduled_hours": 0.6666666666666666,
+      "total_hours": 26.666666666666668,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S2_chip_shortage",
+    "seed": 261103,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "106.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "4.0"
+    },
+    "wape_pct": 18.89168765743073
+  },
+  {
+    "chip_gross": 1680.0,
+    "chip_shortage": 1680.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "125",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.4915077347909533,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 28.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 350.0,
+      "initial_overload_hours": 20.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 28.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S2_chip_shortage",
+    "seed": 261103,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "124.043235201541402",
+      "LED-DOWNLIGHT-9W": "154.970326817220575",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 15.779175028015123
+  },
+  {
+    "chip_gross": 1680.0,
+    "chip_shortage": 1680.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "125",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.491507734790953,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 28.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 350.0,
+      "initial_overload_hours": 20.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 28.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S2_chip_shortage",
+    "seed": 261103,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "124.043235201541403",
+      "LED-DOWNLIGHT-9W": "154.970326817220571",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 15.779175028015121
+  },
+  {
+    "chip_gross": 1560.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "106",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 0.6666666666666666,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 325.0,
+      "initial_overload_hours": 18.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 81.25,
+      "scheduled_hours": 26.0,
+      "total_hours": 26.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S1_baseline",
+    "seed": 261103,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "106.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 7.777777777777778
+  },
+  {
+    "chip_gross": 1680.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "156",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.2283539397699692,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 350.0,
+      "initial_overload_hours": 20.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.5,
+      "scheduled_hours": 28.0,
+      "total_hours": 28.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S1_baseline",
+    "seed": 261103,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.583351080459960",
+      "LED-DOWNLIGHT-9W": "155.751869090828482",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 14.330795963982975
+  },
+  {
+    "chip_gross": 1680.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "156",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.2157611816259817,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 350.0,
+      "initial_overload_hours": 20.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.5,
+      "scheduled_hours": 28.0,
+      "total_hours": 28.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S1_baseline",
+    "seed": 261103,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.583351080459972",
+      "LED-DOWNLIGHT-9W": "155.751869090828505",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 14.18388045230312
+  },
+  {
+    "chip_gross": 1560.0,
+    "chip_shortage": 1560.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "106",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 0.6666666666666666,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 26.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 325.0,
+      "initial_overload_hours": 18.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 26.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S2_chip_shortage",
+    "seed": 261103,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "106.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 7.777777777777778
+  },
+  {
+    "chip_gross": 1680.0,
+    "chip_shortage": 1680.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "156",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.2283539397699692,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 28.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 350.0,
+      "initial_overload_hours": 20.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 28.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S2_chip_shortage",
+    "seed": 261103,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.583351080459960",
+      "LED-DOWNLIGHT-9W": "155.751869090828482",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 14.330795963982975
+  },
+  {
+    "chip_gross": 1680.0,
+    "chip_shortage": 1680.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "156",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.2157611816259817,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 28.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 350.0,
+      "initial_overload_hours": 20.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 28.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S2_chip_shortage",
+    "seed": 261103,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.583351080459972",
+      "LED-DOWNLIGHT-9W": "155.751869090828505",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 14.18388045230312
+  },
+  {
+    "chip_gross": 1620.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "116",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.619047619047619,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 337.5,
+      "initial_overload_hours": 19.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 84.375,
+      "scheduled_hours": 27.0,
+      "total_hours": 27.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S1_baseline",
+    "seed": 261103,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "116.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 16.267942583732058
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.771742486356578,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.1875,
+      "scheduled_hours": 27.9,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S1_baseline",
+    "seed": 261103,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.139267336440389",
+      "LED-DOWNLIGHT-9W": "154.526839351473857",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.802197231334038
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.7627281881653127,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.1875,
+      "scheduled_hours": 27.9,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S1_baseline",
+    "seed": 261103,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.139267336440379",
+      "LED-DOWNLIGHT-9W": "154.526839351473867",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.711622943287832
+  },
+  {
+    "chip_gross": 1620.0,
+    "chip_shortage": 1620.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "116",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.619047619047619,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 27.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 337.5,
+      "initial_overload_hours": 19.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S2_chip_shortage",
+    "seed": 261103,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "116.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 16.267942583732058
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 1674.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.771742486356578,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 27.9,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S2_chip_shortage",
+    "seed": 261103,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.139267336440389",
+      "LED-DOWNLIGHT-9W": "154.526839351473857",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.802197231334038
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 1674.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.7627281881653127,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 27.9,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S2_chip_shortage",
+    "seed": 261103,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.139267336440379",
+      "LED-DOWNLIGHT-9W": "154.526839351473867",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.711622943287832
+  },
+  {
+    "chip_gross": 1800.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "136",
+      "LED-DOWNLIGHT-9W": "164",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 2.7142857142857144,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 375.0,
+      "initial_overload_hours": 22.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 93.75,
+      "scheduled_hours": 30.0,
+      "total_hours": 30.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S1_baseline",
+    "seed": 261104,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "136.0",
+      "LED-DOWNLIGHT-9W": "164.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 29.23076923076923
+  },
+  {
+    "chip_gross": 1692.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "125",
+      "LED-DOWNLIGHT-9W": "157",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.6630952413826898,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 352.5,
+      "initial_overload_hours": 20.2,
+      "on_time_orders": 2,
+      "period_utilization_pct": 88.125,
+      "scheduled_hours": 28.2,
+      "total_hours": 28.2,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S1_baseline",
+    "seed": 261104,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "124.684182267117272",
+      "LED-DOWNLIGHT-9W": "156.234112134007623",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.910256445659737
+  },
+  {
+    "chip_gross": 1692.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "125",
+      "LED-DOWNLIGHT-9W": "157",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.6605060269120118,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 352.5,
+      "initial_overload_hours": 20.2,
+      "on_time_orders": 2,
+      "period_utilization_pct": 88.125,
+      "scheduled_hours": 28.2,
+      "total_hours": 28.2,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S1_baseline",
+    "seed": 261104,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "124.684182267117291",
+      "LED-DOWNLIGHT-9W": "156.234112134007625",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.882372597513974
+  },
+  {
+    "chip_gross": 1800.0,
+    "chip_shortage": 1800.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "136",
+      "LED-DOWNLIGHT-9W": "164",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 2.7142857142857144,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 30.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 375.0,
+      "initial_overload_hours": 22.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 30.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S2_chip_shortage",
+    "seed": 261104,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "136.0",
+      "LED-DOWNLIGHT-9W": "164.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 29.23076923076923
+  },
+  {
+    "chip_gross": 1692.0,
+    "chip_shortage": 1692.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "125",
+      "LED-DOWNLIGHT-9W": "157",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.6630952413826898,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 28.2,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 352.5,
+      "initial_overload_hours": 20.2,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 28.2,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S2_chip_shortage",
+    "seed": 261104,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "124.684182267117272",
+      "LED-DOWNLIGHT-9W": "156.234112134007623",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.910256445659737
+  },
+  {
+    "chip_gross": 1692.0,
+    "chip_shortage": 1692.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "125",
+      "LED-DOWNLIGHT-9W": "157",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.6605060269120118,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 28.2,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 352.5,
+      "initial_overload_hours": 20.2,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 28.2,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S2_chip_shortage",
+    "seed": 261104,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "124.684182267117291",
+      "LED-DOWNLIGHT-9W": "156.234112134007625",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.882372597513974
+  },
+  {
+    "chip_gross": 1560.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "106",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "16"
+    },
+    "mae": 1.6428571428571428,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 358.3333333333333,
+      "initial_overload_hours": 20.666666666666668,
+      "on_time_orders": 3,
+      "period_utilization_pct": 89.58333333333333,
+      "scheduled_hours": 28.666666666666668,
+      "total_hours": 28.666666666666668,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S1_baseline",
+    "seed": 261104,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "106.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "16.0"
+    },
+    "wape_pct": 16.953316953316953
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.714945770874982,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.1875,
+      "scheduled_hours": 27.9,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S1_baseline",
+    "seed": 261104,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.168469953265031",
+      "LED-DOWNLIGHT-9W": "154.970326817220575",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.697229085196373
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.7194077174892413,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.1875,
+      "scheduled_hours": 27.9,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S1_baseline",
+    "seed": 261104,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.168469953265034",
+      "LED-DOWNLIGHT-9W": "154.970326817220571",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.74327374313222
+  },
+  {
+    "chip_gross": 1560.0,
+    "chip_shortage": 1560.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "106",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "16"
+    },
+    "mae": 1.6428571428571428,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 26.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 358.3333333333333,
+      "initial_overload_hours": 20.666666666666668,
+      "on_time_orders": 1,
+      "period_utilization_pct": 33.333333333333336,
+      "scheduled_hours": 2.6666666666666665,
+      "total_hours": 28.666666666666668,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S2_chip_shortage",
+    "seed": 261104,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "106.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "16.0"
+    },
+    "wape_pct": 16.953316953316953
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 1674.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.714945770874982,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 27.9,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S2_chip_shortage",
+    "seed": 261104,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.168469953265031",
+      "LED-DOWNLIGHT-9W": "154.970326817220575",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.697229085196373
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 1674.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.7194077174892413,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 27.9,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S2_chip_shortage",
+    "seed": 261104,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.168469953265034",
+      "LED-DOWNLIGHT-9W": "154.970326817220571",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.74327374313222
+  },
+  {
+    "chip_gross": 1560.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "106",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.1666666666666667,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 325.0,
+      "initial_overload_hours": 18.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 81.25,
+      "scheduled_hours": 26.0,
+      "total_hours": 26.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S1_baseline",
+    "seed": 261104,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "106.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 12.531969309462916
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "123",
+      "LED-DOWNLIGHT-9W": "156",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.341000641780994,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.1875,
+      "scheduled_hours": 27.9,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S1_baseline",
+    "seed": 261104,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "122.952917903853217",
+      "LED-DOWNLIGHT-9W": "155.751869090828482",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 14.40461047437385
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "123",
+      "LED-DOWNLIGHT-9W": "156",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.3287590864437373,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.1875,
+      "scheduled_hours": 27.9,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S1_baseline",
+    "seed": 261104,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "122.952917903853208",
+      "LED-DOWNLIGHT-9W": "155.751869090828505",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 14.273115506556769
+  },
+  {
+    "chip_gross": 1560.0,
+    "chip_shortage": 1560.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "106",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.1666666666666667,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 26.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 325.0,
+      "initial_overload_hours": 18.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 26.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S2_chip_shortage",
+    "seed": 261104,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "106.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 12.531969309462916
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 1674.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "123",
+      "LED-DOWNLIGHT-9W": "156",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.341000641780994,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 27.9,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S2_chip_shortage",
+    "seed": 261104,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "122.952917903853217",
+      "LED-DOWNLIGHT-9W": "155.751869090828482",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 14.40461047437385
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 1674.0,
+    "fallback_items": [
+      "LED-INDUSTRIAL-CUSTOM"
+    ],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "123",
+      "LED-DOWNLIGHT-9W": "156",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.3287590864437373,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 27.9,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S2_chip_shortage",
+    "seed": 261104,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "122.952917903853208",
+      "LED-DOWNLIGHT-9W": "155.751869090828505",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 14.273115506556769
+  },
+  {
+    "chip_gross": 1620.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "116",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 2.0952380952380953,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 337.5,
+      "initial_overload_hours": 19.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 84.375,
+      "scheduled_hours": 27.0,
+      "total_hours": 27.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S1_baseline",
+    "seed": 261104,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "116.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 21.463414634146343
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.9110248962159162,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.1875,
+      "scheduled_hours": 27.9,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S1_baseline",
+    "seed": 261104,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.849948606522998",
+      "LED-DOWNLIGHT-9W": "154.526839351473857",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 19.576352595382556
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.9110248962159166,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.1875,
+      "scheduled_hours": 27.9,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S1_baseline",
+    "seed": 261104,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.849948606523000",
+      "LED-DOWNLIGHT-9W": "154.526839351473867",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 19.57635259538256
+  },
+  {
+    "chip_gross": 1620.0,
+    "chip_shortage": 1620.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "116",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 2.0952380952380953,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 27.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 337.5,
+      "initial_overload_hours": 19.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S2_chip_shortage",
+    "seed": 261104,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "116.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 21.463414634146343
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 1674.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.9110248962159162,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 27.9,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S2_chip_shortage",
+    "seed": 261104,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.849948606522998",
+      "LED-DOWNLIGHT-9W": "154.526839351473857",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 19.576352595382556
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 1674.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "124",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.9110248962159166,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 27.9,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S2_chip_shortage",
+    "seed": 261104,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "123.849948606523000",
+      "LED-DOWNLIGHT-9W": "154.526839351473867",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 19.57635259538256
+  },
+  {
+    "chip_gross": 1800.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "136",
+      "LED-DOWNLIGHT-9W": "164",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 2.5,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 375.0,
+      "initial_overload_hours": 22.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 93.75,
+      "scheduled_hours": 30.0,
+      "total_hours": 30.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S1_baseline",
+    "seed": 261105,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "136.0",
+      "LED-DOWNLIGHT-9W": "164.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 26.717557251908396
+  },
+  {
+    "chip_gross": 1680.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "123",
+      "LED-DOWNLIGHT-9W": "157",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.477826652703947,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 350.0,
+      "initial_overload_hours": 20.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.5,
+      "scheduled_hours": 28.0,
+      "total_hours": 28.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S1_baseline",
+    "seed": 261105,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "122.619193536966795",
+      "LED-DOWNLIGHT-9W": "156.234112134007623",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 15.79356728080554
+  },
+  {
+    "chip_gross": 1680.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "123",
+      "LED-DOWNLIGHT-9W": "157",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.48114908074539,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 350.0,
+      "initial_overload_hours": 20.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.5,
+      "scheduled_hours": 28.0,
+      "total_hours": 28.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S1_baseline",
+    "seed": 261105,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "122.619193536966800",
+      "LED-DOWNLIGHT-9W": "156.234112134007625",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 15.82907414537058
+  },
+  {
+    "chip_gross": 1800.0,
+    "chip_shortage": 1800.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "136",
+      "LED-DOWNLIGHT-9W": "164",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 2.5,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 30.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 375.0,
+      "initial_overload_hours": 22.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 30.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S2_chip_shortage",
+    "seed": 261105,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "136.0",
+      "LED-DOWNLIGHT-9W": "164.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 26.717557251908396
+  },
+  {
+    "chip_gross": 1680.0,
+    "chip_shortage": 1680.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "123",
+      "LED-DOWNLIGHT-9W": "157",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.477826652703947,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 28.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 350.0,
+      "initial_overload_hours": 20.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 28.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S2_chip_shortage",
+    "seed": 261105,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "122.619193536966795",
+      "LED-DOWNLIGHT-9W": "156.234112134007623",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 15.79356728080554
+  },
+  {
+    "chip_gross": 1680.0,
+    "chip_shortage": 1680.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "123",
+      "LED-DOWNLIGHT-9W": "157",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.48114908074539,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 28.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 350.0,
+      "initial_overload_hours": 20.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 28.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-06",
+    "scenario": "S2_chip_shortage",
+    "seed": 261105,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "122.619193536966800",
+      "LED-DOWNLIGHT-9W": "156.234112134007625",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 15.82907414537058
+  },
+  {
+    "chip_gross": 1560.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "106",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.7857142857142858,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 325.0,
+      "initial_overload_hours": 18.0,
+      "on_time_orders": 2,
+      "period_utilization_pct": 81.25,
+      "scheduled_hours": 26.0,
+      "total_hours": 26.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S1_baseline",
+    "seed": 261105,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "106.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 18.51851851851852
+  },
+  {
+    "chip_gross": 1650.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "120",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.6698154987614306,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 343.75,
+      "initial_overload_hours": 19.5,
+      "on_time_orders": 2,
+      "period_utilization_pct": 85.9375,
+      "scheduled_hours": 27.5,
+      "total_hours": 27.5,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S1_baseline",
+    "seed": 261105,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "119.937661436481833",
+      "LED-DOWNLIGHT-9W": "154.970326817220575",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.31660517234076
+  },
+  {
+    "chip_gross": 1650.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "120",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.6698154987614304,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 343.75,
+      "initial_overload_hours": 19.5,
+      "on_time_orders": 2,
+      "period_utilization_pct": 85.9375,
+      "scheduled_hours": 27.5,
+      "total_hours": 27.5,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S1_baseline",
+    "seed": 261105,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "119.937661436481830",
+      "LED-DOWNLIGHT-9W": "154.970326817220571",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.31660517234076
+  },
+  {
+    "chip_gross": 1560.0,
+    "chip_shortage": 1560.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "106",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.7857142857142858,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 26.0,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 325.0,
+      "initial_overload_hours": 18.0,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 26.0,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S2_chip_shortage",
+    "seed": 261105,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "106.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 18.51851851851852
+  },
+  {
+    "chip_gross": 1650.0,
+    "chip_shortage": 1650.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "120",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.6698154987614306,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 27.5,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 343.75,
+      "initial_overload_hours": 19.5,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.5,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S2_chip_shortage",
+    "seed": 261105,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "119.937661436481833",
+      "LED-DOWNLIGHT-9W": "154.970326817220575",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.31660517234076
+  },
+  {
+    "chip_gross": 1650.0,
+    "chip_shortage": 1650.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "120",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.6698154987614304,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 27.5,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 343.75,
+      "initial_overload_hours": 19.5,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.5,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-07-27",
+    "scenario": "S2_chip_shortage",
+    "seed": 261105,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "119.937661436481830",
+      "LED-DOWNLIGHT-9W": "154.970326817220571",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.31660517234076
+  },
+  {
+    "chip_gross": 1704.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "130",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.8333333333333333,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 355.0,
+      "initial_overload_hours": 20.4,
+      "on_time_orders": 2,
+      "period_utilization_pct": 88.75,
+      "scheduled_hours": 28.4,
+      "total_hours": 28.4,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S1_baseline",
+    "seed": 261105,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "130.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 20.867208672086722
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "123",
+      "LED-DOWNLIGHT-9W": "156",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.2905696360081158,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.1875,
+      "scheduled_hours": 27.9,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S1_baseline",
+    "seed": 261105,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "122.734411576994474",
+      "LED-DOWNLIGHT-9W": "155.751869090828482",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 14.689410491149287
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "123",
+      "LED-DOWNLIGHT-9W": "156",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.2905696360081165,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 2,
+      "period_utilization_pct": 87.1875,
+      "scheduled_hours": 27.9,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S1_baseline",
+    "seed": 261105,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "122.734411576994476",
+      "LED-DOWNLIGHT-9W": "155.751869090828505",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 14.689410491149294
+  },
+  {
+    "chip_gross": 1704.0,
+    "chip_shortage": 1704.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "130",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.8333333333333333,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 28.4,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 355.0,
+      "initial_overload_hours": 20.4,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 28.4,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S2_chip_shortage",
+    "seed": 261105,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "130.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 20.867208672086722
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 1674.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "123",
+      "LED-DOWNLIGHT-9W": "156",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.2905696360081158,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 27.9,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S2_chip_shortage",
+    "seed": 261105,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "122.734411576994474",
+      "LED-DOWNLIGHT-9W": "155.751869090828482",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 14.689410491149287
+  },
+  {
+    "chip_gross": 1674.0,
+    "chip_shortage": 1674.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "123",
+      "LED-DOWNLIGHT-9W": "156",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.2905696360081165,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 27.9,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 348.75,
+      "initial_overload_hours": 19.9,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 27.9,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-08-17",
+    "scenario": "S2_chip_shortage",
+    "seed": 261105,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "122.734411576994476",
+      "LED-DOWNLIGHT-9W": "155.751869090828505",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 14.689410491149294
+  },
+  {
+    "chip_gross": 1752.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "138",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.9047619047619047,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 365.0,
+      "initial_overload_hours": 21.2,
+      "on_time_orders": 2,
+      "period_utilization_pct": 91.25,
+      "scheduled_hours": 29.2,
+      "total_hours": 29.2,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S1_baseline",
+    "seed": 261105,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "138.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 19.41747572815534
+  },
+  {
+    "chip_gross": 1698.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "128",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.664636823089771,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 353.75,
+      "initial_overload_hours": 20.3,
+      "on_time_orders": 2,
+      "period_utilization_pct": 88.4375,
+      "scheduled_hours": 28.3,
+      "total_hours": 28.3,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S1_baseline",
+    "seed": 261105,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "127.517341569365751",
+      "LED-DOWNLIGHT-9W": "154.526839351473857",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 16.969598681983104
+  },
+  {
+    "chip_gross": 1698.0,
+    "chip_shortage": 0.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "128",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.6687071321213844,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 0.0,
+      "blocked_orders": 0,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 353.75,
+      "initial_overload_hours": 20.3,
+      "on_time_orders": 2,
+      "period_utilization_pct": 88.4375,
+      "scheduled_hours": 28.3,
+      "total_hours": 28.3,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S1_baseline",
+    "seed": 261105,
+    "shortage_items": 0,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "127.517341569365753",
+      "LED-DOWNLIGHT-9W": "154.526839351473867",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.01109212356751
+  },
+  {
+    "chip_gross": 1752.0,
+    "chip_shortage": 1752.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "138",
+      "LED-DOWNLIGHT-9W": "154",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.9047619047619047,
+    "method": "seasonal_naive",
+    "metrics": {
+      "blocked_hours": 29.2,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 365.0,
+      "initial_overload_hours": 21.2,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 29.2,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S2_chip_shortage",
+    "seed": 261105,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "138.0",
+      "LED-DOWNLIGHT-9W": "154.0",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 19.41747572815534
+  },
+  {
+    "chip_gross": 1698.0,
+    "chip_shortage": 1698.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "128",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.664636823089771,
+    "method": "wls",
+    "metrics": {
+      "blocked_hours": 28.3,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 353.75,
+      "initial_overload_hours": 20.3,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 28.3,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S2_chip_shortage",
+    "seed": 261105,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "127.517341569365751",
+      "LED-DOWNLIGHT-9W": "154.526839351473857",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 16.969598681983104
+  },
+  {
+    "chip_gross": 1698.0,
+    "chip_shortage": 1698.0,
+    "fallback_items": [],
+    "fg": {
+      "LED-DOWNLIGHT-12W": "128",
+      "LED-DOWNLIGHT-9W": "155",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "mae": 1.6687071321213844,
+    "method": "ppc_wls",
+    "metrics": {
+      "blocked_hours": 28.3,
+      "blocked_orders": 2,
+      "daily_capacity": 8.0,
+      "delayed_orders": 0,
+      "initial_load_pct": 353.75,
+      "initial_overload_hours": 20.3,
+      "on_time_orders": 0,
+      "period_utilization_pct": 0.0,
+      "scheduled_hours": 0.0,
+      "total_hours": 28.3,
+      "total_lateness_days": 0
+    },
+    "origin": "2026-09-28",
+    "scenario": "S2_chip_shortage",
+    "seed": 261105,
+    "shortage_items": 1,
+    "unrounded": {
+      "LED-DOWNLIGHT-12W": "127.517341569365753",
+      "LED-DOWNLIGHT-9W": "154.526839351473867",
+      "LED-INDUSTRIAL-CUSTOM": "0"
+    },
+    "wape_pct": 17.01109212356751
+  }
+]

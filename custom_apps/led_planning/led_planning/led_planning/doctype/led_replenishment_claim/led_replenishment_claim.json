@@ -1,0 +1,21 @@
+{
+ "doctype":"DocType", "name":"LED Replenishment Claim", "module":"LED Planning", "autoname":"format:LED-CLM-{#####}",
+ "field_order":["identity_key","base_key","company","action","item_code","warehouse","requirement_date","demand_id","covered_qty","source_run","recommendation_index","native_doctype","native_name","state"],
+ "fields":[
+  {"fieldname":"identity_key","fieldtype":"Data","label":"Durable identity","reqd":1,"unique":1,"read_only":1},
+  {"fieldname":"base_key","fieldtype":"Data","label":"Obligation identity","reqd":1,"read_only":1,"search_index":1},
+  {"fieldname":"company","fieldtype":"Link","options":"Company","reqd":1,"read_only":1},
+  {"fieldname":"action","fieldtype":"Select","options":"Purchase\nManufacture","reqd":1,"read_only":1},
+  {"fieldname":"item_code","fieldtype":"Link","options":"Item","reqd":1,"read_only":1},
+  {"fieldname":"warehouse","fieldtype":"Link","options":"Warehouse","reqd":1,"read_only":1},
+  {"fieldname":"requirement_date","fieldtype":"Date","reqd":1,"read_only":1},
+  {"fieldname":"demand_id","fieldtype":"Data","reqd":1,"read_only":1},
+  {"fieldname":"covered_qty","fieldtype":"Float","reqd":1,"read_only":1},
+  {"fieldname":"source_run","fieldtype":"Link","options":"LED MRP Run","reqd":1,"read_only":1},
+  {"fieldname":"recommendation_index","fieldtype":"Int","reqd":1,"read_only":1},
+  {"fieldname":"native_doctype","fieldtype":"Link","options":"DocType","read_only":1},
+  {"fieldname":"native_name","fieldtype":"Dynamic Link","options":"native_doctype","read_only":1},
+  {"fieldname":"state","fieldtype":"Select","options":"Active\nCancelled\nSuperseded","default":"Active","read_only":1}
+ ],
+ "permissions":[{"role":"System Manager","read":1},{"role":"Manufacturing Manager","read":1},{"role":"Manufacturing User","read":1}]
+}

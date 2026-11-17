@@ -1,0 +1,26 @@
+# Repository root whitelist
+/*
+
+!/.gitignore
+!/README.md
+!/custom_apps/
+!/scripts/
+
+# Master-data bootstrap scripts
+/scripts/*
+!/scripts/led_manufacturing_p01.py
+!/scripts/led_manufacturing_p02.py
+!/scripts/led_manufacturing_p02_manifest.json
+!/scripts/led_manufacturing_p03.py
+!/scripts/led_manufacturing_p03_manifest.json
+
+# Generated files and local environment
+**/__pycache__/
+**/*.py[cod]
+**/*.egg-info/
+**/.pytest_cache/
+**/.mypy_cache/
+**/build/
+**/dist/
+**/.env
+**/.env.*

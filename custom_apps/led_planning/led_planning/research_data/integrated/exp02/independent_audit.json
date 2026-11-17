@@ -1,0 +1,104 @@
+{
+  "audit_note": "Post-run computation of prespecified metrics, not a model or parameter change; tolerance 1e-6.",
+  "by_origin_means": {
+    "2026-07-06": {
+      "ppc_wls": {
+        "chip": 1677.6,
+        "fg": 279.6,
+        "mae": 1.615085598032773
+      },
+      "seasonal_naive": {
+        "chip": 1826.4,
+        "fg": 304.4,
+        "mae": 2.557142857142857
+      },
+      "wls": {
+        "chip": 1677.6,
+        "fg": 279.6,
+        "mae": 1.61493895531862
+      }
+    },
+    "2026-07-27": {
+      "ppc_wls": {
+        "chip": 1663.2,
+        "fg": 277.2,
+        "mae": 1.6749661673355174
+      },
+      "seasonal_naive": {
+        "chip": 1560.0,
+        "fg": 264.0,
+        "mae": 1.7428571428571427
+      },
+      "wls": {
+        "chip": 1663.2,
+        "fg": 277.2,
+        "mae": 1.6677160687321433
+      }
+    },
+    "2026-08-17": {
+      "ppc_wls": {
+        "chip": 1671.6,
+        "fg": 278.6,
+        "mae": 1.2599706364452579
+      },
+      "seasonal_naive": {
+        "chip": 1588.8,
+        "fg": 264.8,
+        "mae": 1.0857142857142859
+      },
+      "wls": {
+        "chip": 1671.6,
+        "fg": 278.6,
+        "mae": 1.26525673376505
+      }
+    },
+    "2026-09-28": {
+      "ppc_wls": {
+        "chip": 1676.4,
+        "fg": 279.4,
+        "mae": 1.7112753865058885
+      },
+      "seasonal_naive": {
+        "chip": 1646.4,
+        "fg": 274.4,
+        "mae": 1.761904761904762
+      },
+      "wls": {
+        "chip": 1676.4,
+        "fg": 279.4,
+        "mae": 1.7137657004987326
+      }
+    }
+  },
+  "checks": {
+    "bom_rows": 3416,
+    "capacity": 60,
+    "leakage_mutations": 20,
+    "material_blocks": 244,
+    "mts_rounding": 180,
+    "stock_pools": 1812
+  },
+  "manifest_sha256": "c7fd80a532f41e2d43e80728525db4e7b3778395f56269278416d85618af23e7",
+  "non_posting": "pure Python only; no ERP connection or native document writes",
+  "rounding_interpretation": {
+    "seasonal_naive_vs_ppc_wls": {
+      "forecast_diff_same_decision": 0,
+      "forecast_diff_zero_clipped_same_decision": 0,
+      "same_decision": 0,
+      "unrounded_diff_same_decision": 0
+    },
+    "seasonal_naive_vs_wls": {
+      "forecast_diff_same_decision": 0,
+      "forecast_diff_zero_clipped_same_decision": 0,
+      "same_decision": 0,
+      "unrounded_diff_same_decision": 0
+    },
+    "wls_vs_ppc_wls": {
+      "forecast_diff_same_decision": 12,
+      "forecast_diff_zero_clipped_same_decision": 12,
+      "same_decision": 20,
+      "unrounded_diff_same_decision": 0
+    }
+  },
+  "status": "PASS"
+}

@@ -1,0 +1,40 @@
+{
+  "company": "LED Manufacturing Demo",
+  "currency": "VND",
+  "assumptions": [
+    "The standard module has six 3030 LEDs rated for the tested 9–12 W operating range; the shared driver is an adjustable, validated 9–12 W assembly. The 9W and 12W variants use distinct current set points, not duplicate electrical materials.",
+    "The industrial custom sample is a 12 W mechanical/optical variant; its six 5050 LEDs use a separate module and the same driver at the 12 W set point. Higher-power industrial products require a new qualified driver and BOM.",
+    "One Nos of thermal paste means one premeasured sachet; one Nos of silicone wire means one pre-cut lead. Both are discrete purchasing units in P02.",
+    "All costs and times are demonstration assumptions in VND; they do not assert a verified factory standard. Each BOM makes one unit with no scrap or process loss."
+  ],
+  "workstations": [
+    {"name":"LED Module Bench","capacity":2,"hourly_cost":48000},
+    {"name":"Driver Assembly Bench","capacity":2,"hourly_cost":48000},
+    {"name":"Final Assembly Bench","capacity":2,"hourly_cost":60000},
+    {"name":"Electrical Test Bench","capacity":1,"hourly_cost":72000},
+    {"name":"Packaging Bench","capacity":2,"hourly_cost":42000}
+  ],
+  "operations": [
+    {"name":"LED Module Assembly","workstation":"LED Module Bench"},
+    {"name":"Driver Assembly","workstation":"Driver Assembly Bench"},
+    {"name":"Final Assembly","workstation":"Final Assembly Bench"},
+    {"name":"Electrical Testing","workstation":"Electrical Test Bench"},
+    {"name":"Packaging","workstation":"Packaging Bench"}
+  ],
+  "routings": [
+    {"name":"LMD Module Standard","steps":[["LED Module Assembly",3]]},
+    {"name":"LMD Module Industrial","steps":[["LED Module Assembly",4]]},
+    {"name":"LMD Driver Standard","steps":[["Driver Assembly",4]]},
+    {"name":"LMD Downlight Final","steps":[["Final Assembly",4],["Electrical Testing",6],["Packaging",2]]},
+    {"name":"LMD Industrial Final","steps":[["Final Assembly",5],["Electrical Testing",10],["Packaging",2]]}
+  ],
+  "boms": [
+    {"item":"LED-MODULE-STANDARD","routing":"LMD Module Standard","materials":{"RM-LED-PCB-ALUMINUM":1,"RM-LED-CHIP-3030":6,"RM-THERMAL-PASTE":1}},
+    {"item":"LED-MODULE-INDUSTRIAL","routing":"LMD Module Industrial","materials":{"RM-LED-PCB-ALUMINUM":1,"RM-LED-CHIP-5050":6,"RM-THERMAL-PASTE":1}},
+    {"item":"DRIVER-ASSEMBLY-STANDARD","routing":"LMD Driver Standard","materials":{"RM-DRIVER-PCB":1,"RM-DRIVER-IC-ACDC":1,"RM-WIRE-CONNECTOR":2,"RM-SILICONE-WIRE":1}},
+    {"item":"LED-DOWNLIGHT-9W","routing":"LMD Downlight Final","materials":{"LED-MODULE-STANDARD":1,"DRIVER-ASSEMBLY-STANDARD":1,"RM-ALUMINUM-HOUSING":1,"RM-ALUMINUM-HEAT-SINK":1,"RM-POLYCARBONATE-DIFFUSER":1,"RM-SILICONE-WIRE":1,"RM-PACKAGING-CARTON":1}},
+    {"item":"LED-DOWNLIGHT-12W","routing":"LMD Downlight Final","materials":{"LED-MODULE-STANDARD":1,"DRIVER-ASSEMBLY-STANDARD":1,"RM-ALUMINUM-HOUSING":1,"RM-ALUMINUM-HEAT-SINK":1,"RM-POLYCARBONATE-DIFFUSER":1,"RM-SILICONE-WIRE":1,"RM-PACKAGING-CARTON":1}},
+    {"item":"LED-INDUSTRIAL-CUSTOM","routing":"LMD Industrial Final","materials":{"LED-MODULE-INDUSTRIAL":1,"DRIVER-ASSEMBLY-STANDARD":1,"RM-ALUMINUM-HOUSING":1,"RM-ALUMINUM-HEAT-SINK":2,"RM-POLYCARBONATE-DIFFUSER":1,"RM-SILICONE-WIRE":2,"RM-PACKAGING-CARTON":1}}
+  ],
+  "combined_demand":{"LED-DOWNLIGHT-9W":10,"LED-DOWNLIGHT-12W":5}
+}

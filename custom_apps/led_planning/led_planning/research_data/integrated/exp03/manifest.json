@@ -1,0 +1,74 @@
+{
+  "capacity": "no dynamic workstation capacity in stock-flow proxy; EXP-02 feasibility remains separate",
+  "classification": "prespecified secondary analysis on already examined EXP-02 synthetic observations; no independent service confirmation",
+  "cost_units": "synthetic arbitrary cost points, not real currency or enterprise rates",
+  "episode_scoring_days": 14,
+  "episodes": 120,
+  "episodes_are_independent_resets": true,
+  "exp02_artifact_sha256": {
+    "261101": "d0698ec25114c894b38ec9248b2e896bf8506d66a374a1ab0c1251e280a70a4c",
+    "261102": "54568fdcc67a0c2f55f28099b6ec2a09fbcd11cfad9a5dac634389e5a59e9c0a",
+    "261103": "71516d320747cc415918e6abb6e71963ed1dd15da9a488e7622e2c71841cc1be",
+    "261104": "2032da0a73b87b3bdb16d1f05ebe912e195f333cea57b4554f67557c9525b2c4",
+    "261105": "048ab8413d45aa08683d88e1798e38792390282398e1a5f60cf6e08827aebe7a"
+  },
+  "exp02_manifest_sha256": "c7fd80a532f41e2d43e80728525db4e7b3778395f56269278416d85618af23e7",
+  "experiment": "EXP-03-v1",
+  "fixed_order_cost": "5.00",
+  "frozen_utc": "2026-11-11T04:38:54.381265+00:00",
+  "fulfillment": "lost sales; receipt then same-day demand, no backlog",
+  "holding_per_unit_end_day": "0.10",
+  "inventory_time_average": "sum of each FG ending stock / 14 scoring days; FG share same Nos UOM",
+  "lead_days": 7,
+  "lost_sale_per_unit": "4.00",
+  "lot_multiple": 1,
+  "methods": [
+    "seasonal_naive",
+    "wls",
+    "ppc_wls"
+  ],
+  "mts_review_days": 7,
+  "opening_fg_per_item": 40,
+  "ordering_cost_timing": "one charge on as-of decision per positive order, including orders blocked later",
+  "origins": [
+    "2026-07-06",
+    "2026-07-27",
+    "2026-08-17",
+    "2026-09-28"
+  ],
+  "primary_metrics": "episode fill ratio, lost Nos, 14-day mean and terminal total FG on-hand, stockout item-days, holding, shortage, order, total proxy points",
+  "python": "3.14.2",
+  "receipt_s1": "ordered FG arrives as a deterministic production proxy at as-of + 7 calendar days; materials/capacity assumed sufficient",
+  "receipt_s2": "if EXP-02 MRP reports a leaf material shortage for FG, entire order blocked through episode; otherwise same proxy as S1",
+  "review": "single as-of review only; no second review inside episode, despite policy review_days=7",
+  "safety_stock": 0,
+  "scenarios": [
+    "S1_baseline",
+    "S2_chip_shortage"
+  ],
+  "seeds": [
+    261101,
+    261102,
+    261103,
+    261104,
+    261105
+  ],
+  "source_of_s2_block": "EXP-02 frozen multi-level MRP result; no physical chip or production stock-flow is simulated",
+  "source_sha256": {
+    "engine/capacity_schedule.py": "239549aa5a6e073acb1fd48a03c3dc865d781a8823f279f83194d1213c077b42",
+    "engine/explosion.py": "af184c3f8bdc2eb6e6a9335f8d850b323f1120597d279fdb7fe76758971b6c17",
+    "engine/forecasting.py": "fcaab3d1310fc093b939f13dde0c6ab34b8ecabe0fdbaf0265908e0e9d4fcf4c",
+    "engine/manufacturing_simulator.py": "60a50399c953f775bc39dc9437968ab5b777e41db36c9dc1ea7da000d9b04bb7",
+    "engine/mts.py": "056474c120aead03bd7640b73c418da8870056d4e90d18897a03aaa9928003f3",
+    "engine/reconciliation.py": "74eb5db6e1a9e6656091f0bbc87ad231630ccd3c84c54517bed3213b8b30cdc0",
+    "engine/synthetic_demand.py": "a9873a5a2bed8edb8b8a22f1f9398fd18272c14d6d9d9471f4029153753e238a",
+    "engine/timed.py": "a7a93658af7883f45422e0b920044a65e88b1449bd71931e8dea7aadfa6727f2",
+    "tools/exp01_integrated.py": "a91186789e232f3ad9a73dd7bc42ad6e1ece22c6a681d988d88ddd28fcacd0d6",
+    "tools/exp02_confirmation.py": "eb312410e3bd00f6e4796532ee0db8ae3bd52b9f5d5d53ae678fa4b76138fd3e",
+    "tools/exp03_stock_flow.py": "315e61b6757af3381177fa2051ce8b183023684506de789a1bd900489b6786b0",
+    "tools/run_mts_experiment.py": "73bc89b29ba914a04b6bacd5200a1686e65a91b1602b6916c564f6b737ff9808"
+  },
+  "start_convention": "each EXP-02 first forecast date; one decision made on prior as-of day",
+  "statistics": "paired per seed-origin; four origins nested within five seeds; no inferential significance claims",
+  "terminal": "no salvage value or terminal pipeline valuation; blocked orders remain outstanding"
+}

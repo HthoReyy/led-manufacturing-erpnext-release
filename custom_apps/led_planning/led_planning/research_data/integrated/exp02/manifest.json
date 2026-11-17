@@ -1,0 +1,119 @@
+{
+  "expected_evaluations": 120,
+  "experiment": "EXP-02-v1",
+  "forecast": "seasonal naive last week; WLS/PPC independent 28-day nodes; three calibration origins at as-of minus 84, 56, 28 days; delta=0.05; first 14 days scored; no post-origin observation in forecast",
+  "frozen_utc": "2026-11-11T04:11:41.243346+00:00",
+  "generator": {
+    "months": 24,
+    "seed_audit": "Exact seed-in-context search of project source, documentation, JSON and notebook found no earlier use; compressed/externally inaccessible archives not independently searchable.",
+    "settings": {
+      "LED-DOWNLIGHT-12W": {
+        "base": 8,
+        "intermittent": 0.0,
+        "monthly": 0.2,
+        "spike": 0.04,
+        "trend_per_month": 0.12,
+        "weekly": 0.13
+      },
+      "LED-DOWNLIGHT-9W": {
+        "base": 12,
+        "intermittent": 0.0,
+        "monthly": 0.08,
+        "spike": 0.0,
+        "trend_per_month": 0.03,
+        "weekly": 0.18
+      },
+      "LED-INDUSTRIAL-CUSTOM": {
+        "base": 4,
+        "intermittent": 0.62,
+        "monthly": 0.1,
+        "spike": 0.12,
+        "trend_per_month": 0.02,
+        "weekly": 0.05
+      }
+    },
+    "start": "2024-11-01"
+  },
+  "horizon_days": 14,
+  "master": {
+    "company": "LED Manufacturing Demo",
+    "master_as_of": "2026-11-11",
+    "operations": {
+      "LED-DOWNLIGHT-12W": {
+        "bom": "BOM-LED-DOWNLIGHT-12W-001",
+        "minutes_per_unit": "6",
+        "operation": "Electrical Testing",
+        "station": "Electrical Test Bench"
+      },
+      "LED-DOWNLIGHT-9W": {
+        "bom": "BOM-LED-DOWNLIGHT-9W-001",
+        "minutes_per_unit": "6",
+        "operation": "Electrical Testing",
+        "station": "Electrical Test Bench"
+      },
+      "LED-INDUSTRIAL-CUSTOM": {
+        "bom": "BOM-LED-INDUSTRIAL-CUSTOM-001",
+        "minutes_per_unit": "10",
+        "operation": "Electrical Testing",
+        "station": "Electrical Test Bench"
+      }
+    },
+    "path": "docs/led-manufacturing/11-integrated-evaluation/exp01_master_snapshot.json",
+    "retrospective": true,
+    "sha256": "70397bc86dcf709c05e031996b529998cb0cd14475bd68cdd47a4fe422f0b2cf"
+  },
+  "measures": "MAE and WAPE; FG decision vector equality; fractional unrounded obligation differences before lot rounding; chip Nos; hours",
+  "methods": [
+    "seasonal_naive",
+    "wls",
+    "ppc_wls"
+  ],
+  "origin_convention": "first forecast day; training/calibration through prior day",
+  "origins": [
+    "2026-07-06",
+    "2026-07-27",
+    "2026-08-17",
+    "2026-09-28"
+  ],
+  "pairing": "20 paired seed-origin clusters, four origins nested in each of five seeds; no significance tests or confidence intervals",
+  "planning": {
+    "calendar": "all calendar days assumed",
+    "capacity_hours_per_day": 8,
+    "critical_item": "RM-LED-CHIP-3030",
+    "fg_stock_each": 40,
+    "job_card_hours": 0,
+    "lead_days": 7,
+    "lot_multiple": 1,
+    "material_rule": "all RM available => SFG instant; any RM shortage blocks entire FG order",
+    "mrp_lead_days": 0,
+    "review_days": 7,
+    "rm_stock": 10000,
+    "s2_chip_stock": 0,
+    "safety_stock": 0,
+    "sfg_stock": 0
+  },
+  "python": "3.14.2",
+  "scenarios": [
+    "S1_baseline",
+    "S2_chip_shortage"
+  ],
+  "seeds": [
+    261101,
+    261102,
+    261103,
+    261104,
+    261105
+  ],
+  "source_sha256": {
+    "engine/capacity_schedule.py": "239549aa5a6e073acb1fd48a03c3dc865d781a8823f279f83194d1213c077b42",
+    "engine/explosion.py": "af184c3f8bdc2eb6e6a9335f8d850b323f1120597d279fdb7fe76758971b6c17",
+    "engine/forecasting.py": "fcaab3d1310fc093b939f13dde0c6ab34b8ecabe0fdbaf0265908e0e9d4fcf4c",
+    "engine/mts.py": "056474c120aead03bd7640b73c418da8870056d4e90d18897a03aaa9928003f3",
+    "engine/reconciliation.py": "74eb5db6e1a9e6656091f0bbc87ad231630ccd3c84c54517bed3213b8b30cdc0",
+    "engine/synthetic_demand.py": "a9873a5a2bed8edb8b8a22f1f9398fd18272c14d6d9d9471f4029153753e238a",
+    "engine/timed.py": "a7a93658af7883f45422e0b920044a65e88b1449bd71931e8dea7aadfa6727f2",
+    "tools/exp01_integrated.py": "a91186789e232f3ad9a73dd7bc42ad6e1ece22c6a681d988d88ddd28fcacd0d6",
+    "tools/exp02_confirmation.py": "eb312410e3bd00f6e4796532ee0db8ae3bd52b9f5d5d53ae678fa4b76138fd3e"
+  },
+  "status": "prospectively frozen within this workspace; synthetic, not external preregistration or real-world confirmation"
+}

@@ -1,0 +1,472 @@
+{
+  "version": "P08-R08-LAB-MASTER-20261103",
+  "company": "LED Manufacturing Demo",
+  "as_of_date": "2026-11-11",
+  "warehouses": [
+    "Stores - LMD",
+    "Semi Finished Goods - LMD",
+    "Finished Goods - LMD"
+  ],
+  "finished_goods": [
+    "LED-DOWNLIGHT-9W",
+    "LED-DOWNLIGHT-12W",
+    "LED-INDUSTRIAL-CUSTOM"
+  ],
+  "boms": {
+    "RM-LED-PCB-ALUMINUM": null,
+    "RM-LED-CHIP-3030": null,
+    "RM-THERMAL-PASTE": null,
+    "LED-MODULE-STANDARD": {
+      "name": "BOM-LED-MODULE-STANDARD-001",
+      "output_qty": "1.0",
+      "components": [
+        {
+          "item": "RM-LED-PCB-ALUMINUM",
+          "stock_qty": "1.0"
+        },
+        {
+          "item": "RM-LED-CHIP-3030",
+          "stock_qty": "6.0"
+        },
+        {
+          "item": "RM-THERMAL-PASTE",
+          "stock_qty": "1.0"
+        }
+      ]
+    },
+    "RM-DRIVER-PCB": null,
+    "RM-DRIVER-IC-ACDC": null,
+    "RM-WIRE-CONNECTOR": null,
+    "RM-SILICONE-WIRE": null,
+    "DRIVER-ASSEMBLY-STANDARD": {
+      "name": "BOM-DRIVER-ASSEMBLY-STANDARD-001",
+      "output_qty": "1.0",
+      "components": [
+        {
+          "item": "RM-DRIVER-PCB",
+          "stock_qty": "1.0"
+        },
+        {
+          "item": "RM-DRIVER-IC-ACDC",
+          "stock_qty": "1.0"
+        },
+        {
+          "item": "RM-WIRE-CONNECTOR",
+          "stock_qty": "2.0"
+        },
+        {
+          "item": "RM-SILICONE-WIRE",
+          "stock_qty": "1.0"
+        }
+      ]
+    },
+    "RM-ALUMINUM-HOUSING": null,
+    "RM-ALUMINUM-HEAT-SINK": null,
+    "RM-POLYCARBONATE-DIFFUSER": null,
+    "RM-PACKAGING-CARTON": null,
+    "LED-DOWNLIGHT-9W": {
+      "name": "BOM-LED-DOWNLIGHT-9W-001",
+      "output_qty": "1.0",
+      "components": [
+        {
+          "item": "LED-MODULE-STANDARD",
+          "stock_qty": "1.0"
+        },
+        {
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "stock_qty": "1.0"
+        },
+        {
+          "item": "RM-ALUMINUM-HOUSING",
+          "stock_qty": "1.0"
+        },
+        {
+          "item": "RM-ALUMINUM-HEAT-SINK",
+          "stock_qty": "1.0"
+        },
+        {
+          "item": "RM-POLYCARBONATE-DIFFUSER",
+          "stock_qty": "1.0"
+        },
+        {
+          "item": "RM-SILICONE-WIRE",
+          "stock_qty": "1.0"
+        },
+        {
+          "item": "RM-PACKAGING-CARTON",
+          "stock_qty": "1.0"
+        }
+      ]
+    },
+    "LED-DOWNLIGHT-12W": {
+      "name": "BOM-LED-DOWNLIGHT-12W-001",
+      "output_qty": "1.0",
+      "components": [
+        {
+          "item": "LED-MODULE-STANDARD",
+          "stock_qty": "1.0"
+        },
+        {
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "stock_qty": "1.0"
+        },
+        {
+          "item": "RM-ALUMINUM-HOUSING",
+          "stock_qty": "1.0"
+        },
+        {
+          "item": "RM-ALUMINUM-HEAT-SINK",
+          "stock_qty": "1.0"
+        },
+        {
+          "item": "RM-POLYCARBONATE-DIFFUSER",
+          "stock_qty": "1.0"
+        },
+        {
+          "item": "RM-SILICONE-WIRE",
+          "stock_qty": "1.0"
+        },
+        {
+          "item": "RM-PACKAGING-CARTON",
+          "stock_qty": "1.0"
+        }
+      ]
+    },
+    "RM-LED-CHIP-5050": null,
+    "LED-MODULE-INDUSTRIAL": {
+      "name": "BOM-LED-MODULE-INDUSTRIAL-001",
+      "output_qty": "1.0",
+      "components": [
+        {
+          "item": "RM-LED-PCB-ALUMINUM",
+          "stock_qty": "1.0"
+        },
+        {
+          "item": "RM-LED-CHIP-5050",
+          "stock_qty": "6.0"
+        },
+        {
+          "item": "RM-THERMAL-PASTE",
+          "stock_qty": "1.0"
+        }
+      ]
+    },
+    "LED-INDUSTRIAL-CUSTOM": {
+      "name": "BOM-LED-INDUSTRIAL-CUSTOM-001",
+      "output_qty": "1.0",
+      "components": [
+        {
+          "item": "LED-MODULE-INDUSTRIAL",
+          "stock_qty": "1.0"
+        },
+        {
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "stock_qty": "1.0"
+        },
+        {
+          "item": "RM-ALUMINUM-HOUSING",
+          "stock_qty": "1.0"
+        },
+        {
+          "item": "RM-ALUMINUM-HEAT-SINK",
+          "stock_qty": "2.0"
+        },
+        {
+          "item": "RM-POLYCARBONATE-DIFFUSER",
+          "stock_qty": "1.0"
+        },
+        {
+          "item": "RM-SILICONE-WIRE",
+          "stock_qty": "2.0"
+        },
+        {
+          "item": "RM-PACKAGING-CARTON",
+          "stock_qty": "1.0"
+        }
+      ]
+    }
+  },
+  "items": {
+    "RM-THERMAL-PASTE": {
+      "stock_uom": "Nos",
+      "lead_time_days": 14,
+      "policy": "Purchase",
+      "category": "RM"
+    },
+    "RM-PACKAGING-CARTON": {
+      "stock_uom": "Nos",
+      "lead_time_days": 7,
+      "policy": "Purchase",
+      "category": "RM"
+    },
+    "RM-WIRE-CONNECTOR": {
+      "stock_uom": "Nos",
+      "lead_time_days": 14,
+      "policy": "Purchase",
+      "category": "RM"
+    },
+    "RM-POLYCARBONATE-DIFFUSER": {
+      "stock_uom": "Nos",
+      "lead_time_days": 14,
+      "policy": "Purchase",
+      "category": "RM"
+    },
+    "RM-SILICONE-WIRE": {
+      "stock_uom": "Nos",
+      "lead_time_days": 14,
+      "policy": "Purchase",
+      "category": "RM"
+    },
+    "RM-ALUMINUM-HEAT-SINK": {
+      "stock_uom": "Nos",
+      "lead_time_days": 14,
+      "policy": "Purchase",
+      "category": "RM"
+    },
+    "RM-ALUMINUM-HOUSING": {
+      "stock_uom": "Nos",
+      "lead_time_days": 14,
+      "policy": "Purchase",
+      "category": "RM"
+    },
+    "RM-DRIVER-IC-ACDC": {
+      "stock_uom": "Nos",
+      "lead_time_days": 21,
+      "policy": "Purchase",
+      "category": "RM"
+    },
+    "RM-DRIVER-PCB": {
+      "stock_uom": "Nos",
+      "lead_time_days": 14,
+      "policy": "Purchase",
+      "category": "RM"
+    },
+    "RM-LED-CHIP-5050": {
+      "stock_uom": "Nos",
+      "lead_time_days": 21,
+      "policy": "Purchase",
+      "category": "RM"
+    },
+    "RM-LED-CHIP-3030": {
+      "stock_uom": "Nos",
+      "lead_time_days": 21,
+      "policy": "Purchase",
+      "category": "RM"
+    },
+    "RM-LED-PCB-ALUMINUM": {
+      "stock_uom": "Nos",
+      "lead_time_days": 14,
+      "policy": "Purchase",
+      "category": "RM"
+    },
+    "DRIVER-ASSEMBLY-STANDARD": {
+      "stock_uom": "Nos",
+      "lead_time_days": 0,
+      "policy": "Manufacture",
+      "category": "SFG"
+    },
+    "LED-MODULE-INDUSTRIAL": {
+      "stock_uom": "Nos",
+      "lead_time_days": 0,
+      "policy": "Manufacture",
+      "category": "SFG"
+    },
+    "LED-MODULE-STANDARD": {
+      "stock_uom": "Nos",
+      "lead_time_days": 0,
+      "policy": "Manufacture",
+      "category": "SFG"
+    },
+    "LED-INDUSTRIAL-CUSTOM": {
+      "stock_uom": "Nos",
+      "lead_time_days": 0,
+      "policy": "Manufacture",
+      "category": "FG"
+    },
+    "LED-DOWNLIGHT-12W": {
+      "stock_uom": "Nos",
+      "lead_time_days": 0,
+      "policy": "Manufacture",
+      "category": "FG"
+    },
+    "LED-DOWNLIGHT-9W": {
+      "stock_uom": "Nos",
+      "lead_time_days": 0,
+      "policy": "Manufacture",
+      "category": "FG"
+    }
+  },
+  "inventory": {
+    "DRIVER-ASSEMBLY-STANDARD": "25.0",
+    "LED-DOWNLIGHT-12W": "0.0",
+    "LED-DOWNLIGHT-9W": "50.0",
+    "LED-INDUSTRIAL-CUSTOM": "3.0",
+    "LED-MODULE-INDUSTRIAL": "0.0",
+    "LED-MODULE-STANDARD": "0.0",
+    "RM-ALUMINUM-HEAT-SINK": "0.0",
+    "RM-ALUMINUM-HOUSING": "0.0",
+    "RM-DRIVER-IC-ACDC": "0.0",
+    "RM-DRIVER-PCB": "0.0",
+    "RM-LED-CHIP-3030": "0.0",
+    "RM-LED-CHIP-5050": "0.0",
+    "RM-LED-PCB-ALUMINUM": "0.0",
+    "RM-PACKAGING-CARTON": "0.0",
+    "RM-POLYCARBONATE-DIFFUSER": "0.0",
+    "RM-SILICONE-WIRE": "0.0",
+    "RM-THERMAL-PASTE": "0.0",
+    "RM-WIRE-CONNECTOR": "0.0"
+  },
+  "inventory_detail": [
+    {
+      "item": "LED-DOWNLIGHT-9W",
+      "warehouse": "Finished Goods - LMD",
+      "actual_qty": "50.0",
+      "bin_reserved_stock": "0"
+    },
+    {
+      "item": "DRIVER-ASSEMBLY-STANDARD",
+      "warehouse": "Semi Finished Goods - LMD",
+      "actual_qty": "25.0",
+      "bin_reserved_stock": "0"
+    },
+    {
+      "item": "LED-MODULE-INDUSTRIAL",
+      "warehouse": "Stores - LMD",
+      "actual_qty": "0",
+      "bin_reserved_stock": "0"
+    },
+    {
+      "item": "DRIVER-ASSEMBLY-STANDARD",
+      "warehouse": "Stores - LMD",
+      "actual_qty": "0",
+      "bin_reserved_stock": "0"
+    },
+    {
+      "item": "RM-ALUMINUM-HOUSING",
+      "warehouse": "Stores - LMD",
+      "actual_qty": "0",
+      "bin_reserved_stock": "0"
+    },
+    {
+      "item": "RM-ALUMINUM-HEAT-SINK",
+      "warehouse": "Stores - LMD",
+      "actual_qty": "0",
+      "bin_reserved_stock": "0"
+    },
+    {
+      "item": "RM-POLYCARBONATE-DIFFUSER",
+      "warehouse": "Stores - LMD",
+      "actual_qty": "0",
+      "bin_reserved_stock": "0"
+    },
+    {
+      "item": "RM-SILICONE-WIRE",
+      "warehouse": "Stores - LMD",
+      "actual_qty": "0",
+      "bin_reserved_stock": "0"
+    },
+    {
+      "item": "RM-PACKAGING-CARTON",
+      "warehouse": "Stores - LMD",
+      "actual_qty": "0",
+      "bin_reserved_stock": "0"
+    },
+    {
+      "item": "LED-INDUSTRIAL-CUSTOM",
+      "warehouse": "Finished Goods - LMD",
+      "actual_qty": "3.0",
+      "bin_reserved_stock": "0"
+    },
+    {
+      "item": "RM-DRIVER-PCB",
+      "warehouse": "Stores - LMD",
+      "actual_qty": "0",
+      "bin_reserved_stock": "0"
+    },
+    {
+      "item": "RM-LED-PCB-ALUMINUM",
+      "warehouse": "Stores - LMD",
+      "actual_qty": "0",
+      "bin_reserved_stock": "0"
+    },
+    {
+      "item": "RM-LED-CHIP-5050",
+      "warehouse": "Stores - LMD",
+      "actual_qty": "0",
+      "bin_reserved_stock": "0"
+    },
+    {
+      "item": "RM-THERMAL-PASTE",
+      "warehouse": "Stores - LMD",
+      "actual_qty": "0",
+      "bin_reserved_stock": "0"
+    },
+    {
+      "item": "LED-MODULE-INDUSTRIAL",
+      "warehouse": "Semi Finished Goods - LMD",
+      "actual_qty": "0",
+      "bin_reserved_stock": "0"
+    }
+  ],
+  "capacities": {
+    "Driver Assembly Bench": {
+      "daily_minutes": "960.0",
+      "source": "Workstation configured hours \u00d7 production capacity"
+    },
+    "Electrical Test Bench": {
+      "daily_minutes": "480.0",
+      "source": "Workstation configured hours \u00d7 production capacity"
+    },
+    "Final Assembly Bench": {
+      "daily_minutes": "960.0",
+      "source": "Workstation configured hours \u00d7 production capacity"
+    },
+    "LED Module Bench": {
+      "daily_minutes": "960.0",
+      "source": "Workstation configured hours \u00d7 production capacity"
+    },
+    "Packaging Bench": {
+      "daily_minutes": "960.0",
+      "source": "Workstation configured hours \u00d7 production capacity"
+    }
+  },
+  "primary_workstation": "Electrical Test Bench",
+  "bottleneck_workstation": "Driver Assembly Bench",
+  "manufacturing": {
+    "LED-MODULE-STANDARD": {
+      "workstation": "LED Module Bench",
+      "minutes_per_unit": "3.0",
+      "source": "BOM operation time_in_mins"
+    },
+    "DRIVER-ASSEMBLY-STANDARD": {
+      "workstation": "Driver Assembly Bench",
+      "minutes_per_unit": "4.0",
+      "source": "BOM operation time_in_mins"
+    },
+    "LED-DOWNLIGHT-9W": {
+      "workstation": "Final Assembly Bench",
+      "minutes_per_unit": "4.0",
+      "source": "BOM operation time_in_mins"
+    },
+    "LED-DOWNLIGHT-12W": {
+      "workstation": "Final Assembly Bench",
+      "minutes_per_unit": "4.0",
+      "source": "BOM operation time_in_mins"
+    },
+    "LED-MODULE-INDUSTRIAL": {
+      "workstation": "LED Module Bench",
+      "minutes_per_unit": "4.0",
+      "source": "BOM operation time_in_mins"
+    },
+    "LED-INDUSTRIAL-CUSTOM": {
+      "workstation": "Final Assembly Bench",
+      "minutes_per_unit": "5.0",
+      "source": "BOM operation time_in_mins"
+    }
+  },
+  "assumptions": {
+    "stock": "Bin.actual_qty frozen at extraction; rolling scenarios provide explicit opening inventory so all methods share the same state.",
+    "lead_time": "Item lead_time_days is retained; zero/unconfigured lead uses simulator fallback of 2 purchase days or 1 manufacturing day.",
+    "operations": "BOM operation time/workstation is used when configured; otherwise category fallback is recorded per item."
+  }
+}

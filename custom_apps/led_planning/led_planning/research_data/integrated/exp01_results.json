@@ -1,0 +1,5961 @@
+{
+  "S1_baseline": [
+    {
+      "method": "seasonal_naive",
+      "mae": 1.6666666666666667,
+      "wape_pct": 18.817204301075268,
+      "forecast_14d": {
+        "LED-DOWNLIGHT-12W": "172.0",
+        "LED-DOWNLIGHT-9W": "196.0",
+        "LED-INDUSTRIAL-CUSTOM": "20.0"
+      },
+      "mts": {
+        "LED-DOWNLIGHT-12W": {
+          "as_of_date": "2026-09-05",
+          "review_days": 7,
+          "lead_days": 7,
+          "protection_days": 14,
+          "forecast_demand": "172.0",
+          "net_forecast_demand": "172.0",
+          "on_hand": "40",
+          "confirmed_demand_consumption": "0.0",
+          "reserved": "0",
+          "eligible_on_hand": "40",
+          "scheduled_receipts": "0",
+          "receipts_after_protection": "0",
+          "committed_demand": "0",
+          "commitments_already_reserved": "0",
+          "unreserved_commitments": "0",
+          "inventory_position": "40",
+          "safety_stock": "0",
+          "target_stock": "172.0",
+          "unrounded_obligation": "132.0",
+          "gross_replenishment_requirement": "132",
+          "total_replenishment_obligation": "132",
+          "draft_claim_coverage": "0",
+          "excess_draft_coverage": "0",
+          "new_replenishment_qty": "132",
+          "required_receipt_date": "2026-09-12",
+          "production_release_date": "2026-09-05",
+          "order_multiple": "1",
+          "warnings": [
+            "Forecast-error quantile is empirical, not a service guarantee",
+            "Capacity and material feasibility are not established by the inventory policy"
+          ]
+        },
+        "LED-DOWNLIGHT-9W": {
+          "as_of_date": "2026-09-05",
+          "review_days": 7,
+          "lead_days": 7,
+          "protection_days": 14,
+          "forecast_demand": "196.0",
+          "net_forecast_demand": "196.0",
+          "on_hand": "40",
+          "confirmed_demand_consumption": "0.0",
+          "reserved": "0",
+          "eligible_on_hand": "40",
+          "scheduled_receipts": "0",
+          "receipts_after_protection": "0",
+          "committed_demand": "0",
+          "commitments_already_reserved": "0",
+          "unreserved_commitments": "0",
+          "inventory_position": "40",
+          "safety_stock": "0",
+          "target_stock": "196.0",
+          "unrounded_obligation": "156.0",
+          "gross_replenishment_requirement": "156",
+          "total_replenishment_obligation": "156",
+          "draft_claim_coverage": "0",
+          "excess_draft_coverage": "0",
+          "new_replenishment_qty": "156",
+          "required_receipt_date": "2026-09-12",
+          "production_release_date": "2026-09-05",
+          "order_multiple": "1",
+          "warnings": [
+            "Forecast-error quantile is empirical, not a service guarantee",
+            "Capacity and material feasibility are not established by the inventory policy"
+          ]
+        },
+        "LED-INDUSTRIAL-CUSTOM": {
+          "as_of_date": "2026-09-05",
+          "review_days": 7,
+          "lead_days": 7,
+          "protection_days": 14,
+          "forecast_demand": "20.0",
+          "net_forecast_demand": "20.0",
+          "on_hand": "40",
+          "confirmed_demand_consumption": "0.0",
+          "reserved": "0",
+          "eligible_on_hand": "40",
+          "scheduled_receipts": "0",
+          "receipts_after_protection": "0",
+          "committed_demand": "0",
+          "commitments_already_reserved": "0",
+          "unreserved_commitments": "0",
+          "inventory_position": "40",
+          "safety_stock": "0",
+          "target_stock": "20.0",
+          "unrounded_obligation": "0",
+          "gross_replenishment_requirement": "0",
+          "total_replenishment_obligation": "0",
+          "draft_claim_coverage": "0",
+          "excess_draft_coverage": "0",
+          "new_replenishment_qty": "0",
+          "required_receipt_date": "2026-09-12",
+          "production_release_date": "2026-09-05",
+          "order_multiple": "1",
+          "warnings": [
+            "Forecast-error quantile is empirical, not a service guarantee",
+            "Capacity and material feasibility are not established by the inventory policy"
+          ]
+        }
+      },
+      "fg_replenishment": {
+        "LED-DOWNLIGHT-12W": "132",
+        "LED-DOWNLIGHT-9W": "156",
+        "LED-INDUSTRIAL-CUSTOM": "0"
+      },
+      "requirements": [
+        {
+          "id": "1",
+          "parent_id": null,
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "LED-DOWNLIGHT-12W",
+          "gross_qty": "132",
+          "allocated_qty": "0",
+          "net_qty": "132",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-DOWNLIGHT-12W-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "2",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "LED-MODULE-STANDARD",
+          "gross_qty": "132",
+          "allocated_qty": "0",
+          "net_qty": "132",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-MODULE-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "3",
+          "parent_id": "2",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-LED-PCB-ALUMINUM",
+          "gross_qty": "132",
+          "allocated_qty": "132",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "132"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "4",
+          "parent_id": "2",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-LED-CHIP-3030",
+          "gross_qty": "792",
+          "allocated_qty": "792",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "792"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "5",
+          "parent_id": "2",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-THERMAL-PASTE",
+          "gross_qty": "132",
+          "allocated_qty": "132",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "132"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "6",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "gross_qty": "132",
+          "allocated_qty": "0",
+          "net_qty": "132",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-DRIVER-ASSEMBLY-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "7",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-DRIVER-PCB",
+          "gross_qty": "132",
+          "allocated_qty": "132",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "132"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "8",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-DRIVER-IC-ACDC",
+          "gross_qty": "132",
+          "allocated_qty": "132",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "132"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "9",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-WIRE-CONNECTOR",
+          "gross_qty": "264",
+          "allocated_qty": "264",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "264"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "10",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "132",
+          "allocated_qty": "132",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "132"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "11",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-ALUMINUM-HOUSING",
+          "gross_qty": "132",
+          "allocated_qty": "132",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "132"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "12",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-ALUMINUM-HEAT-SINK",
+          "gross_qty": "132",
+          "allocated_qty": "132",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "132"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "13",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-POLYCARBONATE-DIFFUSER",
+          "gross_qty": "132",
+          "allocated_qty": "132",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "132"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "14",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "132",
+          "allocated_qty": "132",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "132"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "15",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-PACKAGING-CARTON",
+          "gross_qty": "132",
+          "allocated_qty": "132",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "132"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "16",
+          "parent_id": null,
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "LED-DOWNLIGHT-9W",
+          "gross_qty": "156",
+          "allocated_qty": "0",
+          "net_qty": "156",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-DOWNLIGHT-9W-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "17",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "LED-MODULE-STANDARD",
+          "gross_qty": "156",
+          "allocated_qty": "0",
+          "net_qty": "156",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-MODULE-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "18",
+          "parent_id": "17",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-LED-PCB-ALUMINUM",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "19",
+          "parent_id": "17",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-LED-CHIP-3030",
+          "gross_qty": "936",
+          "allocated_qty": "936",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "936"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "20",
+          "parent_id": "17",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-THERMAL-PASTE",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "21",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "gross_qty": "156",
+          "allocated_qty": "0",
+          "net_qty": "156",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-DRIVER-ASSEMBLY-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "22",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-DRIVER-PCB",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "23",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-DRIVER-IC-ACDC",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "24",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-WIRE-CONNECTOR",
+          "gross_qty": "312",
+          "allocated_qty": "312",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "312"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "25",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "26",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-ALUMINUM-HOUSING",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "27",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-ALUMINUM-HEAT-SINK",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "28",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-POLYCARBONATE-DIFFUSER",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "29",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "30",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-PACKAGING-CARTON",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        }
+      ],
+      "recommendations": [
+        {
+          "item": "LED-DOWNLIGHT-12W",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "priority": 0,
+          "qty": "132",
+          "requirement_ids": [
+            "1"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "LED-MODULE-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "priority": 0,
+          "qty": "132",
+          "requirement_ids": [
+            "2"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "priority": 0,
+          "qty": "132",
+          "requirement_ids": [
+            "6"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "LED-DOWNLIGHT-9W",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "priority": 0,
+          "qty": "156",
+          "requirement_ids": [
+            "16"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "LED-MODULE-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "priority": 0,
+          "qty": "156",
+          "requirement_ids": [
+            "17"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "priority": 0,
+          "qty": "156",
+          "requirement_ids": [
+            "21"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        }
+      ],
+      "gross_by_item": {
+        "DRIVER-ASSEMBLY-STANDARD": "288",
+        "LED-DOWNLIGHT-12W": "132",
+        "LED-DOWNLIGHT-9W": "156",
+        "LED-MODULE-STANDARD": "288",
+        "RM-ALUMINUM-HEAT-SINK": "288",
+        "RM-ALUMINUM-HOUSING": "288",
+        "RM-DRIVER-IC-ACDC": "288",
+        "RM-DRIVER-PCB": "288",
+        "RM-LED-CHIP-3030": "1728",
+        "RM-LED-PCB-ALUMINUM": "288",
+        "RM-PACKAGING-CARTON": "288",
+        "RM-POLYCARBONATE-DIFFUSER": "288",
+        "RM-SILICONE-WIRE": "576",
+        "RM-THERMAL-PASTE": "288",
+        "RM-WIRE-CONNECTOR": "576"
+      },
+      "net_by_item": {
+        "DRIVER-ASSEMBLY-STANDARD": "288",
+        "LED-DOWNLIGHT-12W": "132",
+        "LED-DOWNLIGHT-9W": "156",
+        "LED-MODULE-STANDARD": "288",
+        "RM-ALUMINUM-HEAT-SINK": "0",
+        "RM-ALUMINUM-HOUSING": "0",
+        "RM-DRIVER-IC-ACDC": "0",
+        "RM-DRIVER-PCB": "0",
+        "RM-LED-CHIP-3030": "0",
+        "RM-LED-PCB-ALUMINUM": "0",
+        "RM-PACKAGING-CARTON": "0",
+        "RM-POLYCARBONATE-DIFFUSER": "0",
+        "RM-SILICONE-WIRE": "0",
+        "RM-THERMAL-PASTE": "0",
+        "RM-WIRE-CONNECTOR": "0"
+      },
+      "allocated_by_item": {
+        "DRIVER-ASSEMBLY-STANDARD": "0",
+        "LED-DOWNLIGHT-12W": "0",
+        "LED-DOWNLIGHT-9W": "0",
+        "LED-MODULE-STANDARD": "0",
+        "RM-ALUMINUM-HEAT-SINK": "288",
+        "RM-ALUMINUM-HOUSING": "288",
+        "RM-DRIVER-IC-ACDC": "288",
+        "RM-DRIVER-PCB": "288",
+        "RM-LED-CHIP-3030": "1728",
+        "RM-LED-PCB-ALUMINUM": "288",
+        "RM-PACKAGING-CARTON": "288",
+        "RM-POLYCARBONATE-DIFFUSER": "288",
+        "RM-SILICONE-WIRE": "576",
+        "RM-THERMAL-PASTE": "288",
+        "RM-WIRE-CONNECTOR": "576"
+      },
+      "rm_shortages": {},
+      "blocked_reasons": {
+        "LED-DOWNLIGHT-12W": [],
+        "LED-DOWNLIGHT-9W": []
+      },
+      "schedule": {
+        "rows": [
+          {
+            "name": "LED-DOWNLIGHT-12W",
+            "qty": 132.0,
+            "hours": 13.2,
+            "due": "2026-09-12",
+            "start": "2026-09-05",
+            "completion": "2026-09-06",
+            "first_batch_completion": "2026-09-06",
+            "lateness_days": 0
+          },
+          {
+            "name": "LED-DOWNLIGHT-9W",
+            "qty": 156.0,
+            "hours": 15.6,
+            "due": "2026-09-12",
+            "start": "2026-09-06",
+            "completion": "2026-09-08",
+            "first_batch_completion": "2026-09-08",
+            "lateness_days": 0
+          }
+        ],
+        "batches": [
+          {
+            "work_order": "LED-DOWNLIGHT-12W",
+            "qty": 132.0,
+            "hours": 13.2,
+            "start": "2026-09-05",
+            "completion": "2026-09-06",
+            "segments": [
+              {
+                "date": "2026-09-05",
+                "hours": 8.0
+              },
+              {
+                "date": "2026-09-06",
+                "hours": 5.2
+              }
+            ]
+          },
+          {
+            "work_order": "LED-DOWNLIGHT-9W",
+            "qty": 156.0,
+            "hours": 15.6,
+            "start": "2026-09-06",
+            "completion": "2026-09-08",
+            "segments": [
+              {
+                "date": "2026-09-06",
+                "hours": 2.8
+              },
+              {
+                "date": "2026-09-07",
+                "hours": 8.0
+              },
+              {
+                "date": "2026-09-08",
+                "hours": 4.8
+              }
+            ]
+          }
+        ],
+        "daily": [
+          {
+            "date": "2026-09-05",
+            "planned_hours": 8.0,
+            "committed_hours": 0.0,
+            "available_hours": 8.0
+          },
+          {
+            "date": "2026-09-06",
+            "planned_hours": 8.0,
+            "committed_hours": 0.0,
+            "available_hours": 8.0
+          },
+          {
+            "date": "2026-09-07",
+            "planned_hours": 8.0,
+            "committed_hours": 0.0,
+            "available_hours": 8.0
+          },
+          {
+            "date": "2026-09-08",
+            "planned_hours": 4.8,
+            "committed_hours": 0.0,
+            "available_hours": 8.0
+          }
+        ],
+        "metrics": {
+          "total_hours": 28.8,
+          "daily_capacity": 8.0,
+          "initial_overload_hours": 20.8,
+          "initial_load_pct": 360.0,
+          "scheduled_hours": 28.8,
+          "period_utilization_pct": 90.0,
+          "delayed_orders": 0,
+          "on_time_orders": 2,
+          "blocked_orders": 0,
+          "blocked_hours": 0.0,
+          "total_lateness_days": 0
+        }
+      }
+    },
+    {
+      "method": "wls",
+      "mae": 1.1680557927128226,
+      "wape_pct": 13.187726691918963,
+      "forecast_14d": {
+        "LED-DOWNLIGHT-12W": "165.499779506530205",
+        "LED-DOWNLIGHT-9W": "195.749314487005073",
+        "LED-INDUSTRIAL-CUSTOM": "28.04991283382235065"
+      },
+      "mts": {
+        "LED-DOWNLIGHT-12W": {
+          "as_of_date": "2026-09-05",
+          "review_days": 7,
+          "lead_days": 7,
+          "protection_days": 14,
+          "forecast_demand": "165.499779506530205",
+          "net_forecast_demand": "165.499779506530205",
+          "on_hand": "40",
+          "confirmed_demand_consumption": "0E-15",
+          "reserved": "0",
+          "eligible_on_hand": "40",
+          "scheduled_receipts": "0",
+          "receipts_after_protection": "0",
+          "committed_demand": "0",
+          "commitments_already_reserved": "0",
+          "unreserved_commitments": "0",
+          "inventory_position": "40",
+          "safety_stock": "0",
+          "target_stock": "165.499779506530205",
+          "unrounded_obligation": "125.499779506530205",
+          "gross_replenishment_requirement": "126",
+          "total_replenishment_obligation": "126",
+          "draft_claim_coverage": "0",
+          "excess_draft_coverage": "0",
+          "new_replenishment_qty": "126",
+          "required_receipt_date": "2026-09-12",
+          "production_release_date": "2026-09-05",
+          "order_multiple": "1",
+          "warnings": [
+            "Forecast-error quantile is empirical, not a service guarantee",
+            "Capacity and material feasibility are not established by the inventory policy"
+          ]
+        },
+        "LED-DOWNLIGHT-9W": {
+          "as_of_date": "2026-09-05",
+          "review_days": 7,
+          "lead_days": 7,
+          "protection_days": 14,
+          "forecast_demand": "195.749314487005073",
+          "net_forecast_demand": "195.749314487005073",
+          "on_hand": "40",
+          "confirmed_demand_consumption": "0E-15",
+          "reserved": "0",
+          "eligible_on_hand": "40",
+          "scheduled_receipts": "0",
+          "receipts_after_protection": "0",
+          "committed_demand": "0",
+          "commitments_already_reserved": "0",
+          "unreserved_commitments": "0",
+          "inventory_position": "40",
+          "safety_stock": "0",
+          "target_stock": "195.749314487005073",
+          "unrounded_obligation": "155.749314487005073",
+          "gross_replenishment_requirement": "156",
+          "total_replenishment_obligation": "156",
+          "draft_claim_coverage": "0",
+          "excess_draft_coverage": "0",
+          "new_replenishment_qty": "156",
+          "required_receipt_date": "2026-09-12",
+          "production_release_date": "2026-09-05",
+          "order_multiple": "1",
+          "warnings": [
+            "Forecast-error quantile is empirical, not a service guarantee",
+            "Capacity and material feasibility are not established by the inventory policy"
+          ]
+        },
+        "LED-INDUSTRIAL-CUSTOM": {
+          "as_of_date": "2026-09-05",
+          "review_days": 7,
+          "lead_days": 7,
+          "protection_days": 14,
+          "forecast_demand": "28.04991283382235065",
+          "net_forecast_demand": "28.04991283382235065",
+          "on_hand": "40",
+          "confirmed_demand_consumption": "0E-17",
+          "reserved": "0",
+          "eligible_on_hand": "40",
+          "scheduled_receipts": "0",
+          "receipts_after_protection": "0",
+          "committed_demand": "0",
+          "commitments_already_reserved": "0",
+          "unreserved_commitments": "0",
+          "inventory_position": "40",
+          "safety_stock": "0",
+          "target_stock": "28.04991283382235065",
+          "unrounded_obligation": "0",
+          "gross_replenishment_requirement": "0",
+          "total_replenishment_obligation": "0",
+          "draft_claim_coverage": "0",
+          "excess_draft_coverage": "0",
+          "new_replenishment_qty": "0",
+          "required_receipt_date": "2026-09-12",
+          "production_release_date": "2026-09-05",
+          "order_multiple": "1",
+          "warnings": [
+            "Forecast-error quantile is empirical, not a service guarantee",
+            "Capacity and material feasibility are not established by the inventory policy"
+          ]
+        }
+      },
+      "fg_replenishment": {
+        "LED-DOWNLIGHT-12W": "126",
+        "LED-DOWNLIGHT-9W": "156",
+        "LED-INDUSTRIAL-CUSTOM": "0"
+      },
+      "requirements": [
+        {
+          "id": "1",
+          "parent_id": null,
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "LED-DOWNLIGHT-12W",
+          "gross_qty": "126",
+          "allocated_qty": "0",
+          "net_qty": "126",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-DOWNLIGHT-12W-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "2",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "LED-MODULE-STANDARD",
+          "gross_qty": "126",
+          "allocated_qty": "0",
+          "net_qty": "126",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-MODULE-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "3",
+          "parent_id": "2",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-LED-PCB-ALUMINUM",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "4",
+          "parent_id": "2",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-LED-CHIP-3030",
+          "gross_qty": "756",
+          "allocated_qty": "756",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "756"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "5",
+          "parent_id": "2",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-THERMAL-PASTE",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "6",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "gross_qty": "126",
+          "allocated_qty": "0",
+          "net_qty": "126",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-DRIVER-ASSEMBLY-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "7",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-DRIVER-PCB",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "8",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-DRIVER-IC-ACDC",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "9",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-WIRE-CONNECTOR",
+          "gross_qty": "252",
+          "allocated_qty": "252",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "252"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "10",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "11",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-ALUMINUM-HOUSING",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "12",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-ALUMINUM-HEAT-SINK",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "13",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-POLYCARBONATE-DIFFUSER",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "14",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "15",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-PACKAGING-CARTON",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "16",
+          "parent_id": null,
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "LED-DOWNLIGHT-9W",
+          "gross_qty": "156",
+          "allocated_qty": "0",
+          "net_qty": "156",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-DOWNLIGHT-9W-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "17",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "LED-MODULE-STANDARD",
+          "gross_qty": "156",
+          "allocated_qty": "0",
+          "net_qty": "156",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-MODULE-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "18",
+          "parent_id": "17",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-LED-PCB-ALUMINUM",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "19",
+          "parent_id": "17",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-LED-CHIP-3030",
+          "gross_qty": "936",
+          "allocated_qty": "936",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "936"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "20",
+          "parent_id": "17",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-THERMAL-PASTE",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "21",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "gross_qty": "156",
+          "allocated_qty": "0",
+          "net_qty": "156",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-DRIVER-ASSEMBLY-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "22",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-DRIVER-PCB",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "23",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-DRIVER-IC-ACDC",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "24",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-WIRE-CONNECTOR",
+          "gross_qty": "312",
+          "allocated_qty": "312",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "312"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "25",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "26",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-ALUMINUM-HOUSING",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "27",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-ALUMINUM-HEAT-SINK",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "28",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-POLYCARBONATE-DIFFUSER",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "29",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "30",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-PACKAGING-CARTON",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        }
+      ],
+      "recommendations": [
+        {
+          "item": "LED-DOWNLIGHT-12W",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "priority": 0,
+          "qty": "126",
+          "requirement_ids": [
+            "1"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "LED-MODULE-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "priority": 0,
+          "qty": "126",
+          "requirement_ids": [
+            "2"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "priority": 0,
+          "qty": "126",
+          "requirement_ids": [
+            "6"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "LED-DOWNLIGHT-9W",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "priority": 0,
+          "qty": "156",
+          "requirement_ids": [
+            "16"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "LED-MODULE-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "priority": 0,
+          "qty": "156",
+          "requirement_ids": [
+            "17"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "priority": 0,
+          "qty": "156",
+          "requirement_ids": [
+            "21"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        }
+      ],
+      "gross_by_item": {
+        "DRIVER-ASSEMBLY-STANDARD": "282",
+        "LED-DOWNLIGHT-12W": "126",
+        "LED-DOWNLIGHT-9W": "156",
+        "LED-MODULE-STANDARD": "282",
+        "RM-ALUMINUM-HEAT-SINK": "282",
+        "RM-ALUMINUM-HOUSING": "282",
+        "RM-DRIVER-IC-ACDC": "282",
+        "RM-DRIVER-PCB": "282",
+        "RM-LED-CHIP-3030": "1692",
+        "RM-LED-PCB-ALUMINUM": "282",
+        "RM-PACKAGING-CARTON": "282",
+        "RM-POLYCARBONATE-DIFFUSER": "282",
+        "RM-SILICONE-WIRE": "564",
+        "RM-THERMAL-PASTE": "282",
+        "RM-WIRE-CONNECTOR": "564"
+      },
+      "net_by_item": {
+        "DRIVER-ASSEMBLY-STANDARD": "282",
+        "LED-DOWNLIGHT-12W": "126",
+        "LED-DOWNLIGHT-9W": "156",
+        "LED-MODULE-STANDARD": "282",
+        "RM-ALUMINUM-HEAT-SINK": "0",
+        "RM-ALUMINUM-HOUSING": "0",
+        "RM-DRIVER-IC-ACDC": "0",
+        "RM-DRIVER-PCB": "0",
+        "RM-LED-CHIP-3030": "0",
+        "RM-LED-PCB-ALUMINUM": "0",
+        "RM-PACKAGING-CARTON": "0",
+        "RM-POLYCARBONATE-DIFFUSER": "0",
+        "RM-SILICONE-WIRE": "0",
+        "RM-THERMAL-PASTE": "0",
+        "RM-WIRE-CONNECTOR": "0"
+      },
+      "allocated_by_item": {
+        "DRIVER-ASSEMBLY-STANDARD": "0",
+        "LED-DOWNLIGHT-12W": "0",
+        "LED-DOWNLIGHT-9W": "0",
+        "LED-MODULE-STANDARD": "0",
+        "RM-ALUMINUM-HEAT-SINK": "282",
+        "RM-ALUMINUM-HOUSING": "282",
+        "RM-DRIVER-IC-ACDC": "282",
+        "RM-DRIVER-PCB": "282",
+        "RM-LED-CHIP-3030": "1692",
+        "RM-LED-PCB-ALUMINUM": "282",
+        "RM-PACKAGING-CARTON": "282",
+        "RM-POLYCARBONATE-DIFFUSER": "282",
+        "RM-SILICONE-WIRE": "564",
+        "RM-THERMAL-PASTE": "282",
+        "RM-WIRE-CONNECTOR": "564"
+      },
+      "rm_shortages": {},
+      "blocked_reasons": {
+        "LED-DOWNLIGHT-12W": [],
+        "LED-DOWNLIGHT-9W": []
+      },
+      "schedule": {
+        "rows": [
+          {
+            "name": "LED-DOWNLIGHT-12W",
+            "qty": 126.0,
+            "hours": 12.6,
+            "due": "2026-09-12",
+            "start": "2026-09-05",
+            "completion": "2026-09-06",
+            "first_batch_completion": "2026-09-06",
+            "lateness_days": 0
+          },
+          {
+            "name": "LED-DOWNLIGHT-9W",
+            "qty": 156.0,
+            "hours": 15.6,
+            "due": "2026-09-12",
+            "start": "2026-09-06",
+            "completion": "2026-09-08",
+            "first_batch_completion": "2026-09-08",
+            "lateness_days": 0
+          }
+        ],
+        "batches": [
+          {
+            "work_order": "LED-DOWNLIGHT-12W",
+            "qty": 126.0,
+            "hours": 12.6,
+            "start": "2026-09-05",
+            "completion": "2026-09-06",
+            "segments": [
+              {
+                "date": "2026-09-05",
+                "hours": 8.0
+              },
+              {
+                "date": "2026-09-06",
+                "hours": 4.6
+              }
+            ]
+          },
+          {
+            "work_order": "LED-DOWNLIGHT-9W",
+            "qty": 156.0,
+            "hours": 15.6,
+            "start": "2026-09-06",
+            "completion": "2026-09-08",
+            "segments": [
+              {
+                "date": "2026-09-06",
+                "hours": 3.4
+              },
+              {
+                "date": "2026-09-07",
+                "hours": 8.0
+              },
+              {
+                "date": "2026-09-08",
+                "hours": 4.2
+              }
+            ]
+          }
+        ],
+        "daily": [
+          {
+            "date": "2026-09-05",
+            "planned_hours": 8.0,
+            "committed_hours": 0.0,
+            "available_hours": 8.0
+          },
+          {
+            "date": "2026-09-06",
+            "planned_hours": 8.0,
+            "committed_hours": 0.0,
+            "available_hours": 8.0
+          },
+          {
+            "date": "2026-09-07",
+            "planned_hours": 8.0,
+            "committed_hours": 0.0,
+            "available_hours": 8.0
+          },
+          {
+            "date": "2026-09-08",
+            "planned_hours": 4.2,
+            "committed_hours": 0.0,
+            "available_hours": 8.0
+          }
+        ],
+        "metrics": {
+          "total_hours": 28.2,
+          "daily_capacity": 8.0,
+          "initial_overload_hours": 20.2,
+          "initial_load_pct": 352.5,
+          "scheduled_hours": 28.2,
+          "period_utilization_pct": 88.125,
+          "delayed_orders": 0,
+          "on_time_orders": 2,
+          "blocked_orders": 0,
+          "blocked_hours": 0.0,
+          "total_lateness_days": 0
+        }
+      }
+    },
+    {
+      "method": "ppc_wls",
+      "mae": 1.1964161630664663,
+      "wape_pct": 13.507924421718167,
+      "forecast_14d": {
+        "LED-DOWNLIGHT-12W": "165.499779506530233",
+        "LED-DOWNLIGHT-9W": "195.749314487005122",
+        "LED-INDUSTRIAL-CUSTOM": "29.750"
+      },
+      "mts": {
+        "LED-DOWNLIGHT-12W": {
+          "as_of_date": "2026-09-05",
+          "review_days": 7,
+          "lead_days": 7,
+          "protection_days": 14,
+          "forecast_demand": "165.499779506530233",
+          "net_forecast_demand": "165.499779506530233",
+          "on_hand": "40",
+          "confirmed_demand_consumption": "0E-15",
+          "reserved": "0",
+          "eligible_on_hand": "40",
+          "scheduled_receipts": "0",
+          "receipts_after_protection": "0",
+          "committed_demand": "0",
+          "commitments_already_reserved": "0",
+          "unreserved_commitments": "0",
+          "inventory_position": "40",
+          "safety_stock": "0",
+          "target_stock": "165.499779506530233",
+          "unrounded_obligation": "125.499779506530233",
+          "gross_replenishment_requirement": "126",
+          "total_replenishment_obligation": "126",
+          "draft_claim_coverage": "0",
+          "excess_draft_coverage": "0",
+          "new_replenishment_qty": "126",
+          "required_receipt_date": "2026-09-12",
+          "production_release_date": "2026-09-05",
+          "order_multiple": "1",
+          "warnings": [
+            "Forecast-error quantile is empirical, not a service guarantee",
+            "Capacity and material feasibility are not established by the inventory policy"
+          ]
+        },
+        "LED-DOWNLIGHT-9W": {
+          "as_of_date": "2026-09-05",
+          "review_days": 7,
+          "lead_days": 7,
+          "protection_days": 14,
+          "forecast_demand": "195.749314487005122",
+          "net_forecast_demand": "195.749314487005122",
+          "on_hand": "40",
+          "confirmed_demand_consumption": "0E-15",
+          "reserved": "0",
+          "eligible_on_hand": "40",
+          "scheduled_receipts": "0",
+          "receipts_after_protection": "0",
+          "committed_demand": "0",
+          "commitments_already_reserved": "0",
+          "unreserved_commitments": "0",
+          "inventory_position": "40",
+          "safety_stock": "0",
+          "target_stock": "195.749314487005122",
+          "unrounded_obligation": "155.749314487005122",
+          "gross_replenishment_requirement": "156",
+          "total_replenishment_obligation": "156",
+          "draft_claim_coverage": "0",
+          "excess_draft_coverage": "0",
+          "new_replenishment_qty": "156",
+          "required_receipt_date": "2026-09-12",
+          "production_release_date": "2026-09-05",
+          "order_multiple": "1",
+          "warnings": [
+            "Forecast-error quantile is empirical, not a service guarantee",
+            "Capacity and material feasibility are not established by the inventory policy"
+          ]
+        },
+        "LED-INDUSTRIAL-CUSTOM": {
+          "as_of_date": "2026-09-05",
+          "review_days": 7,
+          "lead_days": 7,
+          "protection_days": 14,
+          "forecast_demand": "29.750",
+          "net_forecast_demand": "29.750",
+          "on_hand": "40",
+          "confirmed_demand_consumption": "0.000",
+          "reserved": "0",
+          "eligible_on_hand": "40",
+          "scheduled_receipts": "0",
+          "receipts_after_protection": "0",
+          "committed_demand": "0",
+          "commitments_already_reserved": "0",
+          "unreserved_commitments": "0",
+          "inventory_position": "40",
+          "safety_stock": "0",
+          "target_stock": "29.750",
+          "unrounded_obligation": "0",
+          "gross_replenishment_requirement": "0",
+          "total_replenishment_obligation": "0",
+          "draft_claim_coverage": "0",
+          "excess_draft_coverage": "0",
+          "new_replenishment_qty": "0",
+          "required_receipt_date": "2026-09-12",
+          "production_release_date": "2026-09-05",
+          "order_multiple": "1",
+          "warnings": [
+            "Forecast-error quantile is empirical, not a service guarantee",
+            "Capacity and material feasibility are not established by the inventory policy"
+          ]
+        }
+      },
+      "fg_replenishment": {
+        "LED-DOWNLIGHT-12W": "126",
+        "LED-DOWNLIGHT-9W": "156",
+        "LED-INDUSTRIAL-CUSTOM": "0"
+      },
+      "requirements": [
+        {
+          "id": "1",
+          "parent_id": null,
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "LED-DOWNLIGHT-12W",
+          "gross_qty": "126",
+          "allocated_qty": "0",
+          "net_qty": "126",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-DOWNLIGHT-12W-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "2",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "LED-MODULE-STANDARD",
+          "gross_qty": "126",
+          "allocated_qty": "0",
+          "net_qty": "126",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-MODULE-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "3",
+          "parent_id": "2",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-LED-PCB-ALUMINUM",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "4",
+          "parent_id": "2",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-LED-CHIP-3030",
+          "gross_qty": "756",
+          "allocated_qty": "756",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "756"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "5",
+          "parent_id": "2",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-THERMAL-PASTE",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "6",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "gross_qty": "126",
+          "allocated_qty": "0",
+          "net_qty": "126",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-DRIVER-ASSEMBLY-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "7",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-DRIVER-PCB",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "8",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-DRIVER-IC-ACDC",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "9",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-WIRE-CONNECTOR",
+          "gross_qty": "252",
+          "allocated_qty": "252",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "252"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "10",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "11",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-ALUMINUM-HOUSING",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "12",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-ALUMINUM-HEAT-SINK",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "13",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-POLYCARBONATE-DIFFUSER",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "14",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "15",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-PACKAGING-CARTON",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "16",
+          "parent_id": null,
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "LED-DOWNLIGHT-9W",
+          "gross_qty": "156",
+          "allocated_qty": "0",
+          "net_qty": "156",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-DOWNLIGHT-9W-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "17",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "LED-MODULE-STANDARD",
+          "gross_qty": "156",
+          "allocated_qty": "0",
+          "net_qty": "156",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-MODULE-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "18",
+          "parent_id": "17",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-LED-PCB-ALUMINUM",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "19",
+          "parent_id": "17",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-LED-CHIP-3030",
+          "gross_qty": "936",
+          "allocated_qty": "936",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "936"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "20",
+          "parent_id": "17",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-THERMAL-PASTE",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "21",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "gross_qty": "156",
+          "allocated_qty": "0",
+          "net_qty": "156",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-DRIVER-ASSEMBLY-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "22",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-DRIVER-PCB",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "23",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-DRIVER-IC-ACDC",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "24",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-WIRE-CONNECTOR",
+          "gross_qty": "312",
+          "allocated_qty": "312",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "312"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "25",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "26",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-ALUMINUM-HOUSING",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "27",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-ALUMINUM-HEAT-SINK",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "28",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-POLYCARBONATE-DIFFUSER",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "29",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "30",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-PACKAGING-CARTON",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        }
+      ],
+      "recommendations": [
+        {
+          "item": "LED-DOWNLIGHT-12W",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "priority": 0,
+          "qty": "126",
+          "requirement_ids": [
+            "1"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "LED-MODULE-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "priority": 0,
+          "qty": "126",
+          "requirement_ids": [
+            "2"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "priority": 0,
+          "qty": "126",
+          "requirement_ids": [
+            "6"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "LED-DOWNLIGHT-9W",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "priority": 0,
+          "qty": "156",
+          "requirement_ids": [
+            "16"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "LED-MODULE-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "priority": 0,
+          "qty": "156",
+          "requirement_ids": [
+            "17"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "priority": 0,
+          "qty": "156",
+          "requirement_ids": [
+            "21"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        }
+      ],
+      "gross_by_item": {
+        "DRIVER-ASSEMBLY-STANDARD": "282",
+        "LED-DOWNLIGHT-12W": "126",
+        "LED-DOWNLIGHT-9W": "156",
+        "LED-MODULE-STANDARD": "282",
+        "RM-ALUMINUM-HEAT-SINK": "282",
+        "RM-ALUMINUM-HOUSING": "282",
+        "RM-DRIVER-IC-ACDC": "282",
+        "RM-DRIVER-PCB": "282",
+        "RM-LED-CHIP-3030": "1692",
+        "RM-LED-PCB-ALUMINUM": "282",
+        "RM-PACKAGING-CARTON": "282",
+        "RM-POLYCARBONATE-DIFFUSER": "282",
+        "RM-SILICONE-WIRE": "564",
+        "RM-THERMAL-PASTE": "282",
+        "RM-WIRE-CONNECTOR": "564"
+      },
+      "net_by_item": {
+        "DRIVER-ASSEMBLY-STANDARD": "282",
+        "LED-DOWNLIGHT-12W": "126",
+        "LED-DOWNLIGHT-9W": "156",
+        "LED-MODULE-STANDARD": "282",
+        "RM-ALUMINUM-HEAT-SINK": "0",
+        "RM-ALUMINUM-HOUSING": "0",
+        "RM-DRIVER-IC-ACDC": "0",
+        "RM-DRIVER-PCB": "0",
+        "RM-LED-CHIP-3030": "0",
+        "RM-LED-PCB-ALUMINUM": "0",
+        "RM-PACKAGING-CARTON": "0",
+        "RM-POLYCARBONATE-DIFFUSER": "0",
+        "RM-SILICONE-WIRE": "0",
+        "RM-THERMAL-PASTE": "0",
+        "RM-WIRE-CONNECTOR": "0"
+      },
+      "allocated_by_item": {
+        "DRIVER-ASSEMBLY-STANDARD": "0",
+        "LED-DOWNLIGHT-12W": "0",
+        "LED-DOWNLIGHT-9W": "0",
+        "LED-MODULE-STANDARD": "0",
+        "RM-ALUMINUM-HEAT-SINK": "282",
+        "RM-ALUMINUM-HOUSING": "282",
+        "RM-DRIVER-IC-ACDC": "282",
+        "RM-DRIVER-PCB": "282",
+        "RM-LED-CHIP-3030": "1692",
+        "RM-LED-PCB-ALUMINUM": "282",
+        "RM-PACKAGING-CARTON": "282",
+        "RM-POLYCARBONATE-DIFFUSER": "282",
+        "RM-SILICONE-WIRE": "564",
+        "RM-THERMAL-PASTE": "282",
+        "RM-WIRE-CONNECTOR": "564"
+      },
+      "rm_shortages": {},
+      "blocked_reasons": {
+        "LED-DOWNLIGHT-12W": [],
+        "LED-DOWNLIGHT-9W": []
+      },
+      "schedule": {
+        "rows": [
+          {
+            "name": "LED-DOWNLIGHT-12W",
+            "qty": 126.0,
+            "hours": 12.6,
+            "due": "2026-09-12",
+            "start": "2026-09-05",
+            "completion": "2026-09-06",
+            "first_batch_completion": "2026-09-06",
+            "lateness_days": 0
+          },
+          {
+            "name": "LED-DOWNLIGHT-9W",
+            "qty": 156.0,
+            "hours": 15.6,
+            "due": "2026-09-12",
+            "start": "2026-09-06",
+            "completion": "2026-09-08",
+            "first_batch_completion": "2026-09-08",
+            "lateness_days": 0
+          }
+        ],
+        "batches": [
+          {
+            "work_order": "LED-DOWNLIGHT-12W",
+            "qty": 126.0,
+            "hours": 12.6,
+            "start": "2026-09-05",
+            "completion": "2026-09-06",
+            "segments": [
+              {
+                "date": "2026-09-05",
+                "hours": 8.0
+              },
+              {
+                "date": "2026-09-06",
+                "hours": 4.6
+              }
+            ]
+          },
+          {
+            "work_order": "LED-DOWNLIGHT-9W",
+            "qty": 156.0,
+            "hours": 15.6,
+            "start": "2026-09-06",
+            "completion": "2026-09-08",
+            "segments": [
+              {
+                "date": "2026-09-06",
+                "hours": 3.4
+              },
+              {
+                "date": "2026-09-07",
+                "hours": 8.0
+              },
+              {
+                "date": "2026-09-08",
+                "hours": 4.2
+              }
+            ]
+          }
+        ],
+        "daily": [
+          {
+            "date": "2026-09-05",
+            "planned_hours": 8.0,
+            "committed_hours": 0.0,
+            "available_hours": 8.0
+          },
+          {
+            "date": "2026-09-06",
+            "planned_hours": 8.0,
+            "committed_hours": 0.0,
+            "available_hours": 8.0
+          },
+          {
+            "date": "2026-09-07",
+            "planned_hours": 8.0,
+            "committed_hours": 0.0,
+            "available_hours": 8.0
+          },
+          {
+            "date": "2026-09-08",
+            "planned_hours": 4.2,
+            "committed_hours": 0.0,
+            "available_hours": 8.0
+          }
+        ],
+        "metrics": {
+          "total_hours": 28.2,
+          "daily_capacity": 8.0,
+          "initial_overload_hours": 20.2,
+          "initial_load_pct": 352.5,
+          "scheduled_hours": 28.2,
+          "period_utilization_pct": 88.125,
+          "delayed_orders": 0,
+          "on_time_orders": 2,
+          "blocked_orders": 0,
+          "blocked_hours": 0.0,
+          "total_lateness_days": 0
+        }
+      }
+    }
+  ],
+  "S2_chip_shortage": [
+    {
+      "method": "seasonal_naive",
+      "mae": 1.6666666666666667,
+      "wape_pct": 18.817204301075268,
+      "forecast_14d": {
+        "LED-DOWNLIGHT-12W": "172.0",
+        "LED-DOWNLIGHT-9W": "196.0",
+        "LED-INDUSTRIAL-CUSTOM": "20.0"
+      },
+      "mts": {
+        "LED-DOWNLIGHT-12W": {
+          "as_of_date": "2026-09-05",
+          "review_days": 7,
+          "lead_days": 7,
+          "protection_days": 14,
+          "forecast_demand": "172.0",
+          "net_forecast_demand": "172.0",
+          "on_hand": "40",
+          "confirmed_demand_consumption": "0.0",
+          "reserved": "0",
+          "eligible_on_hand": "40",
+          "scheduled_receipts": "0",
+          "receipts_after_protection": "0",
+          "committed_demand": "0",
+          "commitments_already_reserved": "0",
+          "unreserved_commitments": "0",
+          "inventory_position": "40",
+          "safety_stock": "0",
+          "target_stock": "172.0",
+          "unrounded_obligation": "132.0",
+          "gross_replenishment_requirement": "132",
+          "total_replenishment_obligation": "132",
+          "draft_claim_coverage": "0",
+          "excess_draft_coverage": "0",
+          "new_replenishment_qty": "132",
+          "required_receipt_date": "2026-09-12",
+          "production_release_date": "2026-09-05",
+          "order_multiple": "1",
+          "warnings": [
+            "Forecast-error quantile is empirical, not a service guarantee",
+            "Capacity and material feasibility are not established by the inventory policy"
+          ]
+        },
+        "LED-DOWNLIGHT-9W": {
+          "as_of_date": "2026-09-05",
+          "review_days": 7,
+          "lead_days": 7,
+          "protection_days": 14,
+          "forecast_demand": "196.0",
+          "net_forecast_demand": "196.0",
+          "on_hand": "40",
+          "confirmed_demand_consumption": "0.0",
+          "reserved": "0",
+          "eligible_on_hand": "40",
+          "scheduled_receipts": "0",
+          "receipts_after_protection": "0",
+          "committed_demand": "0",
+          "commitments_already_reserved": "0",
+          "unreserved_commitments": "0",
+          "inventory_position": "40",
+          "safety_stock": "0",
+          "target_stock": "196.0",
+          "unrounded_obligation": "156.0",
+          "gross_replenishment_requirement": "156",
+          "total_replenishment_obligation": "156",
+          "draft_claim_coverage": "0",
+          "excess_draft_coverage": "0",
+          "new_replenishment_qty": "156",
+          "required_receipt_date": "2026-09-12",
+          "production_release_date": "2026-09-05",
+          "order_multiple": "1",
+          "warnings": [
+            "Forecast-error quantile is empirical, not a service guarantee",
+            "Capacity and material feasibility are not established by the inventory policy"
+          ]
+        },
+        "LED-INDUSTRIAL-CUSTOM": {
+          "as_of_date": "2026-09-05",
+          "review_days": 7,
+          "lead_days": 7,
+          "protection_days": 14,
+          "forecast_demand": "20.0",
+          "net_forecast_demand": "20.0",
+          "on_hand": "40",
+          "confirmed_demand_consumption": "0.0",
+          "reserved": "0",
+          "eligible_on_hand": "40",
+          "scheduled_receipts": "0",
+          "receipts_after_protection": "0",
+          "committed_demand": "0",
+          "commitments_already_reserved": "0",
+          "unreserved_commitments": "0",
+          "inventory_position": "40",
+          "safety_stock": "0",
+          "target_stock": "20.0",
+          "unrounded_obligation": "0",
+          "gross_replenishment_requirement": "0",
+          "total_replenishment_obligation": "0",
+          "draft_claim_coverage": "0",
+          "excess_draft_coverage": "0",
+          "new_replenishment_qty": "0",
+          "required_receipt_date": "2026-09-12",
+          "production_release_date": "2026-09-05",
+          "order_multiple": "1",
+          "warnings": [
+            "Forecast-error quantile is empirical, not a service guarantee",
+            "Capacity and material feasibility are not established by the inventory policy"
+          ]
+        }
+      },
+      "fg_replenishment": {
+        "LED-DOWNLIGHT-12W": "132",
+        "LED-DOWNLIGHT-9W": "156",
+        "LED-INDUSTRIAL-CUSTOM": "0"
+      },
+      "requirements": [
+        {
+          "id": "1",
+          "parent_id": null,
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "LED-DOWNLIGHT-12W",
+          "gross_qty": "132",
+          "allocated_qty": "0",
+          "net_qty": "132",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-DOWNLIGHT-12W-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "2",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "LED-MODULE-STANDARD",
+          "gross_qty": "132",
+          "allocated_qty": "0",
+          "net_qty": "132",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-MODULE-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "3",
+          "parent_id": "2",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-LED-PCB-ALUMINUM",
+          "gross_qty": "132",
+          "allocated_qty": "132",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "132"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "4",
+          "parent_id": "2",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-LED-CHIP-3030",
+          "gross_qty": "792",
+          "allocated_qty": "0",
+          "net_qty": "792",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "5",
+          "parent_id": "2",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-THERMAL-PASTE",
+          "gross_qty": "132",
+          "allocated_qty": "132",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "132"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "6",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "gross_qty": "132",
+          "allocated_qty": "0",
+          "net_qty": "132",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-DRIVER-ASSEMBLY-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "7",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-DRIVER-PCB",
+          "gross_qty": "132",
+          "allocated_qty": "132",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "132"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "8",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-DRIVER-IC-ACDC",
+          "gross_qty": "132",
+          "allocated_qty": "132",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "132"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "9",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-WIRE-CONNECTOR",
+          "gross_qty": "264",
+          "allocated_qty": "264",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "264"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "10",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "132",
+          "allocated_qty": "132",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "132"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "11",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-ALUMINUM-HOUSING",
+          "gross_qty": "132",
+          "allocated_qty": "132",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "132"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "12",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-ALUMINUM-HEAT-SINK",
+          "gross_qty": "132",
+          "allocated_qty": "132",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "132"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "13",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-POLYCARBONATE-DIFFUSER",
+          "gross_qty": "132",
+          "allocated_qty": "132",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "132"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "14",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "132",
+          "allocated_qty": "132",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "132"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "15",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-PACKAGING-CARTON",
+          "gross_qty": "132",
+          "allocated_qty": "132",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "132"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "16",
+          "parent_id": null,
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "LED-DOWNLIGHT-9W",
+          "gross_qty": "156",
+          "allocated_qty": "0",
+          "net_qty": "156",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-DOWNLIGHT-9W-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "17",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "LED-MODULE-STANDARD",
+          "gross_qty": "156",
+          "allocated_qty": "0",
+          "net_qty": "156",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-MODULE-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "18",
+          "parent_id": "17",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-LED-PCB-ALUMINUM",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "19",
+          "parent_id": "17",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-LED-CHIP-3030",
+          "gross_qty": "936",
+          "allocated_qty": "0",
+          "net_qty": "936",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "20",
+          "parent_id": "17",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-THERMAL-PASTE",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "21",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "gross_qty": "156",
+          "allocated_qty": "0",
+          "net_qty": "156",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-DRIVER-ASSEMBLY-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "22",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-DRIVER-PCB",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "23",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-DRIVER-IC-ACDC",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "24",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-WIRE-CONNECTOR",
+          "gross_qty": "312",
+          "allocated_qty": "312",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "312"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "25",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "26",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-ALUMINUM-HOUSING",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "27",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-ALUMINUM-HEAT-SINK",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "28",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-POLYCARBONATE-DIFFUSER",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "29",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "30",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-PACKAGING-CARTON",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        }
+      ],
+      "recommendations": [
+        {
+          "item": "LED-DOWNLIGHT-12W",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "priority": 0,
+          "qty": "132",
+          "requirement_ids": [
+            "1"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "LED-MODULE-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "priority": 0,
+          "qty": "132",
+          "requirement_ids": [
+            "2"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "RM-LED-CHIP-3030",
+          "action": "Purchase",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "priority": 0,
+          "qty": "792",
+          "requirement_ids": [
+            "4"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "priority": 0,
+          "qty": "132",
+          "requirement_ids": [
+            "6"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "LED-DOWNLIGHT-9W",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "priority": 0,
+          "qty": "156",
+          "requirement_ids": [
+            "16"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "LED-MODULE-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "priority": 0,
+          "qty": "156",
+          "requirement_ids": [
+            "17"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "RM-LED-CHIP-3030",
+          "action": "Purchase",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "priority": 0,
+          "qty": "936",
+          "requirement_ids": [
+            "19"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "priority": 0,
+          "qty": "156",
+          "requirement_ids": [
+            "21"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        }
+      ],
+      "gross_by_item": {
+        "DRIVER-ASSEMBLY-STANDARD": "288",
+        "LED-DOWNLIGHT-12W": "132",
+        "LED-DOWNLIGHT-9W": "156",
+        "LED-MODULE-STANDARD": "288",
+        "RM-ALUMINUM-HEAT-SINK": "288",
+        "RM-ALUMINUM-HOUSING": "288",
+        "RM-DRIVER-IC-ACDC": "288",
+        "RM-DRIVER-PCB": "288",
+        "RM-LED-CHIP-3030": "1728",
+        "RM-LED-PCB-ALUMINUM": "288",
+        "RM-PACKAGING-CARTON": "288",
+        "RM-POLYCARBONATE-DIFFUSER": "288",
+        "RM-SILICONE-WIRE": "576",
+        "RM-THERMAL-PASTE": "288",
+        "RM-WIRE-CONNECTOR": "576"
+      },
+      "net_by_item": {
+        "DRIVER-ASSEMBLY-STANDARD": "288",
+        "LED-DOWNLIGHT-12W": "132",
+        "LED-DOWNLIGHT-9W": "156",
+        "LED-MODULE-STANDARD": "288",
+        "RM-ALUMINUM-HEAT-SINK": "0",
+        "RM-ALUMINUM-HOUSING": "0",
+        "RM-DRIVER-IC-ACDC": "0",
+        "RM-DRIVER-PCB": "0",
+        "RM-LED-CHIP-3030": "1728",
+        "RM-LED-PCB-ALUMINUM": "0",
+        "RM-PACKAGING-CARTON": "0",
+        "RM-POLYCARBONATE-DIFFUSER": "0",
+        "RM-SILICONE-WIRE": "0",
+        "RM-THERMAL-PASTE": "0",
+        "RM-WIRE-CONNECTOR": "0"
+      },
+      "allocated_by_item": {
+        "DRIVER-ASSEMBLY-STANDARD": "0",
+        "LED-DOWNLIGHT-12W": "0",
+        "LED-DOWNLIGHT-9W": "0",
+        "LED-MODULE-STANDARD": "0",
+        "RM-ALUMINUM-HEAT-SINK": "288",
+        "RM-ALUMINUM-HOUSING": "288",
+        "RM-DRIVER-IC-ACDC": "288",
+        "RM-DRIVER-PCB": "288",
+        "RM-LED-CHIP-3030": "0",
+        "RM-LED-PCB-ALUMINUM": "288",
+        "RM-PACKAGING-CARTON": "288",
+        "RM-POLYCARBONATE-DIFFUSER": "288",
+        "RM-SILICONE-WIRE": "576",
+        "RM-THERMAL-PASTE": "288",
+        "RM-WIRE-CONNECTOR": "576"
+      },
+      "rm_shortages": {
+        "RM-LED-CHIP-3030": "1728"
+      },
+      "blocked_reasons": {
+        "LED-DOWNLIGHT-12W": [
+          "RM-LED-CHIP-3030"
+        ],
+        "LED-DOWNLIGHT-9W": [
+          "RM-LED-CHIP-3030"
+        ]
+      },
+      "schedule": {
+        "rows": [
+          {
+            "name": "LED-DOWNLIGHT-12W",
+            "qty": 132.0,
+            "hours": 13.2,
+            "due": "2026-09-12",
+            "start": null,
+            "completion": null,
+            "first_batch_completion": null,
+            "lateness_days": null
+          },
+          {
+            "name": "LED-DOWNLIGHT-9W",
+            "qty": 156.0,
+            "hours": 15.6,
+            "due": "2026-09-12",
+            "start": null,
+            "completion": null,
+            "first_batch_completion": null,
+            "lateness_days": null
+          }
+        ],
+        "batches": [],
+        "daily": [
+          {
+            "date": "2026-09-05",
+            "planned_hours": 0.0,
+            "committed_hours": 0.0,
+            "available_hours": 8.0
+          }
+        ],
+        "metrics": {
+          "total_hours": 28.8,
+          "daily_capacity": 8.0,
+          "initial_overload_hours": 20.8,
+          "initial_load_pct": 360.0,
+          "scheduled_hours": 0.0,
+          "period_utilization_pct": 0.0,
+          "delayed_orders": 0,
+          "on_time_orders": 0,
+          "blocked_orders": 2,
+          "blocked_hours": 28.8,
+          "total_lateness_days": 0
+        }
+      }
+    },
+    {
+      "method": "wls",
+      "mae": 1.1680557927128226,
+      "wape_pct": 13.187726691918963,
+      "forecast_14d": {
+        "LED-DOWNLIGHT-12W": "165.499779506530205",
+        "LED-DOWNLIGHT-9W": "195.749314487005073",
+        "LED-INDUSTRIAL-CUSTOM": "28.04991283382235065"
+      },
+      "mts": {
+        "LED-DOWNLIGHT-12W": {
+          "as_of_date": "2026-09-05",
+          "review_days": 7,
+          "lead_days": 7,
+          "protection_days": 14,
+          "forecast_demand": "165.499779506530205",
+          "net_forecast_demand": "165.499779506530205",
+          "on_hand": "40",
+          "confirmed_demand_consumption": "0E-15",
+          "reserved": "0",
+          "eligible_on_hand": "40",
+          "scheduled_receipts": "0",
+          "receipts_after_protection": "0",
+          "committed_demand": "0",
+          "commitments_already_reserved": "0",
+          "unreserved_commitments": "0",
+          "inventory_position": "40",
+          "safety_stock": "0",
+          "target_stock": "165.499779506530205",
+          "unrounded_obligation": "125.499779506530205",
+          "gross_replenishment_requirement": "126",
+          "total_replenishment_obligation": "126",
+          "draft_claim_coverage": "0",
+          "excess_draft_coverage": "0",
+          "new_replenishment_qty": "126",
+          "required_receipt_date": "2026-09-12",
+          "production_release_date": "2026-09-05",
+          "order_multiple": "1",
+          "warnings": [
+            "Forecast-error quantile is empirical, not a service guarantee",
+            "Capacity and material feasibility are not established by the inventory policy"
+          ]
+        },
+        "LED-DOWNLIGHT-9W": {
+          "as_of_date": "2026-09-05",
+          "review_days": 7,
+          "lead_days": 7,
+          "protection_days": 14,
+          "forecast_demand": "195.749314487005073",
+          "net_forecast_demand": "195.749314487005073",
+          "on_hand": "40",
+          "confirmed_demand_consumption": "0E-15",
+          "reserved": "0",
+          "eligible_on_hand": "40",
+          "scheduled_receipts": "0",
+          "receipts_after_protection": "0",
+          "committed_demand": "0",
+          "commitments_already_reserved": "0",
+          "unreserved_commitments": "0",
+          "inventory_position": "40",
+          "safety_stock": "0",
+          "target_stock": "195.749314487005073",
+          "unrounded_obligation": "155.749314487005073",
+          "gross_replenishment_requirement": "156",
+          "total_replenishment_obligation": "156",
+          "draft_claim_coverage": "0",
+          "excess_draft_coverage": "0",
+          "new_replenishment_qty": "156",
+          "required_receipt_date": "2026-09-12",
+          "production_release_date": "2026-09-05",
+          "order_multiple": "1",
+          "warnings": [
+            "Forecast-error quantile is empirical, not a service guarantee",
+            "Capacity and material feasibility are not established by the inventory policy"
+          ]
+        },
+        "LED-INDUSTRIAL-CUSTOM": {
+          "as_of_date": "2026-09-05",
+          "review_days": 7,
+          "lead_days": 7,
+          "protection_days": 14,
+          "forecast_demand": "28.04991283382235065",
+          "net_forecast_demand": "28.04991283382235065",
+          "on_hand": "40",
+          "confirmed_demand_consumption": "0E-17",
+          "reserved": "0",
+          "eligible_on_hand": "40",
+          "scheduled_receipts": "0",
+          "receipts_after_protection": "0",
+          "committed_demand": "0",
+          "commitments_already_reserved": "0",
+          "unreserved_commitments": "0",
+          "inventory_position": "40",
+          "safety_stock": "0",
+          "target_stock": "28.04991283382235065",
+          "unrounded_obligation": "0",
+          "gross_replenishment_requirement": "0",
+          "total_replenishment_obligation": "0",
+          "draft_claim_coverage": "0",
+          "excess_draft_coverage": "0",
+          "new_replenishment_qty": "0",
+          "required_receipt_date": "2026-09-12",
+          "production_release_date": "2026-09-05",
+          "order_multiple": "1",
+          "warnings": [
+            "Forecast-error quantile is empirical, not a service guarantee",
+            "Capacity and material feasibility are not established by the inventory policy"
+          ]
+        }
+      },
+      "fg_replenishment": {
+        "LED-DOWNLIGHT-12W": "126",
+        "LED-DOWNLIGHT-9W": "156",
+        "LED-INDUSTRIAL-CUSTOM": "0"
+      },
+      "requirements": [
+        {
+          "id": "1",
+          "parent_id": null,
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "LED-DOWNLIGHT-12W",
+          "gross_qty": "126",
+          "allocated_qty": "0",
+          "net_qty": "126",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-DOWNLIGHT-12W-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "2",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "LED-MODULE-STANDARD",
+          "gross_qty": "126",
+          "allocated_qty": "0",
+          "net_qty": "126",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-MODULE-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "3",
+          "parent_id": "2",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-LED-PCB-ALUMINUM",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "4",
+          "parent_id": "2",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-LED-CHIP-3030",
+          "gross_qty": "756",
+          "allocated_qty": "0",
+          "net_qty": "756",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "5",
+          "parent_id": "2",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-THERMAL-PASTE",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "6",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "gross_qty": "126",
+          "allocated_qty": "0",
+          "net_qty": "126",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-DRIVER-ASSEMBLY-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "7",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-DRIVER-PCB",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "8",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-DRIVER-IC-ACDC",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "9",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-WIRE-CONNECTOR",
+          "gross_qty": "252",
+          "allocated_qty": "252",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "252"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "10",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "11",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-ALUMINUM-HOUSING",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "12",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-ALUMINUM-HEAT-SINK",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "13",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-POLYCARBONATE-DIFFUSER",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "14",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "15",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-PACKAGING-CARTON",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "16",
+          "parent_id": null,
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "LED-DOWNLIGHT-9W",
+          "gross_qty": "156",
+          "allocated_qty": "0",
+          "net_qty": "156",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-DOWNLIGHT-9W-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "17",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "LED-MODULE-STANDARD",
+          "gross_qty": "156",
+          "allocated_qty": "0",
+          "net_qty": "156",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-MODULE-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "18",
+          "parent_id": "17",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-LED-PCB-ALUMINUM",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "19",
+          "parent_id": "17",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-LED-CHIP-3030",
+          "gross_qty": "936",
+          "allocated_qty": "0",
+          "net_qty": "936",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "20",
+          "parent_id": "17",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-THERMAL-PASTE",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "21",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "gross_qty": "156",
+          "allocated_qty": "0",
+          "net_qty": "156",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-DRIVER-ASSEMBLY-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "22",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-DRIVER-PCB",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "23",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-DRIVER-IC-ACDC",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "24",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-WIRE-CONNECTOR",
+          "gross_qty": "312",
+          "allocated_qty": "312",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "312"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "25",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "26",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-ALUMINUM-HOUSING",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "27",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-ALUMINUM-HEAT-SINK",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "28",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-POLYCARBONATE-DIFFUSER",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "29",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "30",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-PACKAGING-CARTON",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        }
+      ],
+      "recommendations": [
+        {
+          "item": "LED-DOWNLIGHT-12W",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "priority": 0,
+          "qty": "126",
+          "requirement_ids": [
+            "1"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "LED-MODULE-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "priority": 0,
+          "qty": "126",
+          "requirement_ids": [
+            "2"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "RM-LED-CHIP-3030",
+          "action": "Purchase",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "priority": 0,
+          "qty": "756",
+          "requirement_ids": [
+            "4"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "priority": 0,
+          "qty": "126",
+          "requirement_ids": [
+            "6"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "LED-DOWNLIGHT-9W",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "priority": 0,
+          "qty": "156",
+          "requirement_ids": [
+            "16"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "LED-MODULE-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "priority": 0,
+          "qty": "156",
+          "requirement_ids": [
+            "17"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "RM-LED-CHIP-3030",
+          "action": "Purchase",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "priority": 0,
+          "qty": "936",
+          "requirement_ids": [
+            "19"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "priority": 0,
+          "qty": "156",
+          "requirement_ids": [
+            "21"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        }
+      ],
+      "gross_by_item": {
+        "DRIVER-ASSEMBLY-STANDARD": "282",
+        "LED-DOWNLIGHT-12W": "126",
+        "LED-DOWNLIGHT-9W": "156",
+        "LED-MODULE-STANDARD": "282",
+        "RM-ALUMINUM-HEAT-SINK": "282",
+        "RM-ALUMINUM-HOUSING": "282",
+        "RM-DRIVER-IC-ACDC": "282",
+        "RM-DRIVER-PCB": "282",
+        "RM-LED-CHIP-3030": "1692",
+        "RM-LED-PCB-ALUMINUM": "282",
+        "RM-PACKAGING-CARTON": "282",
+        "RM-POLYCARBONATE-DIFFUSER": "282",
+        "RM-SILICONE-WIRE": "564",
+        "RM-THERMAL-PASTE": "282",
+        "RM-WIRE-CONNECTOR": "564"
+      },
+      "net_by_item": {
+        "DRIVER-ASSEMBLY-STANDARD": "282",
+        "LED-DOWNLIGHT-12W": "126",
+        "LED-DOWNLIGHT-9W": "156",
+        "LED-MODULE-STANDARD": "282",
+        "RM-ALUMINUM-HEAT-SINK": "0",
+        "RM-ALUMINUM-HOUSING": "0",
+        "RM-DRIVER-IC-ACDC": "0",
+        "RM-DRIVER-PCB": "0",
+        "RM-LED-CHIP-3030": "1692",
+        "RM-LED-PCB-ALUMINUM": "0",
+        "RM-PACKAGING-CARTON": "0",
+        "RM-POLYCARBONATE-DIFFUSER": "0",
+        "RM-SILICONE-WIRE": "0",
+        "RM-THERMAL-PASTE": "0",
+        "RM-WIRE-CONNECTOR": "0"
+      },
+      "allocated_by_item": {
+        "DRIVER-ASSEMBLY-STANDARD": "0",
+        "LED-DOWNLIGHT-12W": "0",
+        "LED-DOWNLIGHT-9W": "0",
+        "LED-MODULE-STANDARD": "0",
+        "RM-ALUMINUM-HEAT-SINK": "282",
+        "RM-ALUMINUM-HOUSING": "282",
+        "RM-DRIVER-IC-ACDC": "282",
+        "RM-DRIVER-PCB": "282",
+        "RM-LED-CHIP-3030": "0",
+        "RM-LED-PCB-ALUMINUM": "282",
+        "RM-PACKAGING-CARTON": "282",
+        "RM-POLYCARBONATE-DIFFUSER": "282",
+        "RM-SILICONE-WIRE": "564",
+        "RM-THERMAL-PASTE": "282",
+        "RM-WIRE-CONNECTOR": "564"
+      },
+      "rm_shortages": {
+        "RM-LED-CHIP-3030": "1692"
+      },
+      "blocked_reasons": {
+        "LED-DOWNLIGHT-12W": [
+          "RM-LED-CHIP-3030"
+        ],
+        "LED-DOWNLIGHT-9W": [
+          "RM-LED-CHIP-3030"
+        ]
+      },
+      "schedule": {
+        "rows": [
+          {
+            "name": "LED-DOWNLIGHT-12W",
+            "qty": 126.0,
+            "hours": 12.6,
+            "due": "2026-09-12",
+            "start": null,
+            "completion": null,
+            "first_batch_completion": null,
+            "lateness_days": null
+          },
+          {
+            "name": "LED-DOWNLIGHT-9W",
+            "qty": 156.0,
+            "hours": 15.6,
+            "due": "2026-09-12",
+            "start": null,
+            "completion": null,
+            "first_batch_completion": null,
+            "lateness_days": null
+          }
+        ],
+        "batches": [],
+        "daily": [
+          {
+            "date": "2026-09-05",
+            "planned_hours": 0.0,
+            "committed_hours": 0.0,
+            "available_hours": 8.0
+          }
+        ],
+        "metrics": {
+          "total_hours": 28.2,
+          "daily_capacity": 8.0,
+          "initial_overload_hours": 20.2,
+          "initial_load_pct": 352.5,
+          "scheduled_hours": 0.0,
+          "period_utilization_pct": 0.0,
+          "delayed_orders": 0,
+          "on_time_orders": 0,
+          "blocked_orders": 2,
+          "blocked_hours": 28.2,
+          "total_lateness_days": 0
+        }
+      }
+    },
+    {
+      "method": "ppc_wls",
+      "mae": 1.1964161630664663,
+      "wape_pct": 13.507924421718167,
+      "forecast_14d": {
+        "LED-DOWNLIGHT-12W": "165.499779506530233",
+        "LED-DOWNLIGHT-9W": "195.749314487005122",
+        "LED-INDUSTRIAL-CUSTOM": "29.750"
+      },
+      "mts": {
+        "LED-DOWNLIGHT-12W": {
+          "as_of_date": "2026-09-05",
+          "review_days": 7,
+          "lead_days": 7,
+          "protection_days": 14,
+          "forecast_demand": "165.499779506530233",
+          "net_forecast_demand": "165.499779506530233",
+          "on_hand": "40",
+          "confirmed_demand_consumption": "0E-15",
+          "reserved": "0",
+          "eligible_on_hand": "40",
+          "scheduled_receipts": "0",
+          "receipts_after_protection": "0",
+          "committed_demand": "0",
+          "commitments_already_reserved": "0",
+          "unreserved_commitments": "0",
+          "inventory_position": "40",
+          "safety_stock": "0",
+          "target_stock": "165.499779506530233",
+          "unrounded_obligation": "125.499779506530233",
+          "gross_replenishment_requirement": "126",
+          "total_replenishment_obligation": "126",
+          "draft_claim_coverage": "0",
+          "excess_draft_coverage": "0",
+          "new_replenishment_qty": "126",
+          "required_receipt_date": "2026-09-12",
+          "production_release_date": "2026-09-05",
+          "order_multiple": "1",
+          "warnings": [
+            "Forecast-error quantile is empirical, not a service guarantee",
+            "Capacity and material feasibility are not established by the inventory policy"
+          ]
+        },
+        "LED-DOWNLIGHT-9W": {
+          "as_of_date": "2026-09-05",
+          "review_days": 7,
+          "lead_days": 7,
+          "protection_days": 14,
+          "forecast_demand": "195.749314487005122",
+          "net_forecast_demand": "195.749314487005122",
+          "on_hand": "40",
+          "confirmed_demand_consumption": "0E-15",
+          "reserved": "0",
+          "eligible_on_hand": "40",
+          "scheduled_receipts": "0",
+          "receipts_after_protection": "0",
+          "committed_demand": "0",
+          "commitments_already_reserved": "0",
+          "unreserved_commitments": "0",
+          "inventory_position": "40",
+          "safety_stock": "0",
+          "target_stock": "195.749314487005122",
+          "unrounded_obligation": "155.749314487005122",
+          "gross_replenishment_requirement": "156",
+          "total_replenishment_obligation": "156",
+          "draft_claim_coverage": "0",
+          "excess_draft_coverage": "0",
+          "new_replenishment_qty": "156",
+          "required_receipt_date": "2026-09-12",
+          "production_release_date": "2026-09-05",
+          "order_multiple": "1",
+          "warnings": [
+            "Forecast-error quantile is empirical, not a service guarantee",
+            "Capacity and material feasibility are not established by the inventory policy"
+          ]
+        },
+        "LED-INDUSTRIAL-CUSTOM": {
+          "as_of_date": "2026-09-05",
+          "review_days": 7,
+          "lead_days": 7,
+          "protection_days": 14,
+          "forecast_demand": "29.750",
+          "net_forecast_demand": "29.750",
+          "on_hand": "40",
+          "confirmed_demand_consumption": "0.000",
+          "reserved": "0",
+          "eligible_on_hand": "40",
+          "scheduled_receipts": "0",
+          "receipts_after_protection": "0",
+          "committed_demand": "0",
+          "commitments_already_reserved": "0",
+          "unreserved_commitments": "0",
+          "inventory_position": "40",
+          "safety_stock": "0",
+          "target_stock": "29.750",
+          "unrounded_obligation": "0",
+          "gross_replenishment_requirement": "0",
+          "total_replenishment_obligation": "0",
+          "draft_claim_coverage": "0",
+          "excess_draft_coverage": "0",
+          "new_replenishment_qty": "0",
+          "required_receipt_date": "2026-09-12",
+          "production_release_date": "2026-09-05",
+          "order_multiple": "1",
+          "warnings": [
+            "Forecast-error quantile is empirical, not a service guarantee",
+            "Capacity and material feasibility are not established by the inventory policy"
+          ]
+        }
+      },
+      "fg_replenishment": {
+        "LED-DOWNLIGHT-12W": "126",
+        "LED-DOWNLIGHT-9W": "156",
+        "LED-INDUSTRIAL-CUSTOM": "0"
+      },
+      "requirements": [
+        {
+          "id": "1",
+          "parent_id": null,
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "LED-DOWNLIGHT-12W",
+          "gross_qty": "126",
+          "allocated_qty": "0",
+          "net_qty": "126",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-DOWNLIGHT-12W-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "2",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "LED-MODULE-STANDARD",
+          "gross_qty": "126",
+          "allocated_qty": "0",
+          "net_qty": "126",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-MODULE-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "3",
+          "parent_id": "2",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-LED-PCB-ALUMINUM",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "4",
+          "parent_id": "2",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-LED-CHIP-3030",
+          "gross_qty": "756",
+          "allocated_qty": "0",
+          "net_qty": "756",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "5",
+          "parent_id": "2",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-THERMAL-PASTE",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "6",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "gross_qty": "126",
+          "allocated_qty": "0",
+          "net_qty": "126",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-DRIVER-ASSEMBLY-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "7",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-DRIVER-PCB",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "8",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-DRIVER-IC-ACDC",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "9",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-WIRE-CONNECTOR",
+          "gross_qty": "252",
+          "allocated_qty": "252",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "252"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "10",
+          "parent_id": "6",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "11",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-ALUMINUM-HOUSING",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "12",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-ALUMINUM-HEAT-SINK",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "13",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-POLYCARBONATE-DIFFUSER",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "14",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "15",
+          "parent_id": "1",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "item": "RM-PACKAGING-CARTON",
+          "gross_qty": "126",
+          "allocated_qty": "126",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "126"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "16",
+          "parent_id": null,
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "LED-DOWNLIGHT-9W",
+          "gross_qty": "156",
+          "allocated_qty": "0",
+          "net_qty": "156",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-DOWNLIGHT-9W-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "17",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "LED-MODULE-STANDARD",
+          "gross_qty": "156",
+          "allocated_qty": "0",
+          "net_qty": "156",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-LED-MODULE-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "18",
+          "parent_id": "17",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-LED-PCB-ALUMINUM",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "19",
+          "parent_id": "17",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-LED-CHIP-3030",
+          "gross_qty": "936",
+          "allocated_qty": "0",
+          "net_qty": "936",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "20",
+          "parent_id": "17",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-THERMAL-PASTE",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "21",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "gross_qty": "156",
+          "allocated_qty": "0",
+          "net_qty": "156",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": "BOM-DRIVER-ASSEMBLY-STANDARD-001",
+          "allocations": [],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "22",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-DRIVER-PCB",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "23",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-DRIVER-IC-ACDC",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "24",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-WIRE-CONNECTOR",
+          "gross_qty": "312",
+          "allocated_qty": "312",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "312"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "25",
+          "parent_id": "21",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "26",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-ALUMINUM-HOUSING",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "27",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-ALUMINUM-HEAT-SINK",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "28",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-POLYCARBONATE-DIFFUSER",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "29",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-SILICONE-WIRE",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        },
+        {
+          "id": "30",
+          "parent_id": "16",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "item": "RM-PACKAGING-CARTON",
+          "gross_qty": "156",
+          "allocated_qty": "156",
+          "net_qty": "0",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "priority": 0,
+          "bom": null,
+          "allocations": [
+            {
+              "source": "Opening stock",
+              "date": "2026-09-05",
+              "qty": "156"
+            }
+          ],
+          "late_supply": [],
+          "past_due": false,
+          "late_release": false
+        }
+      ],
+      "recommendations": [
+        {
+          "item": "LED-DOWNLIGHT-12W",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "priority": 0,
+          "qty": "126",
+          "requirement_ids": [
+            "1"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "LED-MODULE-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "priority": 0,
+          "qty": "126",
+          "requirement_ids": [
+            "2"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "RM-LED-CHIP-3030",
+          "action": "Purchase",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "priority": 0,
+          "qty": "756",
+          "requirement_ids": [
+            "4"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-12W",
+          "priority": 0,
+          "qty": "126",
+          "requirement_ids": [
+            "6"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "LED-DOWNLIGHT-9W",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "priority": 0,
+          "qty": "156",
+          "requirement_ids": [
+            "16"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "LED-MODULE-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "priority": 0,
+          "qty": "156",
+          "requirement_ids": [
+            "17"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "RM-LED-CHIP-3030",
+          "action": "Purchase",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "priority": 0,
+          "qty": "936",
+          "requirement_ids": [
+            "19"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        },
+        {
+          "item": "DRIVER-ASSEMBLY-STANDARD",
+          "action": "Manufacture",
+          "date": "2026-09-12",
+          "release_date": "2026-09-12",
+          "demand_id": "LED-DOWNLIGHT-9W",
+          "priority": 0,
+          "qty": "156",
+          "requirement_ids": [
+            "21"
+          ],
+          "reason": "Gross requirement exceeds eligible supply by the recommended quantity"
+        }
+      ],
+      "gross_by_item": {
+        "DRIVER-ASSEMBLY-STANDARD": "282",
+        "LED-DOWNLIGHT-12W": "126",
+        "LED-DOWNLIGHT-9W": "156",
+        "LED-MODULE-STANDARD": "282",
+        "RM-ALUMINUM-HEAT-SINK": "282",
+        "RM-ALUMINUM-HOUSING": "282",
+        "RM-DRIVER-IC-ACDC": "282",
+        "RM-DRIVER-PCB": "282",
+        "RM-LED-CHIP-3030": "1692",
+        "RM-LED-PCB-ALUMINUM": "282",
+        "RM-PACKAGING-CARTON": "282",
+        "RM-POLYCARBONATE-DIFFUSER": "282",
+        "RM-SILICONE-WIRE": "564",
+        "RM-THERMAL-PASTE": "282",
+        "RM-WIRE-CONNECTOR": "564"
+      },
+      "net_by_item": {
+        "DRIVER-ASSEMBLY-STANDARD": "282",
+        "LED-DOWNLIGHT-12W": "126",
+        "LED-DOWNLIGHT-9W": "156",
+        "LED-MODULE-STANDARD": "282",
+        "RM-ALUMINUM-HEAT-SINK": "0",
+        "RM-ALUMINUM-HOUSING": "0",
+        "RM-DRIVER-IC-ACDC": "0",
+        "RM-DRIVER-PCB": "0",
+        "RM-LED-CHIP-3030": "1692",
+        "RM-LED-PCB-ALUMINUM": "0",
+        "RM-PACKAGING-CARTON": "0",
+        "RM-POLYCARBONATE-DIFFUSER": "0",
+        "RM-SILICONE-WIRE": "0",
+        "RM-THERMAL-PASTE": "0",
+        "RM-WIRE-CONNECTOR": "0"
+      },
+      "allocated_by_item": {
+        "DRIVER-ASSEMBLY-STANDARD": "0",
+        "LED-DOWNLIGHT-12W": "0",
+        "LED-DOWNLIGHT-9W": "0",
+        "LED-MODULE-STANDARD": "0",
+        "RM-ALUMINUM-HEAT-SINK": "282",
+        "RM-ALUMINUM-HOUSING": "282",
+        "RM-DRIVER-IC-ACDC": "282",
+        "RM-DRIVER-PCB": "282",
+        "RM-LED-CHIP-3030": "0",
+        "RM-LED-PCB-ALUMINUM": "282",
+        "RM-PACKAGING-CARTON": "282",
+        "RM-POLYCARBONATE-DIFFUSER": "282",
+        "RM-SILICONE-WIRE": "564",
+        "RM-THERMAL-PASTE": "282",
+        "RM-WIRE-CONNECTOR": "564"
+      },
+      "rm_shortages": {
+        "RM-LED-CHIP-3030": "1692"
+      },
+      "blocked_reasons": {
+        "LED-DOWNLIGHT-12W": [
+          "RM-LED-CHIP-3030"
+        ],
+        "LED-DOWNLIGHT-9W": [
+          "RM-LED-CHIP-3030"
+        ]
+      },
+      "schedule": {
+        "rows": [
+          {
+            "name": "LED-DOWNLIGHT-12W",
+            "qty": 126.0,
+            "hours": 12.6,
+            "due": "2026-09-12",
+            "start": null,
+            "completion": null,
+            "first_batch_completion": null,
+            "lateness_days": null
+          },
+          {
+            "name": "LED-DOWNLIGHT-9W",
+            "qty": 156.0,
+            "hours": 15.6,
+            "due": "2026-09-12",
+            "start": null,
+            "completion": null,
+            "first_batch_completion": null,
+            "lateness_days": null
+          }
+        ],
+        "batches": [],
+        "daily": [
+          {
+            "date": "2026-09-05",
+            "planned_hours": 0.0,
+            "committed_hours": 0.0,
+            "available_hours": 8.0
+          }
+        ],
+        "metrics": {
+          "total_hours": 28.2,
+          "daily_capacity": 8.0,
+          "initial_overload_hours": 20.2,
+          "initial_load_pct": 352.5,
+          "scheduled_hours": 0.0,
+          "period_utilization_pct": 0.0,
+          "delayed_orders": 0,
+          "on_time_orders": 0,
+          "blocked_orders": 2,
+          "blocked_hours": 28.2,
+          "total_lateness_days": 0
+        }
+      }
+    }
+  ]
+}

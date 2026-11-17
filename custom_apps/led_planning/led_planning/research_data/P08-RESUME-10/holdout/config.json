@@ -1,0 +1,173 @@
+{
+  "seed": 20261110,
+  "dataset": {
+    "start": "2024-11-01",
+    "end": "2026-10-31",
+    "months": 24,
+    "seed": 20261110,
+    "items": {
+      "LED-DOWNLIGHT-9W": {
+        "base": 12,
+        "trend_per_month": 0.03,
+        "weekly": 0.18,
+        "monthly": 0.08,
+        "spike": 0.0,
+        "intermittent": 0.0
+      },
+      "LED-DOWNLIGHT-12W": {
+        "base": 8,
+        "trend_per_month": 0.12,
+        "weekly": 0.13,
+        "monthly": 0.2,
+        "spike": 0.04,
+        "intermittent": 0.0
+      },
+      "LED-INDUSTRIAL-CUSTOM": {
+        "base": 4,
+        "trend_per_month": 0.02,
+        "weekly": 0.05,
+        "monthly": 0.1,
+        "spike": 0.12,
+        "intermittent": 0.62
+      }
+    },
+    "assumption": "Synthetic daily observations; weekday/month-start multipliers, trend, spikes and intermittency are modelling assumptions, not business observations."
+  },
+  "fit_end": "2026-06-13",
+  "calibration_origins": [
+    "2026-06-13",
+    "2026-07-11",
+    "2026-08-08"
+  ],
+  "calibration_end": "2026-09-05",
+  "test_start": "2026-09-06",
+  "test_end": "2026-10-31",
+  "test_origins": [
+    "2026-09-05",
+    "2026-09-12",
+    "2026-09-19",
+    "2026-09-26",
+    "2026-10-03"
+  ],
+  "horizon_days": 28,
+  "delta": 0.05,
+  "methods": [
+    "oracle",
+    "seasonal_naive",
+    "weekday_mean",
+    "independent_daily",
+    "ols",
+    "wls",
+    "ppc_wls"
+  ],
+  "scenarios": {
+    "S1_normal": {
+      "label": "Normal operations",
+      "opening_inventory": {
+        "RM-LED-PCB-ALUMINUM": "600",
+        "RM-LED-CHIP-3030": "600",
+        "RM-THERMAL-PASTE": "600",
+        "RM-DRIVER-PCB": "600",
+        "RM-DRIVER-IC-ACDC": "600",
+        "RM-WIRE-CONNECTOR": "600",
+        "RM-SILICONE-WIRE": "600",
+        "RM-ALUMINUM-HOUSING": "600",
+        "RM-ALUMINUM-HEAT-SINK": "600",
+        "RM-POLYCARBONATE-DIFFUSER": "600",
+        "RM-PACKAGING-CARTON": "600",
+        "RM-LED-CHIP-5050": "600",
+        "LED-MODULE-STANDARD": "50",
+        "DRIVER-ASSEMBLY-STANDARD": "50",
+        "LED-MODULE-INDUSTRIAL": "50",
+        "LED-INDUSTRIAL-CUSTOM": "20",
+        "LED-DOWNLIGHT-12W": "20",
+        "LED-DOWNLIGHT-9W": "20"
+      },
+      "capacity_multiplier": "1.0",
+      "purchase_delay_by_item": {}
+    },
+    "S2_material_shortage": {
+      "label": "Reduced common driver-component opening inventory",
+      "opening_inventory": {
+        "RM-LED-PCB-ALUMINUM": "600",
+        "RM-LED-CHIP-3030": "600",
+        "RM-THERMAL-PASTE": "600",
+        "RM-DRIVER-PCB": "2",
+        "RM-DRIVER-IC-ACDC": "2",
+        "RM-WIRE-CONNECTOR": "2",
+        "RM-SILICONE-WIRE": "2",
+        "RM-ALUMINUM-HOUSING": "600",
+        "RM-ALUMINUM-HEAT-SINK": "600",
+        "RM-POLYCARBONATE-DIFFUSER": "600",
+        "RM-PACKAGING-CARTON": "600",
+        "RM-LED-CHIP-5050": "600",
+        "LED-MODULE-STANDARD": "50",
+        "DRIVER-ASSEMBLY-STANDARD": "50",
+        "LED-MODULE-INDUSTRIAL": "50",
+        "LED-INDUSTRIAL-CUSTOM": "20",
+        "LED-DOWNLIGHT-12W": "20",
+        "LED-DOWNLIGHT-9W": "20"
+      },
+      "capacity_multiplier": "1.0",
+      "purchase_delay_by_item": {}
+    },
+    "S3_procurement_disruption": {
+      "label": "Five-day delay for the prespecified critical driver component",
+      "opening_inventory": {
+        "RM-LED-PCB-ALUMINUM": "600",
+        "RM-LED-CHIP-3030": "600",
+        "RM-THERMAL-PASTE": "600",
+        "RM-DRIVER-PCB": "50",
+        "RM-DRIVER-IC-ACDC": "600",
+        "RM-WIRE-CONNECTOR": "600",
+        "RM-SILICONE-WIRE": "600",
+        "RM-ALUMINUM-HOUSING": "600",
+        "RM-ALUMINUM-HEAT-SINK": "600",
+        "RM-POLYCARBONATE-DIFFUSER": "600",
+        "RM-PACKAGING-CARTON": "600",
+        "RM-LED-CHIP-5050": "600",
+        "LED-MODULE-STANDARD": "50",
+        "DRIVER-ASSEMBLY-STANDARD": "50",
+        "LED-MODULE-INDUSTRIAL": "50",
+        "LED-INDUSTRIAL-CUSTOM": "20",
+        "LED-DOWNLIGHT-12W": "20",
+        "LED-DOWNLIGHT-9W": "20"
+      },
+      "capacity_multiplier": "1.0",
+      "purchase_delay_by_item": {
+        "RM-DRIVER-PCB": 5
+      }
+    },
+    "S4_capacity_bottleneck": {
+      "label": "Documented bottleneck-workstation capacity at 10 percent",
+      "opening_inventory": {
+        "RM-LED-PCB-ALUMINUM": "600",
+        "RM-LED-CHIP-3030": "600",
+        "RM-THERMAL-PASTE": "600",
+        "RM-DRIVER-PCB": "600",
+        "RM-DRIVER-IC-ACDC": "600",
+        "RM-WIRE-CONNECTOR": "600",
+        "RM-SILICONE-WIRE": "600",
+        "RM-ALUMINUM-HOUSING": "600",
+        "RM-ALUMINUM-HEAT-SINK": "600",
+        "RM-POLYCARBONATE-DIFFUSER": "600",
+        "RM-PACKAGING-CARTON": "600",
+        "RM-LED-CHIP-5050": "600",
+        "LED-MODULE-STANDARD": "50",
+        "DRIVER-ASSEMBLY-STANDARD": "50",
+        "LED-MODULE-INDUSTRIAL": "50",
+        "LED-INDUSTRIAL-CUSTOM": "20",
+        "LED-DOWNLIGHT-12W": "20",
+        "LED-DOWNLIGHT-9W": "20"
+      },
+      "capacity_multiplier": "1.0",
+      "purchase_delay_by_item": {},
+      "capacity_multiplier_by_workstation": {
+        "Driver Assembly Bench": "0.10"
+      }
+    }
+  },
+  "selection": "none; settings frozen before scoring",
+  "forecast_model": "weekday/native-block parameters fitted only through fit_end; no refit during calibration or test",
+  "note": "Oracle uses future test values solely as a non-deployable reference; overlapping horizons are not independent samples."
+}

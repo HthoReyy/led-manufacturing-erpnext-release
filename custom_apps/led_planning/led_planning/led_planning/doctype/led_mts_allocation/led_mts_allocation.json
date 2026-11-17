@@ -1,0 +1,27 @@
+{
+ "doctype":"DocType", "name":"LED MTS Allocation", "module":"LED Planning",
+ "autoname":"format:LED-ALC-{#####}", "sort_field":"modified", "sort_order":"DESC",
+ "field_order":["identity_key","company","item_code","warehouse","demand_identity","demand_date","required_receipt_date","source_claim","source_doctype","source_name","source_row","allocation_owner","allocated_qty","eligible_qty","timing","forecast_version","forecast_origin","source_run","state"],
+ "fields":[
+  {"fieldname":"identity_key","fieldtype":"Data","label":"Allocation identity","reqd":1,"unique":1,"read_only":1},
+  {"fieldname":"company","fieldtype":"Link","options":"Company","reqd":1,"read_only":1},
+  {"fieldname":"item_code","fieldtype":"Link","options":"Item","reqd":1,"read_only":1},
+  {"fieldname":"warehouse","fieldtype":"Link","options":"Warehouse","reqd":1,"read_only":1},
+  {"fieldname":"demand_identity","fieldtype":"Data","label":"Economic demand identity","reqd":1,"read_only":1},
+  {"fieldname":"demand_date","fieldtype":"Date","reqd":1,"read_only":1},
+  {"fieldname":"required_receipt_date","fieldtype":"Date","reqd":1,"read_only":1},
+  {"fieldname":"source_claim","fieldtype":"Link","options":"LED Replenishment Claim","reqd":1,"read_only":1,"search_index":1},
+  {"fieldname":"source_doctype","fieldtype":"Link","options":"DocType","reqd":1,"read_only":1},
+  {"fieldname":"source_name","fieldtype":"Dynamic Link","options":"source_doctype","reqd":1,"read_only":1},
+  {"fieldname":"source_row","fieldtype":"Data","reqd":1,"read_only":1},
+  {"fieldname":"allocation_owner","fieldtype":"Data","reqd":1,"read_only":1},
+  {"fieldname":"allocated_qty","fieldtype":"Float","precision":"6","reqd":1,"read_only":1},
+  {"fieldname":"eligible_qty","fieldtype":"Float","precision":"6","label":"Eligible source quantity at allocation","read_only":1},
+  {"fieldname":"timing","fieldtype":"Select","options":"On Time\nLate","reqd":1,"read_only":1},
+  {"fieldname":"forecast_version","fieldtype":"Link","options":"LED Forecast Version","read_only":1},
+  {"fieldname":"forecast_origin","fieldtype":"Date","read_only":1},
+  {"fieldname":"source_run","fieldtype":"Link","options":"LED MRP Run","reqd":1,"read_only":1},
+  {"fieldname":"state","fieldtype":"Select","options":"Active\nReleased","default":"Active","reqd":1,"read_only":1}
+ ],
+ "permissions":[{"role":"System Manager","read":1},{"role":"Manufacturing Manager","read":1}]
+}

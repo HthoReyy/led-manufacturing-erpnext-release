@@ -1,0 +1,1384 @@
+{
+  "aggregate": {
+    "S1_baseline": {
+      "ppc_wls": {
+        "average_inventory_total": 117.98214285714286,
+        "ending_inventory": 81.6,
+        "fill_rate": 0.8019396991164625,
+        "holding_cost": 165.175,
+        "lost": 78.45,
+        "mae": 1.5653244470798593,
+        "order_qty": 278.7,
+        "ordering_cost": 10.0,
+        "outstanding": 0.0,
+        "per_seed": {
+          "261101": {
+            "fill_rate": 0.7993106298598449,
+            "lost": 78.25,
+            "total_cost": 489.025
+          },
+          "261102": {
+            "fill_rate": 0.7976884456977219,
+            "lost": 81.75,
+            "total_cost": 497.0
+          },
+          "261103": {
+            "fill_rate": 0.8014738485622086,
+            "lost": 77.75,
+            "total_cost": 489.45
+          },
+          "261104": {
+            "fill_rate": 0.8067396408095678,
+            "lost": 77.25,
+            "total_cost": 482.17499999999995
+          },
+          "261105": {
+            "fill_rate": 0.804485930652969,
+            "lost": 77.25,
+            "total_cost": 487.22499999999997
+          }
+        },
+        "receipt_qty": 278.7,
+        "shortage_cost": 313.8,
+        "stockout_item_days": 7.2,
+        "total_cost": 488.97499999999997
+      },
+      "seasonal_naive": {
+        "average_inventory_total": 116.96785714285714,
+        "ending_inventory": 80.0,
+        "fill_rate": 0.801435920778931,
+        "holding_cost": 163.755,
+        "lost": 78.65,
+        "mae": 1.786904761904762,
+        "order_qty": 276.9,
+        "ordering_cost": 10.5,
+        "outstanding": 0.0,
+        "per_seed": {
+          "261101": {
+            "fill_rate": 0.7993106298598449,
+            "lost": 78.25,
+            "total_cost": 485.025
+          },
+          "261102": {
+            "fill_rate": 0.7976884456977219,
+            "lost": 81.75,
+            "total_cost": 493.4
+          },
+          "261103": {
+            "fill_rate": 0.7989549568745512,
+            "lost": 78.75,
+            "total_cost": 494.0
+          },
+          "261104": {
+            "fill_rate": 0.8067396408095678,
+            "lost": 77.25,
+            "total_cost": 480.825
+          },
+          "261105": {
+            "fill_rate": 0.804485930652969,
+            "lost": 77.25,
+            "total_cost": 491.025
+          }
+        },
+        "receipt_qty": 276.9,
+        "shortage_cost": 314.6,
+        "stockout_item_days": 7.25,
+        "total_cost": 488.855
+      },
+      "wls": {
+        "average_inventory_total": 117.98214285714286,
+        "ending_inventory": 81.6,
+        "fill_rate": 0.8019396991164625,
+        "holding_cost": 165.175,
+        "lost": 78.45,
+        "mae": 1.5654193645786363,
+        "order_qty": 278.7,
+        "ordering_cost": 10.0,
+        "outstanding": 0.0,
+        "per_seed": {
+          "261101": {
+            "fill_rate": 0.7993106298598449,
+            "lost": 78.25,
+            "total_cost": 489.025
+          },
+          "261102": {
+            "fill_rate": 0.7976884456977219,
+            "lost": 81.75,
+            "total_cost": 497.0
+          },
+          "261103": {
+            "fill_rate": 0.8014738485622086,
+            "lost": 77.75,
+            "total_cost": 489.45
+          },
+          "261104": {
+            "fill_rate": 0.8067396408095678,
+            "lost": 77.25,
+            "total_cost": 482.17499999999995
+          },
+          "261105": {
+            "fill_rate": 0.804485930652969,
+            "lost": 77.25,
+            "total_cost": 487.22499999999997
+          }
+        },
+        "receipt_qty": 278.7,
+        "shortage_cost": 313.8,
+        "stockout_item_days": 7.2,
+        "total_cost": 488.97499999999997
+      }
+    },
+    "S2_chip_shortage": {
+      "ppc_wls": {
+        "average_inventory_total": 26.985714285714284,
+        "ending_inventory": 9.25,
+        "fill_rate": 0.2803372987384389,
+        "holding_cost": 37.78,
+        "lost": 284.8,
+        "mae": 1.5653244470798593,
+        "order_qty": 278.7,
+        "ordering_cost": 10.0,
+        "outstanding": 278.7,
+        "per_seed": {
+          "261101": {
+            "fill_rate": 0.28075120103666396,
+            "lost": 280.0,
+            "total_cost": 1167.625
+          },
+          "261102": {
+            "fill_rate": 0.28955292889373296,
+            "lost": 286.5,
+            "total_cost": 1190.1
+          },
+          "261103": {
+            "fill_rate": 0.2739014781968514,
+            "lost": 284.25,
+            "total_cost": 1186.0
+          },
+          "261104": {
+            "fill_rate": 0.28006145378891933,
+            "lost": 287.75,
+            "total_cost": 1197.2
+          },
+          "261105": {
+            "fill_rate": 0.2774194317760268,
+            "lost": 285.5,
+            "total_cost": 1193.975
+          }
+        },
+        "receipt_qty": 0.0,
+        "shortage_cost": 1139.2,
+        "stockout_item_days": 23.2,
+        "total_cost": 1186.98
+      },
+      "seasonal_naive": {
+        "average_inventory_total": 27.557142857142857,
+        "ending_inventory": 10.25,
+        "fill_rate": 0.2803372987384389,
+        "holding_cost": 38.58,
+        "lost": 284.8,
+        "mae": 1.786904761904762,
+        "order_qty": 276.9,
+        "ordering_cost": 10.5,
+        "outstanding": 275.9,
+        "per_seed": {
+          "261101": {
+            "fill_rate": 0.28075120103666396,
+            "lost": 280.0,
+            "total_cost": 1167.625
+          },
+          "261102": {
+            "fill_rate": 0.28955292889373296,
+            "lost": 286.5,
+            "total_cost": 1190.1
+          },
+          "261103": {
+            "fill_rate": 0.2739014781968514,
+            "lost": 284.25,
+            "total_cost": 1188.05
+          },
+          "261104": {
+            "fill_rate": 0.28006145378891933,
+            "lost": 287.75,
+            "total_cost": 1201.65
+          },
+          "261105": {
+            "fill_rate": 0.2774194317760268,
+            "lost": 285.5,
+            "total_cost": 1193.975
+          }
+        },
+        "receipt_qty": 1.0,
+        "shortage_cost": 1139.2,
+        "stockout_item_days": 23.2,
+        "total_cost": 1188.28
+      },
+      "wls": {
+        "average_inventory_total": 26.985714285714284,
+        "ending_inventory": 9.25,
+        "fill_rate": 0.2803372987384389,
+        "holding_cost": 37.78,
+        "lost": 284.8,
+        "mae": 1.5654193645786363,
+        "order_qty": 278.7,
+        "ordering_cost": 10.0,
+        "outstanding": 278.7,
+        "per_seed": {
+          "261101": {
+            "fill_rate": 0.28075120103666396,
+            "lost": 280.0,
+            "total_cost": 1167.625
+          },
+          "261102": {
+            "fill_rate": 0.28955292889373296,
+            "lost": 286.5,
+            "total_cost": 1190.1
+          },
+          "261103": {
+            "fill_rate": 0.2739014781968514,
+            "lost": 284.25,
+            "total_cost": 1186.0
+          },
+          "261104": {
+            "fill_rate": 0.28006145378891933,
+            "lost": 287.75,
+            "total_cost": 1197.2
+          },
+          "261105": {
+            "fill_rate": 0.2774194317760268,
+            "lost": 285.5,
+            "total_cost": 1193.975
+          }
+        },
+        "receipt_qty": 0.0,
+        "shortage_cost": 1139.2,
+        "stockout_item_days": 23.2,
+        "total_cost": 1186.98
+      }
+    }
+  },
+  "episodes": 120,
+  "manifest_sha256": "bebefc44c99a679cb2c3deef7cd67ac086971968263d20d228ad09664b420a60",
+  "pairs": {
+    "S1_baseline": {
+      "seasonal_naive_vs_ppc_wls": {
+        "cost_equal": 0,
+        "cost_improved": 9,
+        "cost_worsened": 11,
+        "entries": [
+          {
+            "average_inventory_total": -11.42857142857143,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261101,
+            "total_cost": -15.999999999999943
+          },
+          {
+            "average_inventory_total": 9.714285714285722,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261101,
+            "total_cost": 13.600000000000023
+          },
+          {
+            "average_inventory_total": 9.142857142857139,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261101,
+            "total_cost": 12.799999999999955
+          },
+          {
+            "average_inventory_total": 4.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261101,
+            "total_cost": 5.600000000000023
+          },
+          {
+            "average_inventory_total": -14.285714285714292,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261102,
+            "total_cost": -20.0
+          },
+          {
+            "average_inventory_total": 8.57142857142857,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261102,
+            "total_cost": 12.0
+          },
+          {
+            "average_inventory_total": 10.857142857142847,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261102,
+            "total_cost": 15.199999999999989
+          },
+          {
+            "average_inventory_total": 5.142857142857153,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261102,
+            "total_cost": 7.2000000000000455
+          },
+          {
+            "average_inventory_total": -23.42857142857143,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261103,
+            "total_cost": -32.799999999999955
+          },
+          {
+            "average_inventory_total": 8.857142857142861,
+            "fill_rate": 0.010075566750629816,
+            "lost": -4.0,
+            "origin": "2026-07-27",
+            "seed": 261103,
+            "total_cost": -8.600000000000023
+          },
+          {
+            "average_inventory_total": 11.42857142857143,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261103,
+            "total_cost": 16.0
+          },
+          {
+            "average_inventory_total": 5.142857142857139,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261103,
+            "total_cost": 7.199999999999932
+          },
+          {
+            "average_inventory_total": -10.285714285714278,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261104,
+            "total_cost": -14.400000000000034
+          },
+          {
+            "average_inventory_total": 1.7142857142857224,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261104,
+            "total_cost": -2.6000000000000227
+          },
+          {
+            "average_inventory_total": 10.857142857142861,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261104,
+            "total_cost": 15.199999999999989
+          },
+          {
+            "average_inventory_total": 5.142857142857139,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261104,
+            "total_cost": 7.199999999999989
+          },
+          {
+            "average_inventory_total": -11.42857142857143,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261105,
+            "total_cost": -16.0
+          },
+          {
+            "average_inventory_total": 8.57142857142857,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261105,
+            "total_cost": 12.0
+          },
+          {
+            "average_inventory_total": -2.857142857142861,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261105,
+            "total_cost": -4.0
+          },
+          {
+            "average_inventory_total": -5.142857142857153,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261105,
+            "total_cost": -7.2000000000000455
+          }
+        ],
+        "mean_delta": {
+          "average_inventory_total": 1.0142857142857138,
+          "fill_rate": 0.0005037783375314908,
+          "lost": -0.2,
+          "total_cost": 0.11999999999999603
+        },
+        "median_delta": {
+          "average_inventory_total": 5.142857142857139,
+          "fill_rate": 0.0,
+          "lost": 0.0,
+          "total_cost": 6.399999999999977
+        },
+        "per_seed_mean_total_cost_delta": {
+          "261101": 4.000000000000014,
+          "261102": 3.6000000000000085,
+          "261103": -4.550000000000011,
+          "261104": 1.34999999999998,
+          "261105": -3.8000000000000114
+        }
+      },
+      "seasonal_naive_vs_wls": {
+        "cost_equal": 0,
+        "cost_improved": 9,
+        "cost_worsened": 11,
+        "entries": [
+          {
+            "average_inventory_total": -11.42857142857143,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261101,
+            "total_cost": -15.999999999999943
+          },
+          {
+            "average_inventory_total": 9.714285714285722,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261101,
+            "total_cost": 13.600000000000023
+          },
+          {
+            "average_inventory_total": 9.142857142857139,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261101,
+            "total_cost": 12.799999999999955
+          },
+          {
+            "average_inventory_total": 4.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261101,
+            "total_cost": 5.600000000000023
+          },
+          {
+            "average_inventory_total": -14.285714285714292,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261102,
+            "total_cost": -20.0
+          },
+          {
+            "average_inventory_total": 8.57142857142857,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261102,
+            "total_cost": 12.0
+          },
+          {
+            "average_inventory_total": 10.857142857142847,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261102,
+            "total_cost": 15.199999999999989
+          },
+          {
+            "average_inventory_total": 5.142857142857153,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261102,
+            "total_cost": 7.2000000000000455
+          },
+          {
+            "average_inventory_total": -23.42857142857143,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261103,
+            "total_cost": -32.799999999999955
+          },
+          {
+            "average_inventory_total": 8.857142857142861,
+            "fill_rate": 0.010075566750629816,
+            "lost": -4.0,
+            "origin": "2026-07-27",
+            "seed": 261103,
+            "total_cost": -8.600000000000023
+          },
+          {
+            "average_inventory_total": 11.42857142857143,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261103,
+            "total_cost": 16.0
+          },
+          {
+            "average_inventory_total": 5.142857142857139,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261103,
+            "total_cost": 7.199999999999932
+          },
+          {
+            "average_inventory_total": -10.285714285714278,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261104,
+            "total_cost": -14.400000000000034
+          },
+          {
+            "average_inventory_total": 1.7142857142857224,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261104,
+            "total_cost": -2.6000000000000227
+          },
+          {
+            "average_inventory_total": 10.857142857142861,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261104,
+            "total_cost": 15.199999999999989
+          },
+          {
+            "average_inventory_total": 5.142857142857139,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261104,
+            "total_cost": 7.199999999999989
+          },
+          {
+            "average_inventory_total": -11.42857142857143,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261105,
+            "total_cost": -16.0
+          },
+          {
+            "average_inventory_total": 8.57142857142857,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261105,
+            "total_cost": 12.0
+          },
+          {
+            "average_inventory_total": -2.857142857142861,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261105,
+            "total_cost": -4.0
+          },
+          {
+            "average_inventory_total": -5.142857142857153,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261105,
+            "total_cost": -7.2000000000000455
+          }
+        ],
+        "mean_delta": {
+          "average_inventory_total": 1.0142857142857138,
+          "fill_rate": 0.0005037783375314908,
+          "lost": -0.2,
+          "total_cost": 0.11999999999999603
+        },
+        "median_delta": {
+          "average_inventory_total": 5.142857142857139,
+          "fill_rate": 0.0,
+          "lost": 0.0,
+          "total_cost": 6.399999999999977
+        },
+        "per_seed_mean_total_cost_delta": {
+          "261101": 4.000000000000014,
+          "261102": 3.6000000000000085,
+          "261103": -4.550000000000011,
+          "261104": 1.34999999999998,
+          "261105": -3.8000000000000114
+        }
+      },
+      "wls_vs_ppc_wls": {
+        "cost_equal": 20,
+        "cost_improved": 0,
+        "cost_worsened": 0,
+        "entries": [
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261101,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261101,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261101,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261101,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261102,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261102,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261102,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261102,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261103,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261103,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261103,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261103,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261104,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261104,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261104,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261104,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261105,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261105,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261105,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261105,
+            "total_cost": 0.0
+          }
+        ],
+        "mean_delta": {
+          "average_inventory_total": 0.0,
+          "fill_rate": 0.0,
+          "lost": 0.0,
+          "total_cost": 0.0
+        },
+        "median_delta": {
+          "average_inventory_total": 0.0,
+          "fill_rate": 0.0,
+          "lost": 0.0,
+          "total_cost": 0.0
+        },
+        "per_seed_mean_total_cost_delta": {
+          "261101": 0.0,
+          "261102": 0.0,
+          "261103": 0.0,
+          "261104": 0.0,
+          "261105": 0.0
+        }
+      }
+    },
+    "S2_chip_shortage": {
+      "seasonal_naive_vs_ppc_wls": {
+        "cost_equal": 18,
+        "cost_improved": 2,
+        "cost_worsened": 0,
+        "entries": [
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261101,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261101,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261101,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261101,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261102,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261102,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261102,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261102,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261103,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": -2.2857142857142847,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261103,
+            "total_cost": -8.200000000000045
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261103,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261103,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261104,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": -9.142857142857146,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261104,
+            "total_cost": -17.799999999999955
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261104,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261104,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261105,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261105,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261105,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261105,
+            "total_cost": 0.0
+          }
+        ],
+        "mean_delta": {
+          "average_inventory_total": -0.5714285714285715,
+          "fill_rate": 0.0,
+          "lost": 0.0,
+          "total_cost": -1.3
+        },
+        "median_delta": {
+          "average_inventory_total": 0.0,
+          "fill_rate": 0.0,
+          "lost": 0.0,
+          "total_cost": 0.0
+        },
+        "per_seed_mean_total_cost_delta": {
+          "261101": 0.0,
+          "261102": 0.0,
+          "261103": -2.0500000000000114,
+          "261104": -4.449999999999989,
+          "261105": 0.0
+        }
+      },
+      "seasonal_naive_vs_wls": {
+        "cost_equal": 18,
+        "cost_improved": 2,
+        "cost_worsened": 0,
+        "entries": [
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261101,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261101,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261101,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261101,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261102,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261102,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261102,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261102,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261103,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": -2.2857142857142847,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261103,
+            "total_cost": -8.200000000000045
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261103,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261103,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261104,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": -9.142857142857146,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261104,
+            "total_cost": -17.799999999999955
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261104,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261104,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261105,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261105,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261105,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261105,
+            "total_cost": 0.0
+          }
+        ],
+        "mean_delta": {
+          "average_inventory_total": -0.5714285714285715,
+          "fill_rate": 0.0,
+          "lost": 0.0,
+          "total_cost": -1.3
+        },
+        "median_delta": {
+          "average_inventory_total": 0.0,
+          "fill_rate": 0.0,
+          "lost": 0.0,
+          "total_cost": 0.0
+        },
+        "per_seed_mean_total_cost_delta": {
+          "261101": 0.0,
+          "261102": 0.0,
+          "261103": -2.0500000000000114,
+          "261104": -4.449999999999989,
+          "261105": 0.0
+        }
+      },
+      "wls_vs_ppc_wls": {
+        "cost_equal": 20,
+        "cost_improved": 0,
+        "cost_worsened": 0,
+        "entries": [
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261101,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261101,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261101,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261101,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261102,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261102,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261102,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261102,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261103,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261103,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261103,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261103,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261104,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261104,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261104,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261104,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-06",
+            "seed": 261105,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-07-27",
+            "seed": 261105,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-08-17",
+            "seed": 261105,
+            "total_cost": 0.0
+          },
+          {
+            "average_inventory_total": 0.0,
+            "fill_rate": 0.0,
+            "lost": 0.0,
+            "origin": "2026-09-28",
+            "seed": 261105,
+            "total_cost": 0.0
+          }
+        ],
+        "mean_delta": {
+          "average_inventory_total": 0.0,
+          "fill_rate": 0.0,
+          "lost": 0.0,
+          "total_cost": 0.0
+        },
+        "median_delta": {
+          "average_inventory_total": 0.0,
+          "fill_rate": 0.0,
+          "lost": 0.0,
+          "total_cost": 0.0
+        },
+        "per_seed_mean_total_cost_delta": {
+          "261101": 0.0,
+          "261102": 0.0,
+          "261103": 0.0,
+          "261104": 0.0,
+          "261105": 0.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "checks": {
+    "daily_flow_rows": 5040,
+    "episodes": 120,
+    "item_trajectories": 360,
+    "same_realized_demand": 5040
+  },
+  "manifest_sha256": "bebefc44c99a679cb2c3deef7cd67ac086971968263d20d228ad09664b420a60",
+  "raw_sha256": "0a05850b4674172ec59e399f8ce660b403c89107ac6f3097cd82016322adff58",
+  "scope": "independent Decimal arithmetic; synthetic lost sales and proxy receipts; no database connection",
+  "status": "PASS",
+  "unique_seed_origin_item_days": 840
+}

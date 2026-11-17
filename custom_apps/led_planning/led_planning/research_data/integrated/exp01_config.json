@@ -1,0 +1,58 @@
+{
+  "status": "exploratory; historical holdout previously examined",
+  "origin": "2026-09-05",
+  "horizon_days": 14,
+  "fit_end": "2026-06-13",
+  "calibration_end": "2026-09-05",
+  "methods": [
+    "seasonal_naive",
+    "wls",
+    "ppc_wls"
+  ],
+  "master_identity": {
+    "site": "led-mts.localhost",
+    "database": "_3c04e55ad708b4ab"
+  },
+  "master_as_of": "2026-11-11",
+  "master_caveat": "Current ERPNext BOM applied retrospectively to historical synthetic origin; not historical inventory.",
+  "fg_opening_per_item": 40,
+  "sfg_opening": 0,
+  "raw_opening": 10000,
+  "critical_item": "RM-LED-CHIP-3030",
+  "critical_stock_s1": 10000,
+  "critical_stock_s2": 0,
+  "review_days": 7,
+  "lead_days": 7,
+  "safety_stock": 0,
+  "lot_multiple": 1,
+  "mrp_lead_days": 0,
+  "capacity_hours_per_day": 8,
+  "job_card_load": 0,
+  "calendar": "all calendar days assumed",
+  "production_assumptions": "SFG production instantaneous; raw shortages block entire pegged FG order; materials and capacity not reserved; no actual WO or stock postings.",
+  "operations": {
+    "LED-DOWNLIGHT-9W": {
+      "bom": "BOM-LED-DOWNLIGHT-9W-001",
+      "operation": "Electrical Testing",
+      "station": "Electrical Test Bench",
+      "minutes_per_unit": "6"
+    },
+    "LED-DOWNLIGHT-12W": {
+      "bom": "BOM-LED-DOWNLIGHT-12W-001",
+      "operation": "Electrical Testing",
+      "station": "Electrical Test Bench",
+      "minutes_per_unit": "6"
+    },
+    "LED-INDUSTRIAL-CUSTOM": {
+      "bom": "BOM-LED-INDUSTRIAL-CUSTOM-001",
+      "operation": "Electrical Testing",
+      "station": "Electrical Test Bench",
+      "minutes_per_unit": "10"
+    }
+  },
+  "input_sha256": {
+    "forecast_paths.json": "3ec95301852eebb67a3e7a6671cd2092b1e96d4d846eb517e608bf16ccf837b6",
+    "synthetic_led_daily.csv": "9f265972841b88211586cdc1eea01532d66e64516f9cb1b528e8ddab3eb3914d",
+    "config.json": "df781d85e7423c7f457daecc99254ea5e2ffc1a96dc3c1a71ef93efc3662707b"
+  }
+}
