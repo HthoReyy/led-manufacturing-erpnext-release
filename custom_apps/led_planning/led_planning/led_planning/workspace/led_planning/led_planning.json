@@ -1,17 +1,67 @@
 {
- "doctype": "Workspace",
- "name": "LED Planning",
- "label": "LED Planning",
- "title": "LED Planning",
- "module": "LED Planning",
- "app": "led_planning",
- "public": 1,
- "is_hidden": 0,
- "icon": "manufacturing",
- "content": "[{\"id\":\"ledrun0001\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"LED MRP Runs\",\"col\":4}},{\"id\":\"control0001\",\"type\":\"link\",\"data\":{\"link_type\":\"Page\",\"link_to\":\"production-control\",\"label\":\"Production Control\",\"col\":4}},{\"id\":\"claimmonitor\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"LED Replenishment Claim\",\"col\":4}}]",
- "shortcuts": [{"label":"LED MRP Runs","type":"DocType","link_to":"LED MRP Run","doc_view":"List"},{"label":"LED Replenishment Claim","type":"DocType","link_to":"LED Replenishment Claim","doc_view":"List"}],
- "links": [],
- "charts": [],
- "number_cards": [],
- "roles": [{"role": "System Manager"}, {"role": "Manufacturing Manager"}, {"role": "Manufacturing User"}]
+  "doctype": "Workspace",
+  "name": "LED Planning",
+  "label": "LED Planning",
+  "title": "LED Planning",
+  "module": "LED Planning",
+  "app": "led_planning",
+  "public": 1,
+  "is_hidden": 0,
+  "icon": "manufacturing",
+  "content": "[{\"id\":\"ledrun0001\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"LED MRP Runs\",\"col\":4}},{\"id\":\"control0001\",\"type\":\"link\",\"data\":{\"link_type\":\"Page\",\"link_to\":\"production-control\",\"label\":\"Production Control\",\"col\":4}},{\"id\":\"claimmonitor\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"LED Replenishment Claim\",\"col\":4}}]",
+  "shortcuts": [
+    {
+      "label": "LED MRP Runs",
+      "type": "DocType",
+      "link_to": "LED MRP Run",
+      "doc_view": "List"
+    },
+    {
+      "label": "LED Replenishment Claim",
+      "type": "DocType",
+      "link_to": "LED Replenishment Claim",
+      "doc_view": "List"
+    }
+  ],
+  "links": [],
+  "charts": [],
+  "number_cards": [],
+  "roles": [
+    {
+      "role": "System Manager"
+    },
+    {
+      "role": "Manufacturing Manager"
+    },
+    {
+      "role": "Manufacturing User"
+    },
+    {
+      "role": "LED Demand Planner"
+    },
+    {
+      "role": "LED Production Planner"
+    },
+    {
+      "role": "LED Production Manager"
+    },
+    {
+      "role": "LED Purchasing Officer"
+    },
+    {
+      "role": "LED Warehouse Officer"
+    },
+    {
+      "role": "LED Shop Floor Operator"
+    },
+    {
+      "role": "LED Master Data Manager"
+    },
+    {
+      "role": "LED Auditor"
+    },
+    {
+      "role": "LED System Administrator"
+    }
+  ]
 }

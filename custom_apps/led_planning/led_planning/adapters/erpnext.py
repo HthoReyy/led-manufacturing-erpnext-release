@@ -5,12 +5,15 @@ import frappe
 
 from led_planning.adapters.bom import snapshot_boms
 from led_planning.engine.explosion import PlanningError, number
+from led_planning.services.mts_access import (
+    authorize_erpnext_snapshot, is_limited_planner, require_source_read,
+)
 
 
 def snapshot(company, as_of_date, horizon_days, inputs):
     # This initial aggregate adapter uses unrestricted queries. Limit it to a role
     # with full system visibility until row-level filtered completeness is designed.
-    frappe.only_for("System Manager")
+    authorize_erpnext_snapshot(company, inputs)
     if not isinstance(inputs, dict):
         raise PlanningError("Provide explicit demands or an approved forecast version")
     inputs = dict(inputs)
@@ -31,6 +34,10 @@ def snapshot(company, as_of_date, horizon_days, inputs):
             raise PlanningError(f"Warehouse {name} must be an enabled leaf in {company}")
     root_items = [d.get("item") for d in inputs["demands"] if isinstance(d, dict)]
     boms = snapshot_boms(root_items, inputs.get("bom_overrides"), company)
+    if is_limited_planner():
+        for payload in boms.values():
+            if payload:
+                require_source_read('BOM', payload['name'])
     items = list(boms)
     overrides = inputs.get("policy_overrides", {})
     if not isinstance(overrides, dict) or any(k not in boms or v not in ("Purchase", "Manufacture") for k, v in overrides.items()):
@@ -39,6 +46,7 @@ def snapshot(company, as_of_date, horizon_days, inputs):
     policies = {}
     exceptions = []
     for item in records:
+        require_source_read('Item', item.name)
         lead = item.lead_time_days or 0
         if lead < 0 or int(lead) != lead:
             raise PlanningError(f"Lead time for {item.name} must be a whole number of days")
@@ -52,6 +60,16 @@ def snapshot(company, as_of_date, horizon_days, inputs):
         raise PlanningError("A BOM component item no longer exists")
     reservations = frappe.get_all("Stock Reservation Entry", filters={"docstatus": 1, "warehouse": ["in", warehouses], "item_code": ["in", items], "status": ["not in", ["Closed", "Delivered", "Cancelled"]]},
                                   fields=["name", "item_code", "warehouse", "reserved_qty", "delivered_qty", "transferred_qty", "consumed_qty", "voucher_type", "voucher_no", "voucher_detail_no", "from_voucher_type", "from_voucher_no"])
+    if is_limited_planner():
+        for reservation in reservations:
+            for kind, name in ((reservation.voucher_type, reservation.voucher_no),
+                               (reservation.from_voucher_type, reservation.from_voucher_no)):
+                if kind and name:
+                    if kind not in {'Sales Order', 'Work Order', 'Production Plan', 'Material Request', 'Stock Entry'}:
+                        frappe.throw('Unsupported reservation owner requires review.', frappe.PermissionError)
+                    require_source_read(kind, name)
+                elif kind or name:
+                    frappe.throw('Incomplete reservation owner requires review.', frappe.PermissionError)
     reserved = {}
     wo_reserved = {}
     for s in reservations:
@@ -78,6 +96,7 @@ def snapshot(company, as_of_date, horizon_days, inputs):
     order_rows = frappe.get_all("Purchase Order Item", filters={"warehouse": ["in", warehouses], "item_code": ["in", items]},
                                 fields=["name", "parent", "item_code", "qty", "received_qty", "conversion_factor", "schedule_date", "delivered_by_supplier", "material_request", "sales_order", "production_plan", "project"])
     for row in order_rows:
+        require_source_read('Purchase Order', row.parent)
         po = frappe.db.get_value("Purchase Order", row.parent, ["company", "docstatus", "status", "is_subcontracted"], as_dict=True)
         if not po or po.company != company or po.docstatus != 1 or po.status in ("Closed", "Cancelled", "On Hold", "Completed") or po.is_subcontracted or row.delivered_by_supplier:
             continue
@@ -94,6 +113,7 @@ def snapshot(company, as_of_date, horizon_days, inputs):
             exceptions.append({"item": row.item_code, "reason": f"Purchase Order {row.parent} has no receipt date"})
     orders = frappe.get_all("Work Order", filters={"company": company, "docstatus": 1, "production_item": ["in", items], "fg_warehouse": ["in", warehouses], "status": ["not in", ["Closed", "Cancelled", "Completed", "Stopped"]]}, fields=["name", "production_item", "qty", "produced_qty", "planned_end_date", "production_plan", "sales_order", "material_request", "project"])
     for wo in orders:
+        require_source_read('Work Order', wo.name)
         pending = max(Decimal(0), Decimal(str(wo.qty or 0)) - Decimal(str(wo.produced_qty or 0)) - wo_reserved.get(wo.name, Decimal(0)))
         if not pending:
             continue

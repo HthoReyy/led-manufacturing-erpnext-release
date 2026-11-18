@@ -10,7 +10,7 @@ from led_planning.engine.operational_forecast import generate_projection
 @frappe.whitelist()
 def generate_version(company, items, origin, coverage_end, method='weekday_mean', delta=.05,
                      review_days=7, lead_days=7, reuse=True, save=False, data_source='Synthetic LED'):
-    frappe.only_for(['System Manager','Manufacturing Manager'])
+    frappe.only_for(['System Manager','Manufacturing Manager','LED Demand Planner'])
     frappe.has_permission('LED Forecast Version',ptype='create',throw=True)
     frappe.has_permission('Company',doc=company,throw=True)
     if data_source != 'Synthetic LED': frappe.throw('Only explicit Synthetic LED dataset is supported here')

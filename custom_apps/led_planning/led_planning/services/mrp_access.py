@@ -6,6 +6,44 @@ import frappe.share
 from frappe.core.doctype.user_permission.user_permission import get_user_permissions
 
 
+_LINEAGE_DOCUMENTS = {
+    "claim": "LED Replenishment Claim",
+    "request": "Material Request",
+    "purchase_order": "Purchase Order",
+    "receipt": "Purchase Receipt",
+    "work_order": "Work Order",
+    "stock_entry": "Stock Entry",
+    "delivery_note": "Delivery Note",
+    "ledger": "Stock Ledger Entry",
+}
+
+
+def _legacy_mts_evidence_allowed(*payloads, user):
+    """Guard old raw evidence on both the form and list/REST read paths."""
+    references = set()
+
+    def collect(value, in_trace=False):
+        if isinstance(value, list):
+            for row in value:
+                collect(row, in_trace)
+        elif isinstance(value, dict):
+            for key, child in value.items():
+                if in_trace and key in _LINEAGE_DOCUMENTS and child:
+                    if not isinstance(child, str):
+                        raise ValueError("Invalid lineage reference")
+                    references.add((_LINEAGE_DOCUMENTS[key], child))
+                collect(child, in_trace or key in {
+                    "purchase_reconciliation", "manufacturing_reconciliation",
+                    "completed_manufacturing_requests", "lineage", "deliveries",
+                })
+
+    for payload in payloads:
+        if "mts" in payload:
+            collect(payload)
+    return all(frappe.has_permission(doctype, ptype="read", doc=name, user=user)
+               for doctype, name in sorted(references))
+
+
 def _parse_object(value):
     if not value:
         return {}
@@ -73,8 +111,11 @@ def _scope_allowed(doc, user):
         for forecast in filter(None, forecasts):
             if not isinstance(forecast, str) or not frappe.has_permission("LED Forecast Version", ptype="read", doc=forecast, user=user):
                 return False
+        if "mts" in snapshot or inputs.get("mts"):
+            if not _legacy_mts_evidence_allowed(snapshot, _parse_object(doc.get("result_json")), user=user):
+                return False
         return True
-    except (ValueError, TypeError, AttributeError, KeyError, frappe.DoesNotExistError):
+    except (ValueError, TypeError, AttributeError, KeyError, frappe.DoesNotExistError, frappe.PermissionError):
         return False
 
 
@@ -93,7 +134,7 @@ def query_conditions(user=None, doctype=None):
     # letting an existing direct/everyone share bypass this scope boundary.
     if frappe.share.get_shared("LED MRP Run", user):
         raise frappe.PermissionError("Shared MRP runs require administrative review")
-    rows = frappe.db.sql("""SELECT name, company, mode, input_json, snapshot_json
+    rows = frappe.db.sql("""SELECT name, company, mode, input_json, snapshot_json, result_json
         FROM `tabLED MRP Run`""", as_dict=True)
     allowed = [row.name for row in rows if _scope_allowed(row, user)]
     if not allowed:

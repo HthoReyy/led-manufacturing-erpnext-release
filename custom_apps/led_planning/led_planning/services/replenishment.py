@@ -94,6 +94,13 @@ def claim_existing_or_create(run, rec, index, warehouse):
     delta, represented by a deterministic second identity. Unique DB keys make
     simultaneous calls converge after retrying the duplicate-key winner.
     """
+    # Server-owned Claim can be inserted only through an authorized MRP draft flow.
+    run.check_permission("write")
+    frappe.only_for(["Manufacturing Manager", "System Manager", "LED Production Manager", "LED Production Planner"])
+    frappe.has_permission("Material Request", ptype="create", throw=True)
+    frappe.has_permission("Company", ptype="read", doc=run.company, throw=True)
+    frappe.has_permission("Warehouse", ptype="read", doc=warehouse, throw=True)
+    frappe.has_permission("Item", ptype="read", doc=rec["item"], throw=True)
     base = base_identity(run.company, rec, warehouse)
     required = Decimal(str(rec["qty"]))
     # Serialize claims from different dates and owners for the same stock
@@ -124,7 +131,8 @@ def claim_existing_or_create(run, rec, index, warehouse):
                                 "company": run.company, "action": rec["action"], "item_code": rec["item"], "warehouse": warehouse,
                                 "requirement_date": rec["date"], "demand_id": rec.get("demand_id", ""), "covered_qty": float(additional),
                                 "source_run": run.name, "recommendation_index": int(index), "state": "Active"})
-        claim.insert()
+        # Claim has read-only DocPerm; only this vetted internal workflow creates it.
+        claim.insert(ignore_permissions=True)
         return claim, additional, False, live
     except frappe.DuplicateEntryError:
         # A writer that bypassed the obligation lock won the identity. The

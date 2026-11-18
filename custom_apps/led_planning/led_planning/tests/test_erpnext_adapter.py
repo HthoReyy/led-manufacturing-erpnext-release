@@ -50,7 +50,10 @@ class AdapterTests(unittest.TestCase):
         fake = row(db=FakeDB(), get_all=fake_records, only_for=lambda role: None,
                    utils=row(nowdate=lambda: date.today().isoformat()))
         inputs = {"warehouses": ["WH"], "demands": [{"id": "D", "item": "FG", "qty": 1, "date": "2026-12-05"}]}
-        with patch.object(erpnext, "frappe", fake), patch.object(erpnext, "snapshot_boms", return_value=bom):
+        with patch.object(erpnext, "frappe", fake), patch.object(erpnext, "snapshot_boms", return_value=bom), \
+             patch.object(erpnext, "authorize_erpnext_snapshot"), \
+             patch.object(erpnext, "is_limited_planner", return_value=False), \
+             patch.object(erpnext, "require_source_read"):
             result = erpnext.snapshot("LED", date.today().isoformat(), 90, inputs)
         self.assertEqual(result["available_stock"]["SFG"], "3")  # 6 - (3 - 1) - safety 1
         supplies = {x["source"]: x["qty"] for x in result["supplies"]}

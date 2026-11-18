@@ -1,0 +1,199 @@
+"""P0-01 through P0-06 permissions, applied by the P01 Master Data bootstrap."""
+import json
+from pathlib import Path
+
+import frappe
+from frappe.permissions import add_permission, get_valid_perms, rights, update_permission_property
+
+ROLES = {
+    "SA": "LED Sales Officer", "DP": "LED Demand Planner",
+    "PP": "LED Production Planner", "PM": "LED Production Manager",
+    "PO": "LED Purchasing Officer", "WH": "LED Warehouse Officer",
+    "SF": "LED Shop Floor Operator", "MD": "LED Master Data Manager",
+    "AU": "LED Auditor", "IT": "LED System Administrator",
+}
+CODES = {"R": "read", "C": "create", "W": "write", "S": "submit", "P": "report", "L": "select"}
+MATRIX_TEXT = """
+Account|SA:L PO:L WH:L
+Company|SA:R DP:R PP:R PM:R PO:R WH:R SF:R MD:R AU:R
+Item|SA:R DP:R PP:R PM:R PO:R WH:R SF:R MD:RCW AU:R
+Warehouse|DP:R PP:R PM:R PO:R WH:R SF:R MD:RCW AU:R
+Customer|SA:RCW DP:R PP:R PM:R AU:R
+Supplier|PO:RCW WH:R AU:R
+BOM|PP:RP PM:RP PO:R WH:R SF:R MD:RCWSP AU:R
+Operation|PP:R PM:R SF:R MD:RCW AU:R
+Workstation|PP:R PM:R SF:R MD:RCW AU:R
+Sales Order|SA:RCWSP DP:R PP:R PM:R AU:R
+Sales Forecast|SA:R DP:RCWSP PP:R PM:R AU:R
+Production Plan|PP:RCWS PM:R AU:R
+Material Request|PP:RCWSP PM:RP PO:RP WH:R AU:R
+Request for Quotation|PO:RCWS AU:R
+Supplier Quotation|PO:RCWS AU:R
+Purchase Order|PP:R PM:R PO:RCWSP WH:RP AU:R
+Purchase Receipt|PP:R PM:R PO:R WH:RCWSP AU:R
+Work Order|PP:RP PM:RCWSP WH:R SF:R AU:R
+Job Card|PP:R PM:RCWSP WH:R SF:RCWS AU:R
+Stock Entry|PP:R PM:R WH:RCWSP SF:R AU:R
+LED Forecast Version|DP:RCW PP:R PM:R AU:R
+LED MRP Run|DP:R PP:RCW PM:RW AU:R
+LED Replenishment Claim|PP:R PM:R PO:R AU:R
+LED MTS Allocation|PP:R PM:R AU:R
+LED Production Scenario|PP:RCW PM:RCW SF:R AU:R
+"""
+NAVIGATION = (
+    ("Page", "mts-inventory-planning", "page/mts_inventory_planning/mts_inventory_planning.json"),
+    ("Page", "production-control", "page/production_control/production_control.json"),
+    ("Workspace", "LED Planning", "workspace/led_planning/led_planning.json"),
+)
+METADATA = Path(__file__).resolve().parents[1] / "led_planning"
+PERM_FIELDS = ["parent", "role", "permlevel", "if_owner", *rights]
+
+
+def matrix():
+    rows = {}
+    for line in MATRIX_TEXT.strip().splitlines():
+        doctype, assignments = line.split("|")
+        for assignment in assignments.split():
+            code, flags = assignment.split(":")
+            rows[doctype, ROLES[code], 0, 0] = {CODES[flag] for flag in flags}
+    return rows
+
+
+def _key(row):
+    return row.parent, row.role, int(row.permlevel or 0), int(row.if_owner or 0)
+
+
+def _grants(row):
+    return {flag for flag in rights if row.get(flag)}
+
+
+def _admin_preflight():
+    if frappe.session.user != "Administrator":
+        raise frappe.PermissionError("P01 permissions must run as the site Administrator")
+    if not {"erpnext", "led_planning"}.issubset(frappe.get_installed_apps()):
+        frappe.throw("Install ERPNext and led_planning before P01")
+    for (doctype, _, _, _), flags in matrix().items():
+        if not frappe.db.exists("DocType", doctype):
+            frappe.throw(f"Required DocType is missing: {doctype}")
+        if "submit" in flags and not frappe.get_meta(doctype).is_submittable:
+            frappe.throw(f"Required DocType is not submittable: {doctype}")
+
+
+def _custom_rows():
+    rows = frappe.get_all("Custom DocPerm", filters={"role": ["in", list(ROLES.values())]},
+                          fields=["name", *PERM_FIELDS])
+    result = {_key(row): row for row in rows}
+    if len(result) != len(rows) or result.keys() - matrix().keys():
+        frappe.throw("Unexpected or duplicate LED Custom DocPerm rows; review the existing site permissions")
+    return result
+
+
+def _native_effective_permissions(doctype):
+    filters = {"parent": doctype}
+    rows = frappe.get_all("Custom DocPerm", filters=filters, fields=PERM_FIELDS)
+    if not rows:
+        rows = frappe.get_all("DocPerm", filters=filters, fields=PERM_FIELDS)
+    return sorted((_key(row), sorted(_grants(row))) for row in rows if row.role not in ROLES.values())
+
+
+def _navigation_specs():
+    for doctype, name, relative in NAVIGATION:
+        source = json.loads((METADATA / relative).read_text(encoding="utf-8"))
+        if not frappe.db.exists(doctype, name):
+            frappe.throw(f"{doctype} {name} is missing; migrate the installed release first")
+        yield doctype, name, sorted(row["role"] for row in source["roles"]), source
+
+
+def _navigation_roles(doctype, name):
+    return sorted(frappe.get_all("Has Role", filters={"parenttype": doctype, "parent": name,
+                  "parentfield": "roles"}, pluck="role"))
+
+
+def _verify_navigation_overrides():
+    from frappe.core.doctype.custom_role.custom_role import get_custom_allowed_roles
+
+    for doctype, name, expected, source in _navigation_specs():
+        if doctype == "Page":
+            if set(get_custom_allowed_roles("page", name)) - set(expected):
+                frappe.throw(f"Custom Role grants additional access to {name}; review site override")
+        else:
+            workspace = frappe.get_doc(doctype, name)
+            if not workspace.public or workspace.for_user or workspace.module != source["module"] or workspace.is_hidden:
+                frappe.throw(f"Workspace {name} visibility differs from release metadata")
+            if frappe.db.exists("DocType", "Custom Workspace") and frappe.db.exists(
+                    "Custom Workspace", {"workspace": name}):
+                frappe.throw(f"Workspace {name} has a site customization; review its visibility before applying P01")
+
+
+def _apply_navigation():
+    updated = 0
+    for doctype, name, expected, _ in _navigation_specs():
+        actual = _navigation_roles(doctype, name)
+        if actual == expected:
+            continue
+        if set(actual) - set(expected) or len(set(actual)) != len(actual):
+            frappe.throw(f"{doctype} {name} has unexpected or duplicate Role grants; review the site metadata")
+        doc = frappe.get_doc(doctype, name)
+        for role in sorted(set(expected) - set(actual)):
+            child = doc.append("roles", {"role": role})
+            child.db_insert()
+        doc.clear_cache()
+        updated += 1
+    return updated
+
+
+def apply():
+    """Synchronize the approved rows. The P01 caller owns the DB transaction."""
+    _admin_preflight()
+    existing = _custom_rows()
+    _verify_navigation_overrides()
+    desired = matrix()
+    baseline = {dt: _native_effective_permissions(dt) for dt, _, _, _ in desired}
+    result = {"roles_created": 0, "permission_rows_changed": 0, "navigation_records_changed": 0}
+    for role in ROLES.values():
+        doc = frappe.db.get_value("Role", role, ["desk_access", "disabled"], as_dict=True)
+        if not doc:
+            frappe.get_doc({"doctype": "Role", "role_name": role, "desk_access": 1}).insert()
+            result["roles_created"] += 1
+        elif doc.disabled or not doc.desk_access:
+            frappe.throw(f"Role {role} is disabled or lacks Desk access; review the site setting")
+    for key, desired_flags in desired.items():
+        dt, role, level, _ = key
+        row = existing.get(key)
+        if row is None:
+            name = add_permission(dt, role, level, next(flag for flag in rights if flag in desired_flags))
+            row = frappe.get_doc("Custom DocPerm", name)
+        elif _grants(row) == desired_flags:
+            continue
+        for flag in rights:
+            if bool(row.get(flag)) != (flag in desired_flags):
+                update_permission_property(dt, role, level, flag, int(flag in desired_flags), validate=False)
+        result["permission_rows_changed"] += 1
+    result["navigation_records_changed"] = _apply_navigation()
+    for dt, original in baseline.items():
+        if _native_effective_permissions(dt) != original:
+            frappe.throw(f"P01 changed an unmanaged permission on {dt}; rollback required")
+    return {**result, **verify()}
+
+
+def verify():
+    """Fail on drift in managed permissions; this function performs no writes."""
+    _admin_preflight()
+    _verify_navigation_overrides()
+    for role in ROLES.values():
+        doc = frappe.db.get_value("Role", role, ["desk_access", "disabled"], as_dict=True)
+        if not doc or doc.disabled or not doc.desk_access:
+            frappe.throw(f"Missing or disabled LED Role: {role}")
+    actual = _custom_rows()
+    desired = matrix()
+    differences = [f"{dt} / {role}" for (dt, role, level, owner), flags in desired.items()
+                   if (dt, role, level, owner) not in actual or _grants(actual[dt, role, level, owner]) != flags]
+    if differences:
+        frappe.throw("Missing or mismatched Custom DocPerm: " + ", ".join(differences))
+    effective = get_valid_perms(roles=list(ROLES.values()))
+    if len(effective) != len(desired) or {_key(row): _grants(row) for row in effective} != desired:
+        frappe.throw("Effective LED DocPerm differs from the P01 matrix; review native and custom grants")
+    for doctype, name, expected, _ in _navigation_specs():
+        if _navigation_roles(doctype, name) != expected:
+            frappe.throw(f"{doctype} {name} Role grants differ from the release")
+    return {"roles": len(ROLES), "permission_rows": len(desired), "navigation_records": len(NAVIGATION)}

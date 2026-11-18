@@ -24,7 +24,8 @@ Dự án kết hợp các chức năng sản xuất tiêu chuẩn của ERPNext 
 - `led_planning/tools/`: Công cụ nghiên cứu, kiểm tra và phân tích.
 - `led_planning/tests/`: Automated tests.
 - `led_planning/research_data/`: Research fixtures, frozen manifests và historical source snapshots.
-- `scripts/`: Bootstrap master data P01, P02 và P03.
+- `scripts/`: Bootstrap master data P01, P02 và P03. P01 cũng triển khai RBAC cho cả hai quy trình.
+- [`docs/ROLE_PERMISSIONS.md`](docs/ROLE_PERMISSIONS.md): Ma trận quyền, phân tách nhiệm vụ và hướng dẫn kiểm tra.
 
 DocType, Workspace, Sidebar và các metadata liên quan nằm trong custom app.
 
@@ -40,13 +41,20 @@ Python environment phải có các dependencies của Frappe/ERPNext và custom 
 
 Thư mục `scripts/` chứa các script khởi tạo dữ liệu phục vụ quy trình sản xuất LED:
 
-- P01: Company, UOM và các cấu hình nền tảng.
+- P01: Company, UOM, cấu hình nền tảng và RBAC P0-01 đến P0-06.
 - P02: Warehouse, Item và dữ liệu kinh doanh liên quan.
 - P03: Workstation, Operation, Routing và BOM.
 
-Các script phải được kiểm tra trước khi thực thi trên site thử nghiệm phù hợp.
+Trên Bench đích, đăng ký và cài app từ `custom_apps/led_planning` của release này. Vào thư mục Bench và thay `SITE` và `LED_RELEASE` bằng site và đường dẫn checkout thực tế. Với site đã cài app nhưng đang nâng phiên bản, cập nhật checkout app và chạy migrate trước P01.
 
-Không chạy bootstrap, migration hoặc restore trên site chứa dữ liệu cần bảo toàn.
+```sh
+bench --site "$SITE" install-app led_planning  # chỉ lần cài đầu, sau khi ERPNext đã cài
+bench --site "$SITE" migrate
+./env/bin/python "$LED_RELEASE/scripts/led_manufacturing_p01.py" --bench "$PWD" --site "$SITE"
+./env/bin/python "$LED_RELEASE/scripts/led_manufacturing_p01.py" --bench "$PWD" --site "$SITE" --verify
+```
+
+P01 mặc định chạy cả foundation và RBAC. Dùng `--rbac-only` nếu chỉ đồng bộ quyền trên site đang có master data. `--verify` chỉ đọc và phải trả về **10 Role, 120 hàng Custom DocPerm, 3 Page/Workspace**. P01 giữ quyền của Role khác, không tạo hoặc gán user. Với site đang sử dụng, kiểm tra site đích và sao lưu trước khi migrate hoặc áp quyền. Xem [hướng dẫn deploy và verify](docs/ROLE_PERMISSIONS.md#8-triển-khai-và-verify) cho thứ tự đầy đủ.
 
 ## Kiểm thử
 
@@ -62,6 +70,8 @@ Các module kiểm thử nghiên cứu chính:
 - `led_planning.tests.test_mts_simulation`
 
 Các integration tests có thể cần ERPNext site và phải được đánh giá riêng trước khi thực thi.
+
+Release có test RBAC, MTS, Integrated và Native Baseline. Các test E2E có fixture hiện tại nhắm đến bench/site thử nghiệm chuyên dụng. Tái tạo quyền trên site sạch chỉ cần P01 và `--verify`, không cần chạy seed giao dịch E2E.
 
 ## Dữ liệu và kết quả nghiên cứu
 

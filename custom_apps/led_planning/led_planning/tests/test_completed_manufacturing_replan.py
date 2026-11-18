@@ -80,7 +80,8 @@ class CompletedManufacturingReplanTests(unittest.TestCase):
         fake=SimpleNamespace(db=SimpleNamespace(sql=lambda *a,**kw:[request]))
         snapshot={'supplies':[], 'available_stock':{'SFG':'0'}}
         trace={'completed_qty':'5','additional_supply_qty':'0'}
-        with patch.object(mts,'frappe',fake),patch.object(mts_lineage,'reconcile_completed_request',return_value=trace) as reconcile:
+        with patch.object(mts, 'frappe', fake), patch.object(mts, 'is_limited_planner', return_value=False), \
+             patch.object(mts_lineage, 'reconcile_completed_request', return_value=trace) as reconcile:
             purchases=mts._validate_open_obligations('C',['FG'],'WH',set(),['FG','SFG'],['WH'],snapshot)
         reconcile.assert_called_once_with('MR','C',snapshot)
         self.assertEqual(purchases,[])

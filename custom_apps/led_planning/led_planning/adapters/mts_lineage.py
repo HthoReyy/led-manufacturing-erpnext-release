@@ -19,7 +19,7 @@ def unconverted_quantity(requested, ordered, work_orders):
     return max(Decimal(0), requested - converted)
 
 
-def reconcile_completed_request(name, company, snapshot):
+def reconcile_completed_request(name, company, snapshot, *, authorize_source=None, verify_approval=None):
     """Recognize a fulfilled managed manufacturing obligation, never supply.
 
     Reuse the same ownership and physical receipt proof as the FG lifecycle.
@@ -27,6 +27,8 @@ def reconcile_completed_request(name, company, snapshot):
     its manufactured receipt must match SLE. Consumed SFG is not replenished
     into planning stock by this trace; current Bin remains authoritative.
     """
+    if authorize_source:
+        authorize_source('Material Request', name)
     doc = frappe.get_doc('Material Request', name)
     if (doc.company != company or len(doc.items) != 1
             or doc.items[0].warehouse not in snapshot['warehouses']
@@ -45,7 +47,7 @@ def reconcile_completed_request(name, company, snapshot):
     if not linked_orders or any(wo.docstatus != 1 or wo.material_request != name
             or wo.material_request_item != doc.items[0].name for wo in linked_orders):
         raise PlanningError(f'{name}: missing, draft or ambiguous Work Order linkage; Needs Review')
-    trace = reconcile_submitted_request(doc, claim)
+    trace = reconcile_submitted_request(doc, claim, authorize_source=authorize_source, verify_approval=verify_approval)
     produced = sum((_q(wo['produced']) for wo in trace['work_orders']), Decimal(0))
     if (not trace['work_orders'] or {wo['work_order'] for wo in trace['work_orders']} != {wo.name for wo in linked_orders}
             or _q(trace['requested']) <= 0 or abs(_q(trace['unconverted_coverage'])) > TOL
@@ -89,7 +91,8 @@ def reconcile_settled_claim(claim):
     return trace
 
 
-def reconcile_submitted_request(doc, claim, *, for_update=False, allow_open_for_reconciliation=False):
+def reconcile_submitted_request(doc, claim, *, for_update=False, allow_open_for_reconciliation=False,
+                                authorize_source=None, verify_approval=None):
     """Prove complete direct MR-item -> WO -> Stock Entry Detail -> SLE lineage.
 
     Open/partial WO is accepted only for conservative allocation reduction,
@@ -113,31 +116,25 @@ def reconcile_submitted_request(doc, claim, *, for_update=False, allow_open_for_
         raise PlanningError(f'{doc.name}/{line.name}: claim scope requires Needs Review')
     if any(line.get(field) for field in ('production_plan','material_request_plan_item','sales_order','sales_order_item')):
         raise PlanningError(f'{doc.name}/{line.name}: linked demand or Production Plan requires Needs Review')
-    try:
-        source = frappe.get_doc('LED MRP Run', claim.source_run, for_update=for_update)
-        index = int(claim.recommendation_index)
-        if index < 0: raise ValueError('negative recommendation index')
-        recommendation = json.loads(source.result_json)['recommendations'][index]
-        review = json.loads(source.review_json or '{}').get(str(index), {})
-        if (source.company != doc.company or source.status != 'Calculated' or source.is_invalid
-                or recommendation['item'] != line.item_code or recommendation['action'] != 'Manufacture'
-                or str(recommendation['date']) != str(line.schedule_date)
-                or recommendation.get('demand_id') != claim.demand_id
-                or _q(recommendation['qty']) < _q(claim.covered_qty)
-                or review.get('status') != 'Approved' or review.get('draft') != doc.name):
-            raise ValueError('source recommendation does not own this request')
-    except (AttributeError, IndexError, KeyError, TypeError, ValueError, frappe.DoesNotExistError):
-        raise PlanningError(f'{doc.name}: source MRP approval/ownership requires Needs Review') from None
+    if authorize_source:
+        authorize_source('LED Replenishment Claim', claim.name)
+    approval_digest = verify_approval(doc, claim) if verify_approval else None
+    if not verify_approval:
+        if authorize_source:
+            authorize_source('LED MRP Run', claim.source_run)
+        _check_manufacture_approval(doc, claim, line, for_update=for_update)
     if abs(_q(line.stock_qty) - _q(claim.covered_qty)) > TOL or _q(line.received_qty):
         raise PlanningError(f'{doc.name}: stock quantity or receipt counters require Needs Review')
     orders = (frappe.db.sql('''SELECT name, company, production_item, fg_warehouse, qty, produced_qty,
-        status, material_request_item, production_plan, sales_order, project, amended_from
+                status, material_request_item, production_plan, sales_order, project, amended_from
         FROM `tabWork Order` WHERE material_request=%s AND docstatus=1 FOR UPDATE''', doc.name, as_dict=True)
         if for_update else frappe.get_all('Work Order', filters={'material_request':doc.name, 'docstatus':1},
         fields=['name','company','production_item','fg_warehouse','qty','produced_qty','status',
                 'material_request_item','production_plan','sales_order','project','amended_from']))
     traces = []
     for wo in orders:
+        if authorize_source:
+            authorize_source('Work Order', wo.name)
         if (wo.company != doc.company or wo.production_item != line.item_code or wo.fg_warehouse != line.warehouse
                 or wo.material_request_item != line.name or wo.production_plan or wo.sales_order or wo.project or wo.amended_from):
             raise PlanningError(f'{wo.name}: ambiguous Work Order ownership; Needs Review')
@@ -157,6 +154,10 @@ def reconcile_submitted_request(doc, claim, *, for_update=False, allow_open_for_
         receipt_total = Decimal(0)
         receipt_trace = []
         for entry in receipts:
+            if authorize_source:
+                authorize_source('Stock Entry', entry.name)
+                if frappe.db.get_value('Stock Entry', entry.name, 'company') != doc.company:
+                    raise PlanningError('Stock Entry belongs to another company; Needs Review')
             if entry.is_return:
                 raise PlanningError(f'{entry.name}: return lineage requires Needs Review')
             if entry.purpose != 'Manufacture':
@@ -187,5 +188,26 @@ def reconcile_submitted_request(doc, claim, *, for_update=False, allow_open_for_
         traces.append({'work_order':wo.name,'planned':str(planned),'produced':str(produced),
                        'status':wo.status,'outstanding':str(planned-produced),'receipts':receipt_trace})
     remaining = unconverted_quantity(line.stock_qty, line.ordered_qty, orders)
-    return {'request':doc.name,'request_item':line.name,'requested':str(_q(line.stock_qty)),
+    trace = {'request':doc.name,'request_item':line.name,'requested':str(_q(line.stock_qty)),
             'converted':str(_q(line.ordered_qty)),'unconverted_coverage':str(remaining),'work_orders':traces}
+    if approval_digest:
+        trace['approval_digest'] = approval_digest
+    return trace
+
+
+def _check_manufacture_approval(doc, claim, line, *, for_update):
+    try:
+        source = frappe.get_doc('LED MRP Run', claim.source_run, for_update=for_update)
+        index = int(claim.recommendation_index)
+        if index < 0: raise ValueError('negative recommendation index')
+        recommendation = json.loads(source.result_json)['recommendations'][index]
+        review = json.loads(source.review_json or '{}').get(str(index), {})
+        if (source.company != doc.company or source.status != 'Calculated' or source.is_invalid
+                or recommendation['item'] != line.item_code or recommendation['action'] != 'Manufacture'
+                or str(recommendation['date']) != str(line.schedule_date)
+                or recommendation.get('demand_id') != claim.demand_id
+                or _q(recommendation['qty']) < _q(claim.covered_qty)
+                or review.get('status') != 'Approved' or review.get('draft') != doc.name):
+            raise ValueError('source recommendation does not own this request')
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError, frappe.DoesNotExistError):
+        raise PlanningError(f'{doc.name}: source MRP approval/ownership requires Needs Review') from None

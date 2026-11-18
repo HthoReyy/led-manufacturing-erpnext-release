@@ -1,1 +1,31 @@
-{"doctype":"Page","name":"production-control","page_name":"production-control","module":"LED Planning","title":"Production Control","standard":"Yes","roles":[{"role":"System Manager"},{"role":"Manufacturing Manager"},{"role":"Manufacturing User"}]}
+{
+  "doctype": "Page",
+  "name": "production-control",
+  "page_name": "production-control",
+  "module": "LED Planning",
+  "title": "Production Control",
+  "standard": "Yes",
+  "roles": [
+    {
+      "role": "System Manager"
+    },
+    {
+      "role": "Manufacturing Manager"
+    },
+    {
+      "role": "Manufacturing User"
+    },
+    {
+      "role": "LED Production Planner"
+    },
+    {
+      "role": "LED Production Manager"
+    },
+    {
+      "role": "LED Shop Floor Operator"
+    },
+    {
+      "role": "LED System Administrator"
+    }
+  ]
+}

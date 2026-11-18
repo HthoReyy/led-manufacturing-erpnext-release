@@ -1,1 +1,19 @@
-{"doctype":"Page","name":"mts-inventory-planning","page_name":"mts-inventory-planning","module":"LED Planning","title":"MTS Inventory Planning","standard":"Yes","roles":[{"role":"System Manager"}]}
+{
+  "doctype": "Page",
+  "name": "mts-inventory-planning",
+  "page_name": "mts-inventory-planning",
+  "module": "LED Planning",
+  "title": "MTS Inventory Planning",
+  "standard": "Yes",
+  "roles": [
+    {
+      "role": "System Manager"
+    },
+    {
+      "role": "LED Production Planner"
+    },
+    {
+      "role": "LED System Administrator"
+    }
+  ]
+}

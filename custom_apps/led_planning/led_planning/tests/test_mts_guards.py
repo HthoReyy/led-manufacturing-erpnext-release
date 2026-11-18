@@ -8,14 +8,15 @@ from led_planning.engine.explosion import PlanningError
 class MTSAdapterGuardTests(unittest.TestCase):
     def check(self, requests, claimed=()):
         fake=SimpleNamespace(db=SimpleNamespace(sql=Mock(return_value=requests)))
-        with patch.object(mts,'frappe',fake): mts._validate_open_obligations('Company',['FG'],'Warehouse',set(claimed))
+        with patch.object(mts, 'frappe', fake), patch.object(mts, 'is_limited_planner', return_value=False):
+            mts._validate_open_obligations('Company', ['FG'], 'Warehouse', set(claimed))
 
     def test_unreserved_sales_lines_use_stock_units_and_row_identity(self):
         row=SimpleNamespace(name='row1',parent='SO1',item_code='FG',qty=10,stock_qty=20,delivered_qty=0,
             returned_qty=0,conversion_factor=2,delivery_date='2026-01-02',warehouse='Warehouse',
             delivered_by_supplier=0,status='To Deliver and Bill')
         fake=SimpleNamespace(db=SimpleNamespace(sql=Mock(return_value=[row])))
-        with patch.object(mts,'frappe',fake):
+        with patch.object(mts, 'frappe', fake), patch.object(mts, 'require_source_read'):
             out=mts._sales_commitments('Company','FG','Warehouse','2026-01-01')
             self.assertEqual(out,[{'source':'Sales Order:SO1:row1','date':'2026-01-02','qty':'20','reserved_qty':'0'}])
             row.delivered_qty=2

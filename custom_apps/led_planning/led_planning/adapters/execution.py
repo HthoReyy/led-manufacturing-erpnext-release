@@ -8,9 +8,14 @@ def _movement_map(work_order):
     entries = frappe.get_all("Stock Entry", filters={"work_order": work_order, "docstatus": 1},
                              fields=["name", "work_order", "docstatus", "purpose", "posting_date"])
     for entry in entries:
+        # get_all bypasses permission filters; verify every linked entry.
+        frappe.has_permission("Stock Entry", ptype="read", doc=entry.name, throw=True)
         entry["items"] = frappe.get_all("Stock Entry Detail", filters={"parent": entry.name},
                                   fields=["name", "item_code", "transfer_qty", "s_warehouse", "t_warehouse", "is_finished_item"])
         for row in entry["items"]:
+            for warehouse in (row.s_warehouse, row.t_warehouse):
+                if warehouse:
+                    frappe.has_permission("Warehouse", ptype="read", doc=warehouse, throw=True)
             if row.is_finished_item: continue
             key = row.item_code
             item = movements.setdefault(key, {"transferred": 0, "consumed": 0, "rows": []})
@@ -19,12 +24,15 @@ def _movement_map(work_order):
             item["rows"].append({"stock_entry": entry.name, "purpose": entry.purpose, "date": str(entry.posting_date), "qty": str(row.transfer_qty or 0), "source": row.s_warehouse, "target": row.t_warehouse})
     ledger = frappe.get_all("Stock Ledger Entry", filters={"voucher_type": "Stock Entry", "voucher_no": ["in", [entry.name for entry in entries]], "is_cancelled": 0},
                             fields=["voucher_no", "voucher_detail_no", "item_code", "warehouse", "actual_qty", "is_cancelled"]) if entries else []
+    for row in ledger:
+        if row.warehouse:
+            frappe.has_permission("Warehouse", ptype="read", doc=row.warehouse, throw=True)
     return movements, entries, ledger
 
 
 @frappe.whitelist()
 def production_control(company, from_date=None, to_date=None, status=None):
-    frappe.only_for(["System Manager", "Manufacturing Manager", "Manufacturing User"])
+    frappe.only_for(["System Manager", "Manufacturing Manager", "Manufacturing User", "LED Production Planner", "LED Production Manager", "LED Shop Floor Operator"])
     frappe.has_permission("Company", ptype="read", doc=company, throw=True)
     filters = {"company": company, "docstatus": ["!=", 2]}
     if from_date: filters["planned_end_date"] = [">=", from_date]
@@ -37,6 +45,8 @@ def production_control(company, from_date=None, to_date=None, status=None):
     work_orders = frappe.get_all("Work Order", filters=filters, fields=["name", "production_item", "qty", "produced_qty", "status", "production_plan", "wip_warehouse", "planned_start_date", "planned_end_date"], order_by="planned_end_date, name")
     for wo in work_orders:
         frappe.has_permission("Work Order", ptype="read", doc=wo.name, throw=True)
+        if wo.wip_warehouse:
+            frappe.has_permission("Warehouse", ptype="read", doc=wo.wip_warehouse, throw=True)
         moves, entries, ledger = _movement_map(wo.name)
         required = frappe.get_all("Work Order Item", filters={"parent": wo.name}, fields=["name", "item_code", "required_qty", "transferred_qty", "consumed_qty", "source_warehouse"])
         cards = frappe.get_all("Job Card", filters={"work_order": wo.name, "docstatus": ["!=", 2]}, fields=["name", "operation", "workstation", "status", "for_quantity", "total_completed_qty", "expected_start_date", "time_required", "total_time_in_mins"])
@@ -46,6 +56,10 @@ def production_control(company, from_date=None, to_date=None, status=None):
                 reconcile_wo_movements(wo, entries, ledger)
             except ValueError as exc:
                 wo["needs_review_reason"] = str(exc)
+        for card in cards:
+            frappe.has_permission("Job Card", ptype="read", doc=card.name, throw=True)
+            if card.workstation:
+                frappe.has_permission("Workstation", ptype="read", doc=card.workstation, throw=True)
         wo["job_cards"] = cards
         records.append(wo)
     warehouses = sorted({r.get("source_warehouse") for wo in records for r in wo["required_items"] if r.get("source_warehouse")})
@@ -76,7 +90,7 @@ def capacity_by_day(company, from_date=None, to_date=None):
 
     Missing duration/hours stays null rather than becoming a fabricated rate.
     """
-    frappe.only_for(["System Manager", "Manufacturing Manager", "Manufacturing User"])
+    frappe.only_for(["System Manager", "Manufacturing Manager", "Manufacturing User", "LED Production Planner", "LED Production Manager", "LED Shop Floor Operator"])
     frappe.has_permission("Company", ptype="read", doc=company, throw=True)
     filters = {"company": company, "docstatus": ["!=", 2]}
     if from_date: filters["expected_start_date"] = [">=", from_date]
@@ -115,7 +129,7 @@ def compare_capacity(company, workstation, start_date, work_orders, priority=Non
     import json
     from decimal import Decimal
     from led_planning.engine.capacity_schedule import compare, material_readiness
-    frappe.only_for(['System Manager', 'Manufacturing Manager', 'Manufacturing User'])
+    frappe.only_for(['System Manager', 'Manufacturing Manager', 'Manufacturing User', 'LED Production Planner', 'LED Production Manager'])
     frappe.has_permission('Company', ptype='read', doc=company, throw=True)
     if isinstance(work_orders, str): work_orders = json.loads(work_orders)
     if not isinstance(work_orders, list) or not 1 <= len(work_orders) <= 100 or len(set(work_orders)) != len(work_orders):
@@ -138,6 +152,8 @@ def compare_capacity(company, workstation, start_date, work_orders, priority=Non
         if wo.company != company or wo.docstatus == 2 or wo.status not in ('Draft','Not Started') or wo.produced_qty:
             frappe.throw(f'{name}: select a draft or not-started Work Order with no completed quantity')
         operations=[o for o in wo.operations if o.workstation == workstation]
+        if wo.bom_no:
+            frappe.has_permission('BOM', ptype='read', doc=wo.bom_no, throw=True)
         bom_operations = frappe.get_all('BOM Operation', filters={'parent':wo.bom_no,'workstation':workstation},
             fields=['operation','fixed_time'])
         if (len(operations) != 1 or len(bom_operations) != 1 or bom_operations[0].fixed_time
@@ -148,6 +164,8 @@ def compare_capacity(company, workstation, start_date, work_orders, priority=Non
             frappe.throw(f'{name}: mandatory native operation batch constraints need separate review')
         materials=[]
         for row in wo.required_items:
+            if row.source_warehouse:
+                frappe.has_permission("Warehouse", ptype="read", doc=row.source_warehouse, throw=True)
             materials.append({'item':row.item_code,'warehouse':row.source_warehouse,'required':str(row.required_qty),
                 'needs_review':bool(row.transferred_qty or row.consumed_qty or not row.source_warehouse
                     or str(start_date) < frappe.utils.nowdate())})
@@ -160,6 +178,10 @@ def compare_capacity(company, workstation, start_date, work_orders, priority=Non
     cards = [card for card in cards if card.work_order not in work_orders]
     if any(card.company != company for card in cards):
         frappe.throw('The workstation has open Job Cards from another company; shared capacity requires review')
+    for card in cards:
+        frappe.has_permission("Job Card", ptype="read", doc=card.name, throw=True)
+        if card.work_order:
+            frappe.has_permission("Work Order", ptype="read", doc=card.work_order, throw=True)
     committed={}; unscheduled=[]; overdue=[]
     for card in cards:
         if not card.time_required or card.time_required < 0:

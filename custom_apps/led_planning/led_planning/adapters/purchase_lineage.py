@@ -19,7 +19,9 @@ def _q(value):
     return q
 
 
-def reconcile_purchase_request(name, company, snapshot, owners):
+def reconcile_purchase_request(name, company, snapshot, owners, *, authorize_source=None, verify_approval=None):
+    if authorize_source:
+        authorize_source('Material Request', name)
     doc = frappe.get_doc('Material Request', name)
     def fail(reason):
         raise PlanningError(f'{name}: {reason}; Needs Review')
@@ -33,28 +35,23 @@ def reconcile_purchase_request(name, company, snapshot, owners):
         fail('component scope or external demand ownership is ambiguous')
     claims = frappe.get_all('LED Replenishment Claim', filters={'native_doctype':'Material Request',
         'native_name':name, 'state':'Active'}, fields=['name','company','action','item_code','warehouse',
-        'covered_qty','source_run','recommendation_index','demand_id','requirement_date'])
+        'covered_qty','source_run','recommendation_index','demand_id','requirement_date',
+        'identity_key','base_key','state','native_doctype','native_name'])
     if len(claims) != 1:
         fail('unmanaged or ambiguous purchase claim')
     claim = claims[0]
+    if authorize_source:
+        authorize_source('LED Replenishment Claim', claim.name)
     requested = _q(line.stock_qty)
     if (requested <= 0 or claim.company != company or claim.action != 'Purchase'
             or claim.item_code != line.item_code or claim.warehouse != line.warehouse
             or abs(_q(claim.covered_qty)-requested)>TOL or str(claim.requirement_date)!=str(line.schedule_date)):
         fail('purchase claim no longer matches MR line')
-    run = frappe.get_doc('LED MRP Run',claim.source_run)
-    try:
-        index = int(claim.recommendation_index)
-        if index < 0: raise ValueError()
-        rec = json.loads(run.result_json)['recommendations'][index]
-        review = json.loads(run.review_json or '{}').get(str(index),{})
-        if (run.company!=company or run.status!='Calculated' or run.is_invalid
-                or rec['item']!=line.item_code or rec['action']!='Purchase'
-                or rec.get('demand_id')!=claim.demand_id or str(rec['date'])!=str(line.schedule_date)
-                or _q(rec['qty'])<requested or review.get('status')!='Approved' or review.get('draft')!=name):
-            raise ValueError()
-    except (ValueError,KeyError,IndexError,TypeError):
-        fail('source MRP approval/ownership mismatch')
+    approval_digest = verify_approval(doc, claim) if verify_approval else None
+    if not verify_approval:
+        if authorize_source:
+            authorize_source('LED MRP Run', claim.source_run)
+        _check_purchase_approval(doc, claim, line, requested, fail)
     # Include malformed links by either parent MR or exact MR child reference.
     orders = frappe.get_all('Purchase Order Item',or_filters={'material_request':name,
         'material_request_item':line.name}, fields=['name','parent','item_code','warehouse','qty','stock_qty',
@@ -64,6 +61,8 @@ def reconcile_purchase_request(name, company, snapshot, owners):
     for row in orders:
         po = frappe.get_doc('Purchase Order',row.parent)
         if po.docstatus==2: continue
+        if authorize_source:
+            authorize_source('Purchase Order', po.name)
         if po.docstatus!=1:
             fail(f'{po.name}: draft PO requires review before replanning')
         if (po.company!=company or po.is_subcontracted or po.amended_from
@@ -86,6 +85,8 @@ def reconcile_purchase_request(name, company, snapshot, owners):
             if receipt.purchase_order_item!=row.name:
                 if any(o.name==receipt.purchase_order_item for o in orders): continue
                 fail('receipt references an unknown PO child')
+            if authorize_source:
+                authorize_source('Purchase Receipt', pr.name)
             if (pr.docstatus!=1 or pr.company!=company or pr.is_return or pr.amended_from
                     or receipt.purchase_order!=po.name or receipt.material_request!=name
                     or receipt.material_request_item!=line.name or receipt.item_code!=line.item_code
@@ -119,6 +120,25 @@ def reconcile_purchase_request(name, company, snapshot, owners):
         fail('MR quantities differ from verified PO/PR totals')
     if requested-ordered>TOL:
         fail(f'unordered request residual {requested-ordered} is not confirmed supply; complete purchasing or review')
-    return {'request':name,'request_item':line.name,'claim':claim.name,'item':line.item_code,
+    trace = {'request':name,'request_item':line.name,'claim':claim.name,'item':line.item_code,
         'warehouse':line.warehouse,'requested':str(requested),'received':str(received),
         'outstanding':str(ordered-received),'supplies':supplies,'validated_sources':validated_sources,'orders':traces}
+    if approval_digest:
+        trace['approval_digest'] = approval_digest
+    return trace
+
+
+def _check_purchase_approval(doc, claim, line, requested, fail):
+    run = frappe.get_doc('LED MRP Run', claim.source_run)
+    try:
+        index = int(claim.recommendation_index)
+        if index < 0: raise ValueError()
+        rec = json.loads(run.result_json)['recommendations'][index]
+        review = json.loads(run.review_json or '{}').get(str(index), {})
+        if (run.company != doc.company or run.status != 'Calculated' or run.is_invalid
+                or rec['item'] != line.item_code or rec['action'] != 'Purchase'
+                or rec.get('demand_id') != claim.demand_id or str(rec['date']) != str(line.schedule_date)
+                or _q(rec['qty']) < requested or review.get('status') != 'Approved' or review.get('draft') != doc.name):
+            raise ValueError()
+    except (ValueError, KeyError, IndexError, TypeError):
+        fail('source MRP approval/ownership mismatch')

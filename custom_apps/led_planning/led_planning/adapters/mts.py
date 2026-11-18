@@ -2,16 +2,25 @@
 import json
 import hashlib
 from datetime import date, timedelta
-from decimal import Decimal
+from decimal import Decimal, DecimalException
+from functools import partial
 import frappe
 from led_planning.engine.explosion import PlanningError
 from led_planning.engine.mts import calculate
 from led_planning.engine.mts_time_phased import calculate as calculate_time_phased
 from led_planning.adapters.forecast import demands_from_version
 from led_planning.adapters.erpnext import snapshot as erp_snapshot
+from led_planning.services.mts_access import (
+    authorize_mts_request, ensure_mts_scope, mts_erpnext_scope,
+    is_limited_planner, require_source_read,
+)
 
 
 def _live_claims(company, item, warehouse, demand_id, due):
+    if is_limited_planner():
+        # The Planner path verifies all in-scope claims together with their MR.
+        # Settled documents are audit evidence only, never reusable coverage.
+        return [], set()
     claims = frappe.get_all('LED Replenishment Claim', filters={'company':company,'item_code':item,'warehouse':warehouse,'state':'Active'}, fields=['name','company','item_code','warehouse','state','demand_id','requirement_date','covered_qty','native_doctype','native_name','action','source_run','recommendation_index'])
     out, covered_docs = [], set()
     for c in claims:
@@ -55,6 +64,7 @@ def _delivery_trace(row, warehouse, as_of_date, forecast_created, *, for_update=
     received, after_forecast, trace = Decimal(0), Decimal(0), []
     cutoff = frappe.utils.get_datetime(forecast_created) if forecast_created else None
     for line in lines:
+        require_source_read('Delivery Note', line.parent)
         if (line.against_sales_order != row.parent or line.item_code != row.item_code or line.warehouse != warehouse
                 or line.is_return or Decimal(str(line.stock_qty or 0)) <= 0 or str(line.posting_date) > str(as_of_date)):
             raise PlanningError(f'{line.parent}/{line.name}: delivery lineage or return requires Needs Review')
@@ -103,6 +113,7 @@ def _sales_commitments(company, item, warehouse, as_of_date, forecast_created=No
         key = (sre['voucher_no'], sre['voucher_detail_no'])
         pending_reservations.setdefault(key, []).append((sre.get('name'),remaining))
     for row in rows:
+        require_source_read('Sales Order', row.parent)
         qty = Decimal(str(row.qty or 0))
         delivered = Decimal(str(row.delivered_qty or 0))
         factor = Decimal(str(row.conversion_factor or 0))
@@ -142,12 +153,70 @@ def _sales_commitments(company, item, warehouse, as_of_date, forecast_created=No
     return commitments
 
 
+def _reconcile_planner_obligations(company, requests, snapshot):
+    """Verify settled obligations in the full BOM scope without crediting supply."""
+    from led_planning.adapters.mts_lineage import reconcile_completed_request
+    from led_planning.adapters.purchase_lineage import reconcile_purchase_request
+    from led_planning.services.mts_claim_approval import _verify_settled_approval
+
+    purchases, manufacturing = [], []
+    verified_claims, seen = set(), set()
+    verify_approval = partial(_verify_settled_approval, snapshot)
+    try:
+        for request in sorted(requests, key=lambda row: row.name):
+            if request.name in seen:
+                continue
+            seen.add(request.name)
+            if request.docstatus != 1:
+                raise PlanningError('Unsettled Material Request')
+            if request.material_request_type == 'Purchase':
+                trace = reconcile_purchase_request(request.name, company, snapshot, set(),
+                                                   authorize_source=require_source_read,
+                                                   verify_approval=verify_approval)
+                if Decimal(trace['outstanding']) or trace['supplies']:
+                    raise PlanningError('Unsettled purchase obligation')
+                purchases.append(trace)
+            elif request.material_request_type == 'Manufacture':
+                trace = reconcile_completed_request(request.name, company, snapshot,
+                                                    authorize_source=require_source_read,
+                                                    verify_approval=verify_approval)
+                manufacturing.append(trace)
+            else:
+                raise PlanningError('Unsupported Material Request')
+            if not frappe.db.table_exists('LED MTS Allocation') or frappe.get_all(
+                    'LED MTS Allocation', filters={'state': 'Active'}, pluck='name', limit=1,
+                    or_filters={'source_claim': trace['claim'], 'source_name': request.name,
+                                'source_row': trace['request_item']}):
+                raise PlanningError('Unresolved allocation')
+            verified_claims.add(trace['claim'])
+
+        # Include orphan, stopped and out-of-link active claims that the MR
+        # query cannot find. They cannot silently disappear from planning.
+        active_claims = frappe.get_all('LED Replenishment Claim', filters={
+            'company': company, 'warehouse': ['in', snapshot['warehouses']],
+            'item_code': ['in', list(snapshot['boms'])], 'state': 'Active'}, pluck='name')
+        if set(active_claims) != verified_claims:
+            raise PlanningError('Unverified active claim')
+    except frappe.PermissionError:
+        raise frappe.PermissionError('MTS source document is not readable by this user.') from None
+    except (PlanningError, frappe.DoesNotExistError, ValueError, DecimalException, TypeError,
+            KeyError, AttributeError):
+        raise frappe.ValidationError(
+            'MTS could not verify settled Material Request and claim lineage. Needs Review.'
+        ) from None
+
+    snapshot['manufacturing_reconciliation'] = manufacturing
+    return purchases
+
+
 def _validate_open_obligations(company, items, warehouse, claimed_docs, planned_items=None, planning_warehouses=None, snapshot=None):
     requests = frappe.db.sql('''SELECT mri.item_code, mr.name, mr.docstatus, mr.material_request_type FROM `tabMaterial Request Item` mri
         JOIN `tabMaterial Request` mr ON mr.name=mri.parent
         WHERE mr.company=%(company)s AND mr.docstatus<2 AND mr.status NOT IN ('Stopped','Cancelled')
         AND mri.warehouse IN %(warehouses)s AND mri.item_code IN %(items)s''',
         {'company':company,'warehouses':tuple(planning_warehouses or [warehouse]),'items':tuple(planned_items or items)}, as_dict=True)
+    if is_limited_planner():
+        return _reconcile_planner_obligations(company, requests, snapshot)
     purchase_traces = []
     manufacturing_traces = []
     seen = set()
@@ -159,13 +228,6 @@ def _validate_open_obligations(company, items, warehouse, claimed_docs, planned_
                     from led_planning.adapters.mts_lineage import reconcile_completed_request
                     trace = reconcile_completed_request(r.name,company,snapshot)
                     manufacturing_traces.append(trace);seen.add(r.name)
-                continue
-            if (snapshot is not None and r.docstatus == 1
-                    and getattr(r,'material_request_type',None) == 'Manufacture'):
-                if r.name not in seen:
-                    from led_planning.adapters.mts_lineage import reconcile_completed_request
-                    manufacturing_traces.append(reconcile_completed_request(r.name,company,snapshot))
-                    seen.add(r.name)
                 continue
             if (snapshot is not None and r.docstatus == 1
                     and getattr(r,'material_request_type',None) == 'Purchase' and r.item_code not in items):
@@ -214,13 +276,15 @@ def _single_bucket_delta_supported(entry, claims):
 
 
 def snapshot(company, as_of_date, horizon_days, inputs):
-    frappe.only_for('System Manager')
+    authorize_mts_request(company, inputs)
     config = inputs.get('mts')
     if not isinstance(config, dict): raise PlanningError('MTS configuration is required')
     if config.get('commitments') or inputs.get('confirmed_demands'):
         raise PlanningError('Explicit commitments require owner-aware ERPNext reconciliation and are not accepted in MTS mode')
     name = config.get('forecast_version')
     if not name: raise PlanningError('Approved forecast version is required')
+    if is_limited_planner():
+        ensure_mts_scope(company, inputs.get('warehouses', []), config.get('fg_warehouse'), name)
     _, meta = demands_from_version(name, company, as_of_date, stale_policy=config.get('stale_policy'))
     doc = frappe.get_doc('LED Forecast Version', name)
     rows = [r for r in json.loads(doc.forecast_json) if r['forecast_date'] >= str(as_of_date)]
@@ -233,7 +297,8 @@ def snapshot(company, as_of_date, horizon_days, inputs):
         raise PlanningError('MTS requires today as as-of date: ERPNext stock is a current snapshot')
     per_item = config.get('policies') or {}
     placeholders = [{'id':'MTS-PRECHECK:'+item, 'item':item, 'qty':'1', 'date':str(as_of_date)} for item in items]
-    base = erp_snapshot(company, as_of_date, horizon_days, {'demands':placeholders, 'warehouses':warehouses, 'bom_overrides':inputs.get('bom_overrides', {})})
+    with mts_erpnext_scope(company, warehouses):
+        base = erp_snapshot(company, as_of_date, horizon_days, {'demands':placeholders, 'warehouses':warehouses, 'bom_overrides':inputs.get('bom_overrides', {})})
     _validate_reservations(base['reservation_snapshot'], items, wh)
     if frappe.db.get_single_value('Stock Settings', 'auto_indent'):
         raise PlanningError('Disable ERPNext automatic reorder or resolve overlap before MTS planning')
@@ -432,7 +497,27 @@ def snapshot(company, as_of_date, horizon_days, inputs):
           'Sales Orders and direct Sales Order reservations are attributed by order item; ambiguous reservations and submitted MR lineage require review',
           'Material/capacity feasibility is not guaranteed',
           'No automatic inspection of native Item reorder rules; disable overlapping reorder rules before operation']}
+    if is_limited_planner():
+        _publish_planner_evidence(base)
     return base
+
+
+def _publish_planner_evidence(snapshot):
+    """Bind the private proof to the digest without publishing its references."""
+    purchases = snapshot.pop('purchase_reconciliation')
+    manufacturing = snapshot.pop('manufacturing_reconciliation')
+    deliveries = []
+    for item in snapshot['mts']['items']:
+        for commitment in item['input']['commitments']:
+            deliveries.extend(commitment.pop('deliveries', ()))
+    snapshot['mts']['lineage_summary'] = {
+        'settled_purchase_requests': len(purchases),
+        'settled_manufacturing_requests': len(manufacturing),
+        'completed_manufacturing_qty': str(sum((Decimal(row['completed_qty']) for row in manufacturing),
+                                               Decimal(0))),
+    }
+    snapshot['lineage_digest'] = _digest({'purchase': purchases, 'manufacture': manufacturing,
+                                          'delivery': deliveries})
 
 
 def plan_snapshot(snap):

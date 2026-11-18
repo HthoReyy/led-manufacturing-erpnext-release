@@ -10,8 +10,11 @@ class LEDForecastVersion(Document):
     def validate(self):
         previous = self.get_doc_before_save()
         if previous and previous.status in ("Approved", "Superseded"):
-            protected = ("company", "forecast_origin", "planning_horizon", "method", "variant", "data_source", "model_config_reference", "reconciliation_json", "calibration_json", "verification_status", "forecast_json")
-            if any(self.get(field) != previous.get(field) for field in protected):
+            protected = ("company", "planning_horizon", "method", "variant", "data_source", "model_config_reference", "reconciliation_json", "calibration_json", "verification_status", "forecast_json")
+            # Date fields in a Desk/API payload use ISO text, while the saved
+            # document can contain a Python date for the same calendar day.
+            if (str(self.forecast_origin) != str(previous.forecast_origin)
+                    or any(self.get(field) != previous.get(field) for field in protected)):
                 frappe.throw("Approved or superseded forecast content is immutable; create a new version.")
             if self.status not in (("Approved", "Superseded") if previous.status == "Approved" else ("Superseded",)):
                 frappe.throw("A superseded forecast cannot be reapproved; create a new version.")

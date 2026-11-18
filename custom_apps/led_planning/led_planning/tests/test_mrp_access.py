@@ -45,6 +45,27 @@ class MRPScopeTests(unittest.TestCase):
                 row = dict(self.row, input_json='{"warehouses":["FG"]}', snapshot_json=nested)
                 self.assertFalse(mrp_access._scope_allowed(row,'planner'))
 
+    def test_raw_mts_receipts_require_permissions_in_both_stored_payloads(self):
+        safe_snapshot = '{"company":"Demo","warehouses":["FG"],"mts":{}}'
+        with patch.object(mrp_access, 'frappe', self.frappe), \
+             patch.object(mrp_access, 'get_user_permissions', return_value={}):
+            for field, evidence in (
+                ('snapshot_json', '{"company":"Demo","warehouses":["FG"],"mts":{},'
+                 '"purchase_reconciliation":[{"orders":[{"purchase_order":"PO","receipts":'
+                 '[{"receipt":"PR","ledger":"private-sle"}]}]}]}'),
+                ('result_json', '{"mts":{"items":[{"input":{"commitments":'
+                 '[{"deliveries":[{"ledger":"private-sle","delivery_note":"DN"}]}]}}]}}'),
+            ):
+                with self.subTest(field=field):
+                    row = dict(self.row, input_json='{"warehouses":["FG"]}', snapshot_json=safe_snapshot)
+                    row[field] = evidence
+                    self.frappe.has_permission.side_effect = lambda dt, **_kw: dt != 'Stock Ledger Entry'
+                    self.assertFalse(mrp_access._scope_allowed(row, 'planner'))
+                    self.frappe.db.sql.return_value = [row]
+                    self.assertEqual(mrp_access.query_conditions('planner'), '1=0')
+                    self.frappe.has_permission.side_effect = lambda *_a, **_kw: True
+                    self.assertTrue(mrp_access._scope_allowed(row, 'planner'))
+
     def test_restricted_linked_plan_fails_closed(self):
         row = dict(self.row, mode='Linked Plan', input_json='{"warehouses":["FG"]}',
                    snapshot_json='{"company":"Demo","warehouses":["FG"]}')

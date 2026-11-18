@@ -5,6 +5,10 @@
 !/README.md
 !/custom_apps/
 !/scripts/
+!/docs/
+
+/docs/*
+!/docs/ROLE_PERMISSIONS.md
 
 # Master-data bootstrap scripts
 /scripts/*
@@ -13,6 +17,8 @@
 !/scripts/led_manufacturing_p02_manifest.json
 !/scripts/led_manufacturing_p03.py
 !/scripts/led_manufacturing_p03_manifest.json
+!/scripts/led_rbac_p0_uat.py
+!/scripts/led_rbac_p0_mts_probe.py
 
 # Generated files and local environment
 **/__pycache__/

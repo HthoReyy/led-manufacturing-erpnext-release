@@ -1,17 +1,13 @@
-"""P01: native ERPNext foundation for LED Manufacturing Demo.
+"""P01: native ERPNext foundation and approved Role permissions.
 
-Run with:
-    bench --site led.localhost execute scripts.led_manufacturing_p01.execute
-
-The function deliberately creates no users, operational masters, or transactions.
-
-Standard role mapping for later user assignment:
-* Production Planner: Manufacturing User, Stock User
-* Purchasing Staff: Purchase User
-* Warehouse Staff: Stock User
-* Production Operator: Manufacturing User
-* Sales Staff: Sales User
+Use the target Bench's Python to run this script with --bench and --site.
+The bootstrap does not create or assign users or post transactions.
 """
+
+import argparse
+import json
+import os
+from pathlib import Path
 
 import frappe
 
@@ -98,15 +94,30 @@ def ensure_fiscal_year():
 
 def ensure_global_defaults():
 	doc = frappe.get_doc("Global Defaults")
-	doc.default_company = COMPANY
-	doc.country = COUNTRY
-	doc.default_currency = CURRENCY
-	doc.default_distance_unit = "Nos"
-	doc.save(ignore_permissions=True)
+	values = {"default_company": COMPANY, "country": COUNTRY, "default_currency": CURRENCY}
+	if not doc.default_distance_unit:
+		values["default_distance_unit"] = "Kilometer" if frappe.db.exists("UOM", "Kilometer") else "Nos"
+	if any(doc.get(key) != value for key, value in values.items()):
+		doc.update(values)
+		doc.save(ignore_permissions=True)
 	return doc
 
 
-def execute():
+def configure_permissions():
+	"""Apply only the RBAC phase of P01 on an existing site."""
+	from led_planning.tools.rbac import apply
+
+	return apply()
+
+
+def verify_permissions():
+	"""Read-only verification of the P01 RBAC phase."""
+	from led_planning.tools.rbac import verify
+
+	return verify()
+
+
+def execute(include_rbac=True):
 	"""Apply P01 safely; reruns reuse the approved records."""
 	_require("Country", COUNTRY)
 	_require("Currency", CURRENCY)
@@ -122,4 +133,42 @@ def execute():
 		"uoms": [row["uom_name"] for row in UOMS],
 		"default_company": frappe.db.get_default("company"),
 		"default_currency": frappe.db.get_default("currency"),
+		"rbac": configure_permissions() if include_rbac else None,
 	}
+
+
+def main():
+	parser = argparse.ArgumentParser(description=__doc__)
+	parser.add_argument("--bench", type=Path, default=Path.cwd())
+	parser.add_argument("--site", required=True)
+	modes = parser.add_mutually_exclusive_group()
+	modes.add_argument("--rbac-only", action="store_true")
+	modes.add_argument("--verify", action="store_true")
+	modes.add_argument("--master-data-only", action="store_true")
+	args = parser.parse_args()
+	sites = (args.bench / "sites").resolve()
+	if (Path(args.site).name != args.site or args.site in {".", ".."}
+			or not (sites / "apps.txt").is_file() or not (sites / args.site / "site_config.json").is_file()):
+		parser.error("Specify an existing, explicitly selected site in the target Bench")
+	os.chdir(sites)
+	frappe.init(args.site, sites_path=str(sites))
+	try:
+		frappe.connect()
+		frappe.set_user("Administrator")
+		if args.verify:
+			result = verify_permissions()
+			frappe.db.rollback()
+		else:
+			result = configure_permissions() if args.rbac_only else execute(include_rbac=not args.master_data_only)
+			frappe.db.commit()
+		print(json.dumps({"site": args.site, **result}, indent=2))
+	except Exception:
+		if frappe.db:
+			frappe.db.rollback()
+		raise
+	finally:
+		frappe.destroy()
+
+
+if __name__ == "__main__":
+	main()

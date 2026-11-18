@@ -128,15 +128,19 @@ function render_planning_results(frm) {
     }).join("");
     let reviews = {};
     try { reviews = JSON.parse(frm.doc.review_json || "{}"); } catch (e) { reviews = {}; }
-    const can_review = frm.has_perm("write") && !mrp_evidence_invalid(frm.doc) && frm.doc.mode === "ERPNext";
+    const can_work_with_recs = frm.has_perm("write") && !mrp_evidence_invalid(frm.doc) && frm.doc.mode === "ERPNext";
+    const can_review = can_work_with_recs && (frappe.session.user === "Administrator" ||
+        frappe.user.has_role(["Manufacturing Manager", "System Manager", "LED Production Manager"]));
+    const can_use_draft = can_work_with_recs && (can_review || frappe.user.has_role("LED Production Planner"));
+    const can_create_draft = can_use_draft && frappe.model.can_create("Material Request");
     const recs = (result.recommendations || []).map((r, i) => {
         const review = reviews[String(i)] || {};
         const review_buttons = can_review && !review.draft ? `<button class="btn btn-xs btn-default led-review" data-index="${i}" data-decision="Approved">${__("Approve")}</button> <button class="btn btn-xs btn-default led-review" data-index="${i}" data-decision="Rejected">${__("Reject")}</button>` : "";
         const mts_source = (result.mts?.items || []).find(x => x.single_bucket_delta_supported && x.item === r.item && x.demand_id === r.demand_id && r.action === "Manufacture");
         const reconcile = can_review && mts_source ? `<button class="btn btn-xs btn-default led-reconcile" data-index="${i}">${__("Reconcile source")}</button>` : "";
-        const draft = review.draft ? `${link("material-request", review.draft)} ${can_review && review.status === "Approved" ? `<button class="btn btn-xs btn-default led-draft" data-index="${i}">${__("Check existing draft")}</button>` : ""}` : can_review && review.status === "Approved" ? `<button class="btn btn-xs btn-primary led-draft" data-index="${i}">${__("Create draft")}</button>` : "";
+        const draft = review.draft ? `${link("material-request", review.draft)} ${can_use_draft && review.status === "Approved" ? `<button class="btn btn-xs btn-default led-draft" data-index="${i}">${__("Check existing draft")}</button>` : ""}` : can_create_draft && review.status === "Approved" ? `<button class="btn btn-xs btn-primary led-draft" data-index="${i}">${__("Create draft")}</button>` : "";
         const source = r.source_work_order ? link("work-order", r.source_work_order) : r.source_purchase_order ? link("purchase-order", r.source_purchase_order.split(":")[1]) : "";
-        return `<tr><td>${link("item", r.item)}</td><td>${esc(r.action)}</td><td>${esc(r.qty)}</td><td>${esc(r.date)}</td><td>${esc(r.release_date)}</td><td>${esc(r.demand_id)} / ${esc(r.priority)}</td><td>${esc((r.requirement_ids || []).join(", "))}</td><td>${source}</td><td>${can_review ? esc(review.status || "Pending") : ""} ${review_buttons} ${reconcile}</td><td>${draft}</td></tr>`;
+        return `<tr><td>${link("item", r.item)}</td><td>${esc(r.action)}</td><td>${esc(r.qty)}</td><td>${esc(r.date)}</td><td>${esc(r.release_date)}</td><td>${esc(r.demand_id)} / ${esc(r.priority)}</td><td>${esc((r.requirement_ids || []).join(", "))}</td><td>${source}</td><td>${esc(review.status || "Pending")} ${review_buttons} ${reconcile}</td><td>${draft}</td></tr>`;
     }).join("");
     const issues = (result.exceptions || []).map(e => `<li>${esc(e.item)} ${esc(e.reason)}</li>`).join("");
     const assumptions = (result.assumptions || []).map(a => `<li>${esc(a)}</li>`).join("");

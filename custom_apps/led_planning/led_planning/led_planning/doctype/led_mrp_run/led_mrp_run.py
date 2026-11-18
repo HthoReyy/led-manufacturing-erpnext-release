@@ -129,9 +129,12 @@ class LEDMRPRun(Document):
         self._save_internal()
         return result
 
-    def _locked_recommendation(self, recommendation_index):
+    def _locked_recommendation(self, recommendation_index, allow_planner=False):
         self.check_permission("write")
-        frappe.only_for(["Manufacturing Manager", "System Manager"])
+        allowed = ["Manufacturing Manager", "System Manager", "LED Production Manager"]
+        if allow_planner:
+            allowed.append("LED Production Planner")
+        frappe.only_for(allowed)
         if self.is_new():
             frappe.throw("Save the planning run first.")
         # A normal reload after SELECT FOR UPDATE can still read an older
@@ -227,7 +230,7 @@ class LEDMRPRun(Document):
 
     @frappe.whitelist()
     def create_recommendation_draft(self, recommendation_index, warehouse):
-        key, rec, reviews = self._locked_recommendation(recommendation_index)
+        key, rec, reviews = self._locked_recommendation(recommendation_index, allow_planner=True)
         review = reviews.get(key, {})
         if review.get("status") != "Approved":
             frappe.throw("Approve the recommendation before creating a draft.")

@@ -14,6 +14,7 @@ from unittest.mock import Mock, patch
 import frappe
 from led_planning.adapters import mts, mts_lineage
 from led_planning.engine.explosion import PlanningError
+from led_planning.services.replenishment import base_identity
 from led_planning.tests import test_mts09_lineage as lineage_fixtures
 
 
@@ -43,6 +44,7 @@ class RollingSettlementTests(unittest.TestCase):
         self.allocations = []
         self.orders = [f.wo]
         self.sle_qty = 198
+        self.sle_name = 'SLE'
         self.missing_source = False
         self.forecast = [{'item_code':'FG','forecast_date':str(date(2026,11,17)+timedelta(days=i)),
                           'forecast_qty':14} for i in range(1,15)]
@@ -55,6 +57,7 @@ class RollingSettlementTests(unittest.TestCase):
         self.stack.enter_context(patch.object(frappe,'get_all',side_effect=self.rows))
         self.stack.enter_context(patch.object(frappe,'has_permission',return_value=True))
         self.stack.enter_context(patch.object(frappe,'only_for',return_value=None))
+        self.roles = self.stack.enter_context(patch.object(frappe, 'get_roles', return_value=['System Manager']))
         self.stack.enter_context(patch.object(frappe.utils,'nowdate',return_value='2026-11-17'))
         self.stack.enter_context(patch.object(mts,'demands_from_version',return_value=([],{'name':'FC'})))
         self.stack.enter_context(patch.object(mts,'erp_snapshot',side_effect=self.base))
@@ -76,11 +79,11 @@ class RollingSettlementTests(unittest.TestCase):
             return [frappe._dict(name='DETAIL',item_code='FG',transfer_qty=self.f.wo.produced_qty,
                                 s_warehouse=None,t_warehouse='WH')]
         if doctype == 'Stock Ledger Entry':
-            return [frappe._dict(name='SLE',item_code='FG',warehouse='WH',actual_qty=self.sle_qty)]
+            return [frappe._dict(name=self.sle_name,item_code='FG',warehouse='WH',actual_qty=self.sle_qty)]
         raise AssertionError(doctype)
 
     def base(self, *args):
-        return {'warehouses':['WH'],'boms':{'FG':'BOM'},'policies':{'FG':{}},
+        return {'company':'C','warehouses':['WH'],'boms':{'FG':'BOM'},'policies':{'FG':{}},
                 'reservation_snapshot':[],'exceptions':[],'supplies':[],
                 'available_stock':{'FG':'198'},'bin_snapshot':[{'item':'FG','warehouse':'WH',
                     'actual':'198','sre_reserved':'0','bin_reserved_stock':'0'}]}
@@ -112,6 +115,111 @@ class RollingSettlementTests(unittest.TestCase):
         self.assertEqual(float(snap['mts']['items'][0]['new_replenishment_qty']),82)
         self.assertEqual(float(snap['demands'][0]['qty']),82)
         self.assertFalse(snap['supplies'])
+
+    def as_planner(self):
+        self.roles.return_value = ['LED Production Planner']
+        self.stack.enter_context(patch.object(frappe, 'session', SimpleNamespace(user='planner'), create=True))
+        self.stack.enter_context(patch.object(frappe.db, 'exists', return_value=True, create=True))
+        self.stack.enter_context(patch.object(frappe.db, 'get_value', side_effect=lambda dt, *_a, **_kw:
+            frappe._dict(company='C', is_group=0, disabled=0) if dt == 'Warehouse' else 'C', create=True))
+        self.user_permissions = self.stack.enter_context(
+            patch('led_planning.services.mts_access.get_user_permissions', return_value={}))
+        self.f.claim.identity_key = 'a' * 64
+        self.f.claim.base_key = base_identity('C', {'item': 'FG', 'action': 'Manufacture',
+            'date': self.f.claim.requirement_date, 'demand_id': self.f.claim.demand_id}, 'WH')
+        frappe.db.sql.side_effect = self.planner_rows
+
+    def planner_rows(self, query, *_args, **_kwargs):
+        if 'JOIN `tabLED MRP Run`' not in query:
+            return [frappe._dict(name='MR', docstatus=1, material_request_type='Manufacture')]
+        if self.missing_source:
+            return []
+        rec = json.loads(self.f.source.result_json)['recommendations'][0]
+        review = json.loads(self.f.source.review_json).get('0', {})
+        return [frappe._dict(item_code=rec['item'], action=rec['action'], required_date=rec['date'],
+                            demand_id=rec['demand_id'], quantity=str(rec['qty']),
+                            approval_status=review.get('status'), approved_request=review.get('draft'))]
+
+    def test_planner_settlement_is_private_and_does_not_credit_supply(self):
+        self.as_planner()
+        before = copy.deepcopy((self.f.claim, self.f.doc, self.f.wo, self.f.source))
+        snap = mts.snapshot('C', '2026-11-17', 28, self.inputs())
+        preview = mts.preview('C', '2026-11-17', 28, self.inputs())
+        self.assertEqual(preview['snapshot_digest'], mts._digest(snap))
+        self.assertEqual(preview['mts']['lineage_summary']['settled_manufacturing_requests'], 1)
+        self.assertEqual(snap['mts']['items'][0]['eligible_on_hand'], '198')
+        self.assertEqual(snap['mts']['items'][0]['submitted_request_coverage'], '0')
+        self.assertEqual(snap['available_stock']['FG'], '0')
+        self.assertFalse(snap['supplies'])
+        self.assertFalse(snap['demands'])
+        for payload in (snap, preview, mts.plan_snapshot(snap)):
+            for private in ('"SLE"', '"SE"', '"DETAIL"', '"WO"', '"ledger"'):
+                self.assertNotIn(private, json.dumps(payload))
+        self.assertEqual(before, (self.f.claim, self.f.doc, self.f.wo, self.f.source))
+        self.assertFalse(any(call.args[0] == 'LED MRP Run' for call in frappe.get_doc.call_args_list))
+
+    def test_planner_rejects_missing_claim_source_approval_ledger_and_active_allocation(self):
+        self.as_planner()
+        call = lambda: mts.preview('C', '2026-11-17', 28, self.inputs())
+        for target, field, value in (
+            (self, 'claims', []), (self, 'missing_source', True),
+            (self.f.source, 'review_json', '{}'),
+            (self, 'sle_qty', 1),
+            (self, 'allocations', ['ALLOCATION']),
+        ):
+            with self.subTest(field=field), patch.object(target, field, value):
+                with self.assertRaisesRegex(frappe.ValidationError, 'Needs Review'):
+                    call()
+        with patch.dict(self.f.claim, base_key='another obligation'):
+            with self.assertRaisesRegex(frappe.ValidationError, 'Needs Review'):
+                call()
+
+    def test_planner_cannot_use_a_stock_entry_without_read_permission(self):
+        self.as_planner()
+        frappe.has_permission.side_effect = lambda dt, **_kw: dt != 'Stock Entry'
+        with patch.object(frappe, 'throw', side_effect=lambda message, typ: (_ for _ in ()).throw(typ(message))):
+            with self.assertRaisesRegex(frappe.PermissionError, 'not readable'):
+                mts.preview('C', '2026-11-17', 28, self.inputs())
+
+    def test_planner_stale_digest_rejected_if_private_evidence_changes(self):
+        self.as_planner()
+        inputs = self.inputs()
+        initial = mts.preview('C', '2026-11-17', 28, inputs)
+        self.sle_name = 'replacement-private-row'
+        current = mts.preview('C', '2026-11-17', 28, inputs)
+        self.assertEqual(initial['mts'], current['mts'])
+        self.assertNotEqual(initial['snapshot_digest'], current['snapshot_digest'])
+        with patch.object(frappe, 'throw', side_effect=lambda message: (_ for _ in ()).throw(
+                frappe.ValidationError(message))):
+            with self.assertRaisesRegex(frappe.ValidationError, 'changed since preview'):
+                mts.create_mrp('C', '2026-11-17', 28, inputs, initial['snapshot_digest'])
+
+    def test_planner_digest_binds_the_verified_approval(self):
+        self.as_planner()
+        inputs = self.inputs()
+        initial = mts.preview('C', '2026-11-17', 28, inputs)
+        result = json.loads(self.f.source.result_json)
+        result['recommendations'][0]['qty'] = 200
+        self.f.source.result_json = json.dumps(result)
+        current = mts.preview('C', '2026-11-17', 28, inputs)
+        self.assertEqual(initial['mts'], current['mts'])
+        self.assertNotEqual(initial['snapshot_digest'], current['snapshot_digest'])
+
+    def test_planner_with_user_permission_or_cross_company_warehouse_remains_denied(self):
+        self.as_planner()
+
+        def reject(message, exc):
+            raise exc(message)
+
+        with patch.object(frappe, 'throw', side_effect=reject):
+            self.user_permissions.return_value = {'Warehouse': [{'doc': 'WH'}]}
+            with self.assertRaisesRegex(frappe.PermissionError, 'User Permission restrictions'):
+                mts.preview('C', '2026-11-17', 28, self.inputs())
+            self.user_permissions.return_value = {}
+            frappe.db.get_value.side_effect = lambda *_a, **_kw: frappe._dict(
+                company='Another Company', is_group=0, disabled=0)
+            with self.assertRaisesRegex(frappe.PermissionError, 'selected Company'):
+                mts.preview('C', '2026-11-17', 28, self.inputs())
 
     def test_converted_but_open_or_partial_remains_blocked(self):
         for status,produced in [('Not Started',0),('In Process',10)]:
