@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" id="Definitions_Integrated_Handoff" name="Tham chiếu — Bàn giao Material Request sang ERPNext chuẩn" targetNamespace="https://led-enterprise.example/bpmn/2026-11-18" exporter="Camunda Modeler" exporterVersion="5.49.0">
+  <bpmn:collaboration id="Collaboration_Integrated_Handoff">
+    <bpmn:participant id="Participant_Integrated_Handoff" name="LED Enterprise — Tham chiếu — Bàn giao Material Request sang ERPNext chuẩn" processRef="Process_Integrated_Handoff" />
+    <bpmn:textAnnotation id="Annotation_Integrated_Handoff_3">
+      <bpmn:text>P0-06 xác minh luồng Purchase Order → Purchase Receipt trên bộ chứng từ chuẩn riêng. Bộ kiểm thử đó dùng Material Request khác phiếu do MRP tạo.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Integrated_Handoff_3" associationDirection="None" sourceRef="IH_PEnd" targetRef="Annotation_Integrated_Handoff_3" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Integrated_Handoff" name="Tham chiếu — Bàn giao Material Request sang ERPNext chuẩn" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Integrated_Handoff">
+      <bpmn:lane id="Lane_Integrated_Handoff_00" name="LED Production Planner">
+        <bpmn:flowNodeRef>IH_Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>IH_Submit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>IH_Type</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Integrated_Handoff_01" name="Nhân viên mua hàng">
+        <bpmn:flowNodeRef>IH_RFQ</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Integrated_Handoff_02" name="LED Production Manager">
+        <bpmn:flowNodeRef>IH_WO</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>IH_Review</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Integrated_Handoff_03" name="LED Warehouse Officer">
+        <bpmn:flowNodeRef>IH_Manuf</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>IH_FEnd</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>IH_Transfer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>IH_PR</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>IH_PEnd</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Integrated_Handoff_04" name="LED Shop Floor Operator">
+        <bpmn:flowNodeRef>IH_Job</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="IH_Start" name="Material Request nháp và Claim có hiệu lực từ MRP">
+      <bpmn:documentation>SOURCE | Tham chiếu IH_Start | Tham chiếu tài liệu nguồn và ranh giới bàn giao. Chưa có kiểm thử xuyên suốt qua điểm bàn giao này.</bpmn:documentation>
+      <bpmn:outgoing>Flow_Integrated_Handoff_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="IH_Submit" name="I01: Xác nhận Material Request">
+      <bpmn:documentation>SOURCE | Tham chiếu IH_Submit | Tham chiếu tài liệu nguồn và ranh giới bàn giao. Chưa có kiểm thử xuyên suốt qua điểm bàn giao này.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Handoff_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Handoff_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="IH_Type" name="Material Request thuộc loại nào?" gatewayDirection="Diverging">
+      <bpmn:documentation>SOURCE | Tham chiếu IH_Type | Tham chiếu tài liệu nguồn và ranh giới bàn giao. Chưa có kiểm thử xuyên suốt qua điểm bàn giao này.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Handoff_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Handoff_03</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Integrated_Handoff_06</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="IH_RFQ" name="I02: Lập RFQ, Supplier Quotation và Purchase Order">
+      <bpmn:documentation>SOURCE | Tham chiếu IH_RFQ | Tham chiếu tài liệu nguồn và ranh giới bàn giao. Chưa có kiểm thử xuyên suốt qua điểm bàn giao này.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Handoff_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Handoff_04</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="IH_WO" name="I04: Tạo Work Order từ Material Request sản xuất">
+      <bpmn:documentation>SOURCE | Tham chiếu IH_WO | Tham chiếu tài liệu nguồn và ranh giới bàn giao. Chưa có kiểm thử xuyên suốt qua điểm bàn giao này.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Handoff_06</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Handoff_07</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="IH_Review" name="I07: Xác nhận Job Card">
+      <bpmn:documentation>SOURCE | Tham chiếu IH_Review | Tham chiếu tài liệu nguồn và ranh giới bàn giao. Chưa có kiểm thử xuyên suốt qua điểm bàn giao này.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Handoff_09</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Handoff_10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="IH_Manuf" name="I08: Xác nhận Stock Entry loại Manufacture">
+      <bpmn:documentation>SOURCE | Tham chiếu IH_Manuf | Tham chiếu tài liệu nguồn và ranh giới bàn giao. Chưa có kiểm thử xuyên suốt qua điểm bàn giao này.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Handoff_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Handoff_11</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="IH_FEnd" name="Đã nhập kho thành phẩm">
+      <bpmn:documentation>SOURCE | Tham chiếu IH_FEnd | Tham chiếu tài liệu nguồn và ranh giới bàn giao. Chưa có kiểm thử xuyên suốt qua điểm bàn giao này.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Handoff_11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="IH_Transfer" name="I05: Chuyển vật tư từ kho nguyên liệu sang WIP">
+      <bpmn:documentation>SOURCE | Tham chiếu IH_Transfer | Tham chiếu tài liệu nguồn và ranh giới bàn giao. Chưa có kiểm thử xuyên suốt qua điểm bàn giao này.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Handoff_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Handoff_08</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="IH_PR" name="I03: Xác nhận Purchase Receipt">
+      <bpmn:documentation>SOURCE | Tham chiếu IH_PR | Tham chiếu tài liệu nguồn và ranh giới bàn giao. Chưa có kiểm thử xuyên suốt qua điểm bàn giao này.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Handoff_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Handoff_05</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="IH_PEnd" name="Đã nhận vật tư vào kho nguyên liệu">
+      <bpmn:documentation>SOURCE | Tham chiếu IH_PEnd | Tham chiếu tài liệu nguồn và ranh giới bàn giao. Chưa có kiểm thử xuyên suốt qua điểm bàn giao này.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Handoff_05</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Integrated_Handoff_01" sourceRef="IH_Start" targetRef="IH_Submit" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Handoff_02" sourceRef="IH_Submit" targetRef="IH_Type" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Handoff_03" name="Mua hàng (Purchase)" sourceRef="IH_Type" targetRef="IH_RFQ">
+      <bpmn:conditionExpression>
+        <bpmn:documentation>Material Request có loại Purchase (mua hàng).</bpmn:documentation>
+      </bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Integrated_Handoff_06" name="Sản xuất (Manufacture)" sourceRef="IH_Type" targetRef="IH_WO">
+      <bpmn:conditionExpression>
+        <bpmn:documentation>Material Request có loại Manufacture (sản xuất).</bpmn:documentation>
+      </bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Integrated_Handoff_04" sourceRef="IH_RFQ" targetRef="IH_PR" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Handoff_07" sourceRef="IH_WO" targetRef="IH_Transfer" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Handoff_08" sourceRef="IH_Transfer" targetRef="IH_Job" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Handoff_09" sourceRef="IH_Job" targetRef="IH_Review" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Handoff_10" sourceRef="IH_Review" targetRef="IH_Manuf" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Handoff_11" sourceRef="IH_Manuf" targetRef="IH_FEnd" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Handoff_05" sourceRef="IH_PR" targetRef="IH_PEnd" />
+    <bpmn:userTask id="IH_Job" name="I06: Ghi nhận công việc trên Job Card nháp">
+      <bpmn:documentation>SOURCE | Tham chiếu IH_Job | Tham chiếu tài liệu nguồn và ranh giới bàn giao. Chưa có kiểm thử xuyên suốt qua điểm bàn giao này.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Handoff_08</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Handoff_09</bpmn:outgoing>
+    </bpmn:userTask>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Integrated_Handoff">
+    <bpmndi:BPMNPlane id="BPMNPlane_Integrated_Handoff" bpmnElement="Collaboration_Integrated_Handoff">
+      <bpmndi:BPMNShape id="Shape_Participant_Integrated_Handoff" bpmnElement="Participant_Integrated_Handoff" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="154" y="84" width="2207" height="856" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Integrated_Handoff_00" bpmnElement="Lane_Integrated_Handoff_00" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="184" y="84" width="2177" height="155" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Integrated_Handoff_01" bpmnElement="Lane_Integrated_Handoff_01" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="184" y="239" width="2177" height="146" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Integrated_Handoff_02" bpmnElement="Lane_Integrated_Handoff_02" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="184" y="385" width="2177" height="145" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Integrated_Handoff_03" bpmnElement="Lane_Integrated_Handoff_03" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="184" y="530" width="2177" height="260" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Integrated_Handoff_04" bpmnElement="Lane_Integrated_Handoff_04" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="184" y="790" width="2177" height="150" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_IH_Start" bpmnElement="IH_Start" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="269" y="144" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="224" y="185" width="126" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_IH_Submit" bpmnElement="IH_Submit" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="382" y="120" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_IH_Type" bpmnElement="IH_Type" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="656" y="138" width="48" height="48" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="613" y="100" width="134" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_IH_RFQ" bpmnElement="IH_RFQ" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="848" y="270" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_IH_WO" bpmnElement="IH_WO" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="848" y="416" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_IH_Review" bpmnElement="IH_Review" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1740" y="416" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_IH_Manuf" bpmnElement="IH_Manuf" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1965" y="643" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_IH_FEnd" bpmnElement="IH_FEnd" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2213" y="667" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2169" y="708" width="124" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_IH_Transfer" bpmnElement="IH_Transfer" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1100" y="643" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_IH_PR" bpmnElement="IH_PR" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1318" y="542" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_IH_PEnd" bpmnElement="IH_PEnd" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1562" y="566" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1523" y="607" width="115" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_IH_Job" bpmnElement="IH_Job" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1515" y="818" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Handoff_01" bpmnElement="Flow_Integrated_Handoff_01" bioc:stroke="#000000">
+        <di:waypoint x="305" y="161.5" />
+        <di:waypoint x="382" y="161.5" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Handoff_02" bpmnElement="Flow_Integrated_Handoff_02" bioc:stroke="#000000">
+        <di:waypoint x="552" y="161.5" />
+        <di:waypoint x="656" y="161.5" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Handoff_03" bpmnElement="Flow_Integrated_Handoff_03" bioc:stroke="#000000">
+        <di:waypoint x="704" y="161.5" />
+        <di:waypoint x="810" y="161.5" />
+        <di:waypoint x="810" y="312" />
+        <di:waypoint x="848" y="312" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="713" y="141" width="106" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Handoff_06" bpmnElement="Flow_Integrated_Handoff_06" bioc:stroke="#000000">
+        <di:waypoint x="680" y="185.5" />
+        <di:waypoint x="680" y="457.5" />
+        <di:waypoint x="848" y="457.5" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="700" y="437" width="115" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Handoff_04" bpmnElement="Flow_Integrated_Handoff_04" bioc:stroke="#000000">
+        <di:waypoint x="1018" y="312" />
+        <di:waypoint x="1168" y="312" />
+        <di:waypoint x="1168" y="584" />
+        <di:waypoint x="1318" y="584" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Handoff_07" bpmnElement="Flow_Integrated_Handoff_07" bioc:stroke="#000000">
+        <di:waypoint x="1018" y="457.5" />
+        <di:waypoint x="1059" y="457.5" />
+        <di:waypoint x="1059" y="685" />
+        <di:waypoint x="1100" y="685" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Handoff_08" bpmnElement="Flow_Integrated_Handoff_08" bioc:stroke="#000000">
+        <di:waypoint x="1270" y="685" />
+        <di:waypoint x="1392.5" y="685" />
+        <di:waypoint x="1392.5" y="860" />
+        <di:waypoint x="1515" y="860" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Handoff_09" bpmnElement="Flow_Integrated_Handoff_09" bioc:stroke="#000000">
+        <di:waypoint x="1685" y="860" />
+        <di:waypoint x="1712.5" y="860" />
+        <di:waypoint x="1712.5" y="457.5" />
+        <di:waypoint x="1740" y="458" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Handoff_10" bpmnElement="Flow_Integrated_Handoff_10" bioc:stroke="#000000">
+        <di:waypoint x="1910" y="457.5" />
+        <di:waypoint x="1937.5" y="457.5" />
+        <di:waypoint x="1937.5" y="685" />
+        <di:waypoint x="1965" y="685" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Handoff_11" bpmnElement="Flow_Integrated_Handoff_11" bioc:stroke="#000000">
+        <di:waypoint x="2135" y="685" />
+        <di:waypoint x="2213" y="685" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Handoff_05" bpmnElement="Flow_Integrated_Handoff_05" bioc:stroke="#000000">
+        <di:waypoint x="1488" y="584" />
+        <di:waypoint x="1562" y="584" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Association_Integrated_Handoff_3" bpmnElement="Association_Integrated_Handoff_3" bioc:stroke="#000000">
+        <di:waypoint x="1580" y="566" />
+        <di:waypoint x="1580" y="312" />
+        <di:waypoint x="1620" y="312" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Handoff_3" bpmnElement="Annotation_Integrated_Handoff_3" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1620" y="272" width="210" height="86" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

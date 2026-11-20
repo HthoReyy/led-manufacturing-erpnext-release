@@ -1,0 +1,274 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" id="Definitions_Native_Overview" name="ERPNext Native — Tổng quan quy trình" targetNamespace="https://led-enterprise.example/bpmn/2026-11-18" exporter="Camunda Modeler" exporterVersion="5.49.0">
+  <bpmn:collaboration id="Collaboration_Native_Overview">
+    <bpmn:participant id="Participant_Native_Overview" name="LED Enterprise — ERPNext Native — Tổng quan quy trình" processRef="Process_Native_Overview"/>
+    <bpmn:textAnnotation id="Annotation_Native_Overview_2">
+      <bpmn:text>Native Sales Forecast là nhánh riêng, không tự sinh Production Plan.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Annotation_Native_Overview_1">
+      <bpmn:text>Đường E2E tuần tự đã thử. WO có thể được tạo từ Plan song song khâu mua nếu đủ điều kiện; không hiểu thứ tự này là ràng buộc ERPNext.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Native_Overview_2" associationDirection="None" sourceRef="NO_End" targetRef="Annotation_Native_Overview_2"/>
+    <bpmn:association id="Association_Native_Overview_1" associationDirection="None" sourceRef="NO_Plan" targetRef="Annotation_Native_Overview_1"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Native_Overview" name="ERPNext Native — Tổng quan quy trình" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Native_Overview">
+      <bpmn:lane id="Lane_Native_Overview_06" name="LED Shop Floor Operator">
+        <bpmn:flowNodeRef>NO_Job</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Native_Overview_05" name="LED Warehouse Officer">
+        <bpmn:flowNodeRef>NO_Receipt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>NO_Transfer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>NO_FG</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>NO_End</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Native_Overview_04" name="LED Production Manager">
+        <bpmn:flowNodeRef>NO_WO</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>NO_Review</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Native_Overview_03" name="LED Purchasing Officer">
+        <bpmn:flowNodeRef>NO_Procure</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Native_Overview_02" name="LED Production Planner">
+        <bpmn:flowNodeRef>NO_Plan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>NO_MR</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Native_Overview_01" name="LED Sales Officer">
+        <bpmn:flowNodeRef>NO_SO</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Native_Overview_00" name="LED Master Data Manager">
+        <bpmn:flowNodeRef>NO_Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>NO_Master</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="NO_Start" name="Nhu cầu LED">
+      <bpmn:documentation>E2E+ | Reference NO_Start | Sơ đồ tóm lược đường đã kiểm thử P0-06, không khẳng định mọi bước ERPNext buộc chạy tuần tự.</bpmn:documentation>
+      <bpmn:outgoing>Flow_Native_Overview_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="NO_Master" name="N01: Chuẩn bị dữ liệu chủ và BOM">
+      <bpmn:documentation>E2E+ | Reference NO_Master | Sơ đồ tóm lược đường đã kiểm thử P0-06, không khẳng định mọi bước ERPNext buộc chạy tuần tự.</bpmn:documentation>
+      <bpmn:incoming>Flow_Native_Overview_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_Native_Overview_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="NO_SO" name="N02: Submit Sales Order">
+      <bpmn:documentation>E2E+ | Reference NO_SO | Sơ đồ tóm lược đường đã kiểm thử P0-06, không khẳng định mọi bước ERPNext buộc chạy tuần tự.</bpmn:documentation>
+      <bpmn:incoming>Flow_Native_Overview_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_Native_Overview_03</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="NO_Plan" name="N03: Submit Production Plan">
+      <bpmn:documentation>E2E+ | Reference NO_Plan | Sơ đồ tóm lược đường đã kiểm thử P0-06, không khẳng định mọi bước ERPNext buộc chạy tuần tự.</bpmn:documentation>
+      <bpmn:incoming>Flow_Native_Overview_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_Native_Overview_04</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="NO_MR" name="N04: Submit Material Request">
+      <bpmn:documentation>E2E+ | Reference NO_MR | Sơ đồ tóm lược đường đã kiểm thử P0-06, không khẳng định mọi bước ERPNext buộc chạy tuần tự.</bpmn:documentation>
+      <bpmn:incoming>Flow_Native_Overview_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_Native_Overview_05</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:task id="NO_Procure" name="N05: Mua vật tư qua RFQ, SQ và PO">
+      <bpmn:documentation>E2E+ | Reference NO_Procure | Sơ đồ tóm lược đường đã kiểm thử P0-06, không khẳng định mọi bước ERPNext buộc chạy tuần tự.</bpmn:documentation>
+      <bpmn:incoming>Flow_Native_Overview_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_Native_Overview_06</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:userTask id="NO_Receipt" name="N06: Nhập nguyên liệu bằng Purchase Receipt">
+      <bpmn:documentation>E2E+ | Reference NO_Receipt | Sơ đồ tóm lược đường đã kiểm thử P0-06, không khẳng định mọi bước ERPNext buộc chạy tuần tự.</bpmn:documentation>
+      <bpmn:incoming>Flow_Native_Overview_06</bpmn:incoming>
+      <bpmn:outgoing>Flow_Native_Overview_07</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="NO_WO" name="N07: Submit Work Order">
+      <bpmn:documentation>E2E+ | Reference NO_WO | Sơ đồ tóm lược đường đã kiểm thử P0-06, không khẳng định mọi bước ERPNext buộc chạy tuần tự.</bpmn:documentation>
+      <bpmn:incoming>Flow_Native_Overview_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_Native_Overview_08</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="NO_Transfer" name="N08: Chuyển vật tư từ Stores sang WIP">
+      <bpmn:documentation>E2E+ | Reference NO_Transfer | Sơ đồ tóm lược đường đã kiểm thử P0-06, không khẳng định mọi bước ERPNext buộc chạy tuần tự.</bpmn:documentation>
+      <bpmn:incoming>Flow_Native_Overview_08</bpmn:incoming>
+      <bpmn:outgoing>Flow_Native_Overview_09</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="NO_Job" name="N09: Ghi nhận Job Card">
+      <bpmn:documentation>E2E+ | Reference NO_Job | Sơ đồ tóm lược đường đã kiểm thử P0-06, không khẳng định mọi bước ERPNext buộc chạy tuần tự.</bpmn:documentation>
+      <bpmn:incoming>Flow_Native_Overview_09</bpmn:incoming>
+      <bpmn:outgoing>Flow_Native_Overview_10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="NO_Review" name="N10: Submit Job Card">
+      <bpmn:documentation>E2E+ | Reference NO_Review | Sơ đồ tóm lược đường đã kiểm thử P0-06, không khẳng định mọi bước ERPNext buộc chạy tuần tự.</bpmn:documentation>
+      <bpmn:incoming>Flow_Native_Overview_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_Native_Overview_11</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="NO_FG" name="N11: Ghi nhận sản xuất và nhập kho Finished Goods">
+      <bpmn:documentation>E2E+ | Reference NO_FG | Sơ đồ tóm lược đường đã kiểm thử P0-06, không khẳng định mọi bước ERPNext buộc chạy tuần tự.</bpmn:documentation>
+      <bpmn:incoming>Flow_Native_Overview_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_Native_Overview_12</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="NO_End" name="Hoàn thành nhập FG">
+      <bpmn:documentation>E2E+ | Reference NO_End | Sơ đồ tóm lược đường đã kiểm thử P0-06, không khẳng định mọi bước ERPNext buộc chạy tuần tự.</bpmn:documentation>
+      <bpmn:incoming>Flow_Native_Overview_12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Native_Overview_01" sourceRef="NO_Start" targetRef="NO_Master"/>
+    <bpmn:sequenceFlow id="Flow_Native_Overview_02" sourceRef="NO_Master" targetRef="NO_SO"/>
+    <bpmn:sequenceFlow id="Flow_Native_Overview_03" sourceRef="NO_SO" targetRef="NO_Plan"/>
+    <bpmn:sequenceFlow id="Flow_Native_Overview_04" sourceRef="NO_Plan" targetRef="NO_MR"/>
+    <bpmn:sequenceFlow id="Flow_Native_Overview_05" sourceRef="NO_MR" targetRef="NO_Procure"/>
+    <bpmn:sequenceFlow id="Flow_Native_Overview_06" sourceRef="NO_Procure" targetRef="NO_Receipt"/>
+    <bpmn:sequenceFlow id="Flow_Native_Overview_07" sourceRef="NO_Receipt" targetRef="NO_WO"/>
+    <bpmn:sequenceFlow id="Flow_Native_Overview_08" sourceRef="NO_WO" targetRef="NO_Transfer"/>
+    <bpmn:sequenceFlow id="Flow_Native_Overview_09" sourceRef="NO_Transfer" targetRef="NO_Job"/>
+    <bpmn:sequenceFlow id="Flow_Native_Overview_10" sourceRef="NO_Job" targetRef="NO_Review"/>
+    <bpmn:sequenceFlow id="Flow_Native_Overview_11" sourceRef="NO_Review" targetRef="NO_FG"/>
+    <bpmn:sequenceFlow id="Flow_Native_Overview_12" sourceRef="NO_FG" targetRef="NO_End"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Native_Overview">
+    <bpmndi:BPMNPlane id="BPMNPlane_Native_Overview" bpmnElement="Collaboration_Native_Overview">
+      <bpmndi:BPMNShape id="Shape_Participant_Native_Overview" bpmnElement="Participant_Native_Overview" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="24" y="24" width="2870" height="910"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Native_Overview_06" bpmnElement="Lane_Native_Overview_06" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="54" y="808" width="2840" height="126"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Native_Overview_05" bpmnElement="Lane_Native_Overview_05" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="54" y="668" width="2840" height="140"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Native_Overview_04" bpmnElement="Lane_Native_Overview_04" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="54" y="544" width="2840" height="124"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Native_Overview_03" bpmnElement="Lane_Native_Overview_03" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="54" y="412" width="2840" height="132"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Native_Overview_02" bpmnElement="Lane_Native_Overview_02" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="54" y="280" width="2840" height="132"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Native_Overview_01" bpmnElement="Lane_Native_Overview_01" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="54" y="156" width="2840" height="124"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Native_Overview_00" bpmnElement="Lane_Native_Overview_00" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="54" y="24" width="2840" height="132"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NO_Start" bpmnElement="NO_Start" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="118" y="72" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="86" y="113" width="100" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NO_Master" bpmnElement="NO_Master" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="175" y="48" width="170" height="84"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NO_SO" bpmnElement="NO_SO" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="390" y="176" width="170" height="84"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NO_Plan" bpmnElement="NO_Plan" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="605" y="304" width="170" height="84"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NO_MR" bpmnElement="NO_MR" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="820" y="304" width="170" height="84"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NO_Procure" bpmnElement="NO_Procure" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1035" y="436" width="170" height="84"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NO_Receipt" bpmnElement="NO_Receipt" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1250" y="696" width="170" height="84"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NO_WO" bpmnElement="NO_WO" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1465" y="564" width="170" height="84"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NO_Transfer" bpmnElement="NO_Transfer" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1680" y="696" width="170" height="84"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NO_Job" bpmnElement="NO_Job" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1895" y="829" width="170" height="84"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NO_Review" bpmnElement="NO_Review" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2110" y="564" width="170" height="84"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NO_FG" bpmnElement="NO_FG" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2325" y="696" width="170" height="84"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NO_End" bpmnElement="NO_End" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2562" y="720" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2514" y="761" width="132" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_Native_Overview_01" bpmnElement="Flow_Native_Overview_01" bioc:stroke="#000000">
+        <di:waypoint x="154" y="90"/>
+        <di:waypoint x="175" y="90"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Native_Overview_02" bpmnElement="Flow_Native_Overview_02" bioc:stroke="#000000">
+        <di:waypoint x="345" y="90"/>
+        <di:waypoint x="367.5" y="90"/>
+        <di:waypoint x="367.5" y="218"/>
+        <di:waypoint x="390" y="218"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Native_Overview_03" bpmnElement="Flow_Native_Overview_03" bioc:stroke="#000000">
+        <di:waypoint x="560" y="218"/>
+        <di:waypoint x="582.5" y="218"/>
+        <di:waypoint x="582.5" y="346"/>
+        <di:waypoint x="605" y="346"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Native_Overview_04" bpmnElement="Flow_Native_Overview_04" bioc:stroke="#000000">
+        <di:waypoint x="775" y="346"/>
+        <di:waypoint x="820" y="346"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Native_Overview_05" bpmnElement="Flow_Native_Overview_05" bioc:stroke="#000000">
+        <di:waypoint x="990" y="346"/>
+        <di:waypoint x="1012.5" y="346"/>
+        <di:waypoint x="1012.5" y="478"/>
+        <di:waypoint x="1035" y="478"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Native_Overview_06" bpmnElement="Flow_Native_Overview_06" bioc:stroke="#000000">
+        <di:waypoint x="1205" y="478"/>
+        <di:waypoint x="1227.5" y="478"/>
+        <di:waypoint x="1227.5" y="738"/>
+        <di:waypoint x="1250" y="738"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Native_Overview_07" bpmnElement="Flow_Native_Overview_07" bioc:stroke="#000000">
+        <di:waypoint x="1420" y="738"/>
+        <di:waypoint x="1442.5" y="738"/>
+        <di:waypoint x="1442.5" y="606"/>
+        <di:waypoint x="1465" y="606"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Native_Overview_08" bpmnElement="Flow_Native_Overview_08" bioc:stroke="#000000">
+        <di:waypoint x="1635" y="606"/>
+        <di:waypoint x="1657.5" y="606"/>
+        <di:waypoint x="1657.5" y="738"/>
+        <di:waypoint x="1680" y="738"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Native_Overview_09" bpmnElement="Flow_Native_Overview_09" bioc:stroke="#000000">
+        <di:waypoint x="1850" y="738"/>
+        <di:waypoint x="1872.5" y="738"/>
+        <di:waypoint x="1872.5" y="871"/>
+        <di:waypoint x="1895" y="871"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Native_Overview_10" bpmnElement="Flow_Native_Overview_10" bioc:stroke="#000000">
+        <di:waypoint x="2065" y="871"/>
+        <di:waypoint x="2087.5" y="871"/>
+        <di:waypoint x="2087.5" y="606"/>
+        <di:waypoint x="2110" y="606"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Native_Overview_11" bpmnElement="Flow_Native_Overview_11" bioc:stroke="#000000">
+        <di:waypoint x="2280" y="606"/>
+        <di:waypoint x="2302.5" y="606"/>
+        <di:waypoint x="2302.5" y="738"/>
+        <di:waypoint x="2325" y="738"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Native_Overview_12" bpmnElement="Flow_Native_Overview_12" bioc:stroke="#000000">
+        <di:waypoint x="2495" y="738"/>
+        <di:waypoint x="2562" y="738"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Association_Native_Overview_2" bpmnElement="Association_Native_Overview_2" bioc:stroke="#000000">
+        <di:waypoint x="2598" y="738"/>
+        <di:waypoint x="2650" y="738"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Association_Native_Overview_1" bpmnElement="Association_Native_Overview_1" bioc:stroke="#000000">
+        <di:waypoint x="690" y="388"/>
+        <di:waypoint x="690" y="478"/>
+        <di:waypoint x="726" y="478"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Shape_Annotation_Native_Overview_2" bpmnElement="Annotation_Native_Overview_2" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2650" y="711.5" width="214" height="53"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Annotation_Native_Overview_1" bpmnElement="Annotation_Native_Overview_1" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="726" y="440" width="260" height="76"/>
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" id="Definitions_Native_Forecast" name="ERPNext Native — Sales Forecast và giới hạn MPS" targetNamespace="https://led-enterprise.example/bpmn/2026-11-18" exporter="Camunda Modeler" exporterVersion="5.49.0">
+  <bpmn:collaboration id="Collaboration_Native_Forecast">
+    <bpmn:participant id="Participant_Native_Forecast" name="LED Enterprise — ERPNext Native — Sales Forecast và giới hạn MPS" processRef="Process_Native_Forecast" />
+    <bpmn:textAnnotation id="Annotation_Native_Forecast_2">
+      <bpmn:text>Không nối Sales Forecast trực tiếp với Production Plan trong BPMN Baseline.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Annotation_Native_Forecast_1">
+      <bpmn:text>SOURCE: ERPNext có mapping Sales Forecast → Master Production Schedule nhưng Demand Planner hiện thiếu quyền Create MPS.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Native_Forecast_2" associationDirection="None" sourceRef="NF_End" targetRef="Annotation_Native_Forecast_2" />
+    <bpmn:association id="Association_Native_Forecast_1" associationDirection="None" sourceRef="NF_Deny" targetRef="Annotation_Native_Forecast_1" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Native_Forecast" name="ERPNext Native — Sales Forecast và giới hạn MPS" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Native_Forecast">
+      <bpmn:lane id="Lane_Native_Forecast_00" name="LED Demand Planner">
+        <bpmn:flowNodeRef>NF_Create</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>NF_Submit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>NF_End</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>NF_Start</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Native_Forecast_01" name="ERPNext native (system)">
+        <bpmn:flowNodeRef>NF_State</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>NF_Deny</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:userTask id="NF_Create" name="N01: Tạo Sales Forecast native">
+      <bpmn:documentation>E2E+ | Reference NF_Create | E2E+ Forecast Planned, E2E− Create MPS. Không có đường tự động sang Production Plan.</bpmn:documentation>
+      <bpmn:incoming>Flow_Native_Forecast_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_Native_Forecast_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="NF_Submit" name="N02: Submit Sales Forecast">
+      <bpmn:documentation>E2E+ | Reference NF_Submit | E2E+ Forecast Planned, E2E− Create MPS. Không có đường tự động sang Production Plan.</bpmn:documentation>
+      <bpmn:incoming>Flow_Native_Forecast_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_Native_Forecast_03</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="NF_State" name="N03: Cập nhật Sales Forecast thành docstatus=1 và status=Planned">
+      <bpmn:documentation>E2E+ | Reference NF_State | E2E+ Forecast Planned, E2E− Create MPS. Không có đường tự động sang Production Plan.</bpmn:documentation>
+      <bpmn:incoming>Flow_Native_Forecast_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_Native_Forecast_04</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="NF_Deny" name="N04: Từ chối tạo MPS theo phân quyền RBAC">
+      <bpmn:documentation>E2E+ | Reference NF_Deny | E2E+ Forecast Planned, E2E− Create MPS. Không có đường tự động sang Production Plan.</bpmn:documentation>
+      <bpmn:incoming>Flow_Native_Forecast_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_Native_Forecast_05</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="NF_End" name="Không tạo MPS/Production Plan tự động">
+      <bpmn:documentation>E2E+ | Reference NF_End | E2E+ Forecast Planned, E2E− Create MPS. Không có đường tự động sang Production Plan.</bpmn:documentation>
+      <bpmn:incoming>Flow_Native_Forecast_05</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="NF_Start" name="Có dữ liệu Forecast">
+      <bpmn:documentation>E2E+ | Reference NF_Start | E2E+ Forecast Planned, E2E− Create MPS. Không có đường tự động sang Production Plan.</bpmn:documentation>
+      <bpmn:outgoing>Flow_Native_Forecast_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_Native_Forecast_01" sourceRef="NF_Start" targetRef="NF_Create" />
+    <bpmn:sequenceFlow id="Flow_Native_Forecast_02" sourceRef="NF_Create" targetRef="NF_Submit" />
+    <bpmn:sequenceFlow id="Flow_Native_Forecast_03" sourceRef="NF_Submit" targetRef="NF_State" />
+    <bpmn:sequenceFlow id="Flow_Native_Forecast_04" sourceRef="NF_State" targetRef="NF_Deny" />
+    <bpmn:sequenceFlow id="Flow_Native_Forecast_05" name="E2E−" sourceRef="NF_Deny" targetRef="NF_End" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Native_Forecast">
+    <bpmndi:BPMNPlane id="BPMNPlane_Native_Forecast" bpmnElement="Collaboration_Native_Forecast">
+      <bpmndi:BPMNShape id="Shape_Participant_Native_Forecast" bpmnElement="Participant_Native_Forecast" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="160" y="84" width="1638" height="306" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Native_Forecast_00" bpmnElement="Lane_Native_Forecast_00" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="190" y="84" width="1608" height="144" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Native_Forecast_01" bpmnElement="Lane_Native_Forecast_01" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="190" y="228" width="1608" height="162" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NF_Create" bpmnElement="NF_Create" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="405" y="114" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NF_Submit" bpmnElement="NF_Submit" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="615" y="114" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NF_State" bpmnElement="NF_State" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="825" y="254" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NF_Deny" bpmnElement="NF_Deny" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1035" y="254" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NF_End" bpmnElement="NF_End" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1450" y="138" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1402" y="179" width="133" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NF_Start" bpmnElement="NF_Start" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="262" y="138" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="232" y="179" width="97" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_Native_Forecast_01" bpmnElement="Flow_Native_Forecast_01" bioc:stroke="#000000">
+        <di:waypoint x="298" y="156" />
+        <di:waypoint x="405" y="156" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Native_Forecast_02" bpmnElement="Flow_Native_Forecast_02" bioc:stroke="#000000">
+        <di:waypoint x="575" y="156" />
+        <di:waypoint x="615" y="156" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Native_Forecast_03" bpmnElement="Flow_Native_Forecast_03" bioc:stroke="#000000">
+        <di:waypoint x="785" y="156" />
+        <di:waypoint x="805" y="156" />
+        <di:waypoint x="805" y="296" />
+        <di:waypoint x="825" y="296" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Native_Forecast_04" bpmnElement="Flow_Native_Forecast_04" bioc:stroke="#000000">
+        <di:waypoint x="995" y="296" />
+        <di:waypoint x="1035" y="296" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Native_Forecast_05" bpmnElement="Flow_Native_Forecast_05" bioc:stroke="#000000">
+        <di:waypoint x="1205" y="296" />
+        <di:waypoint x="1397" y="296" />
+        <di:waypoint x="1397" y="156" />
+        <di:waypoint x="1450" y="156" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1414" y="134" width="28" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Shape_Annotation_Native_Forecast_2" bpmnElement="Annotation_Native_Forecast_2" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1550" y="125" width="219" height="62" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Annotation_Native_Forecast_1" bpmnElement="Annotation_Native_Forecast_1" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1146" y="118" width="232" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Association_Native_Forecast_2" bpmnElement="Association_Native_Forecast_2" bioc:stroke="#000000">
+        <di:waypoint x="1486" y="156" />
+        <di:waypoint x="1550" y="156" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Association_Native_Forecast_1" bpmnElement="Association_Native_Forecast_1" bioc:stroke="#000000">
+        <di:waypoint x="1120" y="254" />
+        <di:waypoint x="1120" y="156" />
+        <di:waypoint x="1146" y="156" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

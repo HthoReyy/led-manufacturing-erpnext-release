@@ -1,0 +1,713 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" id="Definitions_Integrated_Detail" name="Quy trình tích hợp — Từ dự báo đến Material Request nháp" targetNamespace="https://led-enterprise.example/bpmn/2026-11-18" exporter="Camunda Modeler" exporterVersion="5.49.0">
+  <bpmn:collaboration id="Collaboration_Integrated_Detail">
+    <bpmn:participant id="Participant_Integrated_Detail" name="LED Enterprise — Quy trình tích hợp — Từ dự báo đến Material Request nháp" processRef="Process_Integrated_Detail" />
+    <bpmn:textAnnotation id="Annotation_Integrated_Detail_1">
+      <bpmn:text>Kiểm thử xuyên suốt xác nhận chuyên viên hoạch định nhu cầu có thể tự tạo và phê duyệt phiên bản dự báo của mình, không cần người duyệt thứ hai.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Annotation_Integrated_Detail_2">
+      <bpmn:text>LED MRP Run ở chế độ ERPNext và trạng thái đã tính toán (Calculated). Dùng ảnh chụp dữ liệu và digest để đối chiếu. Chỉ chuyển nhu cầu thì chưa tạo Material Request hay Claim.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Annotation_Integrated_Detail_3">
+      <bpmn:text>Đã kiểm thử xuyên suốt hai kết quả duyệt và từ chối. Chờ duyệt là trạng thái chưa có quyết định. Kiểm thử phân vai quản lý và lập kế hoạch riêng biệt.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Annotation_Integrated_Detail_5">
+      <bpmn:text>P0-05 dừng ở Material Request nháp và Claim có hiệu lực. Kịch bản này chưa tạo Purchase Order hoặc Work Order và chưa nhập kho.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Annotation_Integrated_Detail_4">
+      <bpmn:text>P0-05 đã kiểm thử xuyên suốt Material Request mua hàng. Tác vụ sản xuất gọi cùng điểm cuối API. P0-05 chưa kiểm thử xuyên suốt việc tạo bản nháp cho loại sản xuất.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Integrated_Detail_1" associationDirection="None" sourceRef="I_ApproveForecast" targetRef="Annotation_Integrated_Detail_1" />
+    <bpmn:association id="Association_Integrated_Detail_2" associationDirection="None" sourceRef="I_Run" targetRef="Annotation_Integrated_Detail_2" />
+    <bpmn:association id="Association_Integrated_Detail_3" associationDirection="None" sourceRef="I_GwReview" targetRef="Annotation_Integrated_Detail_3" />
+    <bpmn:association id="Association_Integrated_Detail_5" associationDirection="None" sourceRef="I_End" targetRef="Annotation_Integrated_Detail_5" />
+    <bpmn:association id="Association_Integrated_Detail_4" associationDirection="None" sourceRef="I_Insert" targetRef="Annotation_Integrated_Detail_4" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Integrated_Detail" name="Quy trình tích hợp — Từ dự báo đến Material Request nháp" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Integrated_Detail">
+      <bpmn:lane id="Lane_Integrated_Detail_00" name="LED Demand Planner">
+        <bpmn:flowNodeRef>I_Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_GwNew</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_DraftForecast</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_ApproveForecast</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_JoinForecast</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Integrated_Detail_01" name="LED Production Planner">
+        <bpmn:flowNodeRef>I_Scope</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_NeedsReview</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_CreateCmd</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_CheckPreview</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_GwDemand</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_Transfer</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Integrated_Detail_02" name="LED Production Manager">
+        <bpmn:flowNodeRef>I_Pending</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_ManagerReview</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_GwReview</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_Rejected</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Integrated_Detail_03" name="led_planning (system)">
+        <bpmn:flowNodeRef>I_Validate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_GwValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_Invalid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_CheckDigest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_GwDigest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_Run</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_InvalidClaim</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_Insert</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_Reuse</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_GwClaim</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_CheckClaim</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_Preview</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_NoDemand</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Integrated_Detail_04" name="LED Purchasing Officer">
+        <bpmn:flowNodeRef>I_PurchRead</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_End</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_1gmu0ej</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="I_Start" name="Bắt đầu hoạch định MTS">
+      <bpmn:documentation>E2E+ | Tham chiếu I_Start | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:outgoing>Flow_Integrated_Detail_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="I_GwNew" name="Đã có phiên bản dự báo được duyệt?" gatewayDirection="Diverging" default="Flow_Integrated_Detail_03">
+      <bpmn:documentation>E2E+ | Tham chiếu I_GwNew | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_02</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Integrated_Detail_03</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="I_DraftForecast" name="I01: Tạo phiên bản dự báo nháp">
+      <bpmn:documentation>E2E+ | Tham chiếu I_DraftForecast | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_04</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="I_ApproveForecast" name="I02: Phê duyệt phiên bản dự báo">
+      <bpmn:documentation>E2E+ | Tham chiếu I_ApproveForecast | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_05</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="I_JoinForecast" name="Có phiên bản dự báo đã duyệt" gatewayDirection="Converging">
+      <bpmn:documentation>E2E+ | Tham chiếu I_JoinForecast | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_02</bpmn:incoming>
+      <bpmn:incoming>Flow_Integrated_Detail_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_06</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="I_Scope" name="I03: Chọn công ty, thành phẩm, kho và kỳ hoạch định">
+      <bpmn:documentation>E2E+ | Tham chiếu I_Scope | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_06</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_07</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="I_Validate" name="I10: Kiểm tra quyền, phạm vi, dự báo và nguồn gốc dữ liệu">
+      <bpmn:documentation>E2E+ | Tham chiếu I_Validate | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_08</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="I_GwValid" name="Phạm vi và nguồn dữ liệu hợp lệ?" gatewayDirection="Diverging" default="Flow_Integrated_Detail_09">
+      <bpmn:documentation>E2E+ | Tham chiếu I_GwValid | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_08</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_09</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Integrated_Detail_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="I_Invalid" name="Lỗi phân quyền hoặc nguồn dữ liệu sai">
+      <bpmn:documentation>E2E+ | Tham chiếu I_Invalid | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_09</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="I_NeedsReview" name="Cần rà soát nguồn dữ liệu">
+      <bpmn:documentation>E2E+ | Tham chiếu I_NeedsReview | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="I_CheckDigest" name="I12: Dựng lại ảnh chụp dữ liệu và đối chiếu digest">
+      <bpmn:documentation>E2E+ | Tham chiếu I_CheckDigest | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_17</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="I_GwDigest" name="Mã kiểm tra còn khớp?" gatewayDirection="Diverging" default="Flow_Integrated_Detail_18">
+      <bpmn:documentation>E2E+ | Tham chiếu I_GwDigest | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_18</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Integrated_Detail_19</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="I_Run" name="I13: Tạo LED MRP Run đã tính toán">
+      <bpmn:documentation>E2E+ | Tham chiếu I_Run | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_20</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="I_CreateCmd" name="I07: Yêu cầu tạo Material Request nháp từ kiến nghị đã duyệt">
+      <bpmn:documentation>E2E+ | Tham chiếu I_CreateCmd | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_24</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_25</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="I_InvalidClaim" name="Cần rà soát liên kết hoặc Claim">
+      <bpmn:documentation>E2E+ | Tham chiếu I_InvalidClaim | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_27</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="I_Insert" name="I08: Tạo Material Request nháp và Claim có hiệu lực trong cùng giao dịch">
+      <bpmn:documentation>E2E+ | Tham chiếu I_Insert | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_29</bpmn:incoming>
+      <bpmn:outgoing>Flow_1dsqly4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="I_PurchRead" name="I09: Xem Material Request mua hàng ở trạng thái nháp">
+      <bpmn:documentation>E2E+ | Tham chiếu I_PurchRead | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_193iwd0</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_32</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="I_End" name="Kết thúc P0-05 tại phiếu nháp và Claim">
+      <bpmn:documentation>E2E+ | Tham chiếu I_End | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_32</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="I_Pending" name="Chờ quyết định">
+      <bpmn:documentation>E2E+ | Tham chiếu I_Pending | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_23</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="I_Reuse" name="I15: Trả lại Material Request nháp hiện có">
+      <bpmn:documentation>E2E+ | Tham chiếu I_Reuse | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_28</bpmn:incoming>
+      <bpmn:outgoing>Flow_1c2f0vf</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="I_GwClaim" name="Tình trạng phiếu nháp và Claim?" gatewayDirection="Diverging" default="Flow_Integrated_Detail_27">
+      <bpmn:documentation>E2E+ | Tham chiếu I_GwClaim | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_26</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_27</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Integrated_Detail_28</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Integrated_Detail_29</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Gateway_1gmu0ej" name="Đã có Material Request nháp" gatewayDirection="Converging">
+      <bpmn:incoming>Flow_1dsqly4</bpmn:incoming>
+      <bpmn:incoming>Flow_1c2f0vf</bpmn:incoming>
+      <bpmn:outgoing>Flow_193iwd0</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="I_ManagerReview" name="I06: Xem xét kiến nghị đang chờ duyệt">
+      <bpmn:documentation>E2E+ | Tham chiếu I_ManagerReview | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_20</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_21</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="I_GwReview" name="Kết quả xét duyệt?" gatewayDirection="Diverging" default="Flow_Integrated_Detail_22">
+      <bpmn:documentation>E2E+ | Tham chiếu I_GwReview | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_21</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_22</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Integrated_Detail_23</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Integrated_Detail_24</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="I_Rejected" name="Từ chối, không tạo Material Request">
+      <bpmn:documentation>E2E+ | Tham chiếu I_Rejected | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_22</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="I_CheckClaim" name="I14: Kiểm tra quyền sở hữu và đối chiếu bản nháp với Claim">
+      <bpmn:documentation>E2E+ | Tham chiếu I_CheckClaim | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_25</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_26</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="I_Preview" name="I04: Tính trước kết quả MTS và tạo mã kiểm tra (digest)">
+      <bpmn:documentation>E2E+ | Tham chiếu I_Preview | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_10</bpmn:incoming>
+      <bpmn:incoming>Flow_Integrated_Detail_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_11</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="I_CheckPreview" name="I11: Kiểm tra trạng thái kết quả MTS">
+      <bpmn:documentation>E2E+ | Tham chiếu I_CheckPreview | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_12</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="I_GwDemand" name="Kết quả MTS có đủ điều kiện để chuyển?" gatewayDirection="Diverging" default="Flow_Integrated_Detail_13">
+      <bpmn:documentation>E2E+ | Tham chiếu I_GwDemand | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_13</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Integrated_Detail_14</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Integrated_Detail_15</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="I_Transfer" name="I05: Chuyển nhu cầu sang MRP">
+      <bpmn:documentation>E2E+ | Tham chiếu I_Transfer | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_16</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_01" sourceRef="I_Start" targetRef="I_GwNew" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_02" name="Có, dùng phiên bản hiện có" sourceRef="I_GwNew" targetRef="I_JoinForecast">
+      <bpmn:conditionExpression>
+        <bpmn:documentation>Đã có phiên bản dự báo được phê duyệt.</bpmn:documentation>
+      </bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_03" name="Không" sourceRef="I_GwNew" targetRef="I_DraftForecast" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_04" sourceRef="I_DraftForecast" targetRef="I_ApproveForecast" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_05" sourceRef="I_ApproveForecast" targetRef="I_JoinForecast" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_06" sourceRef="I_JoinForecast" targetRef="I_Scope" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_07" sourceRef="I_Scope" targetRef="I_Validate" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_08" sourceRef="I_Validate" targetRef="I_GwValid" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_09" name="Không" sourceRef="I_GwValid" targetRef="I_Invalid" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_10" name="Có" sourceRef="I_GwValid" targetRef="I_Preview">
+      <bpmn:conditionExpression>
+        <bpmn:documentation>Phạm vi và nguồn dữ liệu hợp lệ.</bpmn:documentation>
+      </bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_13" name="Cần rà soát hoặc có lỗi" sourceRef="I_GwDemand" targetRef="I_NeedsReview" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_16" sourceRef="I_Transfer" targetRef="I_CheckDigest" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_17" sourceRef="I_CheckDigest" targetRef="I_GwDigest" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_18" name="Lệch mã, tính trước lại" sourceRef="I_GwDigest" targetRef="I_Preview" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_19" name="Khớp" sourceRef="I_GwDigest" targetRef="I_Run">
+      <bpmn:conditionExpression>
+        <bpmn:documentation>Mã kiểm tra (digest) còn khớp.</bpmn:documentation>
+      </bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_20" sourceRef="I_Run" targetRef="I_ManagerReview" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_24" name="Đã duyệt" sourceRef="I_GwReview" targetRef="I_CreateCmd">
+      <bpmn:conditionExpression>
+        <bpmn:documentation>Kiến nghị đã được phê duyệt.</bpmn:documentation>
+      </bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_25" sourceRef="I_CreateCmd" targetRef="I_CheckClaim" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_27" name="Mâu thuẫn hoặc không rõ" sourceRef="I_GwClaim" targetRef="I_InvalidClaim" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_29" name="Chưa có" sourceRef="I_GwClaim" targetRef="I_Insert">
+      <bpmn:conditionExpression>
+        <bpmn:documentation>Chưa có Material Request nháp.</bpmn:documentation>
+      </bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1dsqly4" sourceRef="I_Insert" targetRef="Gateway_1gmu0ej" />
+    <bpmn:sequenceFlow id="Flow_193iwd0" sourceRef="Gateway_1gmu0ej" targetRef="I_PurchRead" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_32" sourceRef="I_PurchRead" targetRef="I_End" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_14" name="Sẵn sàng, không có nhu cầu" sourceRef="I_GwDemand" targetRef="I_NoDemand">
+      <bpmn:conditionExpression>
+        <bpmn:documentation>Kết quả MTS sẵn sàng và không có nhu cầu mới.</bpmn:documentation>
+      </bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_23" name="Chờ duyệt" sourceRef="I_GwReview" targetRef="I_Pending">
+      <bpmn:conditionExpression>
+        <bpmn:documentation>Kiến nghị đang chờ duyệt.</bpmn:documentation>
+      </bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_28" name="Có bản nháp hợp lệ" sourceRef="I_GwClaim" targetRef="I_Reuse">
+      <bpmn:conditionExpression>
+        <bpmn:documentation>Đã có Material Request nháp hợp lệ.</bpmn:documentation>
+      </bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1c2f0vf" sourceRef="I_Reuse" targetRef="Gateway_1gmu0ej" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_26" sourceRef="I_CheckClaim" targetRef="I_GwClaim" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_21" sourceRef="I_ManagerReview" targetRef="I_GwReview" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_22" name="Từ chối" sourceRef="I_GwReview" targetRef="I_Rejected" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_11" sourceRef="I_Preview" targetRef="I_CheckPreview" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_12" sourceRef="I_CheckPreview" targetRef="I_GwDemand" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_15" name="Sẵn sàng, còn nhu cầu" sourceRef="I_GwDemand" targetRef="I_Transfer">
+      <bpmn:conditionExpression>
+        <bpmn:documentation>Kết quả MTS sẵn sàng và còn nhu cầu đủ điều kiện chuyển sang MRP.</bpmn:documentation>
+      </bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:endEvent id="I_NoDemand" name="Sẵn sàng nhưng không có nhu cầu mới">
+      <bpmn:documentation>REGRESSION | Tham chiếu I_NoDemand | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_14</bpmn:incoming>
+    </bpmn:endEvent>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Integrated_Detail">
+    <bpmndi:BPMNPlane id="BPMNPlane_Integrated_Detail" bpmnElement="Collaboration_Integrated_Detail">
+      <bpmndi:BPMNShape id="Shape_Participant_Integrated_Detail" bpmnElement="Participant_Integrated_Detail" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="154" y="84" width="5673" height="908" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Integrated_Detail_00" bpmnElement="Lane_Integrated_Detail_00" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="184" y="84" width="5643" height="180" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Integrated_Detail_01" bpmnElement="Lane_Integrated_Detail_01" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="184" y="264" width="5643" height="172" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Integrated_Detail_02" bpmnElement="Lane_Integrated_Detail_02" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="184" y="436" width="5643" height="172" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Integrated_Detail_03" bpmnElement="Lane_Integrated_Detail_03" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="184" y="608" width="5643" height="228" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Integrated_Detail_04" bpmnElement="Lane_Integrated_Detail_04" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="184" y="836" width="5643" height="156" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_Start" bpmnElement="I_Start" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="262" y="156" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="233" y="197" width="95" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_GwNew" bpmnElement="I_GwNew" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="451" y="150" width="48" height="48" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="401" y="112" width="119" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_DraftForecast" bpmnElement="I_DraftForecast" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="608" y="132" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_ApproveForecast" bpmnElement="I_ApproveForecast" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="825" y="132" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_JoinForecast" bpmnElement="I_JoinForecast" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1061" y="150" width="48" height="48" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1011" y="112" width="149" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_Scope" bpmnElement="I_Scope" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1193" y="308" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_Validate" bpmnElement="I_Validate" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1407" y="680" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_GwValid" bpmnElement="I_GwValid" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1650" y="698" width="48" height="48" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1625" y="751" width="89" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_Invalid" bpmnElement="I_Invalid" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1867" y="632" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1914" y="632" width="103" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_NeedsReview" bpmnElement="I_NeedsReview" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2556" y="277" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2615" y="287" width="128" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_CheckDigest" bpmnElement="I_CheckDigest" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2745" y="680" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_GwDigest" bpmnElement="I_GwDigest" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2993" y="698" width="48" height="48" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2975" y="666" width="69" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_Run" bpmnElement="I_Run" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="3119" y="680" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_CreateCmd" bpmnElement="I_CreateCmd" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="3774" y="306" width="192" height="88" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_InvalidClaim" bpmnElement="I_InvalidClaim" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="4552" y="624" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4613" y="631" width="122" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_Insert" bpmnElement="I_Insert" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="4474" y="708" width="192" height="92" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_PurchRead" bpmnElement="I_PurchRead" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="5125" y="872" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_End" bpmnElement="I_End" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="5403" y="896" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="5341" y="937" width="160" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_Pending" bpmnElement="I_Pending" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="3834" y="561" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3899" y="572" width="76" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_Reuse" bpmnElement="I_Reuse" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="4753" y="646" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_GwClaim" bpmnElement="I_GwClaim" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="4288" y="698" width="48" height="48" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4173" y="773" width="123" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1gmu0ej_di" bpmnElement="Gateway_1gmu0ej" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="5001" y="890" width="48" height="48" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4981" y="946" width="97" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_ManagerReview" bpmnElement="I_ManagerReview" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="3337" y="480" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_GwReview" bpmnElement="I_GwReview" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="3582" y="498" width="48" height="48" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3610" y="476" width="60" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_Rejected" bpmnElement="I_Rejected" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="3834" y="504" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3891" y="506" width="92" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_CheckClaim" bpmnElement="I_CheckClaim" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="4039" y="680" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_Preview" bpmnElement="I_Preview" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1809" y="680" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_CheckPreview" bpmnElement="I_CheckPreview" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2039" y="321" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_GwDemand" bpmnElement="I_GwDemand" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2288" y="339" width="48" height="48" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2334" y="392" width="142" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_Transfer" bpmnElement="I_Transfer" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2489" y="321" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_NoDemand" bpmnElement="I_NoDemand" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2556" y="652" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2524" y="692" width="111" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_01" bpmnElement="Flow_Integrated_Detail_01" bioc:stroke="#000000">
+        <di:waypoint x="298" y="174" />
+        <di:waypoint x="451" y="174" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_02" bpmnElement="Flow_Integrated_Detail_02" bioc:stroke="#000000">
+        <di:waypoint x="475" y="198" />
+        <di:waypoint x="475" y="241" />
+        <di:waypoint x="1085" y="241" />
+        <di:waypoint x="1085" y="198" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="492" y="220" width="135" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_03" bpmnElement="Flow_Integrated_Detail_03" bioc:stroke="#000000">
+        <di:waypoint x="499" y="174" />
+        <di:waypoint x="608" y="174" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="536" y="153" width="32" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_04" bpmnElement="Flow_Integrated_Detail_04" bioc:stroke="#000000">
+        <di:waypoint x="778" y="174" />
+        <di:waypoint x="825" y="174" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_05" bpmnElement="Flow_Integrated_Detail_05" bioc:stroke="#000000">
+        <di:waypoint x="995" y="174" />
+        <di:waypoint x="1061" y="174" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_06" bpmnElement="Flow_Integrated_Detail_06" bioc:stroke="#000000">
+        <di:waypoint x="1109" y="174" />
+        <di:waypoint x="1151" y="174" />
+        <di:waypoint x="1151" y="350" />
+        <di:waypoint x="1193" y="350" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_07" bpmnElement="Flow_Integrated_Detail_07" bioc:stroke="#000000">
+        <di:waypoint x="1363" y="350" />
+        <di:waypoint x="1385" y="350" />
+        <di:waypoint x="1385" y="722" />
+        <di:waypoint x="1407" y="722" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_08" bpmnElement="Flow_Integrated_Detail_08" bioc:stroke="#000000">
+        <di:waypoint x="1577" y="722" />
+        <di:waypoint x="1650" y="722" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_09" bpmnElement="Flow_Integrated_Detail_09" bioc:stroke="#000000">
+        <di:waypoint x="1674" y="698" />
+        <di:waypoint x="1674" y="650" />
+        <di:waypoint x="1867" y="650" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1684" y="629" width="32" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_10" bpmnElement="Flow_Integrated_Detail_10" bioc:stroke="#000000">
+        <di:waypoint x="1698" y="722" />
+        <di:waypoint x="1809" y="722" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1712" y="701" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_13" bpmnElement="Flow_Integrated_Detail_13" bioc:stroke="#000000">
+        <di:waypoint x="2312" y="339" />
+        <di:waypoint x="2312" y="295" />
+        <di:waypoint x="2556" y="295" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2375" y="274" width="113" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_16" bpmnElement="Flow_Integrated_Detail_16" bioc:stroke="#000000">
+        <di:waypoint x="2659" y="363" />
+        <di:waypoint x="2702" y="363" />
+        <di:waypoint x="2702" y="722" />
+        <di:waypoint x="2745" y="722" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_17" bpmnElement="Flow_Integrated_Detail_17" bioc:stroke="#000000">
+        <di:waypoint x="2915" y="722" />
+        <di:waypoint x="2993" y="722" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_18" bpmnElement="Flow_Integrated_Detail_18" bioc:stroke="#000000">
+        <di:waypoint x="3017" y="746" />
+        <di:waypoint x="3017" y="811" />
+        <di:waypoint x="1894" y="811" />
+        <di:waypoint x="1894" y="764" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2455" y="790" width="111" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_19" bpmnElement="Flow_Integrated_Detail_19" bioc:stroke="#000000">
+        <di:waypoint x="3041" y="722" />
+        <di:waypoint x="3119" y="722" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3067" y="701" width="27" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_20" bpmnElement="Flow_Integrated_Detail_20" bioc:stroke="#000000">
+        <di:waypoint x="3289" y="722" />
+        <di:waypoint x="3313" y="722" />
+        <di:waypoint x="3313" y="522" />
+        <di:waypoint x="3337" y="522" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_24" bpmnElement="Flow_Integrated_Detail_24" bioc:stroke="#000000">
+        <di:waypoint x="3606" y="498" />
+        <di:waypoint x="3606" y="350" />
+        <di:waypoint x="3774" y="350" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3684" y="329" width="45" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_25" bpmnElement="Flow_Integrated_Detail_25" bioc:stroke="#000000">
+        <di:waypoint x="3966" y="350" />
+        <di:waypoint x="4002.5" y="350" />
+        <di:waypoint x="4002.5" y="722" />
+        <di:waypoint x="4039" y="722" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_27" bpmnElement="Flow_Integrated_Detail_27" bioc:stroke="#000000">
+        <di:waypoint x="4312" y="698" />
+        <di:waypoint x="4312" y="642" />
+        <di:waypoint x="4552" y="642" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4355" y="621" width="125" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_29" bpmnElement="Flow_Integrated_Detail_29" bioc:stroke="#000000">
+        <di:waypoint x="4312" y="746" />
+        <di:waypoint x="4312" y="754" />
+        <di:waypoint x="4474" y="754" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4374" y="738" width="43" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1dsqly4_di" bpmnElement="Flow_1dsqly4" bioc:stroke="#000000">
+        <di:waypoint x="4570" y="800" />
+        <di:waypoint x="4570" y="914" />
+        <di:waypoint x="5001" y="914" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_193iwd0_di" bpmnElement="Flow_193iwd0" bioc:stroke="#000000">
+        <di:waypoint x="5049" y="914" />
+        <di:waypoint x="5125" y="914" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_32" bpmnElement="Flow_Integrated_Detail_32" bioc:stroke="#000000">
+        <di:waypoint x="5295" y="914" />
+        <di:waypoint x="5403" y="914" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_14" bpmnElement="Flow_Integrated_Detail_14" bioc:stroke="#000000">
+        <di:waypoint x="2312" y="387" />
+        <di:waypoint x="2312" y="670" />
+        <di:waypoint x="2556" y="670" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2358" y="649" width="140" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_23" bpmnElement="Flow_Integrated_Detail_23" bioc:stroke="#000000">
+        <di:waypoint x="3606" y="546" />
+        <di:waypoint x="3606" y="579" />
+        <di:waypoint x="3834" y="579" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3680" y="558" width="52" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_28" bpmnElement="Flow_Integrated_Detail_28" bioc:stroke="#000000">
+        <di:waypoint x="4336" y="722" />
+        <di:waypoint x="4370" y="722" />
+        <di:waypoint x="4370" y="688" />
+        <di:waypoint x="4753" y="688" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="4426" y="667" width="98" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1c2f0vf_di" bpmnElement="Flow_1c2f0vf" bioc:stroke="#000000">
+        <di:waypoint x="4838" y="730" />
+        <di:waypoint x="4838" y="857" />
+        <di:waypoint x="5025" y="857" />
+        <di:waypoint x="5025" y="890" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_26" bpmnElement="Flow_Integrated_Detail_26" bioc:stroke="#000000">
+        <di:waypoint x="4209" y="722" />
+        <di:waypoint x="4288" y="722" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_21" bpmnElement="Flow_Integrated_Detail_21" bioc:stroke="#000000">
+        <di:waypoint x="3507" y="522" />
+        <di:waypoint x="3582" y="522" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_22" bpmnElement="Flow_Integrated_Detail_22" bioc:stroke="#000000">
+        <di:waypoint x="3630" y="522" />
+        <di:waypoint x="3834" y="522" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3733" y="501" width="38" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_11" bpmnElement="Flow_Integrated_Detail_11" bioc:stroke="#000000">
+        <di:waypoint x="1979" y="722" />
+        <di:waypoint x="2030" y="722" />
+        <di:waypoint x="2030" y="363" />
+        <di:waypoint x="2039" y="363" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_12" bpmnElement="Flow_Integrated_Detail_12" bioc:stroke="#000000">
+        <di:waypoint x="2209" y="363" />
+        <di:waypoint x="2288" y="363" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_15" bpmnElement="Flow_Integrated_Detail_15" bioc:stroke="#000000">
+        <di:waypoint x="2336" y="363" />
+        <di:waypoint x="2489" y="363" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2352" y="342" width="113" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Association_Integrated_Detail_1" bpmnElement="Association_Integrated_Detail_1" bioc:stroke="#000000">
+        <di:waypoint x="910" y="132" />
+        <di:waypoint x="910" y="97" />
+        <di:waypoint x="1179" y="97" />
+        <di:waypoint x="1179" y="144" />
+        <di:waypoint x="1190" y="144" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Association_Integrated_Detail_2" bpmnElement="Association_Integrated_Detail_2" bioc:stroke="#000000">
+        <di:waypoint x="3204" y="680" />
+        <di:waypoint x="3204" y="660" />
+        <di:waypoint x="3035" y="660" />
+        <di:waypoint x="3035" y="522" />
+        <di:waypoint x="3052" y="522" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Association_Integrated_Detail_4" bpmnElement="Association_Integrated_Detail_4" bioc:stroke="#000000">
+        <di:waypoint x="4474" y="781" />
+        <di:waypoint x="4444" y="781" />
+        <di:waypoint x="4387" y="842" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Association_Integrated_Detail_5" bpmnElement="Association_Integrated_Detail_5" bioc:stroke="#000000">
+        <di:waypoint x="5439" y="914" />
+        <di:waypoint x="5515" y="914" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Association_Integrated_Detail_3" bpmnElement="Association_Integrated_Detail_3" bioc:stroke="#000000">
+        <di:waypoint x="3600" y="504" />
+        <di:waypoint x="3512" y="422" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Detail_1" bpmnElement="Annotation_Integrated_Detail_1" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1190" y="108" width="280" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Detail_2" bpmnElement="Annotation_Integrated_Detail_2" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="3052" y="475" width="218" height="86" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Detail_5" bpmnElement="Annotation_Integrated_Detail_5" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="5515" y="879" width="235" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Detail_4" bpmnElement="Annotation_Integrated_Detail_4" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="4193" y="842" width="287" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Detail_3" bpmnElement="Annotation_Integrated_Detail_3" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="3330" y="350" width="261" height="72" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
