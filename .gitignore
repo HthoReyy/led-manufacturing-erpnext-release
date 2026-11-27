@@ -17,6 +17,7 @@
 !/scripts/led_manufacturing_p02_manifest.json
 !/scripts/led_manufacturing_p03.py
 !/scripts/led_manufacturing_p03_manifest.json
+!/scripts/standardize_manufacturing.py
 !/scripts/led_rbac_p0_uat.py
 !/scripts/led_rbac_p0_mts_probe.py
 

@@ -1,0 +1,34 @@
+{
+  "doctype": "Page",
+  "name": "demand-forecast-explorer",
+  "page_name": "demand-forecast-explorer",
+  "module": "LED Planning",
+  "title": "Demand Forecast Explorer",
+  "standard": "Yes",
+  "roles": [
+    {
+      "role": "System Manager"
+    },
+    {
+      "role": "Manufacturing Manager"
+    },
+    {
+      "role": "Manufacturing User"
+    },
+    {
+      "role": "LED Demand Planner"
+    },
+    {
+      "role": "LED Production Planner"
+    },
+    {
+      "role": "LED Production Manager"
+    },
+    {
+      "role": "LED Auditor"
+    },
+    {
+      "role": "LED System Administrator"
+    }
+  ]
+}

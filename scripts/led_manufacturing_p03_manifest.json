@@ -5,7 +5,7 @@
     "The standard module has six 3030 LEDs rated for the tested 9–12 W operating range; the shared driver is an adjustable, validated 9–12 W assembly. The 9W and 12W variants use distinct current set points, not duplicate electrical materials.",
     "The industrial custom sample is a 12 W mechanical/optical variant; its six 5050 LEDs use a separate module and the same driver at the 12 W set point. Higher-power industrial products require a new qualified driver and BOM.",
     "One Nos of thermal paste means one premeasured sachet; one Nos of silicone wire means one pre-cut lead. Both are discrete purchasing units in P02.",
-    "All costs and times are demonstration assumptions in VND; they do not assert a verified factory standard. Each BOM makes one unit with no scrap or process loss."
+    "All costs and times are demonstration assumptions in VND; they do not assert a verified factory standard. Each BOM makes one unit with no scrap or process loss. Routing minutes are per BOM unit, with one-unit batch sizes and variable-time operations. A 200-unit Downlight order has 480 minutes of work across the finished good and its two manufactured components. The two Downlights share identical material quantities and routing. Industrial modules, mechanical assembly and testing require extra handling."
   ],
   "workstations": [
     {"name":"LED Module Bench","capacity":2,"hourly_cost":48000},
@@ -22,11 +22,11 @@
     {"name":"Packaging","workstation":"Packaging Bench"}
   ],
   "routings": [
-    {"name":"LMD Module Standard","steps":[["LED Module Assembly",3]]},
-    {"name":"LMD Module Industrial","steps":[["LED Module Assembly",4]]},
-    {"name":"LMD Driver Standard","steps":[["Driver Assembly",4]]},
-    {"name":"LMD Downlight Final","steps":[["Final Assembly",4],["Electrical Testing",6],["Packaging",2]]},
-    {"name":"LMD Industrial Final","steps":[["Final Assembly",5],["Electrical Testing",10],["Packaging",2]]}
+    {"name":"LMD Module Standard","steps":[["LED Module Assembly",0.45]]},
+    {"name":"LMD Module Industrial","steps":[["LED Module Assembly",0.6]]},
+    {"name":"LMD Driver Standard","steps":[["Driver Assembly",0.45]]},
+    {"name":"LMD Downlight Final","steps":[["Final Assembly",0.5],["Electrical Testing",0.75],["Packaging",0.25]]},
+    {"name":"LMD Industrial Final","steps":[["Final Assembly",0.75],["Electrical Testing",1.1],["Packaging",0.35]]}
   ],
   "boms": [
     {"item":"LED-MODULE-STANDARD","routing":"LMD Module Standard","materials":{"RM-LED-PCB-ALUMINUM":1,"RM-LED-CHIP-3030":6,"RM-THERMAL-PASTE":1}},

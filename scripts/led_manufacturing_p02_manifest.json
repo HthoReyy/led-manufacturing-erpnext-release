@@ -9,12 +9,12 @@
     {"supplier_name": "Saigon Industrial Materials Co., Ltd.", "key": "mechanical"}
   ],
   "items": [
-    {"item_code": "LED-DOWNLIGHT-9W", "item_name": "LED Downlight 9W", "kind": "FG", "uom": "Nos", "warehouse": "FG", "source": "Manufactured", "lead_time_days": 0, "price": 185000},
-    {"item_code": "LED-DOWNLIGHT-12W", "item_name": "LED Downlight 12W", "kind": "FG", "uom": "Nos", "warehouse": "FG", "source": "Manufactured", "lead_time_days": 0, "price": 225000},
-    {"item_code": "LED-INDUSTRIAL-CUSTOM", "item_name": "LED Industrial Custom Luminaire", "kind": "FG", "uom": "Nos", "warehouse": "FG", "source": "Manufactured to order", "lead_time_days": 0, "price": 420000},
-    {"item_code": "LED-MODULE-STANDARD", "item_name": "LED Module Standard", "kind": "SFG", "uom": "Nos", "warehouse": "SFG", "source": "Manufactured", "lead_time_days": 0},
-    {"item_code": "LED-MODULE-INDUSTRIAL", "item_name": "LED Module Industrial", "kind": "SFG", "uom": "Nos", "warehouse": "SFG", "source": "Manufactured", "lead_time_days": 0},
-    {"item_code": "DRIVER-ASSEMBLY-STANDARD", "item_name": "Driver Assembly Standard", "kind": "SFG", "uom": "Nos", "warehouse": "SFG", "source": "Manufactured", "lead_time_days": 0},
+    {"item_code": "LED-DOWNLIGHT-9W", "item_name": "LED Downlight 9W", "kind": "FG", "uom": "Nos", "warehouse": "FG", "source": "Manufactured", "lead_time_days": 1, "price": 185000},
+    {"item_code": "LED-DOWNLIGHT-12W", "item_name": "LED Downlight 12W", "kind": "FG", "uom": "Nos", "warehouse": "FG", "source": "Manufactured", "lead_time_days": 1, "price": 225000},
+    {"item_code": "LED-INDUSTRIAL-CUSTOM", "item_name": "LED Industrial Custom Luminaire", "kind": "FG", "uom": "Nos", "warehouse": "FG", "source": "Manufactured to order", "lead_time_days": 2, "price": 420000},
+    {"item_code": "LED-MODULE-STANDARD", "item_name": "LED Module Standard", "kind": "SFG", "uom": "Nos", "warehouse": "SFG", "source": "Manufactured", "lead_time_days": 1},
+    {"item_code": "LED-MODULE-INDUSTRIAL", "item_name": "LED Module Industrial", "kind": "SFG", "uom": "Nos", "warehouse": "SFG", "source": "Manufactured", "lead_time_days": 1},
+    {"item_code": "DRIVER-ASSEMBLY-STANDARD", "item_name": "Driver Assembly Standard", "kind": "SFG", "uom": "Nos", "warehouse": "SFG", "source": "Manufactured", "lead_time_days": 1},
     {"item_code": "RM-LED-PCB-ALUMINUM", "item_name": "Aluminum LED PCB", "kind": "RM", "uom": "Nos", "warehouse": "RM", "source": "Purchased", "supplier": "electronic", "lead_time_days": 14, "price": 18000},
     {"item_code": "RM-LED-CHIP-3030", "item_name": "LED Chip 3030", "kind": "RM", "uom": "Nos", "warehouse": "RM", "source": "Purchased", "supplier": "electronic", "lead_time_days": 21, "price": 2400},
     {"item_code": "RM-LED-CHIP-5050", "item_name": "LED Chip 5050", "kind": "RM", "uom": "Nos", "warehouse": "RM", "source": "Purchased", "supplier": "electronic", "lead_time_days": 21, "price": 3800},

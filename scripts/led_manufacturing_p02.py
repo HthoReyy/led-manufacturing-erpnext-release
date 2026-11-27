@@ -135,6 +135,7 @@ def ensure_item(row, suppliers):
 		"is_sales_item": 1 if is_fg else 0,
 		"include_item_in_manufacturing": 1,
 		"lead_time_days": row["lead_time_days"],
+		"default_material_request_type": "Purchase" if is_raw else "Manufacture",
 		"item_defaults": [
 			{
 				"company": COMPANY,

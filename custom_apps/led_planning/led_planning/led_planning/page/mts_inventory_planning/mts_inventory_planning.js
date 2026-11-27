@@ -1,7 +1,10 @@
 frappe.pages['mts-inventory-planning'].on_page_load = function(wrapper) {
     const page = frappe.ui.make_app_page({parent: wrapper, title: __('MTS Inventory Planning'), single_column: true});
+    const horizonDays = 28;
     page.add_inner_button(__('Generate Forecast'),()=>frappe.new_doc('LED Forecast Version',{company:company.get_value()}));
+    page.add_inner_button(__('Demand Forecast Explorer'), () => frappe.set_route('demand-forecast-explorer'));
     const box = $('<div class="mts-form"></div>').appendTo(page.main);
+    $('<p class="text-muted"></p>').text(__('Plan short-term finished goods replenishment with materials prepared for the cycle. Use Demand Forecast Explorer for longer-term demand.')).appendTo(box);
     const out = $('<div class="mts-results"></div>').appendTo(page.main);
     function field(label, name, type, opts, value, required = true) {
         const control = frappe.ui.form.make_control({parent: box, df: {label: __(label), fieldname: name, fieldtype: type, options: opts || '', reqd: required}, render_input: true});
@@ -19,12 +22,23 @@ frappe.pages['mts-inventory-planning'].on_page_load = function(wrapper) {
         version.set_value('');
     };
     const coverage = $('<p class="text-muted"></p>').appendTo(box);
+    let forecast = null;
     version.df.change = async () => {
-        if (!version.get_value()) return;
-        const d = await frappe.db.get_doc('LED Forecast Version',version.get_value());
-        const rows = JSON.parse(d.forecast_json); const dates = rows.map(r=>r.forecast_date).sort();
-        const dropped = new Set(dates.filter(v=>v<asof.get_value())).size;
-        coverage.text(`Origin: ${d.forecast_origin}; targets: ${dates[0]} to ${dates.at(-1)}; past days: ${dropped}. Protection coverage is checked by server on Preview.`);
+        forecast = null;
+        coverage.empty();
+        const name = version.get_value();
+        if (!name) return;
+        const doc = await frappe.db.get_doc('LED Forecast Version', name);
+        if (name !== version.get_value()) return;
+        const rows = JSON.parse(doc.forecast_json);
+        const dates = rows.map(row => row.forecast_date).sort();
+        const byItem = new Map();
+        for (const {item_code, forecast_date} of rows) {
+            if (!byItem.has(item_code)) byItem.set(item_code, new Set());
+            byItem.get(item_code).add(forecast_date);
+        }
+        forecast = {doc, byItem};
+        coverage.text(__('Forecast origin {0}. Forecast coverage {1} to {2}.', [doc.forecast_origin, dates[0], dates.at(-1)]));
     };
     version.get_query = () => ({filters:{company:company.get_value(),status:'Approved'}});
     const asof = field('Planning Date', 'as_of_date', 'Date', null, frappe.datetime.get_today());
@@ -32,6 +46,25 @@ frappe.pages['mts-inventory-planning'].on_page_load = function(wrapper) {
     const items = field('Finished Goods Items (comma separated; blank for all)', 'items', 'Data', null, undefined, false);
     const review = field('Review Period (days)', 'review_days', 'Int', null, 7);
     const lead = field('Replenishment Lead Time (days)', 'lead_days', 'Int', null, 7);
+    const periodInfo = $('<p class="mts-period-info"></p>').appendTo(box);
+    const periodWarning = $('<p class="text-warning"></p>').appendTo(box);
+    const dateAfter = (day, days) => frappe.datetime.add_days(day, days).slice(0, 10);
+    function updatePeriod() {
+        const day = asof.get_value(), r = review.get_value(), l = lead.get_value();
+        const total = r + l;
+        const details = [__('Planning horizon {0} days.', [horizonDays])];
+        if (day && Number.isInteger(r) && Number.isInteger(l) && r > 0 && l >= 0 && total <= 366) {
+            details.push(__('Protection period {0} + {1} = {2} days.', [r, l, total]));
+            details.push(__('Forecast demand period {0} to {1}. Required receipt date {2}.',
+                [dateAfter(day, 1), dateAfter(day, total), dateAfter(day, l)]));
+        }
+        periodInfo.text(details.join(' '));
+        periodWarning.text(total > horizonDays && total <= 366 && l <= horizonDays
+            ? __('Forecast protection extends beyond the {0}-day MRP horizon. Preview requires forecast data throughout the protection period.', [horizonDays])
+            : '');
+    }
+    asof.df.change = review.df.change = lead.df.change = updatePeriod;
+    updatePeriod();
     const safetyMode = field('Safety Stock Policy', 'safety_mode', 'Select', 'Fixed\nForecast Error', 'Fixed');
     const safety = field('Fixed Safety Stock per item', 'safety_stock', 'Float', null, 0);
     const errors = field('Calibration Errors (comma separated, actual minus forecast)', 'calibration_errors', 'Data', null, undefined, false);
@@ -46,7 +79,7 @@ frappe.pages['mts-inventory-planning'].on_page_load = function(wrapper) {
         const stockPolicy = safetyMode.get_value() === 'Forecast Error'
             ? {type:'forecast_error', errors:errorValues, quantile:quantile.get_value()}
             : {type:'fixed', qty:safety.get_value()};
-        const data = {company: company.get_value(), as_of_date: asof.get_value(), horizon_days: 28,
+        const data = {company: company.get_value(), as_of_date: asof.get_value(), horizon_days: horizonDays,
             inputs: {warehouses: (warehouses.get_value() || '').split(',').map(x=>x.trim()).filter(Boolean),
                 mts: {fg_warehouse: fg.get_value(), forecast_version: version.get_value(), stale_policy:reusePolicy.get_value().startsWith('Reuse') ? 'drop_past_targets' : null, default_policy: {
                     review_days: review.get_value(), lead_days: lead.get_value(), safety_stock:stockPolicy, order_multiple: multiple.get_value()}}}};
@@ -54,13 +87,32 @@ frappe.pages['mts-inventory-planning'].on_page_load = function(wrapper) {
         if (selectedItems.length) data.inputs.mts.items = selectedItems;
         if (!data.company || !data.as_of_date || !data.inputs.mts.fg_warehouse || !data.inputs.mts.forecast_version || !data.inputs.warehouses.length)
             throw new Error(__('Complete company, warehouse, forecast, date and planning warehouses.'));
+        const {review_days, lead_days} = data.inputs.mts.default_policy;
+        if (!Number.isInteger(review_days) || review_days < 1)
+            throw new Error(__('Enter a review period of at least one whole day.'));
+        if (!Number.isInteger(lead_days) || lead_days < 0 || lead_days > horizonDays)
+            throw new Error(__('Enter a replenishment lead time from 0 to {0} whole days so the required receipt falls within the MRP horizon.', [horizonDays]));
+        const protection = review_days + lead_days;
+        if (protection > 366) throw new Error(__('The combined review period and lead time must be 366 days or less.'));
+        if (forecast && forecast.doc.name === data.inputs.mts.forecast_version) {
+            const origin = forecast.doc.forecast_origin;
+            if (origin > data.as_of_date) throw new Error(__('Choose a forecast with an origin on or before the planning date.'));
+            if (origin < data.as_of_date && !data.inputs.mts.stale_policy)
+                throw new Error(__('This forecast was issued before the planning date. Select Reuse Existing Forecast / Drop Past Targets or choose a matching forecast.'));
+            const codes = selectedItems.length ? selectedItems : [...forecast.byItem.keys()].filter(code =>
+                [...forecast.byItem.get(code)].some(day => day >= data.as_of_date));
+            for (let offset = 1; offset <= protection; offset++) {
+                const day = dateAfter(data.as_of_date, offset);
+                const missing = codes.find(code => !forecast.byItem.get(code)?.has(day));
+                if (missing) throw new Error(__('Forecast coverage is missing for {0} on {1} within the protection period.', [missing, day]));
+            }
+        }
         return data;
     }
     let approvedInputs = null, approvedDigest = null;
     box.on('input change', 'input, select', () => { approvedInputs = null; approvedDigest = null; transfer.prop('disabled', true); });
     function esc(v) { return frappe.utils.escape_html(String(v ?? '')); }
     function show(d) {
-        coverage.text(JSON.stringify(d.mts.forecast_version));
         const rows=(d.mts.items || []).map(x=>`<tr><td>${esc(x.item)}</td><td>${esc(x.forecast_demand)}</td><td>${esc(x.eligible_on_hand)}</td><td>${esc(x.scheduled_receipts)}</td><td>${esc(x.committed_demand)}</td><td>${esc(x.safety_stock)}</td><td>${esc(x.target_stock)}</td><td>${esc(x.inventory_position)}</td><td>${esc(x.total_replenishment_obligation)}</td><td>${esc(x.draft_claim_coverage)}</td><td>${esc(x.submitted_request_coverage)}</td><td>${esc(x.unrounded_incremental_qty)}</td><td>${esc(x.new_replenishment_qty)}</td><td>${esc(x.status)}</td><td>${esc(x.dated_additional_qty)}</td><td>${esc(x.required_receipt_date)}</td><td>${esc(x.production_release_date)}</td><td>${esc(x.completed_manufacturing_qty)}</td><td>${esc(x.unallocated_planning_qty)}</td><td><details><summary>Trace</summary><pre>${esc(JSON.stringify(x,null,2))}</pre></details></td></tr>`).join('');
         const exceptions=(d.exceptions || []).map(x=>`<li>${esc(x.item)} ${esc(x.reason)}</li>`).join('');
         const warnings=(d.mts.items || []).flatMap(x=>(x.warnings || []).map(w=>`<li>${esc(x.item)}: ${esc(w)}${Number(x.excess_planning_coverage) > 0 && w.includes('coverage exceeds') ? ` (${esc(x.excess_planning_coverage)})` : ''}</li>`)).join('');

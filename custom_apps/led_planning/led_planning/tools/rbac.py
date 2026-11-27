@@ -41,6 +41,7 @@ LED MTS Allocation|PP:R PM:R AU:R
 LED Production Scenario|PP:RCW PM:RCW SF:R AU:R
 """
 NAVIGATION = (
+    ("Page", "demand-forecast-explorer", "page/demand_forecast_explorer/demand_forecast_explorer.json"),
     ("Page", "mts-inventory-planning", "page/mts_inventory_planning/mts_inventory_planning.json"),
     ("Page", "production-control", "page/production_control/production_control.json"),
     ("Workspace", "LED Planning", "workspace/led_planning/led_planning.json"),
