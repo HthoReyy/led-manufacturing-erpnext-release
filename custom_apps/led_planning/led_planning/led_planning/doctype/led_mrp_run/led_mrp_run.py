@@ -1,9 +1,11 @@
 import json
+from decimal import Decimal
 
 import frappe
 from frappe.model.document import Document
 
 from led_planning.engine.explosion import PlanningError, run
+from led_planning.engine.material_planning import PURPOSE, purchase_rows
 
 _INTERNAL = object()
 
@@ -102,6 +104,8 @@ class LEDMRPRun(Document):
             frappe.throw("Save a draft run before calculating; calculated runs are immutable.")
         try:
             inputs = json.loads(self.input_json)
+            if "material_planning" in inputs:
+                frappe.throw("Calculate and save Forecast Material Planning from Demand & Material Planning.")
             if self.mode == "ERPNext":
                 if inputs.get("mts"):
                     from led_planning.adapters.mts import snapshot as mts_snapshot, plan_snapshot
@@ -190,12 +194,15 @@ class LEDMRPRun(Document):
         if decision not in ("Approved", "Rejected", "Pending"):
             frappe.throw("Invalid review decision.")
         key, rec, reviews = self._locked_recommendation(recommendation_index)
+        snapshot = json.loads(self.snapshot_json)
+        if snapshot.get("purpose") == PURPOSE:
+            return self._review_material_selection(snapshot, [int(key)], reviews, decision)[0]
         review = reviews.get(key, {"history": []})
         if review.get("draft"):
             frappe.throw("A recommendation with a linked draft cannot be changed.")
         if decision == "Approved":
             try:
-                context = _mts_delta_context(json.loads(self.snapshot_json), json.loads(self.result_json), rec)
+                context = _mts_delta_context(snapshot, json.loads(self.result_json), rec)
                 if context:
                     from led_planning.services.mts_delta import validate_approval
                     mts_decision, root_key, root_rec = context
@@ -209,6 +216,44 @@ class LEDMRPRun(Document):
         self.review_json = frappe.as_json(reviews, indent=2)
         self._save_internal()
         return {"index": key, "status": decision, "item": rec["item"]}
+
+    def _material_indexes(self, indexes):
+        if isinstance(indexes, str):
+            try:
+                indexes = json.loads(indexes)
+            except ValueError:
+                frappe.throw("Select valid Purchase recommendation rows.")
+        if (not isinstance(indexes, list) or not 1 <= len(indexes) <= 50
+                or any(type(index) is not int or index < 0 for index in indexes)
+                or len(set(indexes)) != len(indexes)):
+            frappe.throw("Select 1 to 50 distinct Purchase recommendations.")
+        return sorted(indexes)
+
+    @frappe.whitelist(methods=["POST"])
+    def review_material_purchases(self, indexes, decision):
+        indexes = self._material_indexes(indexes)
+        _, _, reviews = self._locked_recommendation(indexes[0])
+        return self._review_material_selection(json.loads(self.snapshot_json), indexes, reviews, decision)
+
+    def _review_material_selection(self, snapshot, indexes, reviews, decision):
+        if snapshot.get("purpose") != PURPOSE or decision not in ("Approved", "Rejected", "Pending"):
+            frappe.throw("Select a valid Material Planning review decision.")
+        actionable = {row["index"]: row for row in purchase_rows(snapshot, json.loads(self.result_json))
+                      if row["actionable"]}
+        outcomes = []
+        for index in indexes:
+            if index not in actionable:
+                frappe.throw("Only actionable Purchase rows from this material plan can be reviewed.")
+            review = reviews.setdefault(str(index), {"history": []})
+            if review.get("draft"):
+                frappe.throw("A recommendation with a linked draft cannot be changed.")
+            if review.get("status") != decision:
+                review["status"] = decision
+                review["history"].append({"decision": decision, "user": frappe.session.user, "at": frappe.utils.now()})
+            outcomes.append({"index": str(index), "status": decision, "item": actionable[index]["item"]})
+        self.review_json = frappe.as_json(reviews, indent=2)
+        self._save_internal()
+        return outcomes
 
     @frappe.whitelist()
     def reconcile_mts_allocations(self, recommendation_index, warehouse):
@@ -231,12 +276,16 @@ class LEDMRPRun(Document):
     @frappe.whitelist()
     def create_recommendation_draft(self, recommendation_index, warehouse):
         key, rec, reviews = self._locked_recommendation(recommendation_index, allow_planner=True)
+        snapshot = json.loads(self.snapshot_json)
+        if snapshot.get("purpose") == PURPOSE:
+            if warehouse != snapshot["material_planning"]["purchase_warehouse"]:
+                frappe.throw("Use the purchase warehouse saved in the material plan.")
+            return self._create_material_drafts(snapshot, [int(key)], reviews)[0]
         review = reviews.get(key, {})
         if review.get("status") != "Approved":
             frappe.throw("Approve the recommendation before creating a draft.")
         # Always re-evaluate durable coverage: a linked draft may have been
         # cancelled, amended, deleted, or edited after this run's review.
-        snapshot = json.loads(self.snapshot_json)
         if warehouse not in snapshot.get("warehouses", []):
             frappe.throw("Choose a warehouse included in the planning snapshot.")
         frappe.has_permission("Company", ptype="read", doc=self.company, throw=True)
@@ -270,8 +319,54 @@ class LEDMRPRun(Document):
                 return create_mts_delta(self, rec, key, reviews, warehouse, delta_decision)
             except PlanningError as exc:
                 frappe.throw(str(exc))
+        cap = None
+        if rec["action"] == "Purchase" and snapshot.get("mts") and snapshot.get("boms"):
+            from led_planning.services.material_generation import check_mts_purchase
+            try:
+                cap = check_mts_purchase(self, snapshot, json.loads(self.result_json), int(key), review)
+            except (PlanningError, ValueError) as exc:
+                frappe.throw(str(exc))
+            if cap is not None and review.get("draft"):
+                return _reuse_readable_draft(self, {**rec, "qty": str(cap)}, review, warehouse)
+        stock_uom = snapshot["policies"][rec["item"]]["stock_uom"] if cap is not None else None
+        return self._store_recommendation_draft(rec, key, reviews, warehouse, max_additional=cap, stock_uom=stock_uom)
+
+    @frappe.whitelist(methods=["POST"])
+    def create_material_purchase_requests(self, indexes):
+        indexes = self._material_indexes(indexes)
+        _, _, reviews = self._locked_recommendation(indexes[0], allow_planner=True)
+        return self._create_material_drafts(json.loads(self.snapshot_json), indexes, reviews)
+
+    def _create_material_drafts(self, snapshot, indexes, reviews):
+        from led_planning.services.material_generation import check_material_selection
+
+        if snapshot.get("purpose") != PURPOSE:
+            frappe.throw("Select a Forecast Material Planning run.")
+        result = json.loads(self.result_json)
+        recommendations = result["recommendations"]
+        if any(i >= len(recommendations) or recommendations[i]["action"] != "Purchase" for i in indexes):
+            frappe.throw("Forecast Material Planning can create Purchase requests only.")
+        warehouse = snapshot["material_planning"]["purchase_warehouse"]
+        try:
+            existing, quantities = check_material_selection(self, snapshot, result, reviews, indexes, warehouse)
+        except (PlanningError, ValueError) as exc:
+            frappe.throw(str(exc))
+        drafts = []
+        for index in indexes:
+            if index in existing:
+                drafts.append(existing[index])
+                continue
+            rec = recommendations[index]
+            uom = snapshot["policies"][rec["item"]]["stock_uom"]
+            drafts.append(self._store_recommendation_draft(rec, str(index), reviews, warehouse,
+                max_additional=quantities[index], stock_uom=uom))
+        return drafts
+
+    def _store_recommendation_draft(self, rec, key, reviews, warehouse, *, max_additional=None, stock_uom=None):
         from led_planning.services.replenishment import claim_existing_or_create
-        claim, additional, existing, live_claims = claim_existing_or_create(self, rec, key, warehouse)
+        claim, additional, existing, live_claims = claim_existing_or_create(
+            self, rec, key, warehouse, max_additional=max_additional)
+        review = reviews[key]
         coverage = [{"doctype": item.native_doctype, "name": item.native_name, "qty": item.covered_qty} for item in live_claims]
         if claim.native_name:
             review["draft"] = claim.native_name
@@ -281,11 +376,16 @@ class LEDMRPRun(Document):
             return {"doctype": claim.native_doctype, "name": claim.native_name, "existing": True, "coverage": coverage}
         if additional <= 0:
             frappe.throw("Existing live draft already covers this replenishment obligation.")
+        line = {"item_code": rec["item"], "qty": float(additional), "warehouse": warehouse, "schedule_date": rec["date"]}
+        if stock_uom:
+            line.update(uom=stock_uom, stock_uom=stock_uom, conversion_factor=1)
         mr = frappe.get_doc({"doctype": "Material Request", "company": self.company,
                              "material_request_type": rec["action"], "schedule_date": rec["date"],
-                             "items": [{"item_code": rec["item"], "qty": float(additional),
-                                        "warehouse": warehouse, "schedule_date": rec["date"]}]})
+                             "items": [line]})
         mr.insert()
+        if stock_uom and (mr.docstatus != 0 or mr.items[0].uom != stock_uom
+                or Decimal(str(mr.items[0].stock_qty or 0)) != additional):
+            frappe.throw("The generated draft quantity or unit differs from the approved plan.")
         claim.db_set({"native_doctype": "Material Request", "native_name": mr.name})
         review["draft"] = mr.name
         review["history"].append({"decision": "Draft created", "user": frappe.session.user,

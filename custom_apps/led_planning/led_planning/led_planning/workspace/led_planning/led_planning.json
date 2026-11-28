@@ -8,7 +8,7 @@
   "public": 1,
   "is_hidden": 0,
   "icon": "manufacturing",
-  "content": "[{\"id\":\"fcversion\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"LED Forecast Version\",\"col\":4}},{\"id\":\"fcexplorer\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Demand Forecast Explorer\",\"col\":4}},{\"id\":\"mtsplan\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"MTS Inventory Planning\",\"col\":4}},{\"id\":\"ledrun0001\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"LED MRP Runs\",\"col\":4}},{\"id\":\"control0001\",\"type\":\"link\",\"data\":{\"link_type\":\"Page\",\"link_to\":\"production-control\",\"label\":\"Production Control\",\"col\":4}},{\"id\":\"claimmonitor\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"LED Replenishment Claim\",\"col\":4}}]",
+  "content": "[{\"id\":\"forecasting\",\"type\":\"header\",\"data\":{\"text\":\"Demand Forecasting\",\"col\":12}},{\"id\":\"fcversion\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"LED Forecast Version\",\"col\":4}},{\"id\":\"materials\",\"type\":\"header\",\"data\":{\"text\":\"Materials Management\",\"col\":12}},{\"id\":\"fcexplorer\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Demand & Material Planning\",\"col\":4}},{\"id\":\"production\",\"type\":\"header\",\"data\":{\"text\":\"Production Planning\",\"col\":12}},{\"id\":\"mtsplan\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"MTS Inventory Planning\",\"col\":4}},{\"id\":\"control0001\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Production Control\",\"col\":4}},{\"id\":\"claimmonitor\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"LED Replenishment Claim\",\"col\":4}},{\"id\":\"records\",\"type\":\"header\",\"data\":{\"text\":\"Planning Records\",\"col\":12}},{\"id\":\"ledrun0001\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"LED MRP Run\",\"col\":4}}]",
   "shortcuts": [
     {
       "label": "LED Forecast Version",
@@ -17,7 +17,7 @@
       "doc_view": "List"
     },
     {
-      "label": "Demand Forecast Explorer",
+      "label": "Demand & Material Planning",
       "type": "Page",
       "link_to": "demand-forecast-explorer"
     },
@@ -27,15 +27,20 @@
       "link_to": "mts-inventory-planning"
     },
     {
-      "label": "LED MRP Runs",
-      "type": "DocType",
-      "link_to": "LED MRP Run",
-      "doc_view": "List"
+      "label": "Production Control",
+      "type": "Page",
+      "link_to": "production-control"
     },
     {
       "label": "LED Replenishment Claim",
       "type": "DocType",
       "link_to": "LED Replenishment Claim",
+      "doc_view": "List"
+    },
+    {
+      "label": "LED MRP Run",
+      "type": "DocType",
+      "link_to": "LED MRP Run",
       "doc_view": "List"
     }
   ],
@@ -79,5 +84,6 @@
     {
       "role": "LED System Administrator"
     }
-  ]
+  ],
+  "modified": "2026-11-27 15:16:42.206475"
 }

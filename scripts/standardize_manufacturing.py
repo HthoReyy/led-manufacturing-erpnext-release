@@ -45,8 +45,7 @@ def update_items():
             "is_stock_item": 1, "is_purchase_item": int(raw), "is_sales_item": int(kind == "FG"),
             "default_material_request_type": "Purchase" if raw else "Manufacture",
         }
-        if not raw:
-            target["lead_time_days"] = spec["lead_time_days"]
+        target["lead_time_days"] = spec["lead_time_days"]
         changes[item.name] = {"before": item_values(item)}
         if any(item.get(field) != value for field, value in target.items()):
             item.update(target)

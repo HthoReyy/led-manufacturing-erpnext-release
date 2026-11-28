@@ -45,6 +45,22 @@ function mrp_evidence_invalid(doc) {
     return Boolean(Number(doc.is_invalid)) || String(doc.title || '').toUpperCase().startsWith('INVALID');
 }
 
+function mrp_workflow_permissions(frm, stale) {
+    const canWork = frm.has_perm('write') && !mrp_evidence_invalid(frm.doc) && frm.doc.mode === 'ERPNext' && !stale;
+    const canReview = canWork && (frappe.session.user === 'Administrator' ||
+        frappe.user.has_role(['Manufacturing Manager', 'System Manager', 'LED Production Manager']));
+    const canUseDraft = canWork && (canReview || frappe.user.has_role('LED Production Planner'));
+    return {canReview, canUseDraft, canCreate: canUseDraft && frappe.model.can_create('Material Request')};
+}
+
+function mrp_line_actions(permissions, review, outstanding) {
+    return {
+        review: permissions.canReview && !review.draft,
+        draft: permissions.canUseDraft && review.status === 'Approved' &&
+            Boolean(review.draft || (permissions.canCreate && Number(outstanding) > 0)),
+    };
+}
+
 function setup_input_buttons(frm) {
         ["Add demand", "Add warehouse", "Set item policy", "Select forecast version", "Select production plan"].forEach(label => frm.remove_custom_button(__(label), __("Inputs")));
         if (frm.doc.status !== "Calculated" && frm.doc.mode === "ERPNext" && frm.has_perm("write")) {
@@ -106,101 +122,279 @@ function edit_inputs(frm, update) {
 }
 
 function render_planning_results(frm) {
-    const target = frm.fields_dict.results_view.$wrapper;
+    const target = frm.fields_dict.results_view.$wrapper.empty();
     if (!frm.doc.result_json) {
-        target.html('<p class="text-muted">' + __("Save a draft and select Calculate to see results.") + '</p>');
+        $('<p class="text-muted">').text(__('Save a draft and select Calculate to see results.')).appendTo(target);
         return;
     }
-    let result;
-    try { result = JSON.parse(frm.doc.result_json); }
-    catch (e) { target.text(__("Could not read calculation results.")); return; }
-    const esc = value => frappe.utils.escape_html(String(value ?? ""));
-    const link = (type, name) => name ? `<a href="/app/${type}/${encodeURIComponent(name)}">${esc(name)}</a>` : "";
-    const table = (heads, body, extra_class = "") => `<div class="table-responsive"><table class="table table-bordered table-sm ${extra_class}"><thead><tr>${heads.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${body || `<tr><td colspan="${heads.length}">${__("No records")}</td></tr>`}</tbody></table></div>`;
-    const requirements = (result.requirements || []).map(r => {
-        const alloc = (r.allocations || []).map(a => {
-            const parts = a.source.split(":");
-            const ref = parts[0] === "Purchase Order" ? link("purchase-order", parts[1]) : parts[0] === "Work Order" ? link("work-order", parts[1]) : esc(a.source);
-            return `${ref}: ${esc(a.qty)} (${esc(a.date)})`;
-        }).join("<br>");
-        const flags = [r.past_due ? __("Past due") : "", r.late_release ? __("Release overdue") : "", (r.late_supply || []).length ? __("Later supply exists") : ""].filter(Boolean).join(", ");
-        return `<tr data-row-id="${esc(r.id)}" data-short="${Number(r.net_qty) > 0 ? "1" : "0"}"><td>${esc(r.id)} / ${esc(r.parent_id || "—")} <button class="btn btn-xs btn-default led-trace-row" data-id="${esc(r.id)}">${__("Trace")}</button></td><td>${esc(r.demand_id)}</td><td>${link("item", r.item)}</td><td>${link("bom", r.bom)}</td><td>${esc(r.date)}</td><td>${esc(r.gross_qty)}</td><td>${esc(r.allocated_qty ?? r.stock_allocated)}</td><td>${esc(r.net_qty)}</td><td>${alloc}</td><td>${esc(r.release_date)} ${esc(flags)}</td></tr>`;
-    }).join("");
-    let reviews = {};
-    try { reviews = JSON.parse(frm.doc.review_json || "{}"); } catch (e) { reviews = {}; }
-    const can_work_with_recs = frm.has_perm("write") && !mrp_evidence_invalid(frm.doc) && frm.doc.mode === "ERPNext";
-    const can_review = can_work_with_recs && (frappe.session.user === "Administrator" ||
-        frappe.user.has_role(["Manufacturing Manager", "System Manager", "LED Production Manager"]));
-    const can_use_draft = can_work_with_recs && (can_review || frappe.user.has_role("LED Production Planner"));
-    const can_create_draft = can_use_draft && frappe.model.can_create("Material Request");
-    const recs = (result.recommendations || []).map((r, i) => {
-        const review = reviews[String(i)] || {};
-        const review_buttons = can_review && !review.draft ? `<button class="btn btn-xs btn-default led-review" data-index="${i}" data-decision="Approved">${__("Approve")}</button> <button class="btn btn-xs btn-default led-review" data-index="${i}" data-decision="Rejected">${__("Reject")}</button>` : "";
-        const mts_source = (result.mts?.items || []).find(x => x.single_bucket_delta_supported && x.item === r.item && x.demand_id === r.demand_id && r.action === "Manufacture");
-        const reconcile = can_review && mts_source ? `<button class="btn btn-xs btn-default led-reconcile" data-index="${i}">${__("Reconcile source")}</button>` : "";
-        const draft = review.draft ? `${link("material-request", review.draft)} ${can_use_draft && review.status === "Approved" ? `<button class="btn btn-xs btn-default led-draft" data-index="${i}">${__("Check existing draft")}</button>` : ""}` : can_create_draft && review.status === "Approved" ? `<button class="btn btn-xs btn-primary led-draft" data-index="${i}">${__("Create draft")}</button>` : "";
-        const source = r.source_work_order ? link("work-order", r.source_work_order) : r.source_purchase_order ? link("purchase-order", r.source_purchase_order.split(":")[1]) : "";
-        return `<tr><td>${link("item", r.item)}</td><td>${esc(r.action)}</td><td>${esc(r.qty)}</td><td>${esc(r.date)}</td><td>${esc(r.release_date)}</td><td>${esc(r.demand_id)} / ${esc(r.priority)}</td><td>${esc((r.requirement_ids || []).join(", "))}</td><td>${source}</td><td>${esc(review.status || "Pending")} ${review_buttons} ${reconcile}</td><td>${draft}</td></tr>`;
-    }).join("");
-    const issues = (result.exceptions || []).map(e => `<li>${esc(e.item)} ${esc(e.reason)}</li>`).join("");
-    const assumptions = (result.assumptions || []).map(a => `<li>${esc(a)}</li>`).join("");
-    const plan_link = result.summary && result.summary.plan ? `<p>${__("Production Plan")}: ${link("production-plan", result.summary.plan)}; ${__("remaining quantity")}: ${esc(result.summary.remaining_qty)}</p>` : "";
-    target.html(`${plan_link}<h4>${__("Requirements and pegging")}</h4><p>${__("Parent row and demand identify the path to the finished product. Net quantities are shortages.")}</p><input class="form-control led-filter" type="search" placeholder="${__("Filter item, demand or date")}"><label><input type="checkbox" class="led-short-only"> ${__("Shortages only")}</label><p class="led-trace text-muted"></p>${table(["Row / parent", "Demand", "Item", "BOM", "Required", "Gross", "Allocated", "Net", "Supply", "Release / warnings"], requirements, "led-requirements")}<h4>${__("Recommendations")}</h4>${table(["Item", "Action", "Quantity", "Required", "Release", "Demand / priority", "Requirement rows", "Source", "Review", "Draft"], recs)}<h4>${__("Planning exceptions")}</h4><ul>${issues || `<li>${__("None")}</li>`}</ul><h4>${__("Assumptions and limits")}</h4><ul>${assumptions || `<li>${__("None")}</li>`}</ul>`);
-    target.off("input change", ".led-filter, .led-short-only").on("input change", ".led-filter, .led-short-only", () => {
-        const query = String(target.find(".led-filter").val() || "").toLowerCase();
-        const shortages = target.find(".led-short-only").is(":checked");
-        target.find(".led-requirements tbody tr[data-row-id]").each(function () {
-            $(this).toggle(this.textContent.toLowerCase().includes(query) && (!shortages || $(this).data("short") === 1));
+    let result, snapshot, reviews;
+    try {
+        result = JSON.parse(frm.doc.result_json);
+        snapshot = JSON.parse(frm.doc.snapshot_json || '{}');
+        reviews = JSON.parse(frm.doc.review_json || '{}');
+    } catch {
+        target.text(__('Could not read the saved planning results.'));
+        return;
+    }
+    const root = $('<div class="led-planning-ui">').appendTo(target);
+    const requirements = result.requirements || [];
+    const recommendations = result.recommendations || [];
+    const exceptions = result.exceptions || [];
+    const mm = snapshot.purpose === 'Forecast Material Planning';
+    const purpose = mm ? snapshot.purpose : (result.mts ? 'MTS Replenishment Planning' :
+        (frm.doc.mode === 'ERPNext' ? 'Independent Demand' : frm.doc.mode));
+    const header = $('<section class="led-panel">').appendTo(root);
+    $('<h3>').text(__(purpose)).appendTo(header);
+    if (snapshot.forecast_version?.name) {
+        const line = $('<p class="led-meta">').text(__('Forecast Version') + ' · ').appendTo(header);
+        link('led-forecast-version', snapshot.forecast_version.name).appendTo(line);
+    }
+    if (result.summary?.plan) {
+        const line = $('<p class="led-meta">').text(__('Production Plan') + ' · ').appendTo(header);
+        link('production-plan', result.summary.plan).appendTo(line);
+        line.append(document.createTextNode(' · ' + __('Remaining Qty {0}', [result.summary.remaining_qty])));
+    }
+    if (mm) $('<p class="text-muted led-meta">').text(__('Purchase warehouse · {0}. Manufacturing rows show the BOM requirements.',
+        [snapshot.material_planning.purchase_warehouse])).appendTo(header);
+
+    const counters = $('<div class="led-kpis">').appendTo(root);
+    const indexed = recommendations.map((rec, index) => ({rec, index}));
+    const purchase = indexed.filter(({rec}) => rec.action === 'Purchase');
+    const manufacture = indexed.filter(({rec}) => rec.action === 'Manufacture');
+    [[__('Requirements'), requirements.length], [__('Purchase Recommendations'), purchase.length],
+        [__('Manufacture Recommendations'), manufacture.length], [__('Exceptions'), exceptions.length]]
+        .forEach(([label, count]) => {
+            const card = $('<div class="led-kpi">').appendTo(counters);
+            $('<div class="text-muted">').text(label).appendTo(card);
+            $('<strong>').text(count).appendTo(card);
         });
-    });
-    target.off("click", ".led-trace-row").on("click", ".led-trace-row", function () {
-        const index = new Map((result.requirements || []).map(r => [String(r.id), r]));
-        let row = index.get(String($(this).data("id")));
-        const path = [];
-        while (row) { path.unshift(row.item); row = row.parent_id ? index.get(String(row.parent_id)) : null; }
-        target.find(".led-trace").text(__("Demand path") + ": " + path.join(" → "));
-    });
-    target.off("click", ".led-review").on("click", ".led-review", function () {
-        if (frm.is_dirty()) { frappe.msgprint(__("Save changes before reviewing.")); return; }
-        frm.call("review_recommendation", {recommendation_index: $(this).data("index"), decision: $(this).data("decision")}).then(() => frm.reload_doc());
-    });
-    target.off("click", ".led-reconcile").on("click", ".led-reconcile", function () {
-        if (frm.is_dirty()) { frappe.msgprint(__("Save changes before reconciling.")); return; }
-        const index = $(this).data("index");
-        const rec = (result.recommendations || [])[index];
-        const decision = (result.mts?.items || []).find(x => x.single_bucket_delta_supported && x.item === rec.item && x.demand_id === rec.demand_id);
-        if (!decision) { frappe.msgprint(__("No supported MTS source.")); return; }
-        frm.call("reconcile_mts_allocations", {recommendation_index: index, warehouse: decision.warehouse}).then(r => {
-            const x = r.message;
-            frappe.msgprint(__("Eligible: {0}; allocated before: {1}; allocated after: {2}.", [x.eligible_qty, x.allocated_before, x.allocated_after]));
-            frm.reload_doc();
-        });
-    });
-    target.off("click", ".led-draft").on("click", ".led-draft", function () {
-        if (frm.is_dirty()) { frappe.msgprint(__("Save changes before creating a draft.")); return; }
-        const index = $(this).data("index");
-        const rec = (result.recommendations || [])[index];
-        const snapshot = JSON.parse(frm.doc.snapshot_json || '{}');
-        const scope = snapshot.warehouses || [];
-        const preferred = rec.action === 'Purchase' ? 'Stores' : rec.item.startsWith('LED-DOWNLIGHT') || rec.item === 'LED-INDUSTRIAL-CUSTOM' ? 'Finished Goods' : 'Semi Finished Goods';
-        const defaultWarehouse = scope.find(w=>w.startsWith(preferred+' - '));
-        frappe.prompt([{fieldname: "warehouse", fieldtype: "Link", options: "Warehouse", label: __("Target warehouse"), reqd: 1,
-            default:defaultWarehouse, get_query:()=>({filters:{name:['in',scope],company:frm.doc.company,is_group:0,disabled:0}})}], values => {
-            // Each call is a separate HTTP transaction; Frappe rolls back a
-            // deadlocked request before a retry reads committed state again.
-            const create = async () => {
-                for (let attempt = 0; attempt < 3; attempt++) {
-                    try {
-                        await frm.call("create_recommendation_draft", {recommendation_index: index, warehouse: values.warehouse});
-                        await frm.reload_doc();
-                        return;
-                    } catch (error) {
-                        const kind = error?.responseJSON?.exc_type || error?.exc_type;
-                        if (kind !== "QueryDeadlockError" || attempt === 2) throw error;
+
+    const issues = section('Planning Exceptions', exceptions.length > 0);
+    if (exceptions.length) issues.addClass('led-warning');
+    const list = $('<ul class="mb-0">').appendTo(issues);
+    exceptions.forEach(e => $('<li>').text([e.item, e.reason].filter(Boolean).join(' · ')).appendTo(list));
+    if (!exceptions.length) $('<li>').text(__('No planning exceptions.')).appendTo(list);
+
+    const stale = mm && frm.doc.as_of_date !== frappe.datetime.get_today();
+    if (stale) $('<p class="led-notice led-warning">').text(
+        __('This material plan uses an earlier stock snapshot. Calculate a new plan before issuing purchase requests.')
+    ).appendTo(root);
+    const permissions = mrp_workflow_permissions(frm, stale);
+    const {canReview, canCreate} = permissions;
+    let busy = false;
+
+    const purchases = section('Purchase Recommendations', true);
+    const selected = new Set();
+    const toolbar = $('<div class="led-toolbar">').appendTo(purchases);
+    const q = search(toolbar, 'Filter purchase recommendations');
+    const selectBar = $('<div class="led-toolbar">').appendTo(purchases).toggle(mm && (canReview || canCreate));
+    const count = $('<strong>').appendTo(selectBar);
+    const approve = button(selectBar, 'Approve Selected').toggle(canReview);
+    const reject = button(selectBar, 'Reject Selected').toggle(canReview);
+    const draft = button(selectBar, 'Create Purchase Request', 'btn-primary').toggle(canCreate);
+    function syncActions() {
+        count.text(__('{0} selected', [selected.size]));
+        approve.add(reject).prop('disabled', busy || !selected.size || [...selected].some(i => reviews[i]?.draft));
+        draft.prop('disabled', busy || !selected.size || [...selected].some(i => reviews[i]?.status !== 'Approved'));
+    }
+    syncActions();
+    approve.on('click', () => runAction('review_material_purchases', {indexes: [...selected], decision: 'Approved'}));
+    reject.on('click', () => runAction('review_material_purchases', {indexes: [...selected], decision: 'Rejected'}));
+    draft.on('click', () => runAction('create_material_purchase_requests', {indexes: [...selected]}));
+    const filterPurchase = () => purchase.filter(({rec}) => rec.item.toLowerCase().includes(String(q.val()).toLowerCase()));
+    const updatePurchases = paged(purchases, filterPurchase, (host, rows) => renderRecommendations(host, rows, true));
+    q.on('input', () => updatePurchases(true));
+
+    const manufacturing = section('Manufacture Recommendations');
+    if (mm) $('<p class="text-muted">').text(__('These rows support BOM pegging for the forecast.')).appendTo(manufacturing);
+    manufacturing.one('toggle', () => paged(manufacturing, () => manufacture, (host, rows) => renderRecommendations(host, rows, false)));
+
+    const traceSection = section('Requirements and Pegging');
+    traceSection.one('toggle', () => {
+        const toolbar = $('<div class="led-toolbar">').appendTo(traceSection);
+        const query = search(toolbar, 'Filter item, demand or date');
+        const onlyShort = $('<input type="checkbox">').appendTo($('<label class="led-inline">').appendTo(toolbar));
+        onlyShort.parent().append(document.createTextNode(__('Shortages only')));
+        const path = $('<p class="text-muted">').appendTo(traceSection);
+        const byId = new Map(requirements.map(r => [String(r.id), r]));
+        const roots = new Map((snapshot.demands || []).map(r => [r.id, r]));
+        const refresh = paged(traceSection, () => requirements.filter(r => {
+            const text = [r.item, r.date, r.demand_id, roots.get(r.demand_id)?.source].join(' ').toLowerCase();
+            return text.includes(String(query.val()).toLowerCase()) && (!onlyShort.is(':checked') || Number(r.net_qty) > 0);
+        }), (host, rows) => {
+            const body = table(host, ['Row / Parent', 'Demand', 'Item', 'BOM', 'Required', 'Gross', 'Allocated', 'Net', 'Supply', 'Release']);
+            rows.forEach(r => {
+                const tr = $('<tr>').appendTo(body);
+                const ident = td(tr, r.id + ' / ' + (r.parent_id || '—'));
+                button(ident, 'Trace').on('click', () => {
+                    let current = r;
+                    const chain = [];
+                    while (current) {
+                        chain.unshift(current.item);
+                        current = current.parent_id ? byId.get(String(current.parent_id)) : null;
                     }
-                }
-            };
-            create();
-        }, __("Create Material Request draft"));
+                    path.text(__('Demand path') + ' · ' + chain.join(' → '));
+                });
+                const source = roots.get(r.demand_id);
+                td(tr, source?.source ? source.source + ' · ' + source.date : r.demand_id).attr('title', r.demand_id);
+                link('item', r.item).appendTo(td(tr));
+                link('bom', r.bom).appendTo(td(tr));
+                td(tr, r.date);
+                td(tr, qty(r.gross_qty), true);
+                td(tr, qty(r.allocated_qty ?? r.stock_allocated), true);
+                td(tr, qty(r.net_qty), true);
+                const supply = td(tr);
+                (r.allocations || []).forEach(a => {
+                    const parts = a.source.split(':');
+                    const line = $('<div>').appendTo(supply);
+                    link(parts[0] === 'Purchase Order' ? 'purchase-order' : parts[0] === 'Work Order' ? 'work-order' : null,
+                        parts[1] || a.source).appendTo(line);
+                    line.append(document.createTextNode(' · ' + qty(a.qty) + ' · ' + a.date));
+                });
+                const flags = [r.past_due ? __('Past due') : '', r.late_release ? __('Release overdue') : '',
+                    r.late_supply?.length ? __('Later supply exists') : ''].filter(Boolean);
+                td(tr, [r.release_date, ...flags].filter(Boolean).join(' · '));
+            });
+        });
+        query.add(onlyShort).on('input change', () => refresh(true));
     });
+
+    const assumptions = section('Assumptions and Limits');
+    const limits = $('<ul class="mb-0">').appendTo(assumptions);
+    (result.assumptions || []).forEach(text => $('<li>').text(__(text)).appendTo(limits));
+
+    function renderRecommendations(parent, rows, isPurchase) {
+        const showSelection = mm && isPurchase && (canReview || canCreate);
+        const body = table(parent, [...(showSelection ? ['Select'] : []), 'Item', 'Net Qty', 'Required', 'Release',
+            'Pegging', 'Review', 'Material Request']);
+        for (const {rec, index} of rows) {
+            const review = reviews[index] || {};
+            const coverage = result.purchase_coverage?.[index];
+            const materialLine = result.material_actions?.[index];
+            const actionable = mm ? Boolean(isPurchase && materialLine) : true;
+            const openAmount = materialLine?.outstanding_qty ?? coverage?.outstanding_qty ?? rec.qty;
+            const actions = mrp_line_actions(permissions, review, openAmount);
+            const tr = $('<tr>').appendTo(body);
+            if (showSelection) {
+                const cell = td(tr);
+                if (actionable && !review.draft) $('<input type="checkbox">').prop('checked', selected.has(index))
+                    .attr('aria-label', __('Select {0} for {1}', [rec.item, rec.date])).appendTo(cell)
+                    .on('change', function () {
+                        if (this.checked && selected.size >= 50) {
+                            this.checked = false;
+                            frappe.msgprint(__('Select up to 50 recommendations at a time.'));
+                        } else if (this.checked) selected.add(index);
+                        else selected.delete(index);
+                        syncActions();
+                    });
+            }
+            link('item', rec.item).appendTo(td(tr));
+            const quantity = td(tr, qty(rec.qty), true);
+            if (Number(openAmount) !== Number(rec.qty)) $('<div class="text-muted">').text(__('Outstanding {0}', [qty(openAmount)])).appendTo(quantity);
+            td(tr, rec.date);
+            const release = td(tr, rec.release_date);
+            if (rec.release_date && rec.release_date < frm.doc.as_of_date)
+                $('<div class="text-muted">').text(__('Release overdue')).appendTo(release);
+            const peg = td(tr, (rec.requirement_ids || []).join(', '));
+            peg.attr('title', rec.demand_id);
+            const reviewCell = td(tr, review.status || (actionable ? __('Pending') : '—'));
+            if (!mm && actions.review) {
+                const buttons = $('<div class="led-toolbar">').appendTo(reviewCell);
+                button(buttons, 'Approve').on('click', () => runAction('review_recommendation', {recommendation_index: index, decision: 'Approved'}));
+                button(buttons, 'Reject').on('click', () => runAction('review_recommendation', {recommendation_index: index, decision: 'Rejected'}));
+            }
+            const mtsSource = (result.mts?.items || []).find(x => x.single_bucket_delta_supported
+                && x.item === rec.item && x.demand_id === rec.demand_id && rec.action === 'Manufacture');
+            if (mtsSource && canReview) button(reviewCell, 'Reconcile source').on('click', () => runAction(
+                'reconcile_mts_allocations', {recommendation_index: index, warehouse: mtsSource.warehouse}));
+            const source = td(tr);
+            if (review.draft) link('material-request', review.draft).appendTo(source);
+            if (coverage) coverage.requests.forEach(r => {
+                const row = $('<div>').appendTo(source);
+                link('material-request', r.name).appendTo(row);
+                row.append(document.createTextNode(' · ' + __('{0} coverage', [r.status])));
+            });
+            if (rec.source_work_order) link('work-order', rec.source_work_order).appendTo(source);
+            if (rec.source_purchase_order) link('purchase-order', rec.source_purchase_order.split(':')[1]).appendTo(source);
+            if (!mm && actions.draft) {
+                button($('<div>').appendTo(source), review.draft ? 'Check existing draft' : 'Create draft')
+                    .on('click', () => chooseWarehouse(index));
+            }
+        }
+    }
+    function chooseWarehouse(index) {
+        const scope = snapshot.warehouses || [];
+        frappe.prompt([{fieldname: 'warehouse', fieldtype: 'Link', options: 'Warehouse', label: __('Target Warehouse'), reqd: 1,
+            default: scope.length === 1 ? scope[0] : undefined,
+            get_query: () => ({filters: {name: ['in', scope], company: frm.doc.company, is_group: 0, disabled: 0}})}],
+        values => runAction('create_recommendation_draft', {recommendation_index: index, warehouse: values.warehouse}),
+        __('Create Material Request Draft'));
+    }
+    async function runAction(method, args) {
+        if (busy) return;
+        if (frm.is_dirty()) return frappe.msgprint(__('Save changes before performing this action.'));
+        busy = true;
+        syncActions();
+        try {
+            const response = await frm.call(method, args);
+            if (method === 'reconcile_mts_allocations') {
+                const x = response.message;
+                frappe.msgprint(__('Eligible {0} · Allocation before {1} · Allocation after {2}',
+                    [x.eligible_qty, x.allocated_before, x.allocated_after]));
+            }
+            await frm.reload_doc();
+        } finally { busy = false; syncActions(); }
+    }
+    function qty(value) {
+        return value == null ? '—' : Number(value).toLocaleString(undefined, {maximumFractionDigits: 6});
+    }
+    function td(tr, text, numeric = false) {
+        return $('<td>').toggleClass('led-number', numeric).text(text ?? '').appendTo(tr);
+    }
+    function link(type, name) {
+        return type && name ? $('<a>').attr('href', '/app/' + type + '/' + encodeURIComponent(name)).text(name)
+            : $('<span>').text(name || '');
+    }
+    function section(title, open = false) {
+        const details = $('<details class="led-panel">').prop('open', open).appendTo(root);
+        $('<summary>').text(__(title)).appendTo(details);
+        return details;
+    }
+    function button(parent, label, style = 'btn-default') {
+        return $('<button type="button" class="btn btn-xs">').addClass(style).text(__(label)).appendTo(parent);
+    }
+    function search(parent, label) {
+        return $('<input type="search" class="form-control input-sm">').attr({placeholder: __(label), 'aria-label': __(label)}).appendTo(parent);
+    }
+    function table(parent, headings) {
+        const host = $('<div class="led-table-scroll">').appendTo(parent);
+        const table = $('<table class="table table-sm led-table">').appendTo(host);
+        const head = $('<tr>').appendTo($('<thead>').appendTo(table));
+        headings.forEach(h => $('<th scope="col">').text(__(h)).appendTo(head));
+        return $('<tbody>').appendTo(table);
+    }
+    function paged(parent, data, render) {
+        const host = $('<div>').appendTo(parent);
+        const navigation = $('<div class="led-toolbar">').appendTo(parent);
+        const previous = button(navigation, 'Previous');
+        const range = $('<span class="text-muted">').appendTo(navigation);
+        const next = button(navigation, 'Next');
+        let offset = 0;
+        const pageSize = 40;
+        function refresh(reset = false) {
+            if (reset) offset = 0;
+            const rows = data();
+            host.empty();
+            if (rows.length) render(host, rows.slice(offset, offset + pageSize));
+            else $('<p class="text-muted">').text(__('No matching rows.')).appendTo(host);
+            navigation.toggle(rows.length > pageSize);
+            previous.prop('disabled', !offset);
+            next.prop('disabled', offset + pageSize >= rows.length);
+            range.text(__('{0}–{1} of {2}', [offset + 1, Math.min(offset + pageSize, rows.length), rows.length]));
+        }
+        previous.on('click', () => { offset -= pageSize; refresh(); });
+        next.on('click', () => { offset += pageSize; refresh(); });
+        refresh();
+        return refresh;
+    }
 }

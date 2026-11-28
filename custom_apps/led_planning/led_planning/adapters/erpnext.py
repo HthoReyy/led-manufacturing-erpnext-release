@@ -34,7 +34,8 @@ def snapshot(company, as_of_date, horizon_days, inputs):
             raise PlanningError(f"Warehouse {name} must be an enabled leaf in {company}")
     root_items = [d.get("item") for d in inputs["demands"] if isinstance(d, dict)]
     boms = snapshot_boms(root_items, inputs.get("bom_overrides"), company)
-    if is_limited_planner():
+    bounded = is_limited_planner() or getattr(getattr(frappe, 'local', None), '_led_material_erpnext_scope', None)
+    if bounded:
         for payload in boms.values():
             if payload:
                 require_source_read('BOM', payload['name'])
@@ -60,7 +61,7 @@ def snapshot(company, as_of_date, horizon_days, inputs):
         raise PlanningError("A BOM component item no longer exists")
     reservations = frappe.get_all("Stock Reservation Entry", filters={"docstatus": 1, "warehouse": ["in", warehouses], "item_code": ["in", items], "status": ["not in", ["Closed", "Delivered", "Cancelled"]]},
                                   fields=["name", "item_code", "warehouse", "reserved_qty", "delivered_qty", "transferred_qty", "consumed_qty", "voucher_type", "voucher_no", "voucher_detail_no", "from_voucher_type", "from_voucher_no"])
-    if is_limited_planner():
+    if bounded:
         for reservation in reservations:
             for kind, name in ((reservation.voucher_type, reservation.voucher_no),
                                (reservation.from_voucher_type, reservation.from_voucher_no)):

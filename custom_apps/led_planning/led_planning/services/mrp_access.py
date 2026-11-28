@@ -4,6 +4,7 @@ import json
 import frappe
 import frappe.share
 from frappe.core.doctype.user_permission.user_permission import get_user_permissions
+from led_planning.engine.material_planning import PURPOSE
 
 
 _LINEAGE_DOCUMENTS = {
@@ -111,6 +112,15 @@ def _scope_allowed(doc, user):
         for forecast in filter(None, forecasts):
             if not isinstance(forecast, str) or not frappe.has_permission("LED Forecast Version", ptype="read", doc=forecast, user=user):
                 return False
+        if snapshot.get("purpose") == PURPOSE or snapshot.get("source_documents"):
+            if snapshot.get("purpose") == PURPOSE and any(get_user_permissions(user).values()):
+                return False
+            allowed = {"Item", "BOM", "Material Request", "LED Replenishment Claim",
+                       "Purchase Order", "Purchase Receipt", "Work Order", "Sales Order",
+                       "Delivery Note", "Production Plan", "Stock Entry"}
+            for doctype, name in snapshot["source_documents"]:
+                if doctype not in allowed or not frappe.has_permission(doctype, ptype="read", doc=name, user=user):
+                    return False
         if "mts" in snapshot or inputs.get("mts"):
             if not _legacy_mts_evidence_allowed(snapshot, _parse_object(doc.get("result_json")), user=user):
                 return False

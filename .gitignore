@@ -9,6 +9,7 @@
 
 /docs/*
 !/docs/ROLE_PERMISSIONS.md
+!/docs/MM_PP_PLANNING.md
 
 # Master-data bootstrap scripts
 /scripts/*

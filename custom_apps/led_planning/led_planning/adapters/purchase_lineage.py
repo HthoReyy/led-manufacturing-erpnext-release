@@ -19,7 +19,8 @@ def _q(value):
     return q
 
 
-def reconcile_purchase_request(name, company, snapshot, owners, *, authorize_source=None, verify_approval=None):
+def reconcile_purchase_request(name, company, snapshot, owners, *, authorize_source=None, verify_approval=None,
+                               material_pool=False):
     if authorize_source:
         authorize_source('Material Request', name)
     doc = frappe.get_doc('Material Request', name)
@@ -63,6 +64,8 @@ def reconcile_purchase_request(name, company, snapshot, owners, *, authorize_sou
         if po.docstatus==2: continue
         if authorize_source:
             authorize_source('Purchase Order', po.name)
+        if po.docstatus == 0 and material_pool:
+            continue
         if po.docstatus!=1:
             fail(f'{po.name}: draft PO requires review before replanning')
         if (po.company!=company or po.is_subcontracted or po.amended_from
@@ -107,9 +110,9 @@ def reconcile_purchase_request(name, company, snapshot, owners, *, authorize_sou
         pending=max(Decimal(0),quantity-accepted)
         source=f'Purchase Order:{po.name}:{row.name}'
         if pending:
-            if claim.demand_id not in owners:
+            if not material_pool and claim.demand_id not in owners:
                 fail('outstanding PO belongs to a different planning obligation')
-            if not row.schedule_date or str(row.schedule_date)<snapshot['as_of_date']:
+            if not row.schedule_date or (not material_pool and str(row.schedule_date)<snapshot['as_of_date']):
                 fail('outstanding PO is overdue or undated; verify delivery date')
             supplies.append({'item':line.item_code,'qty':str(pending),'date':str(row.schedule_date),'source':source})
         validated_sources.append(source)
@@ -118,13 +121,15 @@ def reconcile_purchase_request(name, company, snapshot, owners, *, authorize_sou
         ordered+=quantity;received+=accepted
     if ordered>requested+TOL or abs(_q(line.ordered_qty)-ordered)>TOL or abs(_q(line.received_qty)-received)>TOL:
         fail('MR quantities differ from verified PO/PR totals')
-    if requested-ordered>TOL:
+    if requested-ordered>TOL and not material_pool:
         fail(f'unordered request residual {requested-ordered} is not confirmed supply; complete purchasing or review')
     trace = {'request':name,'request_item':line.name,'claim':claim.name,'item':line.item_code,
         'warehouse':line.warehouse,'requested':str(requested),'received':str(received),
         'outstanding':str(ordered-received),'supplies':supplies,'validated_sources':validated_sources,'orders':traces}
     if approval_digest:
         trace['approval_digest'] = approval_digest
+    if material_pool:
+        trace['unconverted'] = str(max(Decimal(0), requested - ordered))
     return trace
 
 

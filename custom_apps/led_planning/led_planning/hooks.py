@@ -5,6 +5,7 @@ app_description = "Auditable LED manufacturing planning"
 app_email = ""
 app_license = "MIT"
 required_apps = ["erpnext"]
+app_include_css = ["led_planning.bundle.css"]
 
 has_permission = {"LED MRP Run": "led_planning.services.mrp_access.has_permission"}
 permission_query_conditions = {"LED MRP Run": "led_planning.services.mrp_access.query_conditions"}

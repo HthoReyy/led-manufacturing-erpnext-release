@@ -87,7 +87,7 @@ def _lock_obligation(base):
     database.after_rollback.add(release)
 
 
-def claim_existing_or_create(run, rec, index, warehouse):
+def claim_existing_or_create(run, rec, index, warehouse, *, max_additional=None):
     """Atomically reuse live coverage or reserve an additional obligation.
 
     A smaller/equal rerun reuses live coverage. A larger rerun creates only the
@@ -123,6 +123,10 @@ def claim_existing_or_create(run, rec, index, warehouse):
         chosen = next((claim for claim in live if Decimal(str(claim.covered_qty)) >= required), live[0])
         return chosen, Decimal(0), True, live
     additional = required - covered
+    if max_additional is not None:
+        additional = min(additional, max_additional)
+    if additional <= 0:
+        frappe.throw("Existing coverage leaves no additional quantity for this recommendation.")
     # A cancelled/deleted draft retains its historical unique identity. A new
     # generation avoids colliding with that retired claim after coverage drops.
     identity = _hash({"base": base, "covered_before": str(covered), "additional": str(additional), "generation": len(claims)})

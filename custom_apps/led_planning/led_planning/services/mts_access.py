@@ -32,9 +32,9 @@ def authorize_mts_request(company, inputs):
 
 
 def require_source_read(doctype, name):
-    if is_limited_planner():
+    if is_limited_planner() or getattr(frappe.local, '_led_material_erpnext_scope', None):
         if not name or not frappe.has_permission(doctype, ptype='read', doc=name):
-            frappe.throw('MTS source document is not readable by this user.', frappe.PermissionError)
+            frappe.throw('A planning source document is not readable by this user.', frappe.PermissionError)
 
 
 def ensure_mts_scope(company, warehouses, fg_warehouse, forecast):
@@ -80,10 +80,11 @@ def mts_erpnext_scope(company, warehouses):
 
 def authorize_erpnext_snapshot(company, inputs):
     """Require System Manager except for an exact MTS-scoped internal call."""
-    if not is_limited_planner():
+    material_scope = getattr(frappe.local, '_led_material_erpnext_scope', None)
+    if not is_limited_planner() and not material_scope:
         frappe.only_for('System Manager')
         return
-    expected = getattr(frappe.local, '_led_mts_erpnext_scope', None)
+    expected = material_scope or getattr(frappe.local, '_led_mts_erpnext_scope', None)
     if (not expected or not isinstance(inputs, dict) or company != expected[0]
             or not isinstance(inputs.get('warehouses'), list)
             or tuple(inputs['warehouses']) != expected[1]):
@@ -93,3 +94,30 @@ def authorize_erpnext_snapshot(company, inputs):
         frappe.has_permission('Warehouse', ptype='read', doc=wh, throw=True)
         if frappe.db.get_value('Warehouse', wh, 'company') != company:
             frappe.throw('Cross-company warehouse is not permitted.', frappe.PermissionError)
+
+
+def authorize_material_plan(company, warehouses, forecast):
+    frappe.only_for(['System Manager', 'LED Production Planner', 'LED Production Manager'])
+    if frappe.session.user != 'Administrator' and any(get_user_permissions(frappe.session.user).values()):
+        frappe.throw('Material Planning requires complete access to the planning scope.', frappe.PermissionError)
+    frappe.has_permission('Company', ptype='read', doc=company, throw=True)
+    frappe.has_permission('LED Forecast Version', ptype='read', doc=forecast, throw=True)
+    for warehouse in warehouses:
+        frappe.has_permission('Warehouse', ptype='read', doc=warehouse, throw=True)
+        wh = frappe.db.get_value('Warehouse', warehouse, ['company', 'is_group', 'disabled'], as_dict=True)
+        if not wh or wh.company != company or wh.is_group or wh.disabled:
+            frappe.throw('Planning warehouses must be enabled leaves of the selected company.')
+
+
+@contextmanager
+def material_erpnext_scope(company, warehouses):
+    """Allow a bounded aggregate read from the validated material plan adapter."""
+    if frappe.session.user == 'Administrator':
+        yield
+        return
+    previous = getattr(frappe.local, '_led_material_erpnext_scope', None)
+    frappe.local._led_material_erpnext_scope = (company, tuple(warehouses))
+    try:
+        yield
+    finally:
+        frappe.local._led_material_erpnext_scope = previous

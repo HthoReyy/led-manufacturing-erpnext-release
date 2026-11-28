@@ -64,6 +64,7 @@ const context={__:s=>s,frappe:{ui:{form:{on:(_,f)=>{form=f;}}},utils:{escape_htm
  session:{user:'test'},user:{has_role:required=>[].concat(required).some(r=>roles.includes(r))},
  model:{can_create:doctype=>doctype==='Material Request' && canCreate}}};
 vm.createContext(context); vm.runInContext(fs.readFileSync(process.argv[1],'utf8'),context);
+context.render_planning_results=()=>{};
 function render(flag,title='MTS inventory planning',recommendations=[],reviews={}) {
  let visible, intro, color, html;
  const wrapper={html(content){html=content;return this;},off(){return this;},on(){return this;}};
@@ -72,7 +73,8 @@ function render(flag,title='MTS inventory planning',recommendations=[],reviews={
  result_json:JSON.stringify({requirements:[],shortages:[],recommendations,mts:{items:[{status:'Ready',new_replenishment_qty:'0'}]}})},
  has_perm:()=>true,is_new:()=>false,remove_custom_button(){},add_custom_button(){},set_df_property(){},
  toggle_display(field,value){if(field==='is_invalid')visible=value;},set_intro(text,c){intro=text;color=c;},fields_dict:{results_view:{$wrapper:wrapper}}};
- form.refresh(frm);return {visible,intro,color,html};
+ form.refresh(frm);
+ return {visible,intro,color,actions:context.mrp_line_actions(context.mrp_workflow_permissions(frm,false),reviews[0]||{},2)};
 }
 for(const flag of [0,'0',null]){const r=render(flag);assert.strictEqual(r.visible,false);assert.match(r.intro,/No replenishment required/);}
 for(const flag of [1,'1']){const r=render(flag);assert.strictEqual(r.visible,true);assert.strictEqual(r.color,'red');assert.match(r.intro,/&lt;unsafe>/);}
@@ -80,15 +82,15 @@ assert.strictEqual(render(0,'INVALID historical fixture').visible,true);
 const recs=[{item:'RM',action:'Purchase',qty:2,date:'2026-11-18'}];
 roles=['LED Production Planner'];canCreate=true;
 let r=render(0,'MTS',recs);
-assert.doesNotMatch(r.html,/class="[^"]*led-review"/);
-assert.doesNotMatch(r.html,/class="[^"]*led-draft"/);
+assert.strictEqual(r.actions.review,false);
+assert.strictEqual(r.actions.draft,false);
 r=render(0,'MTS',recs,{0:{status:'Approved'}});
-assert.match(r.html,/Create draft/);
-assert.doesNotMatch(r.html,/class="[^"]*led-review"/);
+assert.strictEqual(r.actions.draft,true);
+assert.strictEqual(r.actions.review,false);
 roles=['LED Production Manager'];canCreate=false;
 r=render(0,'MTS',recs,{0:{status:'Approved'}});
-assert.match(r.html,/class="[^"]*led-review"/);
-assert.doesNotMatch(r.html,/Create draft/);
+assert.strictEqual(r.actions.review,true);
+assert.strictEqual(r.actions.draft,false);
 console.log('zero-result, invalid evidence and separation of duties UI regression PASS');
 '''
         result=subprocess.run(['node','-e',script,str(source)],text=True,capture_output=True)

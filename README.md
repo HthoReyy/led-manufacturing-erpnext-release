@@ -45,6 +45,8 @@ Thư mục `scripts/` chứa các script khởi tạo dữ liệu phục vụ qu
 - P02: Warehouse, Item và dữ liệu kinh doanh liên quan.
 - P03: Workstation, Operation, Routing và BOM.
 
+Xem [quy trình phối hợp MM và PP](docs/MM_PP_PLANNING.md) để sử dụng Demand & Material Planning và MTS Inventory Planning sau triển khai.
+
 Trên Bench đích, đăng ký và cài app từ `custom_apps/led_planning` của release này. Vào thư mục Bench và thay `SITE` và `LED_RELEASE` bằng site và đường dẫn checkout thực tế. Với site đã cài app nhưng đang nâng phiên bản, cập nhật checkout app và chạy migrate trước P01.
 
 ```sh

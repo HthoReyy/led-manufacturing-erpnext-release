@@ -7,6 +7,7 @@ from functools import partial
 import frappe
 from led_planning.engine.explosion import PlanningError
 from led_planning.engine.mts import calculate
+from led_planning.engine.material_planning import DEMAND_PREFIX, allocate_request_coverage
 from led_planning.engine.mts_time_phased import calculate as calculate_time_phased
 from led_planning.adapters.forecast import demands_from_version
 from led_planning.adapters.erpnext import snapshot as erp_snapshot
@@ -195,7 +196,7 @@ def _reconcile_planner_obligations(company, requests, snapshot):
         active_claims = frappe.get_all('LED Replenishment Claim', filters={
             'company': company, 'warehouse': ['in', snapshot['warehouses']],
             'item_code': ['in', list(snapshot['boms'])], 'state': 'Active'}, pluck='name')
-        if set(active_claims) != verified_claims:
+        if set(active_claims) != verified_claims | set(snapshot.get('mm_purchase_claims', [])):
             raise PlanningError('Unverified active claim')
     except frappe.PermissionError:
         raise frappe.PermissionError('MTS source document is not readable by this user.') from None
@@ -210,14 +211,38 @@ def _reconcile_planner_obligations(company, requests, snapshot):
 
 
 def _validate_open_obligations(company, items, warehouse, claimed_docs, planned_items=None, planning_warehouses=None, snapshot=None):
-    requests = frappe.db.sql('''SELECT mri.item_code, mr.name, mr.docstatus, mr.material_request_type FROM `tabMaterial Request Item` mri
+    requests = frappe.db.sql('''SELECT mri.item_code, mr.name, mr.docstatus, mr.material_request_type,
+        EXISTS (SELECT 1 FROM `tabLED Replenishment Claim` claim
+            WHERE claim.native_name=mr.name AND claim.native_doctype='Material Request'
+            AND claim.state='Active' AND claim.demand_id LIKE %(mm_prefix)s) AS mm_purchase
+        FROM `tabMaterial Request Item` mri
         JOIN `tabMaterial Request` mr ON mr.name=mri.parent
         WHERE mr.company=%(company)s AND mr.docstatus<2 AND mr.status NOT IN ('Stopped','Cancelled')
-        AND mri.warehouse IN %(warehouses)s AND mri.item_code IN %(items)s''',
-        {'company':company,'warehouses':tuple(planning_warehouses or [warehouse]),'items':tuple(planned_items or items)}, as_dict=True)
+        AND mri.warehouse IN %(warehouses)s AND mri.item_code IN %(items)s ORDER BY mr.name, mri.idx''',
+        {'company':company,'warehouses':tuple(planning_warehouses or [warehouse]),'items':tuple(planned_items or items),
+         'mm_prefix': DEMAND_PREFIX + '%'}, as_dict=True)
+    shared = [row for row in requests if getattr(row, 'mm_purchase', False) and row.material_request_type == 'Purchase'
+              and row.item_code not in items]
+    if snapshot is not None and shared:
+        from led_planning.services.material_procurement import read_purchases, request_balances
+
+        traces, blockers = read_purchases(company, snapshot, shared)
+        if blockers:
+            raise PlanningError(next(iter(blockers.values()))[0])
+        names = {trace['request'] for trace in traces}
+        requests = [row for row in requests if row.name not in names]
+        snapshot['mm_purchase_claims'] = sorted(trace['claim'] for trace in traces)
+        snapshot['mm_purchase_items'] = sorted({trace['item'] for trace in traces})
+        snapshot['mm_purchase_requests'] = request_balances(traces)
+        snapshot['source_documents'] = sorted(
+            {('Material Request', name) for name in names}
+            | {('Purchase Order', order['purchase_order']) for trace in traces for order in trace['orders']}
+        )
+    else:
+        traces = []
     if is_limited_planner():
-        return _reconcile_planner_obligations(company, requests, snapshot)
-    purchase_traces = []
+        return traces + _reconcile_planner_obligations(company, requests, snapshot)
+    purchase_traces = traces
     manufacturing_traces = []
     seen = set()
     for r in requests:
@@ -319,10 +344,9 @@ def snapshot(company, as_of_date, horizon_days, inputs):
         if not required_dates <= actual_dates:
             raise PlanningError(f'{item}: insufficient remaining forecast coverage for {protection}-day protection period; generate a new version')
         if isinstance(lead,bool) or not isinstance(lead,int) or lead<0: raise PlanningError('Lead days must be a nonnegative integer')
-        # The FG root release date in MRP must use the same lead time as the
-        # inventory decision, not an unrelated Item master default.
-        base['policies'][item]['lead_days'] = lead
-        base['policies'][item]['lead_time_source'] = 'MTS policy'
+        # MTS sets the receipt date; the Item master sets manufacturing duration.
+        item_lead = base['policies'][item].get('lead_days', 0)
+        base['policies'][item]['lead_time_source'] = 'Item'
         due = str(date.fromisoformat(str(as_of_date)) + timedelta(days=lead))
         if lead > int(horizon_days): raise PlanningError('Lead time exceeds MRP horizon')
         identity = f'MTS:{wh}:{item}:{due}'
@@ -371,7 +395,8 @@ def snapshot(company, as_of_date, horizon_days, inputs):
                  'on_hand':str(actual),'reserved':str(reserved),'commitments':commitments, 'receipts':receipts,
                  'safety_stock':params.get('safety_stock',{'type':'fixed','qty':0}),
                  'order_multiple':params.get('order_multiple',1),'draft_claims':claim_rows}
-        out=calculate(entry); out.update({'item':item,'warehouse':wh,'demand_id':identity,'input':entry})
+        out=calculate(entry); out.update({'item':item,'warehouse':wh,'demand_id':identity,'input':entry,
+            'production_release_date': str(date.fromisoformat(due) - timedelta(days=item_lead))})
         protection_end = date.fromisoformat(str(as_of_date)) + timedelta(days=out['protection_days'])
         timed_commitments = []
         for c in commitments:
@@ -434,6 +459,7 @@ def snapshot(company, as_of_date, horizon_days, inputs):
         out['unrounded_incremental_qty'] = str(max(Decimal(0), Decimal(out['unrounded_obligation']) - Decimal(out['planning_coverage'])))
         out['draft_claim_coverage'] = str(sum((Decimal(r['qty']) for r in claim_rows if r.get('kind') == 'draft_request'), Decimal(0)))
         out['submitted_request_coverage'] = str(sum((Decimal(r['qty']) for r in claim_rows if r.get('kind') == 'submitted_request'), Decimal(0)))
+        out['existing_request_coverage'] = str(Decimal(out['draft_claim_coverage']) + Decimal(out['submitted_request_coverage']))
         out['completed_manufacturing_qty'] = str(sum((Decimal(wo['produced']) for r in claim_rows
             if r.get('kind') == 'submitted_request' for wo in r['lineage']['work_orders']), Decimal(0)))
         out['unallocated_planning_qty'] = str(sum((Decimal(row['unallocated_planning_qty'])
@@ -506,6 +532,7 @@ def _publish_planner_evidence(snapshot):
     """Bind the private proof to the digest without publishing its references."""
     purchases = snapshot.pop('purchase_reconciliation')
     manufacturing = snapshot.pop('manufacturing_reconciliation')
+    snapshot.pop('mm_purchase_claims', None)
     deliveries = []
     for item in snapshot['mts']['items']:
         for commitment in item['input']['commitments']:
@@ -525,7 +552,29 @@ def plan_snapshot(snap):
         return {'requirements':[], 'shortages':[], 'recommendations':[], 'exceptions':snap['exceptions'],
                 'assumptions':['No positive MTS obligation'], 'mts':snap['mts']}
     from led_planning.engine.timed import plan
-    result=plan(snap); result['mts']=snap['mts']; return result
+    result = plan(snap)
+    result['mts'] = snap['mts']
+    if snap.get('mm_purchase_requests'):
+        result['purchase_coverage'] = allocate_request_coverage(result['recommendations'], snap['mm_purchase_requests'])
+    return result
+
+
+def _material_readiness(result, snap):
+    coverage = result.get('purchase_coverage', {})
+    counts = {item['demand_id']: {'item': item['item'], 'purchase_shortages': 0, 'covered_by_requests': 0,
+        'overdue_releases': 0, 'late_supplies': 0, 'evaluated': False} for item in result['mts']['items']}
+    for index, rec in enumerate(result['recommendations']):
+        row = counts[rec['demand_id']]
+        row['evaluated'] = True
+        row['overdue_releases'] += rec['release_date'] < snap['as_of_date']
+        if rec['action'] == 'Purchase':
+            row['purchase_shortages'] += 1
+            row['covered_by_requests'] += bool(coverage.get(str(index), {}).get('requests'))
+    for req in result['shortages']:
+        counts[req['demand_id']]['late_supplies'] += bool(req.get('late_supply'))
+    for demand in snap['demands']:
+        counts[demand['id']]['evaluated'] = True
+    return list(counts.values())
 
 
 def _digest(snap):
@@ -540,7 +589,7 @@ def preview(company, as_of_date, horizon_days, inputs):
     result=plan_snapshot(snap)
     return {'mts':result['mts'], 'snapshot_digest':_digest(snap), 'requirement_count':len(result['requirements']),
             'shortage_count':len(result['shortages']), 'recommendation_count':len(result['recommendations']),
-            'exceptions':result['exceptions']}
+            'exceptions':result['exceptions'], 'material_readiness': _material_readiness(result, snap)}
 
 
 @frappe.whitelist()

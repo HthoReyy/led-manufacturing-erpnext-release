@@ -5,7 +5,7 @@
  "autoname": "format:LED-MRP-{#####}",
  "sort_field": "modified",
  "sort_order": "DESC",
- "field_order": ["title", "mode", "company", "as_of_date", "horizon_days", "status", "is_invalid", "input_json", "results_view", "snapshot_json", "result_json", "review_json"],
+ "field_order": ["title", "mode", "company", "as_of_date", "horizon_days", "status", "is_invalid", "results_view", "advanced_details", "input_json", "snapshot_json", "result_json", "review_json"],
  "fields": [
   {"fieldname": "title", "fieldtype": "Data", "label": "Title", "reqd": 1, "in_list_view": 1},
   {"fieldname": "mode", "fieldtype": "Select", "label": "Planning Mode", "options": "ERPNext\nSnapshot\nLinked Plan", "default": "ERPNext", "reqd": 1},
@@ -14,8 +14,9 @@
   {"fieldname": "horizon_days", "fieldtype": "Int", "label": "Horizon (days)", "default": "90", "depends_on": "eval:doc.mode=='ERPNext' || doc.mode=='Linked Plan'"},
   {"fieldname": "status", "fieldtype": "Select", "label": "Status", "options": "Draft\nCalculated", "default": "Draft", "read_only": 1, "in_list_view": 1},
   {"fieldname": "is_invalid", "fieldtype": "Check", "label": "Invalid historical evidence", "read_only": 1, "default": "0"},
-  {"fieldname": "input_json", "fieldtype": "Code", "label": "Demand or Plan and Warehouses (JSON)", "description": "ERPNext and Linked Plan modes require System Manager. Use Inputs to select a plan or independent demands and warehouses.", "options": "JSON", "reqd": 1},
   {"fieldname": "results_view", "fieldtype": "HTML", "label": "Results"},
+  {"fieldname": "advanced_details", "fieldtype": "Section Break", "label": "Advanced Details", "collapsible": 1, "collapsible_depends_on": "eval:doc.status=='Calculated'"},
+  {"fieldname": "input_json", "fieldtype": "Code", "label": "Demand or Plan and Warehouses (JSON)", "description": "Use Inputs for independent demand or a linked production plan. Forecast Material Planning and MTS save their inputs here after calculation.", "options": "JSON", "reqd": 1},
   {"fieldname": "snapshot_json", "fieldtype": "Code", "label": "Input Snapshot (JSON)", "options": "JSON", "read_only": 1},
   {"fieldname": "result_json", "fieldtype": "Code", "label": "Calculation Result (JSON)", "options": "JSON", "read_only": 1},
   {"fieldname": "review_json", "fieldtype": "Code", "label": "Recommendation Review Audit (JSON)", "options": "JSON", "read_only": 1}
