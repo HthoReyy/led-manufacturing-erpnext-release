@@ -10,6 +10,9 @@
 /docs/*
 !/docs/ROLE_PERMISSIONS.md
 !/docs/MM_PP_PLANNING.md
+!/docs/project-context/
+/docs/project-context/*
+!/docs/project-context/*.md
 
 # Master-data bootstrap scripts
 /scripts/*
@@ -30,5 +33,26 @@
 **/.mypy_cache/
 **/build/
 **/dist/
+**/.env
+**/.env.*
+
+# Spec Kit - Spec-Driven Development
+!/AGENTS.md
+!/specs/
+!/.specify/
+
+# Codex - track Spec Kit skills only
+!/.agents/
+/.agents/*
+!/.agents/skills/
+/.agents/skills/*
+!/.agents/skills/speckit-*/
+/.agents/skills/speckit-*/*
+!/.agents/skills/speckit-*/SKILL.md
+
+# Spec Kit local feature selection
+/.specify/feature.json
+
+# Local environment and credentials
 **/.env
 **/.env.*
