@@ -3,7 +3,7 @@
   <bpmn:collaboration id="Collaboration_Integrated_Overview">
     <bpmn:participant id="Participant_Integrated_Overview" name="LED Enterprise — Quy trình tích hợp — Tổng quan hoạch định" processRef="Process_Integrated_Overview" />
     <bpmn:textAnnotation id="Annotation_Integrated_Overview_1">
-      <bpmn:text>Đã kiểm thử hai trường hợp: dùng phiên bản dự báo đã duyệt có sẵn và dùng phiên bản do chuyên viên hoạch định nhu cầu tự tạo, tự duyệt.</bpmn:text>
+      <bpmn:text>Dùng phiên bản đã duyệt có sẵn hoặc bản nháp do LED Demand Planner lưu sau khi xem trước. Manufacturing Manager hoặc System Manager có quyền phù hợp phê duyệt và xác nhận fallback nếu có.</bpmn:text>
     </bpmn:textAnnotation>
     <bpmn:association id="Association_Integrated_Overview_1" associationDirection="None" sourceRef="IO_Forecast" targetRef="Annotation_Integrated_Overview_1" />
   </bpmn:collaboration>

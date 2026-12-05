@@ -7,6 +7,12 @@ app_license = "MIT"
 required_apps = ["erpnext"]
 app_include_css = ["led_planning.bundle.css"]
 
+# Bootstrap navigation roles and the service-only import role before DocPerm sync.
+before_install = "led_planning.patches.feature01.bootstrap_roles"
+before_migrate = "led_planning.patches.feature01.bootstrap_roles"
+# Fresh installs mark patches completed instead of executing them.
+after_sync = "led_planning.patches.feature01.execute"
+
 has_permission = {"LED MRP Run": "led_planning.services.mrp_access.has_permission"}
 permission_query_conditions = {"LED MRP Run": "led_planning.services.mrp_access.query_conditions"}
 
@@ -14,3 +20,22 @@ permission_query_conditions = {"LED MRP Run": "led_planning.services.mrp_access.
 doc_events = {
     "Material Request": {"on_cancel": "led_planning.services.mts_allocation.release_cancelled_request"},
 }
+
+# Keep data-bearing native routes within the same source authorization boundary.
+_feature01 = {
+    "LED Historical Demand Dataset": "dataset_query",
+    "LED Historical Day Evidence": "evidence_query",
+    "LED Forecast Evaluation": "evaluation_query",
+    "LED Forecast Version": "version_query",
+}
+_access = "led_planning.services.feature01_access."
+has_permission.update({doctype: _access + "has_permission" for doctype in _feature01})
+permission_query_conditions.update({doctype: _access + query for doctype, query in _feature01.items()})
+doc_events.update({
+    doctype: {event: _access + "prohibit_document_transition"
+              for event in ("before_submit", "before_cancel", "before_discard", "before_update_after_submit")}
+    for doctype in _feature01
+})
+doc_events["DocShare"] = {"before_insert": _access + "prohibit_share", "before_validate": _access + "prohibit_share"}
+doc_events["Sales Order"] = {"before_insert": _access + "marker_guard", "before_validate": _access + "marker_guard",
+                            "before_update_after_submit": _access + "marker_guard"}

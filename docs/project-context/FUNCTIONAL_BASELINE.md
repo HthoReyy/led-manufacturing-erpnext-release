@@ -28,7 +28,7 @@ native ERPNext owns all operational transactions.
 ## 2. Forecast version generation and management
 
 **Purpose/decision:** Store a dated forecast version for later planning; choose an approved input.
-**Actors/trigger:** Demand Planner/authorized manager generates, saves and approves a version.
+**Actors/trigger:** At the historical baseline, the Demand Planner could generate, save and approve. Feature 01 changes approval to a separate action for a Manufacturing Manager or System Manager with applicable permissions. The Demand Planner previews and saves the Draft.
 **Input/output:** Company, items, origin, coverage, method and synthetic history produce rows and
 metadata in LED Forecast Version; status Draft, Approved or Superseded.
 **Rules/states/exceptions:** `adapters/forecast_generation.py:generate_version` checks role,

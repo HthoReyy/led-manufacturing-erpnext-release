@@ -93,6 +93,9 @@ def _delivery_trace(row, warehouse, as_of_date, forecast_created, *, for_update=
 
 def _sales_commitments(company, item, warehouse, as_of_date, forecast_created=None, reservations=()):
     """Import owner-linked, unreserved SO lines and proven delivery consumption."""
+    from led_planning.adapters.historical_demand import review_commitments
+
+    trusted_history = review_commitments(company, item, warehouse)
     rows = frappe.db.sql('''SELECT soi.name, soi.item_code, soi.parent, soi.qty, soi.stock_qty,
         soi.delivered_qty, soi.returned_qty, soi.conversion_factor, soi.delivery_date,
         soi.warehouse, soi.delivered_by_supplier, so.status
@@ -115,6 +118,8 @@ def _sales_commitments(company, item, warehouse, as_of_date, forecast_created=No
         pending_reservations.setdefault(key, []).append((sre.get('name'),remaining))
     for row in rows:
         require_source_read('Sales Order', row.parent)
+        if row.parent in trusted_history:
+            continue
         qty = Decimal(str(row.qty or 0))
         delivered = Decimal(str(row.delivered_qty or 0))
         factor = Decimal(str(row.conversion_factor or 0))

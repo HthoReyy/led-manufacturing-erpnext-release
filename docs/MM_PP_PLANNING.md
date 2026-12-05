@@ -2,6 +2,8 @@
 
 LED Planning dùng **LED Forecast Version** đã duyệt làm nguồn nhu cầu chung. **Demand & Material Planning** xác định vật tư cần chuẩn bị cho phạm vi dự báo. **MTS Inventory Planning** xác định lượng thành phẩm cần bổ sung trong kỳ. Hai luồng lưu kết quả vào **LED MRP Run** và sử dụng chung BOM adapter, ERPNext stock/supply snapshot và MRP engine.
 
+Demand Planner xem trước và lưu Forecast Version nháp. Manufacturing Manager hoặc System Manager có quyền phù hợp phê duyệt qua hành động riêng và xác nhận fallback nếu có. MM và MTS dùng bản Approved.
+
 ## Sử dụng Demand & Material Planning
 
 1. Mở Workspace **LED Planning**, nhóm **Materials Management**, trang **Demand & Material Planning**. Route kỹ thuật vẫn là `demand-forecast-explorer`.

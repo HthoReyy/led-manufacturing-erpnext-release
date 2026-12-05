@@ -54,6 +54,10 @@ def snapshot(company, planning_date, inputs):
     doc = frappe.get_doc("LED Forecast Version", version)
     if doc.company != company or doc.status != "Approved":
         raise PlanningError("The forecast must be Approved and belong to the selected company.")
+    if hasattr(doc, "legacy_seal"):
+        from led_planning.services.forecast_version import check_existing_source
+
+        check_existing_source(doc)
     origin = iso_date(doc.forecast_origin)
     if origin > today or first <= origin or last > origin + timedelta(days=doc.planning_horizon):
         raise PlanningError("Select a forecast with an origin no later than Planning Date and dates within its coverage.")

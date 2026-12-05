@@ -1,0 +1,100 @@
+{
+  "doctype": "DocType",
+  "name": "LED Historical Day Evidence",
+  "module": "LED Planning",
+  "autoname": "hash",
+  "field_order": [
+    "dataset",
+    "demand_date",
+    "expected_day_sha256",
+    "manifest_leaf_sha256",
+    "actual_day_sha256",
+    "actual_totals_json",
+    "verified_at",
+    "historical_order_id",
+    "sales_order",
+    "order_payload_sha256"
+  ],
+  "fields": [
+    {
+      "fieldname": "dataset",
+      "label": "Dataset",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "LED Historical Demand Dataset",
+      "reqd": 1
+    },
+    {
+      "fieldname": "demand_date",
+      "label": "Demand Date",
+      "fieldtype": "Date",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "expected_day_sha256",
+      "label": "Expected Day Sha256",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "manifest_leaf_sha256",
+      "label": "Manifest Leaf Sha256",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "actual_day_sha256",
+      "label": "Actual Day Sha256",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "actual_totals_json",
+      "label": "Actual Totals Json",
+      "fieldtype": "Code",
+      "read_only": 1,
+      "options": "JSON",
+      "reqd": 1
+    },
+    {
+      "fieldname": "verified_at",
+      "label": "Verified At",
+      "fieldtype": "Datetime",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "historical_order_id",
+      "label": "Historical Order Id",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "sales_order",
+      "label": "Sales Order",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Sales Order"
+    },
+    {
+      "fieldname": "order_payload_sha256",
+      "label": "Order Payload Sha256",
+      "fieldtype": "Data",
+      "read_only": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "LED Historical Import Maintainer",
+      "read": 1,
+      "create": 1,
+      "write": 0
+    }
+  ],
+  "allow_import": 0,
+  "show_name_in_global_search": 0
+}

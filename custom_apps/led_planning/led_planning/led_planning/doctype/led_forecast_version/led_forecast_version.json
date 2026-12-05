@@ -1,1 +1,243 @@
-{"doctype":"DocType","name":"LED Forecast Version","module":"LED Planning","autoname":"format:LED-FC-{#####}","field_order":["title","company","forecast_origin","planning_horizon","method","variant","data_source","model_config_reference","reconciliation_json","calibration_json","verification_status","status","forecast_json"],"fields":[{"fieldname":"title","fieldtype":"Data","reqd":1,"in_list_view":1,"label":"Title"},{"fieldname":"company","fieldtype":"Link","options":"Company","reqd":1,"label":"Company"},{"fieldname":"forecast_origin","fieldtype":"Date","reqd":1,"label":"Forecast Origin"},{"fieldname":"planning_horizon","fieldtype":"Int","default":"28","reqd":1,"label":"Planning Horizon"},{"fieldname":"method","fieldtype":"Data","reqd":1,"label":"Forecast Method"},{"fieldname":"variant","fieldtype":"Select","options":"Raw\nReconciled","default":"Raw","reqd":1,"label":"Variant"},{"fieldname":"data_source","fieldtype":"Data","reqd":1,"label":"Data Source"},{"fieldname":"model_config_reference","fieldtype":"Data","label":"Model Configuration Reference"},{"fieldname":"reconciliation_json","fieldtype":"Code","options":"JSON","read_only":1,"description":"Coherent aggregate nodes, method settings and solver verification.","label":"Reconciliation Details"},{"fieldname":"calibration_json","fieldtype":"Code","options":"JSON","read_only":1,"description":"Calibration origins and node-error variance inputs used by the reconciler.","label":"Calibration Details"},{"fieldname":"verification_status","fieldtype":"Select","options":"Not verified\nVerified\nFailed","default":"Not verified","read_only":1,"in_list_view":1,"label":"Verification Status"},{"fieldname":"status","fieldtype":"Select","options":"Draft\nApproved\nSuperseded","default":"Draft","in_list_view":1,"label":"Status"},{"fieldname":"forecast_json","fieldtype":"Code","options":"JSON","reqd":1,"description":"Daily rows with item_code, forecast_origin, forecast_date, forecast_qty, method and horizon.","label":"Forecast Data (JSON)"}],"permissions":[{"role":"System Manager","read":1,"write":1,"create":1,"print":1},{"role":"Manufacturing Manager","read":1,"write":1,"create":1,"print":1},{"role":"Manufacturing User","read":1}]}
+{
+  "doctype": "DocType",
+  "name": "LED Forecast Version",
+  "module": "LED Planning",
+  "autoname": "format:LED-FC-{#####}",
+  "field_order": [
+    "title",
+    "company",
+    "forecast_origin",
+    "planning_horizon",
+    "method",
+    "variant",
+    "data_source",
+    "model_config_reference",
+    "reconciliation_json",
+    "calibration_json",
+    "verification_status",
+    "status",
+    "forecast_json",
+    "requested_from",
+    "requested_to",
+    "dataset",
+    "related_evaluation",
+    "provenance_json",
+    "legacy_seal",
+    "approved_by",
+    "approved_at",
+    "fallback_ack_by",
+    "fallback_ack_at",
+    "preview_id"
+  ],
+  "fields": [
+    {
+      "fieldname": "title",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1,
+      "label": "Title"
+    },
+    {
+      "fieldname": "company",
+      "fieldtype": "Link",
+      "options": "Company",
+      "reqd": 1,
+      "label": "Company",
+      "read_only": 1
+    },
+    {
+      "fieldname": "forecast_origin",
+      "fieldtype": "Date",
+      "reqd": 1,
+      "label": "Forecast Origin",
+      "read_only": 1
+    },
+    {
+      "fieldname": "planning_horizon",
+      "fieldtype": "Int",
+      "default": "28",
+      "reqd": 1,
+      "label": "Planning Horizon",
+      "read_only": 1
+    },
+    {
+      "fieldname": "method",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "label": "Forecast Method",
+      "read_only": 1
+    },
+    {
+      "fieldname": "variant",
+      "fieldtype": "Select",
+      "options": "Raw\nReconciled",
+      "default": "Raw",
+      "reqd": 1,
+      "label": "Variant",
+      "read_only": 1
+    },
+    {
+      "fieldname": "data_source",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "label": "Data Source",
+      "read_only": 1
+    },
+    {
+      "fieldname": "model_config_reference",
+      "fieldtype": "Data",
+      "label": "Model Configuration Reference",
+      "read_only": 1
+    },
+    {
+      "fieldname": "reconciliation_json",
+      "fieldtype": "Code",
+      "options": "JSON",
+      "read_only": 1,
+      "description": "Coherent aggregate nodes, method settings and solver verification.",
+      "label": "Reconciliation Details"
+    },
+    {
+      "fieldname": "calibration_json",
+      "fieldtype": "Code",
+      "options": "JSON",
+      "read_only": 1,
+      "description": "Calibration origins and node-error variance inputs used by the reconciler.",
+      "label": "Calibration Details"
+    },
+    {
+      "fieldname": "verification_status",
+      "fieldtype": "Select",
+      "options": "Not verified\nVerified\nFailed",
+      "default": "Not verified",
+      "read_only": 1,
+      "in_list_view": 1,
+      "label": "Verification Status"
+    },
+    {
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "options": "Draft\nApproved\nSuperseded",
+      "default": "Draft",
+      "in_list_view": 1,
+      "label": "Status",
+      "read_only": 1
+    },
+    {
+      "fieldname": "forecast_json",
+      "fieldtype": "Code",
+      "options": "JSON",
+      "reqd": 1,
+      "description": "Daily rows with item_code, forecast_origin, forecast_date, forecast_qty, method and horizon.",
+      "label": "Forecast Data (JSON)",
+      "read_only": 1
+    },
+    {
+      "fieldname": "requested_from",
+      "label": "Requested From",
+      "fieldtype": "Date",
+      "read_only": 1
+    },
+    {
+      "fieldname": "requested_to",
+      "label": "Requested To",
+      "fieldtype": "Date",
+      "read_only": 1
+    },
+    {
+      "fieldname": "dataset",
+      "label": "Dataset",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "LED Historical Demand Dataset"
+    },
+    {
+      "fieldname": "related_evaluation",
+      "label": "Related Evaluation",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "LED Forecast Evaluation",
+      "hidden": 1
+    },
+    {
+      "fieldname": "provenance_json",
+      "label": "Provenance Json",
+      "fieldtype": "Code",
+      "read_only": 1,
+      "options": "JSON"
+    },
+    {
+      "fieldname": "legacy_seal",
+      "label": "Legacy Seal",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "approved_by",
+      "label": "Approved By",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "User"
+    },
+    {
+      "fieldname": "approved_at",
+      "label": "Approved At",
+      "fieldtype": "Datetime",
+      "read_only": 1
+    },
+    {
+      "fieldname": "fallback_ack_by",
+      "label": "Fallback Ack By",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "User"
+    },
+    {
+      "fieldname": "fallback_ack_at",
+      "label": "Fallback Ack At",
+      "fieldtype": "Datetime",
+      "read_only": 1
+    },
+    {
+      "fieldname": "preview_id",
+      "label": "Preview Id",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "unique": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    },
+    {
+      "role": "Manufacturing Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    },
+    {
+      "role": "Manufacturing User",
+      "read": 1
+    },
+    {
+      "role": "LED Demand Planner",
+      "create": 1,
+      "read": 1,
+      "write": 1
+    },
+    {
+      "role": "LED Production Planner",
+      "read": 1
+    },
+    {
+      "role": "LED Production Manager",
+      "read": 1
+    }
+  ],
+  "allow_import": 0,
+  "show_name_in_global_search": 0
+}

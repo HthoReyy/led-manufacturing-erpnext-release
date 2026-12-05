@@ -1,0 +1,155 @@
+{
+  "doctype": "DocType",
+  "name": "LED Historical Demand Dataset",
+  "module": "LED Planning",
+  "autoname": "field:dataset_version",
+  "field_order": [
+    "dataset_version",
+    "company",
+    "synthetic_customer",
+    "start_date",
+    "end_date",
+    "seed",
+    "generator_version",
+    "scope_json",
+    "config_sha256",
+    "manifest_sha256",
+    "manifest_merkle_root",
+    "registration_authorization_ref",
+    "import_generation",
+    "authorized_cutoff",
+    "cutoff_authorization_ref",
+    "verified_through",
+    "certified_prefix_sha256"
+  ],
+  "fields": [
+    {
+      "fieldname": "dataset_version",
+      "label": "Dataset Version",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "company",
+      "label": "Company",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Company",
+      "reqd": 1
+    },
+    {
+      "fieldname": "synthetic_customer",
+      "label": "Synthetic Customer",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Customer",
+      "reqd": 1
+    },
+    {
+      "fieldname": "start_date",
+      "label": "Start Date",
+      "fieldtype": "Date",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "end_date",
+      "label": "End Date",
+      "fieldtype": "Date",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "seed",
+      "label": "Seed",
+      "fieldtype": "Int",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "generator_version",
+      "label": "Generator Version",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "scope_json",
+      "label": "Scope Json",
+      "fieldtype": "Code",
+      "read_only": 1,
+      "options": "JSON",
+      "reqd": 1
+    },
+    {
+      "fieldname": "config_sha256",
+      "label": "Config Sha256",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "manifest_sha256",
+      "label": "Manifest Sha256",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "manifest_merkle_root",
+      "label": "Manifest Merkle Root",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "registration_authorization_ref",
+      "label": "Registration Authorization Ref",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "import_generation",
+      "label": "Import Generation",
+      "fieldtype": "Int",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "authorized_cutoff",
+      "label": "Authorized Cutoff",
+      "fieldtype": "Date",
+      "read_only": 1
+    },
+    {
+      "fieldname": "cutoff_authorization_ref",
+      "label": "Cutoff Authorization Ref",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "verified_through",
+      "label": "Verified Through",
+      "fieldtype": "Date",
+      "read_only": 1
+    },
+    {
+      "fieldname": "certified_prefix_sha256",
+      "label": "Certified Prefix Sha256",
+      "fieldtype": "Data",
+      "read_only": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "LED Historical Import Maintainer",
+      "read": 1,
+      "create": 1,
+      "write": 1
+    }
+  ],
+  "allow_import": 0,
+  "show_name_in_global_search": 0
+}

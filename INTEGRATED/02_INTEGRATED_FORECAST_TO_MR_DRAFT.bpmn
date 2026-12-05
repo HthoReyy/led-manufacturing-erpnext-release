@@ -3,7 +3,7 @@
   <bpmn:collaboration id="Collaboration_Integrated_Detail">
     <bpmn:participant id="Participant_Integrated_Detail" name="LED Enterprise — Quy trình tích hợp — Từ dự báo đến Material Request nháp" processRef="Process_Integrated_Detail" />
     <bpmn:textAnnotation id="Annotation_Integrated_Detail_1">
-      <bpmn:text>Kiểm thử xuyên suốt xác nhận chuyên viên hoạch định nhu cầu có thể tự tạo và phê duyệt phiên bản dự báo của mình, không cần người duyệt thứ hai.</bpmn:text>
+      <bpmn:text>LED Demand Planner xem trước và lưu bản nháp. Manufacturing Manager hoặc System Manager có quyền phù hợp kiểm tra nguồn và phê duyệt, đồng thời xác nhận fallback nếu có.</bpmn:text>
     </bpmn:textAnnotation>
     <bpmn:textAnnotation id="Annotation_Integrated_Detail_2">
       <bpmn:text>LED MRP Run ở chế độ ERPNext và trạng thái đã tính toán (Calculated). Dùng ảnh chụp dữ liệu và digest để đối chiếu. Chỉ chuyển nhu cầu thì chưa tạo Material Request hay Claim.</bpmn:text>
@@ -29,7 +29,6 @@
         <bpmn:flowNodeRef>I_Start</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>I_GwNew</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>I_DraftForecast</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>I_ApproveForecast</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>I_JoinForecast</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="Lane_Integrated_Detail_01" name="LED Production Planner">
@@ -65,6 +64,9 @@
         <bpmn:flowNodeRef>I_PurchRead</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>I_End</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Gateway_1gmu0ej</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Integrated_Forecast_Approver" name="Manufacturing Manager / System Manager">
+        <bpmn:flowNodeRef>I_ApproveForecast</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
     <bpmn:startEvent id="I_Start" name="Bắt đầu hoạch định MTS">
@@ -298,7 +300,7 @@
   <bpmndi:BPMNDiagram id="BPMNDiagram_Integrated_Detail">
     <bpmndi:BPMNPlane id="BPMNPlane_Integrated_Detail" bpmnElement="Collaboration_Integrated_Detail">
       <bpmndi:BPMNShape id="Shape_Participant_Integrated_Detail" bpmnElement="Participant_Integrated_Detail" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="154" y="84" width="5673" height="908" />
+        <dc:Bounds x="154" y="84" width="5673" height="1028" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_Lane_Integrated_Detail_00" bpmnElement="Lane_Integrated_Detail_00" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
         <dc:Bounds x="184" y="84" width="5643" height="180" />
@@ -320,6 +322,10 @@
         <dc:Bounds x="184" y="836" width="5643" height="156" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Integrated_Forecast_Approver" bpmnElement="Lane_Integrated_Forecast_Approver" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="184" y="992" width="5643" height="120" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_Start" bpmnElement="I_Start" bioc:stroke="#000000" bioc:fill="#ffffff">
         <dc:Bounds x="262" y="156" width="36" height="36" />
         <bpmndi:BPMNLabel>
@@ -336,7 +342,7 @@
         <dc:Bounds x="608" y="132" width="170" height="84" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_ApproveForecast" bpmnElement="I_ApproveForecast" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="825" y="132" width="170" height="84" />
+        <dc:Bounds x="825" y="1010" width="170" height="84" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_JoinForecast" bpmnElement="I_JoinForecast" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
         <dc:Bounds x="1061" y="150" width="48" height="48" />
@@ -483,10 +489,14 @@
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_04" bpmnElement="Flow_Integrated_Detail_04" bioc:stroke="#000000">
         <di:waypoint x="778" y="174" />
-        <di:waypoint x="825" y="174" />
+        <di:waypoint x="800" y="174" />
+        <di:waypoint x="800" y="1052" />
+        <di:waypoint x="825" y="1052" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_05" bpmnElement="Flow_Integrated_Detail_05" bioc:stroke="#000000">
-        <di:waypoint x="995" y="174" />
+        <di:waypoint x="995" y="1052" />
+        <di:waypoint x="1032" y="1052" />
+        <di:waypoint x="1032" y="174" />
         <di:waypoint x="1061" y="174" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_06" bpmnElement="Flow_Integrated_Detail_06" bioc:stroke="#000000">

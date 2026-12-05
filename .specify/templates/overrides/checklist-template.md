@@ -25,6 +25,12 @@ it does not mean implementation is complete or that a business/design gate is ap
 - [ ] CHK009 Are role, source/target permission, company/warehouse scope, and human approval points explicit?
 - [ ] CHK010 Can acceptance outcomes and relevant operational metrics be measured objectively?
 
+## UI/UX review (when presentation is affected)
+
+Apply the project UI/UX Definition of Done in [docs/project-context/UI_UX_REVIEW.md](../../../docs/project-context/UI_UX_REVIEW.md).
+Generate only the applicable feature-specific review questions; reference the guide rather
+than copying its rules. Preserve required confirmations and reviewer ownership.
+
 ## Notes
 
 - Record findings and unresolved questions inline.

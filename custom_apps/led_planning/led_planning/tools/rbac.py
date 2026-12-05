@@ -143,6 +143,21 @@ def _apply_navigation():
     return updated
 
 
+def create_missing_roles():
+    """Create only absent P01 roles; the native lifecycle caller owns the transaction.
+
+    Keep existing role settings, grants and user assignments unchanged. This
+    small prerequisite is also safe before app installation/model sync, when
+    the full P01 permission/navigation preflight cannot run yet.
+    """
+    created = 0
+    for role in ROLES.values():
+        if not frappe.db.exists("Role", role):
+            frappe.get_doc({"doctype": "Role", "role_name": role, "desk_access": 1}).insert()
+            created += 1
+    return created
+
+
 def apply():
     """Synchronize the approved rows. The P01 caller owns the DB transaction."""
     _admin_preflight()
@@ -150,13 +165,11 @@ def apply():
     _verify_navigation_overrides()
     desired = matrix()
     baseline = {dt: _native_effective_permissions(dt) for dt, _, _, _ in desired}
-    result = {"roles_created": 0, "permission_rows_changed": 0, "navigation_records_changed": 0}
+    result = {"roles_created": create_missing_roles(), "permission_rows_changed": 0,
+              "navigation_records_changed": 0}
     for role in ROLES.values():
         doc = frappe.db.get_value("Role", role, ["desk_access", "disabled"], as_dict=True)
-        if not doc:
-            frappe.get_doc({"doctype": "Role", "role_name": role, "desk_access": 1}).insert()
-            result["roles_created"] += 1
-        elif doc.disabled or not doc.desk_access:
+        if doc.disabled or not doc.desk_access:
             frappe.throw(f"Role {role} is disabled or lacks Desk access; review the site setting")
     for key, desired_flags in desired.items():
         dt, role, level, _ = key

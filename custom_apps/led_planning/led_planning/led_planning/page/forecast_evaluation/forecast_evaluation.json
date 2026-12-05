@@ -1,0 +1,25 @@
+{
+  "doctype": "Page",
+  "name": "forecast-evaluation",
+  "page_name": "forecast-evaluation",
+  "module": "LED Planning",
+  "title": "Forecast Evaluation",
+  "standard": "Yes",
+  "roles": [
+    {
+      "role": "LED Demand Planner"
+    },
+    {
+      "role": "Manufacturing Manager"
+    },
+    {
+      "role": "System Manager"
+    },
+    {
+      "role": "LED Production Planner"
+    },
+    {
+      "role": "LED Production Manager"
+    }
+  ]
+}

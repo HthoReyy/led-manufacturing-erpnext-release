@@ -1,7 +1,7 @@
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
-from led_planning.adapters import mts
+from led_planning.adapters import historical_demand, mts
 from led_planning.engine.explosion import PlanningError
 
 
@@ -15,10 +15,22 @@ class MTSAdapterGuardTests(unittest.TestCase):
         row=SimpleNamespace(name='row1',parent='SO1',item_code='FG',qty=10,stock_qty=20,delivered_qty=0,
             returned_qty=0,conversion_factor=2,delivery_date='2026-01-02',warehouse='Warehouse',
             delivered_by_supplier=0,status='To Deliver and Bill')
-        fake=SimpleNamespace(db=SimpleNamespace(sql=Mock(return_value=[row])))
-        with patch.object(mts, 'frappe', fake), patch.object(mts, 'require_source_read'):
+        # This ordinary-order fixture has deployed history schema but no
+        # registered historical datasets or marked orders. Run the real history
+        # reader against that explicit source inventory, without a live site.
+        def empty_history(doctype, **kwargs):
+            self.assertIn(doctype, ('Sales Order', historical_demand.DATASET))
+            return []
+
+        fake=SimpleNamespace(db=SimpleNamespace(sql=Mock(return_value=[row]),
+            table_exists=Mock(return_value=True)), get_all=Mock(side_effect=empty_history))
+        with patch.object(mts, 'frappe', fake), patch.object(historical_demand, 'frappe', fake), \
+                patch.object(mts, 'require_source_read'):
             out=mts._sales_commitments('Company','FG','Warehouse','2026-01-01')
             self.assertEqual(out,[{'source':'Sales Order:SO1:row1','date':'2026-01-02','qty':'20','reserved_qty':'0'}])
+            fake.db.table_exists.assert_called_once_with(historical_demand.EVIDENCE)
+            self.assertEqual([call.args[0] for call in fake.get_all.call_args_list],
+                             ['Sales Order', historical_demand.DATASET])
             row.delivered_qty=2
             with self.assertRaises(PlanningError): mts._sales_commitments('Company','FG','Warehouse','2026-01-01')
             row.delivered_qty=0

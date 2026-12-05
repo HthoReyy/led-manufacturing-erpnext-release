@@ -11,6 +11,9 @@ def demands_from_version(name, company, as_of_date, confirmed=None, stale_policy
     doc.check_permission("read")
     if doc.company != company or doc.status != "Approved":
         raise PlanningError("Forecast version must be Approved and belong to the run company")
+    if hasattr(doc, "legacy_seal"):
+        from led_planning.services.forecast_version import check_existing_source
+        check_existing_source(doc)
     if str(doc.forecast_origin) != str(as_of_date):
         if stale_policy != "drop_past_targets" or str(doc.forecast_origin) > str(as_of_date):
             raise PlanningError("Forecast origin must equal MRP as-of date; use explicit drop_past_targets only for a stale version")

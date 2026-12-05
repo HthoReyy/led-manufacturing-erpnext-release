@@ -77,3 +77,16 @@ their original commit, site, dataset, and execution conditions; source inspectio
 make them current runtime results. Record commands, environment, pass/fail/skip counts, unrun
 checks, changed files, effects, and limitations. Provide source paths and symbols for key claims.
 Report completion only for the task actually authorized.
+
+## UI/UX Definition of Done
+
+The owner-approved project-wide UI/UX rules and review evidence are maintained in
+[`docs/project-context/UI_UX_REVIEW.md`](docs/project-context/UI_UX_REVIEW.md). Apply that Definition of Done to future
+UI work: minimalist, business-first views; common functions within three clicks of
+the relevant Workspace; progressive disclosure; native controls and persistent labels;
+clear actions/errors; paged large datasets; no duplicate rendering; and role visibility
+with backend enforcement. Required approval, validation and safety confirmations remain.
+Keep raw JSON, debug output, hashes, signatures, tokens, internal identifiers and
+unnecessary technical metadata out of normal business views while retaining backend
+audit/reproducibility evidence. Every component needs a business purpose. This guidance
+does not authorize redesign of unrelated screens or amend the constitution.

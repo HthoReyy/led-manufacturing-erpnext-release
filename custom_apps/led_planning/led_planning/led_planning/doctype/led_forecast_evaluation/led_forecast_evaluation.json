@@ -1,0 +1,113 @@
+{
+  "doctype": "DocType",
+  "name": "LED Forecast Evaluation",
+  "module": "LED Planning",
+  "autoname": "hash",
+  "field_order": [
+    "company",
+    "dataset",
+    "range_start",
+    "range_end",
+    "horizon",
+    "methods_json",
+    "fingerprint",
+    "result_json"
+  ],
+  "fields": [
+    {
+      "fieldname": "company",
+      "label": "Company",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "Company",
+      "reqd": 1
+    },
+    {
+      "fieldname": "dataset",
+      "label": "Dataset",
+      "fieldtype": "Link",
+      "read_only": 1,
+      "options": "LED Historical Demand Dataset",
+      "reqd": 1
+    },
+    {
+      "fieldname": "range_start",
+      "label": "Range Start",
+      "fieldtype": "Date",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "range_end",
+      "label": "Range End",
+      "fieldtype": "Date",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "horizon",
+      "label": "Horizon",
+      "fieldtype": "Int",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "methods_json",
+      "label": "Methods Json",
+      "fieldtype": "Code",
+      "read_only": 1,
+      "options": "JSON",
+      "reqd": 1
+    },
+    {
+      "fieldname": "fingerprint",
+      "label": "Fingerprint",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "reqd": 1,
+      "unique": 1
+    },
+    {
+      "fieldname": "result_json",
+      "label": "Result Json",
+      "fieldtype": "Code",
+      "read_only": 1,
+      "options": "JSON",
+      "reqd": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "LED Demand Planner",
+      "read": 1,
+      "create": 1,
+      "write": 0
+    },
+    {
+      "role": "Manufacturing Manager",
+      "read": 1,
+      "create": 0,
+      "write": 0
+    },
+    {
+      "role": "System Manager",
+      "read": 1,
+      "create": 0,
+      "write": 0
+    },
+    {
+      "role": "LED Production Planner",
+      "read": 1,
+      "create": 0,
+      "write": 0
+    },
+    {
+      "role": "LED Production Manager",
+      "read": 1,
+      "create": 0,
+      "write": 0
+    }
+  ],
+  "allow_import": 0,
+  "show_name_in_global_search": 0
+}
