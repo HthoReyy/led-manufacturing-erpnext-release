@@ -1,4 +1,5 @@
 """Fail-closed read boundaries for MRP snapshots containing warehouse scope."""
+from contextvars import ContextVar
 import json
 
 import frappe
@@ -17,6 +18,18 @@ _LINEAGE_DOCUMENTS = {
     "delivery_note": "Delivery Note",
     "ledger": "Stock Ledger Entry",
 }
+
+
+# Only Dashboard reads install an admission check. Normal MRP authorization
+# keeps using the same scope, reference checks and Frappe permissions.
+scope_reference_admission = ContextVar("mrp_scope_reference_admission", default=None)
+
+
+def _scope_reference_readable(doctype, name, user):
+    admit = scope_reference_admission.get()
+    if admit is not None:
+        admit(doctype, (name,))
+    return frappe.has_permission(doctype, ptype="read", doc=name, user=user)
 
 
 def _legacy_mts_evidence_allowed(*payloads, user):
@@ -41,7 +54,7 @@ def _legacy_mts_evidence_allowed(*payloads, user):
     for payload in payloads:
         if "mts" in payload:
             collect(payload)
-    return all(frappe.has_permission(doctype, ptype="read", doc=name, user=user)
+    return all(_scope_reference_readable(doctype, name, user)
                for doctype, name in sorted(references))
 
 
@@ -110,7 +123,7 @@ def _scope_allowed(doc, user):
         elif version:
             forecasts.append(version)
         for forecast in filter(None, forecasts):
-            if not isinstance(forecast, str) or not frappe.has_permission("LED Forecast Version", ptype="read", doc=forecast, user=user):
+            if not isinstance(forecast, str) or not _scope_reference_readable("LED Forecast Version", forecast, user):
                 return False
         if snapshot.get("purpose") == PURPOSE or snapshot.get("source_documents"):
             if snapshot.get("purpose") == PURPOSE and any(get_user_permissions(user).values()):
@@ -119,7 +132,7 @@ def _scope_allowed(doc, user):
                        "Purchase Order", "Purchase Receipt", "Work Order", "Sales Order",
                        "Delivery Note", "Production Plan", "Stock Entry"}
             for doctype, name in snapshot["source_documents"]:
-                if doctype not in allowed or not frappe.has_permission(doctype, ptype="read", doc=name, user=user):
+                if doctype not in allowed or not _scope_reference_readable(doctype, name, user):
                     return False
         if "mts" in snapshot or inputs.get("mts"):
             if not _legacy_mts_evidence_allowed(snapshot, _parse_object(doc.get("result_json")), user=user):

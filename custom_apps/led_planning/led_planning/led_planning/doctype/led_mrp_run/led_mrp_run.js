@@ -1,6 +1,7 @@
 frappe.ui.form.on("LED MRP Run", {
     mode(frm) { setup_input_buttons(frm); },
     refresh(frm) {
+        frm.$wrapper.addClass("led-experience");
         setup_input_buttons(frm);
         const invalid = mrp_evidence_invalid(frm.doc);
         // This is a stored quarantine flag, not a validation error message.
@@ -123,6 +124,8 @@ function edit_inputs(frm, update) {
 
 function render_planning_results(frm) {
     const target = frm.fields_dict.results_view.$wrapper.empty();
+    const runName = frm.doc.name;
+    const company = frm.doc.company;
     if (!frm.doc.result_json) {
         $('<p class="text-muted">').text(__('Save a draft and select Calculate to see results.')).appendTo(target);
         return;
@@ -145,6 +148,14 @@ function render_planning_results(frm) {
         (frm.doc.mode === 'ERPNext' ? 'Independent Demand' : frm.doc.mode));
     const header = $('<section class="led-panel">').appendTo(root);
     $('<h3>').text(__(purpose)).appendTo(header);
+    const facts = $('<dl class="row mb-0">').appendTo(header);
+    for (const [label, value] of [['Company', company], ['Run status', frm.doc.status],
+        ['Plan as of', frm.doc.as_of_date], ['Created at', frm.doc.creation],
+        ['Planning warehouses', Array.isArray(snapshot.warehouses) ? snapshot.warehouses.join(', ') : null], ['Horizon (days)', frm.doc.horizon_days]]) {
+        const cell = $('<div class="col-6 col-lg-4 mb-2">').appendTo(facts);
+        $('<dt class="text-muted small">').text(__(label)).appendTo(cell);
+        $('<dd class="mb-0">').text(value || __('Unavailable')).appendTo(cell);
+    }
     if (snapshot.forecast_version?.name) {
         const line = $('<p class="led-meta">').text(__('Forecast Version') + ' · ').appendTo(header);
         link('led-forecast-version', snapshot.forecast_version.name).appendTo(line);
@@ -154,8 +165,9 @@ function render_planning_results(frm) {
         link('production-plan', result.summary.plan).appendTo(line);
         line.append(document.createTextNode(' · ' + __('Remaining Qty {0}', [result.summary.remaining_qty])));
     }
-    if (mm) $('<p class="text-muted led-meta">').text(__('Purchase warehouse · {0}. Manufacturing rows show the BOM requirements.',
-        [snapshot.material_planning.purchase_warehouse])).appendTo(header);
+    if (mm && snapshot.material_planning?.purchase_warehouse) $('<p class="text-muted led-meta">')
+        .text(__('Purchase warehouse · {0}. Manufacturing rows show the BOM requirements.',
+            [snapshot.material_planning.purchase_warehouse])).appendTo(header);
 
     const counters = $('<div class="led-kpis">').appendTo(root);
     const indexed = recommendations.map((rec, index) => ({rec, index}));
@@ -205,6 +217,10 @@ function render_planning_results(frm) {
     const updatePurchases = paged(purchases, filterPurchase, (host, rows) => renderRecommendations(host, rows, true));
     q.on('input', () => updatePurchases(true));
 
+    if (company && frm.doc.status === 'Calculated') {
+        render_run_material_requests(frm, runName, company, root, table, td);
+    }
+
     const manufacturing = section('Manufacture Recommendations');
     if (mm) $('<p class="text-muted">').text(__('These rows support BOM pegging for the forecast.')).appendTo(manufacturing);
     manufacturing.one('toggle', () => paged(manufacturing, () => manufacture, (host, rows) => renderRecommendations(host, rows, false)));
@@ -222,10 +238,10 @@ function render_planning_results(frm) {
             const text = [r.item, r.date, r.demand_id, roots.get(r.demand_id)?.source].join(' ').toLowerCase();
             return text.includes(String(query.val()).toLowerCase()) && (!onlyShort.is(':checked') || Number(r.net_qty) > 0);
         }), (host, rows) => {
-            const body = table(host, ['Row / Parent', 'Demand', 'Item', 'BOM', 'Required', 'Gross', 'Allocated', 'Net', 'Supply', 'Release']);
+            const body = table(host, ['Trace', 'Demand source', 'Item', 'BOM', 'Required', 'Stock UOM', 'Gross', 'Allocated', 'Net', 'Supply', 'Release']);
             rows.forEach(r => {
                 const tr = $('<tr>').appendTo(body);
-                const ident = td(tr, r.id + ' / ' + (r.parent_id || '—'));
+                const ident = td(tr);
                 button(ident, 'Trace').on('click', () => {
                     let current = r;
                     const chain = [];
@@ -236,10 +252,11 @@ function render_planning_results(frm) {
                     path.text(__('Demand path') + ' · ' + chain.join(' → '));
                 });
                 const source = roots.get(r.demand_id);
-                td(tr, source?.source ? source.source + ' · ' + source.date : r.demand_id).attr('title', r.demand_id);
+                td(tr, source?.source ? [source.source, source.date].filter(Boolean).join(' · ') : __('Unavailable'));
                 link('item', r.item).appendTo(td(tr));
                 link('bom', r.bom).appendTo(td(tr));
                 td(tr, r.date);
+                td(tr, stockUnit(r.item));
                 td(tr, qty(r.gross_qty), true);
                 td(tr, qty(r.allocated_qty ?? r.stock_allocated), true);
                 td(tr, qty(r.net_qty), true);
@@ -265,8 +282,8 @@ function render_planning_results(frm) {
 
     function renderRecommendations(parent, rows, isPurchase) {
         const showSelection = mm && isPurchase && (canReview || canCreate);
-        const body = table(parent, [...(showSelection ? ['Select'] : []), 'Item', 'Net Qty', 'Required', 'Release',
-            'Pegging', 'Review', 'Material Request']);
+        const body = table(parent, [...(showSelection ? ['Select'] : []), 'Item', 'Quantity', 'Stock UOM', 'Required', 'Release',
+            'Review', 'Handoff']);
         for (const {rec, index} of rows) {
             const review = reviews[index] || {};
             const coverage = result.purchase_coverage?.[index];
@@ -291,12 +308,11 @@ function render_planning_results(frm) {
             link('item', rec.item).appendTo(td(tr));
             const quantity = td(tr, qty(rec.qty), true);
             if (Number(openAmount) !== Number(rec.qty)) $('<div class="text-muted">').text(__('Outstanding {0}', [qty(openAmount)])).appendTo(quantity);
+            td(tr, stockUnit(rec.item));
             td(tr, rec.date);
             const release = td(tr, rec.release_date);
             if (rec.release_date && rec.release_date < frm.doc.as_of_date)
                 $('<div class="text-muted">').text(__('Release overdue')).appendTo(release);
-            const peg = td(tr, (rec.requirement_ids || []).join(', '));
-            peg.attr('title', rec.demand_id);
             const reviewCell = td(tr, review.status || (actionable ? __('Pending') : '—'));
             if (!mm && actions.review) {
                 const buttons = $('<div class="led-toolbar">').appendTo(reviewCell);
@@ -308,12 +324,9 @@ function render_planning_results(frm) {
             if (mtsSource && canReview) button(reviewCell, 'Reconcile source').on('click', () => runAction(
                 'reconcile_mts_allocations', {recommendation_index: index, warehouse: mtsSource.warehouse}));
             const source = td(tr);
-            if (review.draft) link('material-request', review.draft).appendTo(source);
-            if (coverage) coverage.requests.forEach(r => {
-                const row = $('<div>').appendTo(source);
-                link('material-request', r.name).appendTo(row);
-                row.append(document.createTextNode(' · ' + __('{0} coverage', [r.status])));
-            });
+            if (review.draft || coverage?.requests?.length) {
+                $('<span class="text-muted">').text(__('See linked requests')).appendTo(source);
+            }
             if (rec.source_work_order) link('work-order', rec.source_work_order).appendTo(source);
             if (rec.source_purchase_order) link('purchase-order', rec.source_purchase_order.split(':')[1]).appendTo(source);
             if (!mm && actions.draft) {
@@ -345,6 +358,9 @@ function render_planning_results(frm) {
             await frm.reload_doc();
         } finally { busy = false; syncActions(); }
     }
+    function stockUnit(item) {
+        return snapshot.policies?.[item]?.stock_uom || __('Unavailable');
+    }
     function qty(value) {
         return value == null ? '—' : Number(value).toLocaleString(undefined, {maximumFractionDigits: 6});
     }
@@ -364,7 +380,9 @@ function render_planning_results(frm) {
         return $('<button type="button" class="btn btn-xs">').addClass(style).text(__(label)).appendTo(parent);
     }
     function search(parent, label) {
-        return $('<input type="search" class="form-control input-sm">').attr({placeholder: __(label), 'aria-label': __(label)}).appendTo(parent);
+        const field = $('<label class="mb-0">').appendTo(parent);
+        $('<span class="d-block small text-muted">').text(__(label)).appendTo(field);
+        return $('<input type="search" class="form-control input-sm">').appendTo(field);
     }
     function table(parent, headings) {
         const host = $('<div class="led-table-scroll">').appendTo(parent);
@@ -397,4 +415,62 @@ function render_planning_results(frm) {
         refresh();
         return refresh;
     }
+}
+
+function render_run_material_requests(frm, runName, company, root, table, td) {
+    const panel = $('<section class="led-panel">').appendTo(root);
+    $('<h4>').text(__('Linked material requests')).appendTo(panel);
+    const notice = $('<p class="small text-muted" aria-live="polite">').appendTo(panel);
+    const results = $('<div>').appendTo(panel);
+    const controls = $('<div class="led-toolbar">').hide().appendTo(panel);
+    const previous = $('<button type="button" class="btn btn-default btn-sm">')
+        .text(__('Previous')).appendTo(controls);
+    const next = $('<button type="button" class="btn btn-default btn-sm">')
+        .text(__('Next')).appendTo(controls);
+    const pageSize = 25;
+
+    async function load(page) {
+        notice.text(__('Loading authorized native request status…'));
+        controls.hide();
+        results.empty();
+        let data;
+        try {
+            const response = await frappe.call({method: 'led_planning.adapters.planning_dashboard.get_view',
+                type: 'GET', silent: true,
+                args: {section: 'record_links', scope: JSON.stringify({company, run_id: runName}),
+                    page, page_size: pageSize}});
+            data = response.message;
+        } catch (_) {
+            data = null;
+        }
+        if (frm.doc.name !== runName || !panel[0].isConnected) return;
+        if (data?.state === 'empty') {
+            notice.text(__('No linked material requests in this view.'));
+            return;
+        }
+        const requests = data?.state === 'ready' && Array.isArray(data.rows)
+            ? data.rows.filter(entry => entry.doctype === 'Material Request' && entry.name) : [];
+        if (!requests.length) {
+            notice.text(__('Native request status is unavailable.'));
+            return;
+        }
+        notice.text(data.retrieved_at
+            ? __('Current native status · checked {0}', [data.retrieved_at])
+            : __('Current native status'));
+        const rows = table(results, ['Material Request', 'Type', 'Required date', 'Current status']);
+        for (const request of requests) {
+            const row = $('<tr>').appendTo(rows);
+            $('<button type="button" class="btn btn-link btn-sm">').text(request.name)
+                .on('click', () => frappe.set_route('Form', request.doctype, request.name)).appendTo(td(row));
+            td(row, request.request_type || __('Unavailable'));
+            td(row, request.date || __('Unavailable'));
+            td(row, request.status || __('Unavailable'));
+        }
+        previous.off('click').prop('disabled', page <= 1).on('click', () => load(page - 1));
+        next.off('click').prop('disabled', page * pageSize >= Number(data.count))
+            .on('click', () => load(page + 1));
+        controls.toggle(page > 1 || Number(data.count) > pageSize);
+    }
+
+    load(1);
 }

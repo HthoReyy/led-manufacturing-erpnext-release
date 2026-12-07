@@ -234,3 +234,148 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+.led-experience {
+    --led-border: var(--border-color);
+    --led-surface: var(--card-bg);
+    color: var(--text-color);
+    min-width: 0;
+}
+
+.led-experience :is(.led-experience-heading, .led-section-heading) {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    justify-content: space-between;
+}
+
+.led-experience .led-section-heading h3 {
+    margin: 0;
+}
+
+.led-experience .led-scope-panel {
+    margin-bottom: 14px;
+}
+
+.led-experience .led-scope-summary {
+    align-items: baseline;
+    border-top: 1px solid var(--led-border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 14px;
+    margin-top: 4px;
+    padding-top: 9px;
+}
+
+.led-experience .led-scope-summary p {
+    margin: 0;
+}
+
+.led-experience .led-dashboard-grid {
+    align-items: start;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+.led-experience :is(.led-dashboard-totals, .led-outlook-charts) {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.led-experience .led-dashboard-metric {
+    align-items: flex-start;
+    border: 1px solid var(--led-border);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 8px 10px;
+}
+
+.led-experience .led-dashboard-metric > output {
+    color: var(--text-color);
+    font-size: 19px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+.led-experience .led-metric-caption {
+    min-height: 1.9em;
+}
+
+.led-experience .led-dashboard-metric .btn {
+    margin-left: -4px;
+    padding-inline: 4px;
+    text-wrap: pretty;
+}
+
+.led-experience .led-dashboard-state {
+    color: var(--text-muted);
+    margin: 0;
+    padding: 6px 0;
+}
+
+.led-experience .led-dashboard-detail .led-table {
+    min-width: 480px;
+}
+
+.led-experience .led-dashboard-detail .led-toolbar:last-child {
+    margin-bottom: 0;
+}
+
+.led-experience .led-outlook-charts > section {
+    min-width: 0;
+}
+
+@media (max-width: 1200px) {
+    .led-experience :is(.led-dashboard-grid, .led-outlook-charts) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (min-width: 1141px) and (max-width: 1480px) {
+    .led-experience .led-fields {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .led-experience .led-dashboard-totals {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.led-experience .feature01-forecast-native-hidden,
+.led-experience .led-claim-native-hidden {
+    display: none !important;
+}
+
+.led-evaluation-period {
+    grid-column: span 2;
+}
+
+.led-experience .led-evaluation-months {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.led-evaluation-methods > .control-label {
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+@media (min-width: 1141px) {
+    .led-experience .led-evaluation-fields {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .led-evaluation-period {
+        grid-column: 1 / -1;
+    }
+}

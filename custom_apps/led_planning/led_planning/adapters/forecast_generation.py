@@ -5,8 +5,15 @@ from led_planning.services import forecast_version
 
 
 @frappe.whitelist(methods=["POST"])
-def preview(company, items, from_date, to_date, method, settings=None, optional_evaluation=None):
-    return forecast_version.preview(company, items, from_date, to_date, method, settings, optional_evaluation)
+def preview(company, items, from_date=None, to_date=None, method=None, settings=None, optional_evaluation=None,
+            forecast_month=None):
+    return forecast_version.preview(company, items, from_date, to_date, method, settings, optional_evaluation,
+                                    forecast_month=forecast_month)
+
+
+@frappe.whitelist(methods=["GET"])
+def history_summary(company, items):
+    return forecast_version.history_summary(company, items)
 
 
 @frappe.whitelist(methods=["POST"])

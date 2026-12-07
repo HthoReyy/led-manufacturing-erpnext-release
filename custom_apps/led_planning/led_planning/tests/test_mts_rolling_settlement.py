@@ -6,7 +6,7 @@ import copy
 import json
 import socket
 import unittest
-from contextlib import ExitStack
+from contextlib import ExitStack, nullcontext
 from datetime import date, timedelta
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -115,6 +115,73 @@ class RollingSettlementTests(unittest.TestCase):
         self.assertEqual(float(snap['mts']['items'][0]['new_replenishment_qty']),82)
         self.assertEqual(float(snap['demands'][0]['qty']),82)
         self.assertFalse(snap['supplies'])
+
+    def test_approved_legacy_v1_and_v2_with_identical_rows_feed_the_same_mm_and_mts(self):
+        from led_planning.adapters import forecast, material_planning
+        from led_planning.engine.historical_dataset import digest
+        from led_planning.engine.operational_forecast import ALGORITHM, generate_projection
+        from led_planning.services import forecast_version as versions
+
+        origin = date(2026, 11, 16)
+        historical = [{"item_code": "FG", "demand_date": str(origin - timedelta(days=days)), "quantity": "14"}
+                      for days in range(55, -1, -1)]
+        output = generate_projection(historical, origin, "2026-12-31")
+        rows = output["rows"]
+        self.fc.forecast_json = json.dumps(rows)
+        self.fc.company, self.fc.status, self.fc.method = "C", "Approved", "weekday_mean"
+        self.fc.planning_horizon, self.fc.variant, self.fc.data_source = 45, "Raw", "certified demand"
+        self.fc.dataset = "DATASET"
+        self.fc.get = lambda key: getattr(self.fc, key, None)
+        self.fc.check_permission = lambda permission: None
+
+        mm_inputs = {"forecast_version": "FC", "warehouses": ["WH"], "material_planning": {
+            "from_date": "2026-11-17", "to_date": "2026-11-30", "purchase_warehouse": "WH", "items": ["FG"],
+        }}
+        mm_frappe = SimpleNamespace(get_doc=self.doc, utils=frappe.utils, get_all=lambda *a, **k: [],
+                                   get_meta=lambda *_: SimpleNamespace(get_field=lambda *_: None))
+
+        def base_mm(*args):
+            result = self.base()
+            result["boms"]["FG"] = {"name": "BOM"}
+            result["policies"]["FG"] = {"stock_uom": "Nos", "action": "Manufacture"}
+            return result
+
+        with (patch.object(mts, "demands_from_version", forecast.demands_from_version),
+              patch.object(versions, "frappe", SimpleNamespace(local=SimpleNamespace(site="site-free"))),
+              patch.object(versions, "keys", return_value=["test-only-key"]),
+              patch.object(versions.historical_demand, "read",
+                           return_value={"prefix_sha256": "prefix", "coverage_end": str(origin)}),
+              patch.object(material_planning, "frappe", mm_frappe),
+              patch.object(material_planning, "authorize_material_plan"),
+              patch.object(material_planning, "material_erpnext_scope", side_effect=lambda *args: nullcontext()),
+              patch.object(material_planning, "get_field_precision", return_value=2),
+              patch.object(material_planning, "erp_snapshot", side_effect=base_mm),
+              patch.object(material_planning, "_sales_commitments", return_value=[]),
+              patch.object(material_planning, "scoped_purchase_requests", return_value=[]),
+              patch.object(material_planning, "read_purchases", return_value=([], {}))):
+            snapshots = []
+            for algorithm in (None, "operational-forecast-v1", ALGORITHM):
+                self.fc.legacy_seal = None
+                self.fc.preview_id = "preview" if algorithm else None
+                self.fc.provenance_json = None
+                if algorithm:
+                    self.fc.provenance_json = json.dumps({"schema": 1, "algorithm": algorithm,
+                        "items": ["FG"], "prefix": "prefix", "output_digest": digest(rows)})
+                    versions.seal_draft(self.fc)
+                else:
+                    self.fc.legacy_seal = versions.mac("legacy", versions.legacy_claim(self.fc), "test-only-key")
+                before = (self.fc.forecast_json, self.fc.provenance_json, self.fc.legacy_seal)
+                mm = material_planning.snapshot("C", "2026-11-17", mm_inputs)
+                mts_result = mts.snapshot("C", "2026-11-17", 28, self.inputs())
+                self.assertEqual(before, (self.fc.forecast_json, self.fc.provenance_json, self.fc.legacy_seal))
+                self.assertEqual(len(mm["demands"]), 14)
+                self.assertEqual(mts_result["mts"]["items"][0]["input"]["forecast"][-1]["date"], "2026-12-31")
+                snapshots.append((mm["demands"], mts_result["mts"]["items"][0]["time_phased"]))
+            self.assertTrue(all(snapshot == snapshots[0] for snapshot in snapshots))
+            long_request = self.inputs()
+            long_request["mts"]["default_policy"]["review_days"] = 60
+            with self.assertRaisesRegex(PlanningError, "insufficient remaining forecast coverage"):
+                mts.snapshot("C", "2026-11-17", 28, long_request)
 
     def as_planner(self):
         self.roles.return_value = ['LED Production Planner']

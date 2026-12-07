@@ -1,11 +1,12 @@
 frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper) {
     const page = frappe.ui.make_app_page({parent: wrapper, title: __('Demand & Material Planning'), single_column: true});
     page.wrapper.addClass('led-planning-desk');
+    const asset = frappe.require('/assets/led_planning/js/led_planning_ui.js');
     const report = 'led_planning.led_planning.page.demand_forecast_explorer.demand_forecast_explorer.report';
     const material = 'led_planning.adapters.material_planning.';
     const canPlan = frappe.session.user === 'Administrator' ||
         frappe.user.has_role(['System Manager', 'LED Production Planner', 'LED Production Manager']);
-    const root = $('<div class="led-planning-ui">').appendTo(page.main);
+    const root = $('<div class="led-planning-ui led-experience">').appendTo(page.main);
     $('<p class="led-intro">').text(__('Review approved demand forecasts and prepare materials for the selected period.')).appendTo(root);
     const tabs = $('<div class="led-tabs" role="tablist">').attr('aria-label', __('Planning views')).appendTo(root);
     const forecastTab = button(tabs, 'Demand Forecast').attr({role: 'tab', 'aria-controls': 'led-forecast-panel'});
@@ -23,8 +24,8 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
     const esc = value => frappe.utils.escape_html(String(value ?? ''));
     const format = value => value == null ? '—' : Number(value).toLocaleString(undefined, {maximumFractionDigits: 6});
 
-    let options = [], eligibleWarehouses = [], active = 'forecast', settingControls = false;
-    let forecastTicket = 0, forecastApplied, materialApplied, busy = false;
+    let options = [], eligibleWarehouses = [], active = canPlan ? 'material' : 'forecast', settingControls = false;
+    let forecastTicket = 0, materialTicket = 0, contextTicket = 0, forecastApplied, materialApplied, busy = false;
     let plan = null, saved = null, access = null;
     let materialSearch = '';
     const selected = new Set();
@@ -89,6 +90,7 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
         forecastApplied = null;
     }
     function resetMaterials(message) {
+        materialTicket++;
         if (materialChart) materialChart.destroy();
         materialChart = null;
         materialApplied = null;
@@ -113,7 +115,7 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
         else if (canPlan) page.set_primary_action(__('Calculate Material Plan'), loadMaterials);
     }
     function markMaterialChanged() {
-        if (!settingControls && (plan || materialApplied)) resetMaterials('Filters changed. Calculate Material Plan again.');
+        if (!settingControls && (plan || materialApplied || busy)) resetMaterials('Filters changed. Calculate Material Plan again.');
     }
     function markSharedChanged() {
         if (settingControls) return;
@@ -125,17 +127,10 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
     }
     [from, to].forEach(control => { control.df.change = markSharedChanged; });
     [receiving, dueSoon].forEach(control => { control.df.change = markMaterialChanged; });
-    function watchSelections(control, onChange) {
-        let previous = JSON.stringify(control.get_value());
-        const observer = new MutationObserver(() => {
-            const current = JSON.stringify(control.get_value());
-            if (current !== previous) onChange();
-            previous = current;
-        });
-        observer.observe(control.$wrapper.find('.status-text')[0], {childList: true});
-    }
-    watchSelections(items, markSharedChanged);
-    watchSelections(warehouses, markMaterialChanged);
+    const controlsReady = asset.then(() => {
+        window.ledPlanningUI.safeMultiSelect(items, markSharedChanged);
+        window.ledPlanningUI.safeMultiSelect(warehouses, markMaterialChanged);
+    });
     granularity.df.change = () => {
         if (!settingControls) {
             resetForecast();
@@ -143,7 +138,7 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
         }
     };
 
-    async function loadForecast(reset = false) {
+    async function loadForecast(reset = false, showResults = true) {
         const ticket = ++forecastTicket;
         resetForecast();
         const args = forecastValues();
@@ -180,8 +175,11 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
             version.set_input(data.version);
             from.set_input(data.from_date);
             to.set_input(data.to_date);
-            forecastApplied = JSON.stringify(forecastValues());
-            renderForecast(data);
+            if (showResults && active === 'forecast') {
+                forecastApplied = JSON.stringify(forecastValues());
+                renderForecast(data);
+            } else showState(forecastOut, 'Apply filters to view the selected forecast.');
+            return data;
         } catch {
             if (ticket === forecastTicket) showState(forecastOut, 'The forecast could not be loaded. Check the date range and access.', true);
         } finally { apply.prop('disabled', false); }
@@ -189,9 +187,9 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
 
     async function loadWarehouses(name) {
         if (!canPlan || !name) return;
-        const rows = await frappe.db.get_list('Warehouse', {
-            fields: ['name', 'warehouse_name'], filters: {company: name, is_group: 0, disabled: 0}, limit: 0,
-        });
+        const rows = await frappe.xcall('frappe.client.get_list', {doctype: 'Warehouse',
+            fields: ['name', 'warehouse_name'], filters: {company: name, is_group: 0, disabled: 0}, limit_page_length: 0,
+        }, 'GET');
         if (name !== company.get_value()) return;
         eligibleWarehouses = rows.map(row => ({value: row.name, description: row.warehouse_name || ''}));
         const defaults = await frappe.xcall('led_planning.adapters.forecast_generation.planning_defaults', {company: name});
@@ -357,8 +355,10 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
         busy = true;
         page.btn_primary.prop('disabled', true);
         const key = JSON.stringify(args);
+        const request = materialTicket;
         try {
             const data = await frappe.xcall(material + 'preview', args);
+            if (request !== materialTicket) return;
             if (key !== JSON.stringify(materialValues())) {
                 resetMaterials('Filters changed during calculation. Calculate Material Plan again.');
                 return;
@@ -367,7 +367,7 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
             plan = data;
             renderMaterials();
         } catch {
-            showState(materialOut, 'The material plan could not be calculated. Review the message and planning filters.', true);
+            if (request === materialTicket) showState(materialOut, 'The material plan could not be calculated. Review the message and planning filters.', true);
         } finally {
             busy = false;
             page.btn_primary.prop('disabled', false);
@@ -382,6 +382,10 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
             if (!eligible.has(index)) selected.delete(index);
         }
         const summary = plan.summary;
+        const runScope = materialValues();
+        $('<p class="led-meta">').text(__('{0} · Snapshot as of {1} · {2}',
+            [saved ? __('Saved material plan') : __('Material plan preview'), runScope.planning_date,
+                runScope.inputs.warehouses.join(', ')])).appendTo(materialOut);
         cards(materialOut, [
             ['Materials Required', summary.materials_required],
             ['Materials Requiring Purchase', summary.materials_requiring_purchase],
@@ -398,15 +402,16 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
             const list = $('<ul>').appendTo(issues);
             plan.exceptions.forEach(row => $('<li>').text([row.item, row.reason].filter(Boolean).join(' · ')).appendTo(list));
         }
-        const schedule = panel(materialOut, 'Purchase Release Schedule');
+        const schedule = $('<details class="led-panel">').appendTo(materialOut);
+        $('<summary>').text(__('Purchase release chart')).appendTo(schedule);
         const scheduleTools = $('<div class="led-toolbar">').appendTo(schedule);
         $('<span class="text-muted">').text(__('Outstanding recommendation lines')).appendTo(scheduleTools);
         const grain = select(scheduleTools, 'Release schedule interval', ['Weekly', 'Daily']);
         const chartHost = $('<div>').appendTo(schedule);
         const tablePanel = panel(materialOut, 'Purchase Recommendations');
         const toolbar = $('<div class="led-toolbar">').appendTo(tablePanel);
-        const query = $('<input type="search" class="form-control input-sm">').attr({
-            placeholder: __('Filter material item'), 'aria-label': __('Filter material item')}).val(materialSearch).appendTo(toolbar);
+        const filterLabel = $('<label>').text(__('Filter material item')).appendTo(toolbar);
+        const query = $('<input type="search" class="form-control input-sm">').val(materialSearch).appendTo(filterLabel);
         const states = select(toolbar, 'Status', ['', 'Overdue', 'Due Today', 'Due Soon', 'Future', 'Supply covered', 'Request covered', 'Needs Review']);
         const required = dateFilter(toolbar, 'Required Date');
         const release = dateFilter(toolbar, 'Release Date');
@@ -418,13 +423,13 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
             (!states.val() || row.status === states.val()) && (!required.val() || row.required_date === required.val()) &&
             (!release.val() || row.release_date === release.val()) && (!outstanding.is(':checked') || Number(row.outstanding_qty) > 0) &&
             (!period.val() || period.val() === (grain.val() === 'Weekly' ? row.release_week : row.release_date)));
-        const columns = [['Item'], ['Gross Requirement', true], ['Allocated Supply', true], ['Net Requirement', true],
-            ['UOM'], ['Required Date'], ['Release Date'], ['Status'], ['Action']];
+        const columns = [['Item'], ['Gross Requirement', true], ['Eligible Supply', true], ['Request Coverage', true],
+            ['Outstanding Purchase', true], ['UOM'], ['Required Date'], ['Release Date'], ['Status'], ['Action']];
         button(toolbar, 'Export CSV').on('click', () => {
             if (!isCurrent()) return;
-            exportCsv([...columns.slice(0, -1).map(c => __(c[0])), __('Outstanding Purchase'), __('Finished Item')],
-                filtered().map(row => [row.item, row.gross_qty, row.allocated_qty, row.net_qty, row.uom,
-                    row.required_date, row.release_date, row.status, row.outstanding_qty, row.finished_item]),
+            exportCsv([...columns.slice(0, -1).map(c => __(c[0])), __('Net Requirement'), __('Finished Item')],
+                filtered().map(row => [row.item, row.gross_qty, row.allocated_qty, requestCoverage(row), row.outstanding_qty,
+                    row.uom, row.required_date, row.release_date, row.status, row.net_qty, row.finished_item]),
                 version.get_value() + '_material_plan');
         });
         const refresh = paged(tablePanel, 'No purchase requirements match these filters.', filtered, (host, rows) => {
@@ -443,12 +448,20 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
                         else selected.delete(row.index);
                         updateActions();
                     });
-                cells(tr, [row.item, format(row.gross_qty), format(row.allocated_qty), format(row.net_qty), row.uom,
-                    row.required_date, row.release_date], [1, 2, 3]);
+                cells(tr, [row.item, format(row.gross_qty), format(row.allocated_qty), format(requestCoverage(row)),
+                    format(row.outstanding_qty), row.uom, row.required_date, row.release_date], [1, 2, 3, 4]);
                 const label = row.draft ? __('Request linked') : row.status;
                 $('<span class="led-status">').toggleClass('led-warning', ['Overdue', 'Needs Review'].includes(row.status))
                     .text(label + (row.review && row.review !== 'Pending' ? ' · ' + row.review : '')).appendTo($('<td>').appendTo(tr));
-                button($('<td>').appendTo(tr), 'Details').on('click', () => detail(row));
+                const detailRow = $('<tr hidden>').appendTo(body);
+                const detailHost = $('<td>').attr('colspan', columns.length + 1).appendTo(detailRow);
+                const toggle = button($('<td>').appendTo(tr), 'Details').attr('aria-expanded', 'false');
+                toggle.on('click', () => {
+                    const opening = detailRow.prop('hidden');
+                    detailRow.prop('hidden', !opening);
+                    toggle.attr('aria-expanded', String(opening));
+                    if (opening && !detailHost.children().length) detail(row, detailHost);
+                });
             });
         });
         query.on('input', () => { materialSearch = String(query.val()); refresh(true); });
@@ -456,16 +469,18 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
         function scheduleChart() {
             if (materialChart) materialChart.destroy();
             chartHost.empty();
-            const rows = summary.schedule[grain.val()];
+            if (summary !== plan?.summary) return;
+            const rows = summary.schedule[grain.val()] || [];
             period.empty();
             option(period, '', 'All release periods');
             rows.forEach(r => option(period, r.period, r.period));
-            materialChart = draw(chartHost, 'bar', rows.map(r => r.period),
-                [{name: __('Purchase recommendations'), values: rows.map(r => r.recommendations)}], __('lines'), 190);
-            if (!materialChart) $('<p class="text-muted">').text(__('No outstanding purchase releases.')).appendTo(chartHost);
+            materialChart = schedule.prop('open') ? draw(chartHost, 'bar', rows.map(r => r.period),
+                [{name: __('Purchase recommendations'), values: rows.map(r => r.recommendations)}], __('lines'), 190) : null;
+            if (schedule.prop('open') && !materialChart) $('<p class="text-muted">').text(__('No outstanding purchase releases.')).appendTo(chartHost);
             refresh(true);
         }
         grain.on('change', scheduleChart);
+        schedule.on('toggle', scheduleChart);
         scheduleChart();
 
         const actions = $('<div class="led-toolbar led-selected">').appendTo(tablePanel);
@@ -505,8 +520,11 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
             }, __('Review Purchase Recommendations'), __('Save Decision'));
         });
         create.on('click', () => withPlanAction(create, async () => {
+            const request = materialTicket;
             const drafts = await documentAction('create_material_purchase_requests', {indexes: [...selected]});
+            if (request !== materialTicket) return;
             await updateSaved();
+            if (request !== materialTicket) return;
             if (drafts.length === 1) frappe.set_route('Form', 'Material Request', drafts[0].name);
             else frappe.show_alert({message: __('{0} purchase drafts available in the MRP Run.', [drafts.length]), indicator: 'green'});
         }));
@@ -516,7 +534,8 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
         plan.assumptions.forEach(text => $('<li>').text(__(text)).appendTo(list));
     }
     function select(parent, label, options) {
-        const el = $('<select class="form-control input-sm">').attr({'aria-label': __(label), title: __(label)}).appendTo(parent);
+        const wrap = $('<label>').text(__(label)).appendTo(parent);
+        const el = $('<select class="form-control input-sm">').appendTo(wrap);
         options.forEach(value => option(el, value, value || 'All statuses'));
         return el;
     }
@@ -527,9 +546,12 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
         const wrap = $('<label class="led-inline">').text(__(label)).appendTo(parent);
         return $('<input type="date" class="form-control input-sm">').attr('aria-label', __(label)).appendTo(wrap);
     }
-    function detail(row) {
-        const dialog = new frappe.ui.Dialog({title: __('Purchase Recommendation · {0}', [row.item]), size: 'large'});
-        const body = $('<div class="led-planning-ui">').appendTo(dialog.$body);
+    function requestCoverage(row) {
+        return row.requests.reduce((sum, request) => sum + Number(request.qty), 0);
+    }
+    function detail(row, parent) {
+        const body = $('<div>').appendTo(parent);
+        $('<h3>').text(__('Purchase recommendation · {0}', [row.item])).appendTo(body);
         const facts = [
             ['Purchase Lead Time', __('{0} days', [row.lead_days])], ['On-hand Allocation', format(row.on_hand) + ' ' + row.uom],
             ['Incoming Supply Allocation', format(row.incoming_qty) + ' ' + row.uom],
@@ -551,10 +573,9 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
         if (!list.children().length) $('<li>').text(__('No related supply or request documents.')).appendTo(list);
         row.warnings.forEach(warning => $('<p class="led-notice led-warning">').text(__(warning)).appendTo(body));
         const reqs = panel(body, 'Requirement Rows and Pegging');
-        const detailTable = table(reqs, [['Row'], ['Parent'], ['BOM'], ['Required'], ['Gross', true], ['Allocated', true], ['Net', true]]);
+        const detailTable = table(reqs, [['BOM'], ['Required'], ['Gross', true], ['Allocated', true], ['Net', true]]);
         row.requirements.forEach(r => cells($('<tr>').appendTo(detailTable),
-            [r.id, r.parent_id, r.bom, r.date, format(r.gross_qty), format(r.allocated_qty), format(r.net_qty)], [4, 5, 6]));
-        dialog.show();
+            [r.bom, r.date, format(r.gross_qty), format(r.allocated_qty), format(r.net_qty)], [2, 3, 4]));
     }
     function sourceLine(list, name, route, parts) {
         const li = $('<li>').appendTo(list);
@@ -571,17 +592,19 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
         if (busy || !isCurrent()) return;
         busy = true;
         button.prop('disabled', true);
+        const request = materialTicket;
         try { await action(); }
         catch {
-            resetMaterials('The action was blocked. Review the server message and calculate the material plan again.');
+            if (request === materialTicket) resetMaterials('The action was blocked. Review the server message and calculate the material plan again.');
         } finally {
             busy = false;
             button.prop('disabled', false);
-            if (plan && saved) renderMaterials();
+            if (request === materialTicket && plan && saved) renderMaterials();
         }
     }
     async function updateSaved() {
         const response = await frappe.call({method: material + 'saved_rows', type: 'GET', args: {name: saved}});
+        if (!isCurrent()) return;
         access = response.message;
         plan.rows = access.rows;
     }
@@ -595,10 +618,93 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
     materialTab.on('click', () => setTab('material'));
     apply.on('click', () => loadForecast());
     resetMaterials();
-    setTab('forecast');
-    const preferred = frappe.defaults.get_user_default('Company');
-    const companies = await frappe.db.get_list('Company', {fields: ['name'], limit: preferred ? 0 : 1});
-    const initial = companies.some(row => row.name === preferred) ? preferred : companies[0]?.name;
-    if (initial) await company.set_value(initial);
-    else showState(forecastOut, 'No company is available for your account.', true);
+    setTab(active);
+    const initialLoad = (async () => {
+        try {
+            await controlsReady;
+            const preferred = frappe.defaults.get_user_default('Company');
+            const companies = await frappe.xcall('frappe.client.get_list', {doctype: 'Company',
+                fields: ['name'], filters: preferred ? {name: preferred} : {}, limit_page_length: 1}, 'GET');
+            if (companies[0] && !company.get_value()) await company.set_value(companies[0].name);
+            else if (!companies.length) showState(forecastOut, 'Select an available company to begin.');
+        } catch { showState(forecastOut, 'No company is available for your account.', true); }
+    })();
+
+    async function applyLinkedScope() {
+        const request = ++contextTicket;
+        await initialLoad;
+        if (request !== contextTicket || frappe.get_route()[0] !== 'demand-forecast-explorer') return;
+        const context = window.ledPlanningUI.take('demand-forecast-explorer');
+        const wantMaterials = canPlan && context?.mode !== 'forecast';
+        if (canPlan) setTab(wantMaterials ? 'material' : 'forecast');
+        if (!context?.company) return;
+        resetMaterials('Loading linked planning scope…');
+        try {
+            const companies = await frappe.xcall('frappe.client.get_list', {doctype: 'Company',
+                fields: ['name'], filters: {name: context.company}, limit_page_length: 1}, 'GET');
+            if (request !== contextTicket) return;
+            if (!companies.length) return showState(wantMaterials ? materialOut : forecastOut, 'The linked company is unavailable.', true);
+            company.set_input(companies[0].name);
+            version.set_input(context.forecast_version || '');
+            const evidence = await loadForecast(true, false);
+            if (request !== contextTicket || company.get_value() !== context.company) return;
+            if (!evidence) {
+                version.set_input('');
+                return showState(wantMaterials ? materialOut : forecastOut, 'The linked forecast is unavailable. Choose an approved version.', true);
+            }
+            if (canPlan) await loadWarehouses(context.company);
+            if (request !== contextTicket || company.get_value() !== context.company || version.get_value() !== evidence.version) return;
+            let scopeChanged = false;
+            settingControls = true;
+            try {
+                const available = new Set(options.map(item => item.value));
+                if (Array.isArray(context.items)) {
+                    const retained = context.items.filter(name => available.has(name));
+                    scopeChanged = retained.length !== context.items.length;
+                    await items.set_value(retained);
+                }
+                const fromDate = context.from_date || context.date_from;
+                const toDate = context.to_date || context.date_to;
+                const isDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+                if (isDate(fromDate) && isDate(toDate) && fromDate <= toDate && fromDate >= evidence.coverage_start && toDate <= evidence.coverage_end) {
+                    from.set_input(fromDate);
+                    to.set_input(toDate);
+                } else if (fromDate || toDate) scopeChanged = true;
+                if (canPlan && Array.isArray(context.warehouses) && context.warehouses.length) {
+                    const accessible = new Set(eligibleWarehouses.map(row => row.value));
+                    const retained = context.warehouses.filter(name => accessible.has(name));
+                    scopeChanged ||= retained.length !== context.warehouses.length;
+                    await warehouses.set_value(retained);
+                    if (!warehouses.get_value().includes(receiving.get_value())) {
+                        receiving.set_input(warehouses.get_value()[0] || '');
+                    }
+                }
+                if (canPlan && context.purchase_warehouse) {
+                    if (warehouses.get_value().includes(context.purchase_warehouse)) receiving.set_input(context.purchase_warehouse);
+                    else scopeChanged = true;
+                }
+            } finally { settingControls = false; }
+            const warning = 'Some linked items, dates or warehouses are unavailable. Review the scope before proceeding.';
+            if (wantMaterials) resetMaterials(scopeChanged ? warning : 'Review the available planning scope and calculate Material Plan.');
+            else {
+                resetForecast();
+                showState(forecastOut, scopeChanged ? warning : 'Review the forecast scope and apply filters.', scopeChanged);
+            }
+        } catch {
+            if (request === contextTicket) showState(wantMaterials ? materialOut : forecastOut, 'Linked planning context is unavailable.', true);
+        }
+    }
+    wrapper.showMaterials = applyLinkedScope;
+    applyLinkedScope();
+    $(wrapper).on('hide.ledMaterials', () => {
+        contextTicket++;
+        forecastTicket++;
+        resetForecast();
+        resetMaterials();
+        showState(forecastOut, 'Apply filters to view the selected forecast.');
+    });
+};
+
+frappe.pages['demand-forecast-explorer'].on_page_show = function (wrapper) {
+    wrapper.showMaterials?.();
 };

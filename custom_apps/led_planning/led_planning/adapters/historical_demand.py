@@ -10,7 +10,7 @@ from led_planning.services.feature01_access import DATASET, EVIDENCE, check_scop
 from led_planning.services.historical_dataset import check_certificate, identity
 
 
-def read(company, items, through_date, dataset_version, purpose, lock=False):
+def _scoped_dataset(company, items, dataset_version, lock=False):
     check_scope(company, items)
     dataset = frappe.get_doc(DATASET, dataset_version, for_update=lock)
     scope = identity(dataset)["scope"]
@@ -18,10 +18,26 @@ def read(company, items, through_date, dataset_version, purpose, lock=False):
         deny()
     warehouses = [scope[item]["warehouse"] for item in items]
     check_scope(company, items, warehouses)
-    start = date.fromisoformat(str(dataset.start_date))
+    return dataset, scope, warehouses
+
+
+def _effective_end(dataset, through_date, purpose):
     effective = min(str(through_date), str(dataset.verified_through or ""), str(dataset.authorized_cutoff or ""))
-    if purpose == "generation":
-        effective = min(effective, frappe.utils.nowdate())
+    return min(effective, frappe.utils.nowdate()) if purpose == "generation" else effective
+
+
+def forecast_availability(company, items, through_date, dataset_version):
+    """Show certification dates for authorized Company/Items before verifying individual days."""
+    dataset, _, _ = _scoped_dataset(company, items, dataset_version)
+    return {"coverage_start": str(dataset.start_date),
+            "coverage_end": _effective_end(dataset, through_date, "generation") or None,
+            "business_date": frappe.utils.nowdate()}
+
+
+def read(company, items, through_date, dataset_version, purpose, lock=False):
+    dataset, scope, warehouses = _scoped_dataset(company, items, dataset_version, lock)
+    start = date.fromisoformat(str(dataset.start_date))
+    effective = _effective_end(dataset, through_date, purpose)
     end = date.fromisoformat(effective) if effective else None
     rows, orders, prefixes = [], [], {}
     prefix = None

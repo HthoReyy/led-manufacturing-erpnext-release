@@ -1,6 +1,7 @@
 """Mocked controller and service boundary checks without a Frappe site."""
 from base64 import urlsafe_b64encode
 from types import SimpleNamespace
+import copy
 import json
 import unittest
 from unittest.mock import patch
@@ -22,7 +23,8 @@ def reject(message, *args):
 class ForecastBoundaryTests(unittest.TestCase):
     def setUp(self):
         self.env = SimpleNamespace(local=SimpleNamespace(site="test.invalid"),
-                                   session=SimpleNamespace(user="planner"),
+                                   session=SimpleNamespace(user="planner"), _=str, ValidationError=Rejected,
+                                   utils=SimpleNamespace(nowdate=lambda: "2026-12-07"),
                                    conf={"encryption_key": "test-only-key"},
                                    PermissionError=Rejected, throw=reject)
         patches = [patch.object(module, "frappe", self.env) for module in (access, versions)]
@@ -97,39 +99,146 @@ class ForecastBoundaryTests(unittest.TestCase):
                 with self.assertRaisesRegex(Rejected, "INVALID_SCOPE"):
                     versions.projection_for("Company", ["A", "B"], first, end, "weekday_mean", {}, None)
 
-    def test_exact_reference_horizon_uses_full_coverage(self):
+    def test_month_validation_preserves_coverage_and_checks_business_date(self):
         from datetime import date, timedelta
         from led_planning.engine.historical_dataset import days
 
-        origin = date(2026, 11, 30)
-        rows = [{"item_code": "A", "demand_date": str(day), "quantity": "1"}
+        origin = date(2026, 12, 1)
+        rows = [{"item_code": "A", "demand_date": str(day), "quantity": "2"}
                 for day in days(origin - timedelta(days=55), origin)]
-        history = {"coverage_end": str(origin), "rows": rows, "prefix_sha256": "prefix",
-                   "manifest_sha256": "manifest", "prefixes": {str(origin): "prefix"}}
-        provenance = {"company": "C", "items": ["A"], "dataset": versions.DATASET_ID,
-                      "settings": {}, "algorithm": versions.ALGORITHM, "methods": ["weekday_mean"],
-                      "observed_through": str(origin), "history_prefix": "prefix", "horizon": 28}
+        history = {"coverage_end": str(origin), "rows": rows,
+                   "prefix_sha256": "prefix", "manifest_sha256": "manifest"}
+        with patch.object(versions.historical_demand, "read", return_value=history):
+            scope, _, projection = versions.projection_for(
+                "C", ["A"], "2027-02-01", "2027-02-28", "weekday_mean", {}, None,
+                forecast_month="2027-02",
+            )
+            self.assertEqual((scope["horizon"], scope["forecast_month"]), (89, "2027-02"))
+            self.assertEqual((projection["rows"][0]["forecast_date"], projection["rows"][-1]["forecast_date"]),
+                             ("2026-12-02", "2027-02-28"))
+            with self.assertRaisesRegex(Rejected, "overlaps verified history"):
+                versions.projection_for("C", ["A"], "2026-12-01", "2026-12-31", "weekday_mean", {}, None,
+                                        forecast_month="2026-12")
+            self.env.utils.nowdate = lambda: "2027-02-01"
+            with self.assertRaisesRegex(Rejected, "after the current business date"):
+                versions.projection_for("C", ["A"], "2027-02-01", "2027-02-28", "weekday_mean", {}, None,
+                                        forecast_month="2027-02")
+            with self.assertRaisesRegex(Rejected, "more than 366 days"):
+                versions.projection_for("C", ["A"], "2028-02-01", "2028-02-29", "weekday_mean", {}, None,
+                                        forecast_month="2028-02")
+            with self.assertRaises(Rejected):
+                versions.preview_dates("2027-02-01", "2027-02-28", "2027-02")
+
+    def test_reference_requires_same_algorithm_settings_target_length_and_first_lead(self):
+        scope = {"company": "C", "items": ["A"], "dataset": versions.DATASET_ID, "settings": {},
+                 "algorithm": versions.ALGORITHM, "method": "weekday_mean", "origin": "2026-12-01",
+                 "from": "2027-02-01", "to": "2027-02-28", "horizon": 89}
+        provenance = {key: scope[key] for key in ("company", "items", "dataset", "settings", "algorithm")}
+        provenance.update(methods=["weekday_mean"], observed_through="2026-11-30", history_prefix="prefix",
+                          horizon=89, lead_profiles=[[62, 28]])
+        history = {"prefixes": {"2026-11-30": "prefix"}}
         self.env.get_doc = lambda *_: SimpleNamespace(result_json=json.dumps({"summary": {"provenance": provenance}}))
-        with patch.object(versions.historical_demand, "read", return_value=history), \
-                patch.object(versions, "require_read") as authorize:
-            for horizon in (28, 31, 90):
-                provenance["horizon"] = horizon
-                first = str(origin + timedelta(days=10))
-                last = str(origin + timedelta(days=horizon))
-                scope, _, _ = versions.projection_for("C", ["A"], first, last, "weekday_mean", {}, "E1")
-                self.assertEqual(scope["horizon"], horizon)
-                self.assertEqual(scope["evaluation"], "E1")
-            for horizon in (1, 27, 29, 32, 89, 91, 366):
-                authorize.reset_mock()
-                last = str(origin + timedelta(days=horizon))
-                with self.assertRaisesRegex(Rejected, "INCOMPATIBLE_EVALUATION"):
-                    versions.projection_for("C", ["A"], "2026-12-01", last, "weekday_mean", {}, "E1")
-                authorize.assert_not_called()
-                scope, _, _ = versions.projection_for("C", ["A"], "2026-12-01", last, "weekday_mean", {}, None)
-                self.assertEqual(versions.choices(scope, history), [])
-            provenance["horizon"] = 31
-            with self.assertRaisesRegex(Rejected, "INCOMPATIBLE_EVALUATION"):
-                versions.projection_for("C", ["A"], "2026-12-01", "2026-12-28", "weekday_mean", {}, "E1")
+        with patch.object(versions, "require_read"):
+            self.assertEqual(versions.compatible("E1", scope, history), "E1")
+            for field, value in (("algorithm", "operational-forecast-v1"), ("settings", {"delta": .1}),
+                                 ("lead_profiles", [[61, 29]]), ("lead_profiles", [[62, 28], [62, 31]]),
+                                 ("observed_through", "2027-01-01"), ("history_prefix", "changed")):
+                with self.subTest(field=field, value=value):
+                    old = provenance[field]
+                    provenance[field] = value
+                    with self.assertRaisesRegex(Rejected, "INCOMPATIBLE_EVALUATION"):
+                        versions.compatible("E1", scope, history)
+                    provenance[field] = old
+
+    def test_month_review_save_replay_and_approval_keep_the_exact_rows(self):
+        from cryptography.fernet import Fernet
+        from datetime import date, timedelta
+        from led_planning.adapters import forecast
+        from led_planning.engine.historical_dataset import days
+        from led_planning.led_planning.doctype.led_forecast_version import led_forecast_version as controller
+
+        self.env.conf["encryption_key"] = Fernet.generate_key().decode()
+        self.env.get_roles = lambda: ["LED Demand Planner"]
+        self.env.has_permission = lambda *args, **kwargs: True
+        self.env.parse_json = lambda obj: obj
+        self.env.utils.now_datetime = lambda: "2026-12-08 10:00:00"
+        self.env.get_list = lambda *args, **kwargs: []
+        read_history = {
+            "coverage_start": "2026-10-07", "coverage_end": "2026-12-01",
+            "authorized_cutoff": "2026-12-01",
+            "prefix_sha256": "prefix", "manifest_sha256": "manifest",
+            "scope": {"company": "C", "items": ["A"]}, "stock_uom_by_item": {"A": "Nos"},
+            "rows": [{"item_code": "A", "demand_date": str(day), "quantity": "2.125"}
+                     for day in days(date(2026, 12, 1) - timedelta(days=55), date(2026, 12, 1))],
+        }
+        stored = {}
+
+        class Record(SimpleNamespace):
+            related_evaluation = legacy_seal = approved_by = approved_at = fallback_ack_by = fallback_ack_at = None
+            name = "FC"
+            modified = "v1"
+            previous = None
+
+            def get(self, key):
+                return getattr(self, key, None)
+
+            def is_new(self):
+                return self.previous is None
+
+            def get_doc_before_save(self):
+                return self.previous
+
+            def check_permission(self, permission):
+                return None
+
+            def insert(self):
+                LEDForecastVersion.before_insert(self)
+                LEDForecastVersion.before_validate(self)
+                LEDForecastVersion.validate(self)
+                stored[self.name] = self
+                self.previous = copy.copy(self)
+
+            def update(self, values):
+                self.__dict__.update(values)
+
+            def save(self):
+                LEDForecastVersion.before_validate(self)
+                LEDForecastVersion.validate(self)
+                self.previous = copy.copy(self)
+
+        def get_doc(doctype, name=None, **kwargs):
+            if isinstance(doctype, dict):
+                return Record(**doctype)
+            if doctype == access.DATASET:
+                return SimpleNamespace()
+            return stored[name]
+
+        self.env.get_doc = get_doc
+        self.env.db = SimpleNamespace(exists=lambda *args: True, get_value=lambda doctype, key, *a, **k:
+                                      (next(iter(stored), None) if isinstance(key, dict) else versions.DATASET_ID))
+        with (patch.object(controller, "frappe", self.env), patch.object(forecast, "frappe", self.env),
+              patch.object(versions.historical_demand, "read", return_value=read_history)):
+            review = versions.preview("C", ["A"], None, None, "weekday_mean", forecast_month="2027-02")
+            token = review["preview_token"]
+            self.assertEqual(review["summaries"]["A"], {"total": "59.500", "average": "2.125"})
+            self.assertEqual(review["rows"][-1]["forecast_qty"], "2.125")
+            with self.assertRaisesRegex(Rejected, "INVALID_PREVIEW"):
+                versions.save(token[:-1] + ("a" if token[-1] != "a" else "b"))
+            self.assertFalse(stored)
+            self.assertEqual(versions.save(token), {"version": "FC", "status": "Draft", "reused": False})
+            self.assertEqual(json.loads(stored["FC"].forecast_json), review["rows"])
+            self.assertTrue(versions.save(token)["reused"])
+            with self.assertRaises(Rejected):
+                versions.approve("FC", "v1")
+            self.env.get_roles = lambda: ["Manufacturing Manager"]
+            self.env.session.user = "manager"
+            with self.assertRaisesRegex(Rejected, "STALE_VERSION"):
+                versions.approve("FC", "stale")
+            self.assertEqual(versions.approve("FC", "v1")["status"], "Approved")
+            self.assertEqual(versions.verified_provenance(stored["FC"])["algorithm"], versions.ALGORITHM)
+            demands, meta = forecast.demands_from_version("FC", "C", "2026-12-07", stale_policy="drop_past_targets")
+            self.assertEqual((meta["coverage_start"], meta["coverage_end"], len(demands)), ("2026-12-07", "2027-02-28", 84))
+            self.assertEqual(demands[0]["unrounded_forecast_qty"], "2.125")
 
     def test_native_scope_does_not_check_reference_and_api_masks_it(self):
         from cryptography.fernet import Fernet

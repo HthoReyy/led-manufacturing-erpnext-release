@@ -1,5 +1,6 @@
 """Read-only ERPNext execution snapshot used by M07 and scenario baseline."""
 import frappe
+from frappe.model import get_permitted_fields
 from led_planning.engine.execution import summarize, reconcile_wo_movements
 
 
@@ -42,13 +43,13 @@ def production_control(company, from_date=None, to_date=None, status=None):
     if status:
         filters["status"] = status
     records = []
-    work_orders = frappe.get_all("Work Order", filters=filters, fields=["name", "production_item", "qty", "produced_qty", "status", "production_plan", "wip_warehouse", "planned_start_date", "planned_end_date"], order_by="planned_end_date, name")
+    work_orders = frappe.get_all("Work Order", filters=filters, fields=["name", "production_item", "qty", "produced_qty", "stock_uom", "status", "production_plan", "wip_warehouse", "planned_start_date", "planned_end_date"], order_by="planned_end_date, name")
     for wo in work_orders:
         frappe.has_permission("Work Order", ptype="read", doc=wo.name, throw=True)
         if wo.wip_warehouse:
             frappe.has_permission("Warehouse", ptype="read", doc=wo.wip_warehouse, throw=True)
         moves, entries, ledger = _movement_map(wo.name)
-        required = frappe.get_all("Work Order Item", filters={"parent": wo.name}, fields=["name", "item_code", "required_qty", "transferred_qty", "consumed_qty", "source_warehouse"])
+        required = frappe.get_all("Work Order Item", filters={"parent": wo.name}, fields=["name", "item_code", "required_qty", "transferred_qty", "consumed_qty", "source_warehouse", "stock_uom"])
         cards = frappe.get_all("Job Card", filters={"work_order": wo.name, "docstatus": ["!=", 2]}, fields=["name", "operation", "workstation", "status", "for_quantity", "total_completed_qty", "expected_start_date", "time_required", "total_time_in_mins"])
         wo["required_items"] = [dict(r, entry_transferred_qty=moves.get(r.item_code, {}).get("transferred", 0), entry_consumed_qty=moves.get(r.item_code, {}).get("consumed", 0), movements=moves.get(r.item_code, {}).get("rows", [])) for r in required]
         if wo.status not in ("Completed", "Cancelled", "Closed") and (entries or any(r.transferred_qty or r.consumed_qty for r in required)):
@@ -81,7 +82,24 @@ def production_control(company, from_date=None, to_date=None, status=None):
         for row in wo["required_items"]:
             key = (row["item_code"], row.get("source_warehouse"))
             row["available_qty"] = max(0, actual.get(key, 0) - totals.get(key, 0) + own.get((wo.name, row.get("name")), 0))
-    return summarize({"as_of_date": frappe.utils.nowdate(), "work_orders": records, "bins": bins})
+    result = summarize({"as_of_date": frappe.utils.nowdate(), "work_orders": records, "bins": bins})
+    # Display-only native values; keep the existing planning summary unchanged.
+    order_fields = get_permitted_fields("Work Order", permission_type="read")
+    material_fields = get_permitted_fields("Work Order Item", parenttype="Work Order", permission_type="read")
+    for record, row in zip(records, result["work_orders"]):
+        if "stock_uom" in order_fields:
+            row["stock_uom"] = record.get("stock_uom")
+        if "stock_uom" in material_fields:
+            for required, material in zip(record["required_items"], row["materials"]):
+                material["stock_uom"] = required.get("stock_uom")
+        plan = record.get("production_plan")
+        if plan and "production_plan" in order_fields:
+            try:
+                if frappe.has_permission("Production Plan", ptype="read", doc=plan):
+                    row["readable_production_plan"] = plan
+            except frappe.DoesNotExistError:
+                pass
+    return result
 
 
 @frappe.whitelist()
@@ -146,6 +164,8 @@ def compare_capacity(company, workstation, start_date, work_orders, priority=Non
         frappe.throw('Workstation working-hour rows disagree with configured daily hours')
     capacity = Decimal(str(station.total_working_hours)) * Decimal(str(station.production_capacity))
     jobs=[]
+    order_units_allowed = None
+    material_units_allowed = None
     for name in work_orders:
         wo=frappe.get_doc('Work Order',name)
         frappe.has_permission('Work Order', ptype='read', doc=wo, throw=True)
@@ -166,12 +186,25 @@ def compare_capacity(company, workstation, start_date, work_orders, priority=Non
         for row in wo.required_items:
             if row.source_warehouse:
                 frappe.has_permission("Warehouse", ptype="read", doc=row.source_warehouse, throw=True)
-            materials.append({'item':row.item_code,'warehouse':row.source_warehouse,'required':str(row.required_qty),
+            material = {'item':row.item_code,'warehouse':row.source_warehouse,'required':str(row.required_qty),
                 'needs_review':bool(row.transferred_qty or row.consumed_qty or not row.source_warehouse
-                    or str(start_date) < frappe.utils.nowdate())})
-        jobs.append({'name':wo.name,'item':wo.production_item,'operation':operations[0].operation,'materials':materials,
+                    or str(start_date) < frappe.utils.nowdate())}
+            if getattr(row, "stock_uom", None):
+                if material_units_allowed is None:
+                    material_units_allowed = "stock_uom" in get_permitted_fields(
+                        "Work Order Item", parenttype="Work Order", permission_type="read")
+                if material_units_allowed:
+                    material["stock_uom"] = row.stock_uom
+            materials.append(material)
+        job = {'name':wo.name,'item':wo.production_item,'operation':operations[0].operation,'materials':materials,
             'bom':wo.bom_no,'qty':wo.qty,'hours':str(Decimal(str(operations[0].time_in_mins))/60),
-            'due':str(wo.planned_end_date)[:10] if wo.planned_end_date else None})
+            'due':str(wo.planned_end_date)[:10] if wo.planned_end_date else None}
+        if getattr(wo, "stock_uom", None):
+            if order_units_allowed is None:
+                order_units_allowed = "stock_uom" in get_permitted_fields("Work Order", permission_type="read")
+            if order_units_allowed:
+                job["stock_uom"] = wo.stock_uom
+        jobs.append(job)
     cards=frappe.get_all('Job Card', filters={'workstation':workstation,'docstatus':['!=',2],
         'status':['not in',['Completed','Cancelled']]},
         fields=['name','company','work_order','expected_start_date','time_required','total_time_in_mins'])
@@ -240,7 +273,17 @@ def compare_capacity(company, workstation, start_date, work_orders, priority=Non
             committed=committed,ready_dates=hypothetical['ready_dates'])
     except ValueError as exc:
         frappe.throw(str(exc))
+    visible_receipts = []
+    if future_receipts and {"item_code", "schedule_date"}.issubset(
+        get_permitted_fields("Purchase Order Item", parenttype="Purchase Order", permission_type="read")
+    ):
+        readable_orders = {
+            name for name in {row["purchase_order"] for row in future_receipts}
+            if frappe.has_permission("Purchase Order", ptype="read", doc=name)
+        }
+        visible_receipts = [row for row in future_receipts if row["purchase_order"] in readable_orders]
     return {'workstation':workstation,'capacity_hours':float(capacity),'start_date':str(start_date),
+        'visible_future_receipts': visible_receipts,
         'jobs':jobs,'baseline':baseline,'priority':adjusted,'split':split,'overdue_job_cards':overdue,
         'job_card_load':[{'name':c.name,'work_order':c.work_order,'planned_minutes':c.time_required,
             'actual_minutes':c.total_time_in_mins,'reserved_minutes':c.time_required} for c in cards],

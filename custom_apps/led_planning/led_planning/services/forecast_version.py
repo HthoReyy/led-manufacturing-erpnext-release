@@ -1,6 +1,7 @@
 """Signed review, idempotent Draft insertion and manager approval."""
 from base64 import urlsafe_b64decode, urlsafe_b64encode
 from datetime import date, timedelta
+from decimal import Decimal
 import hashlib
 import hmac
 import json
@@ -11,11 +12,13 @@ import frappe
 from cryptography.fernet import Fernet, InvalidToken, MultiFernet
 
 from led_planning.adapters import historical_demand
-from led_planning.engine.forecast_evaluation import METHODS, behavior
+from led_planning.engine.forecast_evaluation import behavior
 from led_planning.engine.historical_dataset import END, VERSION as DATASET_ID, canonical, digest
-from led_planning.engine.operational_forecast import generate_projection
+from led_planning.engine.operational_forecast import (
+    ALGORITHM, MAX_COVERAGE, METHODS, MIN_HISTORY, RECONCILED, ForecastFailure, generate_projection, month_bounds,
+)
 from led_planning.services.feature01_access import EVALUATION, VERSION, deny, intent, require_read, role
-from led_planning.services.forecast_evaluation import ALGORITHM, selection, settings_for
+from led_planning.services.forecast_evaluation import FIXED_HORIZONS, selection, settings_for
 
 CORE = ("company", "forecast_origin", "planning_horizon", "method", "variant", "data_source",
         "model_config_reference", "forecast_json", "reconciliation_json", "calibration_json",
@@ -95,7 +98,8 @@ def check_existing_source(doc, lock=False):
     return data
 
 
-EVALUATION_HORIZONS = frozenset((28, 31, 90))
+METHOD_LABELS = {"weekday_mean": "Weekday Mean", "seasonal_naive": "Seasonal Naive",
+                 "ols": "OLS", "wls": "WLS", "ppc_wls": "PPC-WLS"}
 
 
 def evaluation_cipher():
@@ -134,32 +138,75 @@ def visible_evaluation(doc):
     return None
 
 
-def compatible(name, scope, history):
-    if scope["horizon"] not in EVALUATION_HORIZONS:
-        frappe.throw("INCOMPATIBLE_EVALUATION")
+def compatible(name, scope, history, *, include_label=False):
     require_read(EVALUATION, name)
     doc = frappe.get_doc(EVALUATION, name)
     data = json.loads(doc.result_json)["summary"]["provenance"]
     observed = data["observed_through"]
-    if (any(data[k] != scope[k] for k in ("company", "items", "dataset", "settings", "algorithm"))
-            or data["horizon"] != scope["horizon"]
+    if scope["algorithm"] == ALGORITHM:
+        first, last, origin = (date.fromisoformat(scope[key]) for key in ("from", "to", "origin"))
+        match = data.get("lead_profiles") == [[(first - origin).days, (last - first).days + 1]]
+    else:
+        match = scope["horizon"] in FIXED_HORIZONS and data["horizon"] == scope["horizon"]
+    if (not match or any(data[k] != scope[k] for k in ("company", "items", "dataset", "settings", "algorithm"))
             or scope["method"] not in data["methods"] or not observed
             or observed > scope["origin"] or history["prefixes"].get(observed) != data["history_prefix"]):
         frappe.throw("INCOMPATIBLE_EVALUATION")
+    if include_label:
+        return {"name": name, "start": data["start"], "end": data["end"],
+                "horizon": data["horizon"], "method": scope["method"]}
     return name
 
 
-def projection_for(company, items, requested_from, requested_to, method, settings, evaluation, lock=False):
+def preview_dates(from_date, to_date, forecast_month):
+    if forecast_month is not None:
+        try:
+            if from_date is not None or to_date is not None:
+                raise ValueError
+            first, last = month_bounds(forecast_month)
+            return str(first), str(last)
+        except ValueError:
+            frappe.throw(frappe._("Select a forecast month and year."))
+    try:
+        return str(date.fromisoformat(from_date)), str(date.fromisoformat(to_date))
+    except (TypeError, ValueError):
+        frappe.throw("INVALID_SCOPE")
+
+
+def projection_for(company, items, requested_from, requested_to, method, settings, evaluation,
+                   lock=False, *, forecast_month=None):
     if method not in METHODS:
         frappe.throw("INVALID_METHOD")
-    history = historical_demand.read(company, items, END, DATASET_ID, "generation", lock=lock)
-    if not history["coverage_end"] or len(history["rows"]) < 7 * len(items):
-        frappe.throw("INCOMPLETE_HISTORY")
-    origin = date.fromisoformat(history["coverage_end"])
     first, last = date.fromisoformat(requested_from), date.fromisoformat(requested_to)
-    if not origin < first <= last <= origin + timedelta(days=366):
+    try:
+        history = historical_demand.read(company, items, END, DATASET_ID, "generation", lock=lock)
+    except frappe.ValidationError as exc:
+        if str(exc) == "INCOMPLETE_HISTORY":
+            frappe.throw(frappe._("Some daily demand records are missing from the verified history."))
+        if str(exc) == "DRIFT_DETECTED":
+            frappe.throw(frappe._("Historical demand has changed since certification. Ask a manager to review the dataset."))
+        raise
+    if not history["coverage_end"] or len(history["rows"]) < MIN_HISTORY * len(items):
+        frappe.throw(frappe._("Verified daily demand is unavailable or insufficient for the selected items."))
+    origin = date.fromisoformat(history["coverage_end"])
+    if forecast_month is not None:
+        if (first, last) != month_bounds(forecast_month):
+            frappe.throw("INVALID_SCOPE")
+        if first <= origin:
+            frappe.throw(frappe._("The forecast month overlaps verified history. Choose a later month."))
+        if first <= date.fromisoformat(frappe.utils.nowdate()):
+            frappe.throw(frappe._("Choose a month that starts after the current business date."))
+        if (last - origin).days > MAX_COVERAGE:
+            frappe.throw(frappe._("The month ends more than 366 days after the verified cutoff. Choose an earlier month."))
+    elif not origin < first <= last <= origin + timedelta(days=MAX_COVERAGE):
         frappe.throw("INVALID_SCOPE")
-    projection = generate_projection(history["rows"], origin, last, method, **settings)
+    try:
+        projection = generate_projection(history["rows"], origin, last, method, **settings)
+    except ForecastFailure as exc:
+        if exc.reason != "METHOD_FAILED":
+            frappe.throw(frappe._("Verified daily demand is incomplete or insufficient for the selected method."))
+        frappe.throw(frappe._("{0} could not produce a valid forecast for this period. Review the settings or choose another method.")
+                     .format(frappe._(METHOD_LABELS[method])))
     for row in projection["rows"]:
         row["phase"], row["fallback_reason"] = behavior(row, method, projection["metadata"])
     rows = projection["rows"]
@@ -168,20 +215,27 @@ def projection_for(company, items, requested_from, requested_to, method, setting
              "dataset": DATASET_ID, "horizon": (last - origin).days, "prefix": history["prefix_sha256"],
              "manifest_sha256": history["manifest_sha256"], "output_digest": digest(rows),
              "evaluation": evaluation}
+    if forecast_month is not None:
+        scope["forecast_month"] = forecast_month
     if evaluation:
         compatible(evaluation, scope, history)
     return scope, history, projection
 
 
-def choices(scope, history):
-    if scope["horizon"] not in EVALUATION_HORIZONS:
-        return []
+def history_summary(company, items):
+    role("LED Demand Planner", "Manufacturing Manager", "System Manager")
+    if not frappe.has_permission(VERSION, "create"):
+        deny()
+    return historical_demand.forecast_availability(company, selection(items, 3), END, DATASET_ID)
+
+
+def choices(scope, history, *, include_labels=False):
     names = frappe.get_list(EVALUATION, filters={"company": scope["company"], "dataset": scope["dataset"]},
                             order_by="creation desc", pluck="name", limit_page_length=0)
     matches = []
     for name in names:
         try:
-            matches.append(compatible(name, scope, history))
+            matches.append(compatible(name, scope, history, include_label=include_labels))
         except (frappe.ValidationError, frappe.PermissionError):
             continue
         if len(matches) == 20:
@@ -189,18 +243,33 @@ def choices(scope, history):
     return matches
 
 
-def preview(company, items, from_date, to_date, method, settings=None, optional_evaluation=None):
+def preview(company, items, from_date, to_date, method, settings=None, optional_evaluation=None, *, forecast_month=None):
     role("LED Demand Planner", "Manufacturing Manager", "System Manager")
     if not frappe.has_permission(VERSION, "create"):
         deny()
-    scope, history, projection = projection_for(company, selection(items, 3), from_date, to_date, method,
-                                                settings_for(settings), optional_evaluation)
+    first, last = preview_dates(from_date, to_date, forecast_month)
+    scope, history, projection = projection_for(company, selection(items, 3), first, last, method,
+                                                settings_for(settings), optional_evaluation,
+                                                forecast_month=forecast_month)
     claims = {"site": frappe.local.site, "actor": frappe.session.user, "intent": secrets.token_hex(16),
               "expires": int(time.time()) + 900, "review": scope}
     token = urlsafe_b64encode(canonical(claims)).decode() + "." + mac("preview", claims, keys("preview")[0])
+    evaluations = choices(scope, history, include_labels=True)
+    totals = {item: Decimal(0) for item in scope["items"]}
+    for row in projection["rows"]:
+        if scope["from"] <= row["forecast_date"] <= scope["to"]:
+            totals[row["item_code"]] += Decimal(row["forecast_qty"])
+    target_days = (date.fromisoformat(scope["to"]) - date.fromisoformat(scope["from"])).days + 1
+    summaries = {item: {"total": str(total), "average": str(total / target_days)}
+                 for item, total in totals.items()}
+    calibration = next(iter(projection["metadata"]["calibration"].values()), {})
     return {"preview_token": token, "provenance": scope, "rows": projection["rows"],
+            "coverage_start": str(date.fromisoformat(scope["origin"]) + timedelta(days=1)),
+            "history_start": history.get("coverage_start"), "summaries": summaries,
+            "calibration_dates": calibration.get("origins", []),
             "stock_uom_by_item": history["stock_uom_by_item"],
-            "compatible_evaluations": choices(scope, history)}
+            "compatible_evaluations": [row["name"] for row in evaluations],
+            "evaluation_choices": evaluations}
 
 
 def token_claims(token):
@@ -243,22 +312,24 @@ def save(preview_token):
                 or private_evaluation(data) != review["evaluation"]):
             frappe.throw("INVALID_PREVIEW")
         return {"version": doc.name, "status": doc.status, "reused": True}
-    if claims["expires"] <= time.time():
+    if claims["expires"] <= time.time() or review.get("algorithm") != ALGORITHM:
         frappe.throw("STALE_PREVIEW")
     if not frappe.has_permission(VERSION, "create"):
         deny()
     scope, history, projection = projection_for(review["company"], review["items"], review["from"], review["to"],
-                                                review["method"], review["settings"], review["evaluation"], lock=True)
+                                                review["method"], review["settings"], review["evaluation"], lock=True,
+                                                forecast_month=review.get("forecast_month"))
     if scope != review:
         frappe.throw("STALE_PREVIEW")
-    fallback = any(row["phase"] == "fallback" for row in projection["rows"])
-    provenance = {**scope, "scope": history["scope"], "fallback": fallback,
+    provenance = {**scope, "scope": history["scope"], "fallback": False,
                   "authorized_cutoff_at_save": history["authorized_cutoff"],
                   "stock_uom_by_item": history["stock_uom_by_item"]}
     provenance["evaluation_reference"] = seal_evaluation(provenance.pop("evaluation"))
-    fields = {"title": f"{scope['method']} forecast from {scope['origin']}", "company": scope["company"],
+    title = frappe._("{0} forecast · {1}").format(frappe._(METHOD_LABELS[scope["method"]]),
+                                                 scope.get("forecast_month", scope["from"]))
+    fields = {"title": title, "company": scope["company"],
               "forecast_origin": scope["origin"], "planning_horizon": scope["horizon"], "method": scope["method"],
-              "variant": "Reconciled" if any(r["phase"] == "native_reconciliation" for r in projection["rows"]) else "Raw",
+              "variant": "Reconciled" if scope["method"] in RECONCILED else "Raw",
               "data_source": "Synthetic ordered demand from certified ERPNext Sales Orders",
               "model_config_reference": digest(scope["settings"]), "verification_status": "Not verified",
               "forecast_json": canonical(projection["rows"]).decode(),

@@ -1,12 +1,15 @@
 import frappe
 
+from led_planning.engine.historical_dataset import VERSION
 from led_planning.services import forecast_evaluation as service
 from led_planning.services.feature01_access import EVALUATION, require_read
 
 
 @frappe.whitelist(methods=["POST"])
-def run(company, items, evaluation_start, evaluation_end, methods, dataset_version, horizon=28, settings=None):
-    return service.run(company, items, evaluation_start, evaluation_end, horizon, methods, settings, dataset_version)
+def run(company, items, evaluation_start=None, evaluation_end=None, methods=None, dataset_version=VERSION,
+        horizon=None, settings=None, start_month=None, end_month=None, gap_days=0):
+    return service.run(company, items, evaluation_start, evaluation_end, horizon, methods, settings, dataset_version,
+                       start_month=start_month, end_month=end_month, gap_days=gap_days)
 
 
 @frappe.whitelist(methods=["GET"])
@@ -19,3 +22,9 @@ def list_records(start=0):
 def get(name, page=None):
     require_read(EVALUATION, name)
     return service.result_for(frappe.get_doc(EVALUATION, name), page)
+
+
+@frappe.whitelist(methods=["GET"])
+def get_series(name, item_code, method, origin):
+    """Read one authorized, bounded series from a retained evaluation."""
+    return service.series_for(name, item_code, method, origin)

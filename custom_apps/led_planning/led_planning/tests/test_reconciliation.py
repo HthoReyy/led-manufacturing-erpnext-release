@@ -23,6 +23,29 @@ class ReconciliationTests(unittest.TestCase):
         self.assertFalse(ppc["fallback"]); self.assertAlmostEqual(ppc["protection_sum"], 140.0, places=5)
         self.assertTrue(all(x >= 0 for x in ppc["daily"]))
 
+    def test_independent_symmetric_weighted_and_active_band_oracles(self):
+        nodes = [336] + [168] * 2 + [84] * 4 + [10] * 28
+        variances = [64] + [32] * 2 + [16] * 4 + [4] * 28
+        expected = (
+            (reconcile(nodes)["daily"], [11.96] * 28),
+            (reconcile(nodes, variances)["daily"], [11.68] * 28),
+            (reconcile(nodes, variances[:21] + [16] * 14)["daily"],
+             [2990 / 257] * 14 + [3074 / 257] * 14),
+        )
+        for actual, oracle in expected:
+            for result, value in zip(actual, oracle, strict=True):
+                self.assertAlmostEqual(result, value, delta=1e-8)
+        constrained = ppc_wls(nodes, variances, [10] * 28, review_days=14, lead_days=14)
+        self.assertFalse(constrained["fallback"])
+        self.assertAlmostEqual(constrained["protection_sum"], 294, delta=1e-8)
+        for value in constrained["daily"]:
+            self.assertAlmostEqual(value, 10.5, delta=1e-8)
+        zero = ppc_wls(nodes, variances, [0] * 28, delta=0.05, review_days=14, lead_days=14,
+                       calibration_scale=100)
+        self.assertFalse(zero["fallback"])
+        self.assertEqual((zero["lower"], zero["upper"]), (0, 5))
+        self.assertAlmostEqual(zero["protection_sum"], zero["upper"], delta=1e-8)
+
     def test_ppc_prefix_projection_is_nonnegative_simplex_projection(self):
         # The closest nonnegative vector with sum 5 to [10, 1] is [5, 0].
         # Proportional scaling would incorrectly produce [4.545..., .454...].

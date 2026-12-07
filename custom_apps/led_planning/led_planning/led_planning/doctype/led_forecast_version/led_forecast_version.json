@@ -39,6 +39,8 @@
     },
     {
       "fieldname": "company",
+      "in_list_view": 1,
+      "in_standard_filter": 1,
       "fieldtype": "Link",
       "options": "Company",
       "reqd": 1,
@@ -47,6 +49,7 @@
     },
     {
       "fieldname": "forecast_origin",
+      "in_list_view": 1,
       "fieldtype": "Date",
       "reqd": 1,
       "label": "Forecast Origin",
@@ -116,6 +119,7 @@
     },
     {
       "fieldname": "status",
+      "in_standard_filter": 1,
       "fieldtype": "Select",
       "options": "Draft\nApproved\nSuperseded",
       "default": "Draft",

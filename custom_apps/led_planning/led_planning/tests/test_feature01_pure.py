@@ -2,8 +2,10 @@
 from datetime import date, timedelta
 from decimal import Decimal
 import unittest
+from unittest.mock import patch
 
 from led_planning.engine.forecast_evaluation import behavior, compatible_uom_metrics, evaluate, metrics
+from led_planning.engine.operational_forecast import ForecastFailure, generate_projection
 from led_planning.engine.historical_dataset import START, date_leaf, days, merkle_levels, proof_for, verify_proof
 from led_planning.engine.synthetic_demand import DEFAULTS
 from led_planning.tools.historical_demand_dataset import prepare
@@ -70,7 +72,44 @@ class EvaluationTests(unittest.TestCase):
         self.assertNotEqual(old[0]["target_hash"], new[0]["target_hash"])
         self.assertEqual([r["forecast_qty"] for r in old_detail], [r["forecast_qty"] for r in new_detail])
         self.assertAlmostEqual(new[0]["metrics"]["wls"]["A"]["bias"], -2)
-        self.assertEqual([r["phase"] for r in new_detail[-3:]], ["recursive_extension"] * 3)
+        self.assertEqual([r["phase"] for r in new_detail[-3:]], ["reconciled"] * 3)
+
+    def test_calendar_evaluation_with_gap_scores_only_shared_target_observations(self):
+        first, last, origin = date(2025, 3, 1), date(2025, 3, 31), date(2024, 12, 29)
+        actual = [dict(row, quantity=str((index * 7) % 23))
+                  for index, row in enumerate(observations(last))]
+        methods = ["wls", "weekday_mean"]
+        periods, excluded, detail, _ = evaluate(actual, ["A"], first, last, None, methods, {}, gap_days=61)
+        self.assertEqual(excluded, [])
+        self.assertEqual([(p["origin"], p["first_lead"], p["target_days"]) for p in periods],
+                         [(str(origin), 62, 31)])
+        targets = {str(d) for d in days(first, last)}
+        for method in methods:
+            scored = [row for row in detail if row["requested_method"] == method]
+            self.assertEqual({row["forecast_date"] for row in scored}, targets)
+            generated = generate_projection(actual, origin, last, method)["rows"]
+            self.assertEqual([row["forecast_qty"] for row in scored],
+                             [row["forecast_qty"] for row in generated if row["forecast_date"] in targets])
+        changed = [dict(row, quantity="400") if row["demand_date"] > str(origin) else row for row in actual]
+        new_periods, _, revised, _ = evaluate(changed, ["A"], first, last, None, methods, {}, gap_days=61)
+        self.assertEqual([r["forecast_qty"] for r in detail], [r["forecast_qty"] for r in revised])
+        self.assertNotEqual(periods[0]["metrics"], new_periods[0]["metrics"])
+
+    def test_failed_method_excludes_period_without_scoring_any_method(self):
+        first, last = date(2025, 2, 1), date(2025, 2, 28)
+
+        def projection(past, origin, end, method, **settings):
+            if method == "wls":
+                raise ForecastFailure("METHOD_FAILED")
+            return generate_projection(past, origin, end, method, **settings)
+
+        with patch("led_planning.engine.forecast_evaluation.generate_projection", side_effect=projection):
+            periods, excluded, detail, combined = evaluate(observations(last), ["A"], first, last, None,
+                                                            ["weekday_mean", "wls"], {})
+        self.assertEqual(periods, [])
+        self.assertEqual(detail, [])
+        self.assertFalse(combined)
+        self.assertEqual([(p["reason"], p["method"]) for p in excluded], [("METHOD_FAILED", "wls")])
 
     def test_metrics_use_signed_bias_and_zero_actual_wape(self):
         self.assertEqual(metrics([(Decimal(3), Decimal(1)), (Decimal(1), Decimal(3))]),

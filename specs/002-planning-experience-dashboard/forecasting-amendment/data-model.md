@@ -1,0 +1,12 @@
+# Data model and record compatibility
+
+| Record | New calculation/metadata | Compatibility |
+|---|---|---|
+| Historical Demand Dataset and Day Evidence | Keep the signed identity, Company, Item and Warehouse scope, certified prefix, verified-through and authorized cutoff. Derive origin using the existing generation reader. | Read verified Sales Order quantities and certified zero days through current controls. Treat missing evidence, scope denial and drift as failures. |
+| Forecast Evaluation | Use `operational-forecast-v2` in provenance and fingerprint. Record calendar or explicit-period mode, lead gap, actual target dates and input/target digests per period, compared methods and settings, plus stock units and eligibility/exclusions. | Read v1 data under its original labels. Preserve original stored metrics, fallback evidence, fingerprint and series. A v1 evaluation never qualifies as evidence for a v2 projection. |
+| Forecast Version | Retain the original feature's required row keys and numeric quantity strings, original global origin and horizon, and exact signed digest. Record target bounds separately and retain authorized internal block diagnostics, calibration identity and selected method. New records use v2 provenance and existing Draft/Approved/Superseded lifecycle. | Preserve existing JSON schema seals and legacy seals, source drift checks, encrypted optional reference and v1 fallback acknowledgment. Existing valid records remain readable and usable. |
+| Preview | Same site/user-bound signed token, intent, expiry and reviewed output digest. Sign algorithm, month mode and target bounds as part of v2 review scope. | Existing saved intents may replay under their current validation. Reject an unsaved old-algorithm token as stale and ask for a new Generate Forecast. |
+
+Every Version includes one row per Item/day from global origin + 1 to requested end. A row's internal block origin is audit information. Frappe rows, retained quantity strings and approval identity remain authoritative for MM/MTS. Requested-month summaries are a projection of those rows with display rounding.
+
+The forecast reader requires Approved status and enforces Company, permissions, provenance, global origin and existing stale-target policy. MM relies on valid dated demand and existing allocation/rounding. MTS checks eligible daily coverage through its own protection horizon. A requested month can end too early for a later MM/MTS request. Use the existing business exception at that boundary. [MM/MTS scope](../../../docs/MM_PP_PLANNING.md)

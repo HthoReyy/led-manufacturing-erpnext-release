@@ -21,24 +21,24 @@
    "type": "Link"
   },
   {
-   "type": "Section Break",
-   "label": "Demand Forecasting",
-   "collapsible": 1
-  },
-  {
    "added": 0,
-   "child": 1,
+   "child": 0,
    "collapsible": 0,
    "hidden": 0,
    "indent": 0,
    "is_default_module": 0,
    "keep_closed": 0,
-   "label": "LED Forecast Version",
-   "link_to": "LED Forecast Version",
-   "link_type": "DocType",
+   "label": "Planning Dashboard",
+   "link_to": "planning-dashboard",
+   "link_type": "Page",
    "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
+  },
+  {
+   "type": "Section Break",
+   "label": "Forecasting",
+   "collapsible": 1
   },
   {
    "added": 0,
@@ -71,8 +71,23 @@
    "type": "Link"
   },
   {
+   "added": 0,
+   "child": 1,
+   "collapsible": 0,
+   "hidden": 0,
+   "indent": 0,
+   "is_default_module": 0,
+   "keep_closed": 0,
+   "label": "Forecast Versions",
+   "link_to": "LED Forecast Version",
+   "link_type": "DocType",
+   "open_in_new_tab": 0,
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
    "type": "Section Break",
-   "label": "Materials Management",
+   "label": "Planning",
    "collapsible": 1
   },
   {
@@ -83,7 +98,7 @@
    "indent": 0,
    "is_default_module": 0,
    "keep_closed": 0,
-   "label": "Demand & Material Planning",
+   "label": "MM Planning",
    "link_to": "demand-forecast-explorer",
    "link_type": "Page",
    "open_in_new_tab": 0,
@@ -91,11 +106,6 @@
    "type": "Link"
   },
   {
-   "type": "Section Break",
-   "label": "Production Planning",
-   "collapsible": 1
-  },
-  {
    "added": 0,
    "child": 1,
    "collapsible": 0,
@@ -103,7 +113,7 @@
    "indent": 0,
    "is_default_module": 0,
    "keep_closed": 0,
-   "label": "MTS Inventory Planning",
+   "label": "MTS Planning",
    "link_to": "mts-inventory-planning",
    "link_type": "Page",
    "open_in_new_tab": 0,
@@ -133,8 +143,8 @@
    "indent": 0,
    "is_default_module": 0,
    "keep_closed": 0,
-   "label": "LED Replenishment Claim",
-   "link_to": "LED Replenishment Claim",
+   "label": "MRP Runs",
+   "link_to": "LED MRP Run",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
@@ -142,7 +152,7 @@
   },
   {
    "type": "Section Break",
-   "label": "Planning Records",
+   "label": "Follow-up",
    "collapsible": 1
   },
   {
@@ -153,15 +163,30 @@
    "indent": 0,
    "is_default_module": 0,
    "keep_closed": 0,
-   "label": "LED MRP Run",
-   "link_to": "LED MRP Run",
+   "label": "Replenishment Claims",
+   "link_to": "LED Replenishment Claim",
+   "link_type": "DocType",
+   "open_in_new_tab": 0,
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "added": 0,
+   "child": 1,
+   "collapsible": 0,
+   "hidden": 0,
+   "indent": 0,
+   "is_default_module": 0,
+   "keep_closed": 0,
+   "label": "Material Requests",
+   "link_to": "Material Request",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
   }
  ],
- "modified": "2026-12-02 07:52:44.807776",
+ "modified": "2026-12-05 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "LED Planning",
  "name": "LED Planning",

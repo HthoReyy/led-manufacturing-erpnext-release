@@ -1,175 +1,316 @@
 frappe.pages["generate-forecast"].on_page_load = function (wrapper) {
     const page = frappe.ui.make_app_page({parent: wrapper, title: __("Generate Forecast"), single_column: true});
-    const fields = {};
-    const panel = $("<div>");
+    const api = "led_planning.adapters.forecast_generation";
+    const asset = frappe.require("/assets/led_planning/js/led_planning_ui.js");
+    const root = $("<div class='led-planning-ui led-experience'>").appendTo(page.main);
+    const filters = $("<section class='led-panel'>").appendTo(root);
+    const form = $("<div class='led-fields'>").appendTo(filters);
+    const availability = $("<p class='led-meta text-muted' aria-live='polite'>").appendTo(filters);
+    const advanced = $("<details>").appendTo(filters);
+    $("<summary>").text(__("Advanced Details")).appendTo(advanced);
+    const tuning = $("<div class='led-fields'>").appendTo(advanced);
+    const lineage = $("<div>").appendTo(advanced);
+    const panel = $("<section aria-live='polite'>").appendTo(root);
+    const methods = {seasonal_naive: "Seasonal Naive", weekday_mean: "Weekday Mean", ols: "OLS", wls: "WLS", ppc_wls: "PPC-WLS"};
+    const quantityFormat = new Intl.NumberFormat(undefined, {maximumFractionDigits: 2});
+    const dateFormat = new Intl.DateTimeFormat(undefined, {month: "short", day: "numeric", timeZone: "UTC"});
+    const longDateFormat = new Intl.DateTimeFormat(undefined, {year: "numeric", month: "short", day: "numeric", timeZone: "UTC"});
+    const monthFormat = new Intl.DateTimeFormat(undefined, {year: "numeric", month: "long", timeZone: "UTC"});
+    const quantity = value => quantityFormat.format(Number(value));
     let token;
-    let selection;
+    let chart;
+    let suggestedEvaluation;
     let revision = 0;
+    let historyRevision = 0;
+    let historyKey;
+    let historyPending;
+    let history;
+    let saving = false;
 
-    const form = $("<div class='frappe-card p-4 mb-4'>").appendTo(page.main);
-    $("<p class='text-muted mb-3'>").text(__("Synthetic ordered demand from verified Sales Orders; not revenue or actual customer sales.")).appendTo(form);
-    function section(parent, title) {
-        $("<h5 class='mt-3 mb-3'>").text(__(title)).appendTo(parent);
-        return $("<div class='row'>").appendTo(parent);
-    }
-    function control(parent, fieldname, label, fieldtype, props = {}, register = true) {
-        const cell = $("<div class='col-12 col-md-6 col-xl-4 mb-2'>").appendTo(parent);
-        const doc = {[fieldname]: props.default ?? ""};
-        const field = frappe.ui.form.make_control({
-            parent: cell, doc, render_input: true, only_input: false,
-            df: {fieldname, label: __(label), fieldtype, ...props, change: changed}
+    function control(host, fieldname, label, fieldtype, props = {}) {
+        return frappe.ui.form.make_control({
+            parent: $("<div>").appendTo(host), render_input: true,
+            doc: {[fieldname]: props.default ?? ""},
+            df: {fieldname, label: __(label), fieldtype, ...props, change: inputChanged}
         });
-        if (register) fields[fieldname] = field;
-        return field;
     }
-    const methods = [
-        ["seasonal_naive", "Seasonal Naive"], ["weekday_mean", "Weekday Mean"],
-        ["ols", "OLS"], ["wls", "WLS"], ["ppc_wls", "PPC-WLS"]
-    ];
-    const scope = section(form, "Forecast Scope");
-    control(scope, "company", "Company", "Link", {options: "Company", reqd: 1});
-    const itemCell = $("<div class='col-12 col-md-6 col-xl-8 mb-3'>").appendTo(scope);
-    const picker = frappe.ui.form.make_control({
-        parent: itemCell, render_input: true, only_input: false,
-        df: {fieldname: "item_picker", label: __("Items"), fieldtype: "Link", options: "Item",
-            description: __("Search for an eligible finished product, then select Add Item. At least one item is required."), reqd: 1}
+    function getList(doctype, args) {
+        return frappe.xcall("frappe.client.get_list", {doctype, ...args}, "GET");
+    }
+    function selection(host, label) {
+        const wrap = $("<label class='control-label'>").text(__(label)).appendTo(host);
+        return $("<select class='form-control'>").appendTo(wrap);
+    }
+    function option(select, value, label) {
+        $("<option>").val(value).text(label).appendTo(select);
+    }
+    function monthDescription(value) {
+        return monthFormat.format(new Date(value + "-01"));
+    }
+
+    const company = control(form, "company", "Company", "Link", {options: "Company", reqd: 1});
+    const items = control(form, "items", "Items", "MultiSelectList", {
+        reqd: 1, get_data: search => getList("Item", {fields: ["name", "item_name"], filters: [
+            ["disabled", "=", 0], ["name", "like", "%" + search + "%"]
+        ], limit_page_length: 20}).then(rows => rows.map(row => ({
+            value: row.name, label: frappe.utils.escape_html(row.name),
+            description: frappe.utils.escape_html(row.item_name || "")
+        }))).catch(() => [])
     });
-    const selected = [];
-    const itemList = $("<div class='mt-2'>").appendTo(itemCell);
-    function showItems() {
-        itemList.empty();
-        for (const item of selected) {
-            const chip = $("<span class='border rounded d-inline-flex align-items-center mr-2 mb-2 p-2'>").appendTo(itemList);
-            $("<span>").text(item).appendTo(chip);
-            $("<button type='button' class='btn btn-xs btn-default ml-2'>").text(__("Remove"))
-                .attr("aria-label", __("Remove {0}", [item])).appendTo(chip).on("click", () => {
-                    selected.splice(selected.indexOf(item), 1); showItems(); changed();
-                });
-        }
-        if (!selected.length) $("<small class='text-muted'>").text(__("No items selected.")).appendTo(itemList);
+    const controlsReady = asset.then(() => window.ledPlanningUI.safeMultiSelect(items, inputChanged));
+    const monthLabel = $("<label class='control-label'>").text(__("Forecast Month")).appendTo(form);
+    const month = $("<input class='form-control' type='month' name='forecast_month' required>").appendTo(monthLabel);
+    const method = selection(form, "Forecasting Method").attr("required", true);
+    Object.entries(methods).forEach(([value, label]) => option(method, value, __(label)));
+    method.val("weekday_mean");
+
+    const delta = control(tuning, "delta", "PPC width (δ)", "Select", {options: "0\n0.025\n0.05\n0.10", default: "0.05"});
+    const review = control(tuning, "review_days", "Review period (days)", "Int", {default: 7});
+    const lead = control(tuning, "lead_days", "Lead time (days)", "Int", {default: 7});
+    $("<p class='led-meta text-muted'>").text(__("Compatible evaluation references are available after generation.")).appendTo(advanced);
+    form.add(tuning).on("input", "input", invalidate);
+    month.on("change", invalidate);
+    method.on("change", inputChanged);
+
+    function clearResult() {
+        chart?.destroy?.();
+        chart = null;
+        panel.empty();
+        lineage.empty();
     }
-    $("<button type='button' class='btn btn-sm btn-default'>").text(__("Add Item")).insertBefore(itemList)
-        .on("click", async () => {
-            const item = picker.get_value();
-            if (!item || selected.includes(item)) return;
-            selected.push(item); showItems(); changed();
-            await picker.set_value("");
-        });
-    fields.items = {get_value: () => selected.join(",")};
-    showItems();
-    control(scope, "from_date", "Forecast From Date", "Date", {reqd: 1});
-    control(scope, "to_date", "Forecast To Date", "Date", {reqd: 1});
-    const settings = section(form, "Forecast Settings");
-    const methodCell = $("<div class='col-12 col-md-6 mb-3'>").appendTo(settings);
-    const methodId = "led-generate-forecast-method";
-    $("<label class='control-label'>").attr("for", methodId).text(__("Forecasting Method *")).appendTo(methodCell);
-    const methodSelect = $("<select class='form-control'>").attr("id", methodId).prop("required", true).appendTo(methodCell);
-    for (const [value, label] of methods) $("<option>").val(value).text(__(label)).appendTo(methodSelect);
-    methodSelect.val("weekday_mean");
-    fields.method = {get_value: () => methodSelect.val()};
-    $("<p class='text-muted mt-2'>").text(__("A compatible saved evaluation can be selected after Preview. It is optional.")).appendTo(methodCell);
-    const advanced = $("<details class='mt-3'>").appendTo(form);
-    $("<summary class='font-weight-bold mb-2'>").text(__("Advanced Parameters")).appendTo(advanced);
-    const advancedFields = $("<div class='row mt-3'>").appendTo(advanced);
-    control(advancedFields, "delta", "PPC Width (δ)", "Select", {
-        options: "0\n0.025\n0.05\n0.10", default: "0.05",
-        description: __("PPC reconciliation width parameter. Keep the default unless changing the evaluation settings intentionally.")
-    });
-    control(advancedFields, "review_days", "Review Period (days)", "Int", {default: 7,
-        description: __("Review interval used by the forecast settings.")});
-    control(advancedFields, "lead_days", "Lead Time (days)", "Int", {default: 7,
-        description: __("Lead time used by the forecast settings.")});
-    form.on("input change", "input, select", changed);
-    panel.appendTo(page.main);
-    function emptyState() {
-        panel.empty().append($("<p class='text-muted p-3'>").text(__("Complete the forecast settings, then select Preview Forecast.")));
+    function status(message) {
+        clearResult();
+        $("<p class='led-notice text-muted'>").text(__(message)).appendTo(panel);
     }
-    function changed() { invalidate(); emptyState(); }
-    emptyState();
     function invalidate() {
         revision++;
         token = null;
-        selection = null;
-        if (typeof panel !== "undefined") panel.empty();
         page.clear_secondary_action();
+        clearResult();
+    }
+    function inputChanged() {
+        invalidate();
+        tuning.toggle(method.val() === "ppc_wls");
+        updateHistory();
+    }
+    function updateHistory() {
+        const selectedCompany = company.get_value();
+        const selectedItems = items.get_value() || [];
+        const key = JSON.stringify([selectedCompany, [...selectedItems].sort()]);
+        if (key === historyKey) return historyPending;
+        historyKey = key;
+        historyPending = null;
+        history = null;
+        const request = ++historyRevision;
+        availability.empty();
+        if (!selectedCompany || !selectedItems.length || selectedItems.length > 3) return;
+        availability.text(__("Checking verified demand history…"));
+        historyPending = frappe.xcall(api + ".history_summary", {company: selectedCompany, items: selectedItems}, "GET")
+            .then(summary => {
+                if (request !== historyRevision) return;
+                history = summary;
+                availability.text(history.coverage_end ? __("Verified demand history · {0} to {1}",
+                    [longDateFormat.format(new Date(history.coverage_start)), longDateFormat.format(new Date(history.coverage_end))])
+                    : __("Verified demand history is unavailable for this selection."));
+            }).catch(() => {
+                if (request === historyRevision) availability.text(__("Verified demand history could not be confirmed for this selection."));
+            });
+        return historyPending;
+    }
+    function button(host, text, action) {
+        return $("<button class='btn btn-default btn-sm' type='button'>").text(__(text)).appendTo(host).on("click", action);
     }
 
-    async function preview(evaluation) {
+    function render(result, evaluation) {
+        clearResult();
+        const scope = result.provenance;
+        $("<p class='led-meta'>").text(__("Forecast origin {0} · Planning coverage {1} to {2}",
+            [longDateFormat.format(new Date(scope.origin)), longDateFormat.format(new Date(result.coverage_start)),
+                longDateFormat.format(new Date(scope.to))])).appendTo(lineage);
+        if (result.calibration_dates?.length) {
+            $("<p class='led-meta'>").text(__("Calibration dates · {0}", [
+                result.calibration_dates.map(date => longDateFormat.format(new Date(date))).join(", ")
+            ])).appendTo(lineage);
+        }
+        const choices = result.evaluation_choices || [];
+        if (choices.length) {
+            const select = selection(lineage, "Related evaluation (optional)");
+            option(select, "", __("No evaluation reference"));
+            choices.forEach(record => option(select, record.name, __("{0} · {1} to {2}",
+                [__(methods[record.method]), record.start, record.end])));
+            select.val(evaluation || "").on("change", () => generate(select.val()));
+            if (!evaluation && suggestedEvaluation && choices.some(record => record.name === suggestedEvaluation)) {
+                button(lineage, "Use linked evaluation", () => generate(suggestedEvaluation));
+            }
+        } else {
+            $("<p class='text-muted'>").text(__("No compatible evaluation is available.")).appendTo(lineage);
+        }
+
+        const card = $("<section class='led-panel'>").appendTo(panel);
+        $("<h3>").text(monthDescription(scope.forecast_month)).appendTo(card);
+        const series = Object.entries(result.stock_uom_by_item);
+        const selected = series.length > 1 ? selection(card, "Item") : null;
+        series.forEach(([item, unit]) => { if (selected) option(selected, item, item + " · " + unit); });
+        const itemPanel = $("<div>").appendTo(card);
+
+        function showItem() {
+            chart?.destroy?.();
+            chart = null;
+            itemPanel.empty();
+            const item = selected?.val() || series[0][0];
+            const unit = result.stock_uom_by_item[item];
+            const stats = result.summaries[item];
+            const rows = result.rows.filter(row => row.item_code === item && row.forecast_date >= scope.from &&
+                row.forecast_date <= scope.to);
+            $("<p class='led-meta'>").text(__("{0} · {1}", [item, __(methods[scope.method])])).appendTo(itemPanel);
+            const summary = $("<dl class='led-fields'>").appendTo(itemPanel);
+            [["Total Forecast Quantity", quantity(stats.total) + " " + unit],
+                ["Average Daily Forecast", __("{0} {1}/day", [quantity(stats.average), unit])]].forEach(([label, text]) => {
+                const entry = $("<div>").appendTo(summary);
+                $("<dt>").text(__(label)).appendTo(entry);
+                $("<dd>").text(text).appendTo(entry);
+            });
+            $("<h4>").text(__("Daily Demand Forecast")).appendTo(itemPanel);
+            if (frappe.Chart) {
+                const host = $("<div class='led-chart'>").appendTo(itemPanel);
+                chart = new frappe.Chart(host[0], {type: "line", height: 220, animate: 0, disableEntryAnimation: 1,
+                    axisOptions: {xIsSeries: 1, numberFormatter: quantity}, tooltipOptions: {formatTooltipY: quantity},
+                    data: {labels: rows.map(row => dateFormat.format(new Date(row.forecast_date))), datasets: [
+                        {name: __("Forecast"), values: rows.map(row => Number(row.forecast_qty))}
+                    ]}});
+            }
+            const scroll = $("<div class='led-table-scroll'>").appendTo(itemPanel);
+            const grid = $("<table class='table table-sm led-table'>").appendTo(scroll);
+            const heading = $("<tr>").appendTo($("<thead>").appendTo(grid));
+            [__("Date"), __("Quantity ({0})", [unit])].forEach(label => $("<th scope='col'>").text(label).appendTo(heading));
+            const body = $("<tbody>").appendTo(grid);
+            const pager = $("<div>").appendTo(itemPanel);
+            function paint(pageNumber) {
+                const start = (pageNumber - 1) * 25;
+                body.empty();
+                rows.slice(start, start + 25).forEach(row => {
+                    const tr = $("<tr>").appendTo(body);
+                    $("<td>").text(longDateFormat.format(new Date(row.forecast_date))).appendTo(tr);
+                    $("<td class='led-number'>").text(quantity(row.forecast_qty)).appendTo(tr);
+                });
+                pager.empty();
+                window.ledPlanningUI.pager(pager, pageNumber, 25, rows.length, paint);
+            }
+            paint(1);
+        }
+        selected?.on("change", showItem);
+        showItem();
+    }
+
+    async function save(request) {
+        if (!token || saving || request !== revision) return;
+        const reviewed = token;
+        saving = true;
+        try {
+            const saved = await frappe.xcall(api + ".save", {preview_token: reviewed});
+            if (request === revision) frappe.set_route("Form", "LED Forecast Version", saved.version);
+        } catch {
+            if (request === revision) {
+                panel.find(".led-save-error").remove();
+                $("<p class='led-notice led-warning led-save-error'>").text(
+                    __("Save could not be confirmed. Retry Save Draft, or generate again if the forecast is stale.")).prependTo(panel);
+            }
+        } finally {
+            saving = false;
+        }
+    }
+
+    async function generate(evaluation) {
+        if (saving) return;
         const request = ++revision;
         token = null;
         page.clear_secondary_action();
-        panel.empty().text(__("Computing preview…"));
-        const values = Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.get_value()]));
-        values.settings = {};
-        for (const key of ["delta", "review_days", "lead_days"]) {
-            values.settings[key] = Number(values[key]);
-            delete values[key];
-        }
-        values.items = (values.items || "").split(",").map(value => value.trim()).filter(Boolean);
-        if (evaluation) values.optional_evaluation = evaluation;
-        if (!values.company || !values.items.length || !values.from_date || !values.to_date || !values.method) {
-            panel.text(__("Complete Company, Items, forecast dates and method."));
+        const args = {company: company.get_value(), items: items.get_value(), forecast_month: month.val(), method: method.val()};
+        if (!args.company || !args.items?.length || args.items.length > 3 || !args.forecast_month) {
+            status("Select a company, one to three items and a forecast month.");
             return;
         }
+        if (args.method === "ppc_wls") args.settings = {delta: Number(delta.get_value()),
+            review_days: Number(review.get_value()), lead_days: Number(lead.get_value())};
+        if (evaluation) args.optional_evaluation = evaluation;
+        status("Generating forecast…");
         try {
-            const result = await frappe.xcall("led_planning.adapters.forecast_generation.preview", values);
+            const result = await frappe.xcall(api + ".preview", args);
             if (request !== revision) return;
             token = result.preview_token;
-            selection = evaluation;
-            render(result);
-            page.set_secondary_action(__("Save Draft"), async () => {
-                if (!token) return;
-                try {
-                    const saved = await frappe.xcall("led_planning.adapters.forecast_generation.save", {preview_token: token});
-                    frappe.set_route("Form", "LED Forecast Version", saved.version);
-                } catch (error) {
-                    token = null;
-                    page.clear_secondary_action();
-                    $("<p class='text-danger'>").text(__("Save failed. Preview again to review current history.")).prependTo(panel);
-                }
-            });
-        } catch (error) {
-            if (request === revision) panel.text(__("Preview failed. Check your inputs and source access."));
-        }
-    }
-
-    function render(result) {
-        const p = result.provenance;
-        panel.empty();
-        $("<p class='text-muted'>").text(__("Synthetic ordered demand for planning; not revenue or actual customer sales.")).appendTo(panel);
-        $("<p>").text(__("Origin {0}. Requested {1} to {2}. Full forecast through {2}.", [p.origin, p.from, p.to])).appendTo(panel);
-        if (result.compatible_evaluations.length) {
-            const id = "led-compatible-evaluation";
-            $("<label class='control-label'>").attr("for", id).text(__("Related Evaluation (Optional)")).appendTo(panel);
-            const select = $("<select class='form-control mb-3'>").attr("id", id).appendTo(panel);
-            $("<option>").val("").text(__("No evaluation reference")).appendTo(select);
-            for (const name of result.compatible_evaluations) $("<option>").val(name).text(name).appendTo(select);
-            select.val(selection || "").on("change", () => preview(select.val()));
-        } else {
-            $("<p class='text-muted'>").text(__("No compatible evaluation is available. You can save without an evaluation reference.")).appendTo(panel);
-        }
-        for (const [item, uom] of Object.entries(result.stock_uom_by_item)) {
-            const rows = result.rows.filter(row => row.item_code === item);
-            const total = rows.reduce((sum, row) => sum + Number(row.forecast_qty), 0);
-            $("<h5>").text(`${item} · ${__("Full coverage total")}: ${total.toLocaleString()} ${uom}`).appendTo(panel);
-            $("<p class='text-muted'>").text(__("Chart: full coverage. Table: requested period only.")).appendTo(panel);
-            const chart = $("<div>").appendTo(panel);
-            if (frappe.Chart) new frappe.Chart(chart[0], {type: "line", height: 170,
-                data: {labels: rows.map(row => row.forecast_date),
-                       datasets: [{name: uom, values: rows.map(row => Number(row.forecast_qty))}]}});
-            const table = $("<table class='table table-sm'>").appendTo(panel);
-            const header = $("<tr>").appendTo(table);
-            for (const label of [__("Date"), __("Quantity ({0})", [uom]), __("Effective method"), __("Behavior")]) {
-                $("<th>").text(label).appendTo(header);
-            }
-            for (const row of rows.filter(row => row.forecast_date >= p.from)) {
-                const tr = $("<tr>").appendTo(table);
-                for (const value of [row.forecast_date, row.forecast_qty, row.method, row.fallback_reason || row.phase]) {
-                    $("<td>").text(value).appendTo(tr);
-                }
+            render(result, evaluation);
+            page.set_secondary_action(__("Save Draft"), () => save(request));
+        } catch {
+            if (request === revision) {
+                token = null;
+                status("Forecast unavailable. Review the validation message and check the selected month and history.");
             }
         }
     }
 
-    page.set_primary_action(__("Preview Forecast"), () => preview(null));
+    wrapper.showGeneration = async () => {
+        const request = revision;
+        try {
+            await controlsReady;
+            if (request !== revision || frappe.get_route()[0] !== "generate-forecast") return;
+            const scope = window.ledPlanningUI.take("generate-forecast");
+            if (!scope?.company) {
+                if (company.get_value()) return updateHistory();
+                const preferred = frappe.defaults.get_user_default("Company");
+                let permitted = preferred ? await getList("Company", {filters: {name: preferred}, fields: ["name"], limit_page_length: 1}) : [];
+                if (!permitted.length) permitted = await getList("Company", {fields: ["name"], limit_page_length: 2});
+                if (request === revision && permitted.length === 1) await company.set_value(permitted[0].name);
+                return;
+            }
+            const requested = Array.isArray(scope.items) ? scope.items.slice(0, 3) : [];
+            const [permitted, matching] = await Promise.all([
+                getList("Company", {filters: {name: scope.company}, fields: ["name"], limit_page_length: 1}),
+                requested.length ? getList("Item", {
+                    filters: {name: ["in", requested], disabled: 0}, fields: ["name"], limit_page_length: 3
+                }) : []
+            ]);
+            if (request !== revision) return;
+            if (!permitted.length) return status("The linked scope is unavailable. Select a company and items.");
+            suggestedEvaluation = scope.evaluation || null;
+            company.set_input(permitted[0].name);
+            items.set_value(matching.map(row => row.name));
+            month.val("");
+            if (Object.hasOwn(methods, scope.method)) method.val(scope.method);
+            if (scope.settings) {
+                const {delta: width, review_days: interval, lead_days: leadTime} = scope.settings;
+                if ([0, 0.025, 0.05, 0.10].includes(width)) delta.set_input(width === 0.10 ? "0.10" : String(width));
+                if (Number.isInteger(interval)) review.set_input(interval);
+                if (Number.isInteger(leadTime)) lead.set_input(leadTime);
+            }
+            inputChanged();
+            const linkedRevision = revision;
+            await updateHistory();
+            if (linkedRevision !== revision) return;
+            const first = scope.from_date || scope.forecast_from || scope.date_from;
+            const last = scope.to_date || scope.forecast_to || scope.date_to;
+            if (history?.coverage_end && first && last && first.endsWith("-01") &&
+                    first > history.business_date && first > history.coverage_end) {
+                const [year, monthNumber] = first.split("-").map(Number);
+                const monthEnd = new Date(Date.UTC(year, monthNumber, 0)).toISOString().slice(0, 10);
+                if (last === monthEnd && (new Date(last) - new Date(history.coverage_end)) / 86400000 <= 366) {
+                    month.val(first.slice(0, 7));
+                }
+            }
+            if (matching.length !== requested.length) status("Some linked items are unavailable. Review the selection before generating.");
+        } catch {
+            if (request === revision) status("The linked scope is unavailable. Select a company and items.");
+        }
+    };
+    $(wrapper).on("hide.ledGeneration", () => {
+        suggestedEvaluation = null;
+        historyKey = null;
+        historyRevision++;
+        invalidate();
+    });
+    page.set_primary_action(__("Generate Forecast"), () => generate(null));
+    tuning.hide();
+};
+
+frappe.pages["generate-forecast"].on_page_show = function (wrapper) {
+    wrapper.showGeneration?.();
 };

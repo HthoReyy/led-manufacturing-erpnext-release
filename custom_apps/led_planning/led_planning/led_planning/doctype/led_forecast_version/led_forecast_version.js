@@ -1,7 +1,7 @@
-// Feature 01: one idempotent review panel, without changing stored forecast or permissions.
 (() => {
     const sectionClass = "feature01-forecast-detail";
     const hiddenClass = "feature01-forecast-native-hidden";
+    const asset = "/assets/led_planning/js/led_planning_ui.js";
     const nativeFields = ["company", "forecast_origin", "planning_horizon", "method", "variant",
         "data_source", "model_config_reference", "reconciliation_json", "calibration_json",
         "verification_status", "status", "forecast_json", "requested_from", "requested_to", "dataset",
@@ -11,158 +11,181 @@
         ols: "OLS", wls: "WLS", ppc_wls: "PPC-WLS"};
     const methodLabel = value => value ? __(methodNames[value] || String(value)) : __("Unavailable");
     const display = value => value == null || value === "" ? __("Unavailable") : String(value);
-    const quantity = value => Number.isFinite(value) ? value.toLocaleString(undefined, {maximumFractionDigits: 6}) : __("Unavailable");
-    function nativeVisibility(frm, hidden) {
+    const quantity = value => Number.isFinite(value) ? value.toLocaleString(undefined, {maximumFractionDigits: 2}) : __("Unavailable");
+    const behaviorNames = {direct: "Direct", reconciled: "Reconciled", native_reconciliation: "Reconciled",
+        recursive_extension: "Continued with Weekday Mean", fallback: "Used a baseline"};
+    const total = rows => rows.reduce((sum, row) => sum + Number(row.forecast_qty), 0);
+    const hasRole = roles => frappe.session.user === "Administrator" || roles.some(role => frappe.user.has_role(role));
+    const inRequested = (row, p) => Boolean(p?.from && p?.to && row.forecast_date >= p.from && row.forecast_date <= p.to);
+
+    function nativeVisibility(frm) {
         for (const name of nativeFields) {
             const field = frm.fields_dict[name];
-            // Only affect the presentation of existing read-only native controls.
-            // Never unhide related_evaluation or modify metadata / field permissions.
-            if (field && field.df.read_only && field.$wrapper) {
-                field.$wrapper.toggleClass(hiddenClass, hidden);
-            }
+            if (field?.df.read_only && field.$wrapper) field.$wrapper.addClass(hiddenClass);
         }
     }
+
     function heading(parent, text) {
-        return $("<h5 class='mt-3 mb-2'>").text(__(text)).appendTo(parent);
+        return $("<h4 class='mt-3 mb-2'>").text(__(text)).appendTo(parent);
     }
+
     function facts(parent, entries) {
-        const grid = $("<div class='row'>").appendTo(parent);
+        const grid = $("<dl class='row mb-0'>").appendTo(parent);
         for (const [label, value] of entries) {
-            const cell = $("<div class='col-sm-6 col-lg-4 mb-3'>").appendTo(grid);
-            $("<div class='text-muted small'>").text(__(label)).appendTo(cell);
-            $("<div class='font-weight-bold'>").text(display(value)).appendTo(cell);
+            const cell = $("<div class='col-6 col-lg-3 mb-2'>").appendTo(grid);
+            $("<dt class='text-muted small'>").text(__(label)).appendTo(cell);
+            $("<dd class='mb-0'>").text(display(value)).appendTo(cell);
         }
     }
+
     function table(parent, labels) {
-        const scroll = $("<div class='table-responsive'>").appendTo(parent);
-        const t = $("<table class='table table-sm'>").appendTo(scroll);
-        const head = $("<tr>").appendTo($("<thead>").appendTo(t));
+        const scroll = $("<div class='led-table-scroll'>").appendTo(parent);
+        const grid = $("<table class='table table-sm led-table'>").appendTo(scroll);
+        const head = $("<tr>").appendTo($("<thead>").appendTo(grid));
         for (const label of labels) $("<th scope='col'>").text(__(label)).appendTo(head);
-        return $("<tbody>").appendTo(t);
+        return $("<tbody>").appendTo(grid);
     }
-    function addRow(body, values) {
-        const row = $("<tr>").appendTo(body);
-        for (const value of values) $("<td>").text(display(value)).appendTo(row);
+
+    function row(body, values) {
+        const tr = $("<tr>").appendTo(body);
+        for (const value of values) $("<td>").text(display(value)).appendTo(tr);
     }
-    const total = rows => rows.reduce((sum, row) => sum + Number(row.forecast_qty), 0);
-    function inRequested(row, p) {
-        return p && p.from && p.to && row.forecast_date >= p.from && row.forecast_date <= p.to;
+
+    function section(panel, label) {
+        const details = $("<details class='mb-3'>").appendTo(panel);
+        $("<summary>").text(__(label)).appendTo(details);
+        return details;
     }
-    function dailyDetails(parent, item, rows, p, uom, state) {
-        const details = $("<details class='mb-3'>").appendTo(parent);
-        $("<summary>").text(`${item} · ${rows.length} ${__("daily rows")} · ${uom}`).appendTo(details);
-        $("<p class='text-muted small mt-2'>").text(__("Chart and daily table cover the full forecast period, including any days before the requested start.")).appendTo(details);
-        const chart = $("<div class='mt-2'>").appendTo(details);
-        // Draw only after the element becomes visible; avoid charts in collapsed sections.
-        if (frappe.Chart && typeof IntersectionObserver !== "undefined") {
-            chart.css("min-height", "210px");
-            const observer = new IntersectionObserver(entries => {
-                if (!entries.some(entry => entry.isIntersecting) || !chart[0].isConnected) return;
-                observer.disconnect();
-                try {
-                    const instance = new frappe.Chart(chart[0], {type: "line", height: 210,
-                        data: {labels: rows.map(row => row.forecast_date), datasets: [
-                            {name: uom, values: rows.map(row => Number(row.forecast_qty))}
-                        ]}});
-                    state.charts.push(instance);
-                } catch (error) {
-                    chart.empty().text(__("Chart unavailable; daily quantities remain in the table."));
-                }
-            });
-            state.observers.push(observer);
-            observer.observe(chart[0]);
-        }
-        const body = table(details, ["Forecast Date", "Quantity", "Effective Method", "Behavior", "Period"]);
-        const nav = $("<div class='d-flex align-items-center mb-2'>").appendTo(details);
-        const prev = $("<button type='button' class='btn btn-default btn-sm mr-2'>").text(__("Previous")).appendTo(nav);
-        const next = $("<button type='button' class='btn btn-default btn-sm mr-2'>").text(__("Next")).appendTo(nav);
-        const status = $("<span class='text-muted small'>").appendTo(nav);
-        const size = 28;
+
+    function forecastDetail(panel, byItem, p, state) {
+        heading(panel, "Daily forecast");
+        const selectId = "led-forecast-version-item";
+        const toolbar = $("<div class='led-toolbar'>").appendTo(panel);
+        $("<label>").attr("for", selectId).text(__("Item")).appendTo(toolbar);
+        const select = $("<select class='form-control input-sm'>").attr("id", selectId).appendTo(toolbar);
+        for (const item of byItem.keys()) $("<option>").val(item).text(item).appendTo(select);
+        const chart = $("<div class='mb-2'>").appendTo(panel);
+        const grid = $("<div>").appendTo(panel);
+        const nav = $("<div class='led-toolbar'>").appendTo(panel);
+        const prev = $("<button type='button' class='btn btn-default btn-sm'>").text(__("Previous")).appendTo(nav);
+        const next = $("<button type='button' class='btn btn-default btn-sm'>").text(__("Next")).appendTo(nav);
+        const range = $("<span class='text-muted small' aria-live='polite'>").appendTo(nav);
         let page = 0;
-        function renderPage() {
-            body.empty();
-            const start = page * size;
-            for (const row of rows.slice(start, start + size)) {
-                const period = p?.from && p?.to ? (inRequested(row, p) ? __("Requested period") : __("Before requested period")) : __("Unavailable");
-                addRow(body, [row.forecast_date, row.forecast_qty, methodLabel(row.method),
-                    row.fallback_reason || row.phase || __("Unavailable"), period]);
+        const pageSize = 28;
+        const current = () => byItem.get(select.val());
+        const unit = () => p?.stock_uom_by_item?.[select.val()] || __("UOM unavailable");
+
+        state.disposeChart = () => {
+            try { state.chart?.destroy?.(); } catch (_) {}
+            state.chart = null;
+            chart.empty();
+        };
+        state.drawChart = () => {
+            if (state.chart || !chart[0].isConnected || !chart.is(":visible")) return;
+            const daily = current();
+            if (!frappe.Chart || !daily?.length) return;
+            chart.empty();
+            $("<div class='text-muted small'>").text(
+                __("Full coverage · {0} to {1} · {2}", [daily[0].forecast_date, daily.at(-1).forecast_date, unit()])
+            ).appendTo(chart);
+            const host = $("<div>").attr("aria-label", __("Daily forecast for {0} ({1})", [select.val(), unit()])).appendTo(chart);
+            try {
+                state.chart = new frappe.Chart(host[0], {type: "line", height: 200,
+                    axisOptions: {xIsSeries: 1, numberFormatter: value => quantity(Number(value))},
+                    tooltipOptions: {formatTooltipY: value => quantity(Number(value))},
+                    data: {labels: daily.map(entry => entry.forecast_date), datasets: [
+                        {name: __("Forecast"), values: daily.map(entry => Number(entry.forecast_qty))}
+                    ]}});
+            } catch (_) {
+                host.text(__("Chart unavailable. Daily quantities remain in the table."));
+            }
+        };
+        function renderRows() {
+            const daily = current();
+            const start = page * pageSize;
+            const body = table(grid.empty(), ["Forecast date", "Quantity", "Stock UOM", "Effective method", "Behavior", "Period"]);
+            for (const entry of daily.slice(start, start + pageSize)) {
+                const period = p?.from && p?.to ? (inRequested(entry, p) ? __("Requested period") : __("Outside requested period")) : null;
+                row(body, [entry.forecast_date, quantity(Number(entry.forecast_qty)), unit(), methodLabel(entry.method),
+                    __(behaviorNames[entry.phase] || "Standard"), period]);
             }
             prev.prop("disabled", page === 0);
-            next.prop("disabled", start + size >= rows.length);
-            status.text(__("Rows {0}–{1} of {2}", [start + 1, Math.min(start + size, rows.length), rows.length]));
+            next.prop("disabled", start + pageSize >= daily.length);
+            range.text(__("Rows {0}–{1} of {2}", [start + 1, Math.min(start + pageSize, daily.length), daily.length]));
         }
-        prev.on("click", () => { if (page > 0) { page--; renderPage(); } });
-        next.on("click", () => { if ((page + 1) * size < rows.length) { page++; renderPage(); } });
-        renderPage();
+
+        select.on("change", () => {
+            page = 0;
+            renderRows();
+            state.disposeChart();
+            state.drawChart();
+        });
+        prev.on("click", () => { page--; renderRows(); });
+        next.on("click", () => { page++; renderRows(); });
+        renderRows();
+        state.drawChart();
     }
+
+    async function openPlanning(route, scope) {
+        await frappe.require(asset);
+        window.ledPlanningUI.go(route, scope);
+    }
+
     frappe.ui.form.on("LED Forecast Version", {
         refresh(frm) {
-            // Frappe reset removes .custom, not the old app-specific class.
-            const old = frm.__feature01Review;
-            if (old) {
-                for (const observer of old.observers) observer.disconnect();
-                for (const chart of old.charts) {
-                    if (typeof chart.destroy === "function") { try { chart.destroy(); } catch (_) {} }
-                }
-            }
+            frm.__feature01Review?.disposeChart?.();
             frm.dashboard.parent.find(`.${sectionClass}`).remove();
-            nativeVisibility(frm, false);
-            const state = {observers: [], charts: []};
+            frm.$wrapper.addClass("led-experience");
+            nativeVisibility(frm);
+            const state = {};
             frm.__feature01Review = state;
+            $(frm.page.wrapper).off(".ledForecastVersion")
+                .on("hide.ledForecastVersion", () => state.disposeChart?.())
+                .on("show.ledForecastVersion", () => state.drawChart?.());
+
             if (frm.is_new()) frm.disable_save();
-            frm.add_custom_button(__("Generate Forecast"), () => frappe.set_route("generate-forecast"));
+            if (hasRole(["Manufacturing Manager", "System Manager", "LED Demand Planner"]) &&
+                frappe.model.can_create("LED Forecast Version")) {
+                frm.add_custom_button(__("Generate Forecast"), () => frappe.set_route("generate-forecast"));
+            }
             if (frm.is_new()) return;
+
+            const panel = $("<div class='led-planning-ui feature01-review-panel'>");
+            frm.dashboard.add_section(panel, __("Forecast overview"), `custom ${sectionClass}`);
+            frm.dashboard.show();
             let p, rows;
             try {
                 p = JSON.parse(frm.doc.provenance_json || "null");
                 rows = JSON.parse(frm.doc.forecast_json || "[]");
-                if (!Array.isArray(rows) || !rows.length || rows.some(r => !r || !r.item_code || !r.forecast_date || r.forecast_qty == null || !Number.isFinite(Number(r.forecast_qty)))) throw new Error("Invalid rows");
+                if (!Array.isArray(rows) || !rows.length || rows.some(entry => !entry?.item_code ||
+                    typeof entry.forecast_date !== "string" || entry.forecast_qty == null ||
+                    !Number.isFinite(Number(entry.forecast_qty)))) throw new Error("Invalid rows");
             } catch (_) {
-                frm.dashboard.add_section($("<p>").text(__("Forecast details unavailable. Review the stored record before approval.")), __("Forecast overview"), `custom ${sectionClass}`);
-                frm.dashboard.show();
+                $("<p class='led-notice led-warning'>").text(__("Forecast details are unavailable.")).appendTo(panel);
                 return;
             }
-            const panel = $("<div class='feature01-review-panel'>");
-            frm.dashboard.add_section(panel, __("Forecast overview"), `custom ${sectionClass}`);
-            frm.dashboard.show();
-            $("<style>").text(`.${hiddenClass}{display:none!important;}`).appendTo(panel);
-            nativeVisibility(frm, true);
-            const nativeButton = $("<button type='button' class='btn btn-default btn-sm mb-3'>").text(__("Show native record fields")).appendTo(panel);
-            let showNative = false;
-            nativeButton.on("click", () => {
-                showNative = !showNative;
-                nativeVisibility(frm, !showNative);
-                nativeButton.text(showNative ? __("Hide native record fields") : __("Show native record fields"));
-            });
             const name = frm.doc.name;
             const modified = frm.doc.modified;
-            const dates = rows.map(r => r.forecast_date).sort();
-            const items = [...new Set(rows.map(r => r.item_code))];
-            const fallbackRows = rows.filter(r => r.fallback_reason).length;
-            const extensions = rows.filter(r => r.phase === "recursive_extension" || r.projection_kind === "recursive_weekday_mean").length;
-            $("<p class='text-muted'>").text(p ? __("Synthetic ordered demand for planning; not revenue or actual customer sales. Future measured accuracy is unavailable.") : __("Legacy version. Dataset and new provenance are unavailable.")).appendTo(panel);
-            heading(panel, "General Information");
-            facts(panel, [["Company", frm.doc.company], ["Status", frm.doc.status],
-                ["Forecast Method (requested)", methodLabel(frm.doc.method)], ["Forecast Origin", frm.doc.forecast_origin],
-                ["Planning Horizon (days)", frm.doc.planning_horizon], ["Variant", frm.doc.variant],
-                ["Requested From", p?.from], ["Requested To", p?.to], ["Full Coverage (stored rows)", `${dates[0]} – ${dates[dates.length - 1]}`],
-                ["Verification Status", frm.doc.verification_status]]);
-            heading(panel, "Forecast Summary");
-            facts(panel, [["Items", items.length], ["Daily Rows", rows.length], ["Fallback", p ? (p.fallback ? __("Present; review before approval") : __("Not flagged")) : null]]);
-            const summary = table(panel, ["Item", "Stock UOM", "Requested Quantity", "Full Coverage Quantity", "Daily Rows"]);
-            for (const item of items) {
-                const daily = rows.filter(row => row.item_code === item);
-                const uom = p?.stock_uom_by_item?.[item] || __("UOM unavailable");
-                addRow(summary, [item, uom, p?.from && p?.to ? quantity(total(daily.filter(row => inRequested(row, p)))) : null, quantity(total(daily)), daily.length]);
+            const dates = rows.map(entry => entry.forecast_date).sort();
+            const byItem = new Map();
+            for (const entry of rows) {
+                if (!byItem.has(entry.item_code)) byItem.set(entry.item_code, []);
+                byItem.get(entry.item_code).push(entry);
             }
-            heading(panel, "Approval Information");
-            facts(panel, [["Approved By", frm.doc.approved_by], ["Approved At", frm.doc.approved_at], ["Fallback Acknowledged By", frm.doc.fallback_ack_by], ["Fallback Acknowledged At", frm.doc.fallback_ack_at]]);
-            if (frm.doc.status === "Draft" && p && ["Manufacturing Manager", "System Manager"].some(role => frappe.user.has_role(role))) {
+            for (const daily of byItem.values()) daily.sort((a, b) => a.forecast_date.localeCompare(b.forecast_date));
+            const current = () => frm.doc.name === name && frm.doc.modified === modified && frm.__feature01Review === state;
+            facts(panel, [["Lifecycle status", frm.doc.status], ["Verification status", frm.doc.verification_status],
+                ["Forecast origin", frm.doc.forecast_origin], ["Full coverage (stored rows)", `${dates[0]} – ${dates.at(-1)}`],
+                ["Company", frm.doc.company], ["Requested dates", p?.from && p?.to ? `${p.from} – ${p.to}` : null],
+                ["Forecast method", methodLabel(frm.doc.method)], ["Source", frm.doc.data_source]]);
+            if (!p) $("<p class='text-muted'>").text(__("Legacy version. Dataset and new provenance are unavailable.")).appendTo(panel);
+            if (p?.fallback) $("<p class='led-notice led-warning'>")
+                .text(__("This forecast used a fallback method. Review its results before approval.")).appendTo(panel);
+            if (frm.doc.status === "Draft" && p && frm.has_perm("write") && ["Manufacturing Manager", "System Manager"].some(role => frappe.user.has_role(role))) {
                 frm.add_custom_button(__("Approve"), () => {
                     const message = p.fallback ? __("Approve and acknowledge the displayed forecast fallback?") : __("Approve this Forecast Version?");
                     frappe.confirm(message, async () => {
-                        // Preserve the reviewed record identity even if navigation occurs.
-                        if (frm.doc.name !== name || frm.doc.modified !== modified) return;
+                        if (!current()) return;
                         await frappe.xcall("led_planning.adapters.forecast_version.approve", {
                             version_name: name, expected_modified: modified, fallback_acknowledged: Boolean(p.fallback)
                         });
@@ -170,30 +193,54 @@
                     });
                 });
             }
-            heading(panel, "Daily Forecast Details");
-            for (const item of items) {
-                const daily = rows.filter(row => row.item_code === item).sort((a, b) => a.forecast_date.localeCompare(b.forecast_date));
-                dailyDetails(panel, item, daily, p, p?.stock_uom_by_item?.[item] || __("UOM unavailable"), state);
+            if (frm.doc.status === "Approved") {
+                const scope = {company: frm.doc.company, forecast_version: name, items: [...byItem.keys()]};
+                if (hasRole(["Manufacturing Manager", "System Manager", "LED Production Planner", "LED Production Manager"])) {
+                    frm.add_custom_button(__("MM Planning"), () => openPlanning("demand-forecast-explorer",
+                        {...scope, mode: "material", from_date: p?.from, to_date: p?.to}), __("Open in planning"));
+                }
+                if (hasRole(["System Manager", "LED Production Planner", "LED System Administrator"])) {
+                    frm.add_custom_button(__("MTS Planning"), () => openPlanning("mts-inventory-planning", scope), __("Open in planning"));
+                }
             }
-            const methodology = $("<details class='mb-3'>").appendTo(panel);
-            $("<summary>").text(__("Forecast Parameters & Methodology")).appendTo(methodology);
+
+            heading(panel, "Forecast by item");
+            const summary = table(panel, ["Item", "Stock UOM", "Requested quantity", "Full coverage quantity", "Effective methods"]);
+            for (const [item, daily] of byItem) {
+                row(summary, [item, p?.stock_uom_by_item?.[item], p?.from && p?.to ?
+                    quantity(total(daily.filter(entry => inRequested(entry, p)))) : null, quantity(total(daily)),
+                    [...new Set(daily.map(entry => methodLabel(entry.method)))].join(", ")]);
+            }
+            forecastDetail(panel, byItem, p, state);
+
+            const approval = section(panel, "Approval history");
+            facts(approval, [["Approved by", frm.doc.approved_by], ["Approved at", frm.doc.approved_at],
+                ["Fallback acknowledged by", frm.doc.fallback_ack_by], ["Fallback acknowledged at", frm.doc.fallback_ack_at]]);
+            const methodology = section(panel, "Methodology and source");
+            if (p) $("<p class='text-muted'>")
+                .text(__("Sales Order quantities are synthetic ordered demand. Future forecast accuracy has yet to be measured.")).appendTo(methodology);
             const settings = p?.settings || {};
-            facts(methodology, [["PPC Width (δ)", settings.delta], ["Review Period (days)", settings.review_days], ["Lead Time (days)", settings.lead_days], ["Rows with fallback reason", p ? fallbackRows : null], ["Rows marked recursive extension", p ? extensions : null], ["Model Configuration Reference", frm.doc.model_config_reference]]);
-            const reasons = [...new Set(rows.map(row => row.fallback_reason).filter(Boolean))];
-            for (const reason of reasons) $("<p class='text-muted small'>").text(reason).appendTo(methodology);
-            const source = $("<details class='mb-3'>").appendTo(panel);
-            $("<summary>").text(__("Data Source & Provenance")).appendTo(source);
-            facts(source, [["Data Source", frm.doc.data_source], ["Dataset", p ? frm.doc.dataset : null]]);
+            const details = [["Dataset", p ? frm.doc.dataset : null], ["Horizon (days)", frm.doc.planning_horizon],
+                ["Variant", frm.doc.variant]];
+            if (frm.doc.method === "ppc_wls") details.push(["PPC width (δ)", settings.delta],
+                ["Review period (days)", settings.review_days], ["Lead time (days)", settings.lead_days]);
+            const baselineRows = rows.filter(entry => entry.fallback_reason).length;
+            const continuationRows = rows.filter(entry => entry.phase === "recursive_extension" ||
+                entry.projection_kind === "recursive_weekday_mean").length;
+            if (baselineRows) details.push(["Rows using a baseline", baselineRows]);
+            if (continuationRows) details.push(["Rows continued with Weekday Mean", continuationRows]);
+            facts(methodology, details);
+            for (const reason of new Set(rows.map(entry => entry.fallback_reason).filter(Boolean))) {
+                $("<p class='text-muted small'>").text(reason).appendTo(methodology);
+            }
             if (p) {
-                // Only the existing permission-checked API may resolve optional Evaluation identity.
                 frappe.xcall("led_planning.adapters.forecast_version.evaluation_reference", {name}, "GET")
                     .then(evaluation => {
-                        if (evaluation && frm.doc.name === name && frm.doc.modified === modified && frm.__feature01Review === state && panel[0].isConnected) {
-                            $("<button type='button' class='btn btn-default btn-sm'>").text(__("Historical Evaluation"))
-                                .on("click", () => frappe.set_route("forecast-evaluation", evaluation)).appendTo(source);
+                        if (evaluation && current() && panel[0].isConnected) {
+                            frm.add_custom_button(__("Open Evaluation"), () => frappe.set_route("forecast-evaluation", evaluation));
                         }
                     }).catch(() => {});
             }
-        }
+        },
     });
 })();

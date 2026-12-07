@@ -108,19 +108,32 @@ const samples=JSON.parse(fs.readFileSync(0,'utf8'));
 (async()=>{for(const [index,payload] of samples.entries()){
  let click,output='';
  class Element {
-  constructor(selector){this.selector=selector;}
-  appendTo(){return this;} html(value){if(this.selector==='.pc-result')output=value;return this;}
-  find(selector){return new Element(selector);}
-  on(event,callback){if(this.selector==='.pc-run')click=callback;return this;}
-  val(value){if(arguments.length)return this;return '';}
+  constructor(selector){this.selector=String(selector);}
+  appendTo(){return this;}
+  html(value){if(this.selector.includes('pc-result'))output=value;return this;}
+  empty(){return this;}
+  off(){return this;}
+  one(){return this;}
+  text(){return this;}
+  prop(){return this;}
+  on(event,callback){if(this.selector.includes('pc-run')&&event==='click')click=callback;return this;}
  }
- const page={main:{},add_field:()=>({get_value:()=> 'C',set_value(){}}),set_primary_action(){}};
+ const values={company:'C',workstation:'Electrical Test Bench',work_order_a:'A',work_order_b:'B'};
+ const createControl=({df})=>({
+   get_value:()=>values[df.fieldname]||'',
+   set_value(value){values[df.fieldname]=value;df.change?.();}
+ });
+ const page={main:{},set_primary_action(){}};
  const context={__:s=>s,$:s=>new Element(s),frappe:{pages:{'production-control':{}},
-   ui:{make_app_page:()=>page},defaults:{get_default:()=> 'C'},datetime:{get_today:()=> '2026-11-17'},
-   utils:{escape_html:s=>String(s)},call:()=>Promise.resolve({message:payload})}};
+   session:{user:'Administrator'},ui:{make_app_page:()=>page,form:{make_control:createControl}},
+   defaults:{get_default:()=> 'C'},datetime:{get_today:()=> '2026-11-17'},
+   utils:{escape_html:s=>String(s)},call:({method})=>Promise.resolve({
+     message:method.endsWith('compare_capacity')?payload:null
+   })}};
  vm.createContext(context);vm.runInContext(fs.readFileSync(process.argv[1],'utf8'),context);
- context.frappe.pages['production-control'].on_page_load({});click();
+ context.frappe.pages['production-control'].on_page_load({});
  await new Promise(resolve=>setImmediate(resolve));
+ await click();
  assert(output.includes('Capacity-only priority and split'));
  assert(!output.includes('null'));assert(!output.includes('undefined'));
  if(index===0){assert(output.includes('N/A'));assert(output.includes('Undated orders: 2'));}
