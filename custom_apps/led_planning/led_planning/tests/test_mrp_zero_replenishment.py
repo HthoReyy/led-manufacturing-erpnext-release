@@ -68,7 +68,7 @@ context.render_planning_results=()=>{};
 function render(flag,title='MTS inventory planning',recommendations=[],reviews={}) {
  let visible, intro, color, html;
  const wrapper={html(content){html=content;return this;},off(){return this;},on(){return this;}};
- const frm={doc:{status:'Calculated',mode:'ERPNext',title,is_invalid:flag,
+ const frm={$wrapper:{addClass(){}},doc:{status:'Calculated',mode:'ERPNext',title,is_invalid:flag,
  review_json:JSON.stringify({...reviews,_invalidation:{reason:'<unsafe>'}}),
  result_json:JSON.stringify({requirements:[],shortages:[],recommendations,mts:{items:[{status:'Ready',new_replenishment_qty:'0'}]}})},
  has_perm:()=>true,is_new:()=>false,remove_custom_button(){},add_custom_button(){},set_df_property(){},
