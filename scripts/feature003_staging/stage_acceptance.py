@@ -8,7 +8,7 @@ from led_planning.tests import feature003_replay as replay
 init()
 users=read(O/'private/personas.json')['users']
 forecast=read(O/'forecast-fixture.json')['forecast']
-# Existing main Approved Forecast has the identical certified Dec-1 fixture.
+# Generate a new staging Forecast normally. Copied site-bound versions stay intact.
 doc=frappe.get_doc('LED Forecast Version',forecast)
 assert doc.status=='Approved' and str(doc.forecast_origin)=='2026-12-01'
 replay.out=O;replay.users=users;replay.FORECAST=forecast

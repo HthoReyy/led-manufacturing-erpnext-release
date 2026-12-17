@@ -8,19 +8,26 @@ from led_planning.tests.feature003_release_site import commit_request
 users=read(O/'private/personas.json')['users']
 init()
 assert read(O/'final.json')['after']['revision']==2
+if not (O/'workload-stock.json').exists():
+ frappe.set_user(users['warehouse'])
+ received=frappe.get_doc(dict(doctype='Stock Entry',stock_entry_type='Material Receipt',purpose='Material Receipt',company='LED Manufacturing Demo',items=[dict(item_code='RM-LED-PCB-ALUMINUM',qty=10,t_warehouse='Finished Goods - LMD',basic_rate=10000,expense_account='Stock Adjustment - LMD')]))
+ received.insert();received.submit();commit_request()
+ assert frappe.db.get_value('Bin',dict(item_code='RM-LED-PCB-ALUMINUM',warehouse='Finished Goods - LMD'),'actual_qty')==10
+ write('workload-stock',dict(receipt=received.name,item='RM-LED-PCB-ALUMINUM',qty=10))
 frappe.set_user(users['planner'])
 base=frappe.get_doc('LED MRP Run',read(O/'plan.json')['run'])
 inputs=json.loads(base.input_json)
 inputs['mts']['default_policy']['safety_stock']['qty']=50
+inputs['mts']['default_policy']['lead_days']=15
 run=frappe.get_doc(dict(doctype=base.doctype,title='F003 staging concurrent workload',company=base.company,mode='ERPNext',as_of_date=frappe.utils.nowdate(),horizon_days=28,input_json=json.dumps(inputs)))
 run.insert();result=run.execute_planning();commit_request()
 assert len(result['recommendations'])>=4
 name=run.name
 frappe.set_user(users['manager'])
-with rs.candidate_profile():ctl.activate(name,2)
+with rs.candidate_profile():ctl.activate(name,3)
 commit_request()
 run=frappe.get_doc(base.doctype,name)
-with rs.candidate_profile():ctl.review(run,list(range(len(result['recommendations']))),'Approved',3,lambda:[run._review_recommendation_legacy(i,'Approved') for i in range(len(result['recommendations']))])
+with rs.candidate_profile():ctl.review(run,list(range(len(result['recommendations']))),'Approved',4,lambda:[run._review_recommendation_legacy(i,'Approved') for i in range(len(result['recommendations']))])
 commit_request()
 outcomes=[]
 def reconnect(actor):
@@ -65,7 +72,7 @@ for item in ('LED-DOWNLIGHT-12W','LED-INDUSTRIAL-CUSTOM'):
    start=time.monotonic()
    try:
     with rs.candidate_profile(),patch.object(rs,'_clean_writer',before_clean),patch.object(ctl,'_fresh',after_fresh):
-     output=frappe.get_doc('LED MRP Run',name).create_recommendation_draft(index,'Finished Goods - LMD',3)
+     output=frappe.get_doc('LED MRP Run',name).create_recommendation_draft(index,'Finished Goods - LMD',4)
     frappe.db.commit();evidence.update(issue='committed',draft=output['name'])
     assert not (item=='LED-DOWNLIGHT-12W' and order=='native-first'),'stale success'
     assert counts()==before+1;index+=1
@@ -82,5 +89,5 @@ for item in ('LED-DOWNLIGHT-12W','LED-INDUSTRIAL-CUSTOM'):
    doc=frappe.get_doc('Item',item);doc.lead_time_days=old+1;doc.save();frappe.db.commit();evidence['retry']='committed'
   doc=frappe.get_doc('Item',item);doc.lead_time_days=old;doc.save();frappe.db.commit()
   evidence['after']=counts();outcomes.append(evidence);write('workload-progress',outcomes)
-write('workload',dict(run=name,revision=3,cases=outcomes,passed=len(outcomes),profile_enabled=frappe.conf.led_release_enabled))
+write('workload',dict(run=name,revision=4,cases=outcomes,passed=len(outcomes),profile_enabled=frappe.conf.led_release_enabled))
 frappe.destroy()
