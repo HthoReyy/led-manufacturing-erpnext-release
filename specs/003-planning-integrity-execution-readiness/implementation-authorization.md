@@ -228,16 +228,16 @@ Record exact commands, test modules, pass/fail/error/skip counts and execution c
 
 Within the authorized isolated site, implement and verify the approved integrated scenario:
 
-Approved Forecast  
-→ MTS / Material Planning  
-→ MRP  
-→ Operational Release and Review  
-→ Purchase and Manufacture MR Drafts  
-→ Native Procurement  
-→ Purchase Receipt  
-→ SFG and FG Work Orders  
-→ Job Cards and Stock Entries  
-→ Production Control  
+Approved Forecast
+→ MTS / Material Planning
+→ MRP
+→ Operational Release and Review
+→ Purchase and Manufacture MR Drafts
+→ Native Procurement
+→ Purchase Receipt
+→ SFG and FG Work Orders
+→ Job Cards and Stock Entries
+→ Production Control
 → Replanning.
 
 Preserve exact native parent/child document references.
