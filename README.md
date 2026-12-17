@@ -4,6 +4,10 @@ Repository mã nguồn phục vụ khóa luận tốt nghiệp về quản lý v
 
 Dự án kết hợp các chức năng sản xuất tiêu chuẩn của ERPNext với ứng dụng tùy chỉnh `led_planning`.
 
+Đề cương khóa luận là tài liệu tham chiếu và cam kết học thuật lịch sử, không phải giới hạn cố định
+cho phát triển sản phẩm. Mỗi tính năng mở rộng phải có giá trị đo lường được, phạm vi khả thi và
+phê duyệt riêng của chủ dự án; định hướng này không tự cấp quyền triển khai hay thay đổi quy trình.
+
 ## Phạm vi chức năng
 
 - Quản lý master data: Item, Warehouse, Workstation, Routing và BOM nhiều cấp.

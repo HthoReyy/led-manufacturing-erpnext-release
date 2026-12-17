@@ -13,8 +13,8 @@ The approved outline is local/ignored; supplementary historical reports are outs
 ## Start of a future task
 
 1. Verify Git root, branch, HEAD and working tree; confirm Bench/site/app mapping if relevant.
-2. Read `AGENTS.md` and `.specify/memory/constitution.md`. The constitution is ratified at
-   version 1.0.0. Read the owner instruction and stop at any missing authorization gate.
+2. Read `AGENTS.md` and `.specify/memory/constitution.md`. The constitution's scope-authority amendment is
+   version 2.0.0 after recorded owner approval; original ratification remains 2026-11-30. Read the owner instruction and stop at any missing authorization gate.
 3. Open the relevant Project Context document below, then its cited primary files. Do not
    assume a Git branch supplies Spec Kit feature context: use `SPECIFY_FEATURE_DIRECTORY`
    or `.specify/feature.json` through `.specify/scripts/bash/common.sh:get_feature_paths`;
@@ -27,7 +27,7 @@ The approved outline is local/ignored; supplementary historical reports are outs
 
 | Need | Context document | Primary repository sources |
 |---|---|---|
-| Approved academic scope and exclusions | [Project Overview](PROJECT_OVERVIEW.md) | `.thesis-inputs/approved-thesis-outline.md` (local, ignored); `README.md` |
+| Original academic commitments, reference scope and exclusions | [Project Overview](PROJECT_OVERVIEW.md) | `.thesis-inputs/approved-thesis-outline.md` (local, ignored); `README.md` |
 | Modules, entry points and boundaries | [System Architecture](SYSTEM_ARCHITECTURE.md) | `custom_apps/led_planning/led_planning/hooks.py`, `api.py`, `engine/`, `adapters/`, `services/`, inner `led_planning/` |
 | Implemented capabilities and business decisions | [Functional Baseline](FUNCTIONAL_BASELINE.md) | app DocType controllers, Page JS, `adapters/material_planning.py`, `mts.py`, `execution.py`, `tests/` |
 | Native and integrated flows | [Process Integration](PROCESS_INTEGRATION.md) | `NATIVE/*.bpmn`, `INTEGRATED/*.bpmn`, `custom_apps/led_planning/docs/P0-06-native-baseline.md`, `docs/MM_PP_PLANNING.md` |
@@ -36,6 +36,11 @@ The approved outline is local/ignored; supplementary historical reports are outs
 | Uncertainty and documented constraints | [Known Limitations](KNOWN_LIMITATIONS.md) | relevant source and reports cited within |
 
 ## Other authoritative paths
+
+The original outline and local `.thesis-inputs/PROJECT_SETUP_REVIEW.md` retain historical academic
+and setup evidence. The latter includes superseded governance text and is not current policy.
+Use the current constitution plus explicit owner scope decisions for future product features;
+accepted Feature 01/02 specifications govern their own historical releases.
 
 - Approved NATIVE: `NATIVE/01_NATIVE_OVERVIEW.bpmn`,
   `NATIVE/02_NATIVE_SALES_ORDER_TO_FINISHED_GOODS.bpmn`,

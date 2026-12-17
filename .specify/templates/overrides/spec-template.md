@@ -12,7 +12,9 @@
 ## Scope and Evidence
 
 **Business problem and decision**: [What action or decision this feature supports]
-**Approved scope reference**: [Owner decision and applicable thesis/process source]
+**Approved scope reference**: [Owner product-scope decision and applicable approved process sources]
+**Reference context**: [Original academic commitment and any justified expansion; not a product cap]
+**Measurable value and feasible bounds**: [Success measure, acceptance evidence, scope limit and dependencies]
 **AS-IS evidence**: [Code, documents, tests, and observed limitations]
 **In scope**: [Approved behavior]
 **Out of scope**: [Explicit exclusions]

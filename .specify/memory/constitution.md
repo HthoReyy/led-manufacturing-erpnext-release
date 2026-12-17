@@ -2,11 +2,11 @@
 
 ## Core Principles
 
-### I. Business Depth and End-to-End Integrity
+### I. Business Value, Scope and End-to-End Integrity
 
-- Future approved work MUST prioritize completion and deepening of the approved thesis scope over
-  additional capabilities and MUST identify a concrete business
-  problem plus the operational decision or action it supports. A feature specification MUST state
+- Every proposed feature MUST identify a concrete problem and the business, integration,
+  academic, or technical value it provides. Its scope MUST be feasible and bounded, with measurable
+  success criteria and a proportionate verification plan. A feature specification MUST state
   actors, triggers, inputs, outputs, business rules, lifecycle states, exceptions, and effects on
   upstream and downstream processes.
 - Approved business processes MUST be preserved unless a business owner explicitly approves a
@@ -15,13 +15,15 @@
 - Requirements and evidence MUST distinguish implemented behavior, documented requirements,
   assumptions, limitations, and proposed capabilities. Teams MUST NOT claim an unverified process
   or integration as complete.
-- Speculative features, unnecessary screens, and unrelated ERP modules MUST NOT be added. No more
-  than two named business capabilities outside the approved thesis scope MAY be added, and each
-  MUST receive explicit business approval before requirements are finalized. A screen, endpoint,
-  or task MUST NOT be counted as a separate capability to evade this limit.
+- The original thesis outline is a reference and historical academic commitment, not a permanent
+  product-development boundary. Justified capabilities beyond it MAY be proposed without a fixed
+  numerical cap. Each feature and significant business-process change MUST receive explicit owner
+  scope and business approval; scope expansion MUST NOT be inferred from this permission.
+  Speculative features and screens without measurable value MUST NOT be added. Work MUST NOT be
+  split into screens, endpoints, or tasks to evade scope or approval review.
 
-Rationale: A brownfield thesis succeeds when its approved operational processes work coherently,
-not when it accumulates isolated functions.
+Rationale: Product development should deliver measurable value through coherent, feasible changes
+while preserving approved processes, individual owner decisions, and verifiable evidence.
 
 ### II. Native ERP Authority and Architectural Boundaries
 
@@ -100,7 +102,9 @@ authorization and human decision points are part of business correctness.
 - Every verification record MUST identify commands, pass/fail/skip counts, execution conditions,
   and checks not run. Requirements MUST be traceable to business rules, implementation tasks, and
   tests. A passing Spec Kit convergence check alone MUST NOT establish completion.
-- Frozen research sources, manifests, and existing EXP-01/02/03 results MUST be preserved. New
+- Frozen research sources, manifests, and existing EXP-01/02/03 results MUST be preserved.
+  Certified historical demand, evidence, and authorization boundaries MUST also be preserved;
+  product-feature approval MUST NOT authorize their rewrite, reimport, or cutoff changes. New
   experiments MUST record versioned inputs, fixed configurations, reproducible seeds where
   applicable, and source commits. Compared methods MUST use equivalent conditions and prevent
   data leakage. Rolling-horizon evaluation MUST use only information available at each simulated
@@ -120,22 +124,25 @@ and defensible thesis conclusions.
 ## Project Constraints
 
 The existing system uses Frappe v16 and ERPNext v16. `custom_apps/led_planning` is the sole
-project-specific custom app. Future work MUST reconcile its requirements with the approved thesis
-outline and the NATIVE and INTEGRATED process models. Where these sources disagree or approval is
-unknown, the discrepancy MUST be recorded and resolved by a human business owner before changing
-the affected process. The native baseline MUST remain a separate comparison path, even when the
-custom app is installed on the same site.
+project-specific custom app. Future work MUST identify its approved product scope and applicable
+NATIVE and INTEGRATED process models. The original thesis outline MUST be consulted when academic
+commitments or research claims are affected; differences from it MUST be recorded as scope context,
+not treated as an automatic product veto. Changes to approved business processes and unresolved
+process-authority conflicts MUST receive explicit owner approval. The native baseline MUST remain
+a separate comparison path, even when the custom app is installed on the same site.
 
 The approved outline covers time-phased multi-level MRP; shared-component allocation; shortage
 lineage; production material readiness, priority, progress, and partial completion; one principal
 operation's capacity; evaluation of additional procurement, reprioritization, and lot splitting;
-planning history; and controlled rolling-horizon and forecast-input experiments. These are approved
-system-level scope for later owner-approved requirements review, not requirements imposed on
-every feature, claims of current implementation, or permission to start
-feature design. Advanced accounting, human resources, payroll, equipment maintenance, multi-plant
-management, detailed machine or worker scheduling, and plant-wide global optimization are outside
-the approved thesis scope. The controlled evaluation context is one simulated facility, roughly
-three to five finished products, and a three-level BOM.
+planning history; and controlled rolling-horizon and forecast-input experiments. These remain
+historical academic commitments, not requirements imposed on every product feature, claims of
+current implementation, or authorization to start feature design. Advanced accounting, human
+resources, payroll, equipment maintenance, multi-plant management, detailed machine or worker
+scheduling, and plant-wide global optimization were excluded from that academic scope. Its
+controlled evaluation context is one simulated facility, roughly three to five finished products,
+and a three-level BOM. Those exclusions and evaluation bounds MUST NOT be presented as permanent
+product limits or silently expanded research claims. A product feature outside them requires its
+own justified scope, feasible implementation bounds, measurable acceptance, and owner approval.
 
 Operational commands, local site names, deployment steps, and developer setup instructions belong
 in project operations guidance rather than this constitution.
@@ -184,9 +191,16 @@ reconciliation steps, and approval by the project's authorized human reviewers. 
 not silently rewrite approved business scope or retroactively relabel experimental evidence.
 After approval, update dependent guidance and review affected open features for compliance.
 
+The owner-approved scope-authority amendment to version 2.0.0 supersedes the thesis-first product
+priority and the two-capability limit. It does not retroactively change accepted Feature 01/02
+contracts, approved BPMN, research conditions, or their acceptance evidence. Record its owner
+approval reference before applying it.
+
+**Scope-authority amendment approval**: Owner authorization "Accelerated Development — Governance Approval & Feature 003", 2026-12-15; attachment e69bfcb7-eb10-4158-85ac-25afb0367e5d
+
 Versioning follows semantic versioning: MAJOR for incompatible governance changes or removed or
 redefined principles; MINOR for new principles or materially expanded obligations; PATCH for
 clarifications without changed obligations. Version 1.0.0 was ratified by the human project owner
 on 2026-11-30.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-30 by the human project owner | **Last Amended**: 2026-11-30
+**Version**: 2.0.0 | **Ratified**: 2026-11-30 by the human project owner | **Last Amended**: 2026-12-15

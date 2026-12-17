@@ -9,11 +9,14 @@ Codex investigates the repository, implements only explicitly approved technical
 verifies behavior. Codex must report factual evidence and must not turn an observed limitation
 into a product decision.
 
-**INITIAL SETUP ACCEPTED — AWAITING EXPLICIT BUSINESS TASK.** Initial governance setup and AS-IS
+**INITIAL SETUP ACCEPTED — FEATURE WORK REQUIRES EXPLICIT OWNER AUTHORIZATION.** Initial governance setup and AS-IS
 onboarding are complete. Codex is ready to receive future authorized tasks. Codex MUST NOT
 independently initiate a feature, backlog, TO-BE process, application change, or Spec Kit feature
 workflow. Every future development task requires explicit authorization and the applicable human
-approval gates. Approved thesis scope is context, not authorization to develop a capability.
+approval gates. The original thesis outline is a reference and historical academic commitment,
+not a permanent product boundary or feature authorization. Justified business, integration,
+academic, or technical expansion requires its own feasible scope, measurable value and explicit
+owner approval. There is no fixed numerical cap on separately approved capabilities.
 
 ## Verified workspace mapping (2026-11-30)
 
@@ -43,9 +46,10 @@ approval gates. Approved thesis scope is context, not authorization to develop a
 4. Classify claims as approved requirement, documented behavior, source-confirmed behavior,
    runtime-verified behavior, historical test evidence, unverified, or observed limitation.
    Load current code and tests before asserting implementation.
-5. If source code, approved BPMN, thesis scope, or business documentation disagree, record both
-   sources and the consequence. Escalate the business interpretation to the owner and ChatGPT;
-   do not silently reconcile or design a change.
+5. If source code, approved BPMN, or business documentation disagree, record the sources and
+   consequence and escalate the business-process interpretation to the owner and ChatGPT. Record
+   differences from the original thesis as scope context; obtain owner approval for affected
+   academic commitments or process changes without treating the outline as a product veto.
 
 ## Architecture and authority
 
@@ -72,7 +76,8 @@ an explicitly confirmed isolated environment. Respect backend permissions and co
 scope. A generated checklist cannot grant human approval; task generation may precede design
 approval, while implementation cannot.
 
-Preserve frozen research sources, manifests, and EXP-01/02/03 results. Historical reports retain
+Preserve frozen research sources, manifests, EXP-01/02/03 results, and certified historical demand
+and its evidence/authorization boundaries. Historical reports retain
 their original commit, site, dataset, and execution conditions; source inspection alone does not
 make them current runtime results. Record commands, environment, pass/fail/skip counts, unrun
 checks, changed files, effects, and limitations. Provide source paths and symbols for key claims.

@@ -11,6 +11,12 @@ were not independently reviewed here. Approved objectives are not evidence of im
 
 ## Academic and business context
 
+**Governance interpretation — Constitution 2.0.0, effective after recorded owner approval:** The
+APPROVED REQUIREMENT labels below describe the original academic commitment. Its objectives,
+exclusions and evaluation bounds remain historical reference, not a permanent product boundary.
+Separately justified product features require measurable value, feasible scope and their own owner
+approval. Accepted research and historical feature evidence are not relabeled by this amendment.
+
 **APPROVED REQUIREMENT:** The thesis studies material planning and production control for a
 simulated LED lighting manufacturer on ERPNext/Frappe. Its representative setting is one plant,
 roughly three to five finished lamps, a three-level finished-good/subassembly/component BOM, and
@@ -37,9 +43,10 @@ Source: `.thesis-inputs/approved-thesis-outline.md`, sections 2–5.
 **DOCUMENTED BEHAVIOR:** The release is a source overlay for an existing Bench, with one custom
 app, `custom_apps/led_planning`; ERPNext native documents remain authoritative for transactions
 and stock posting (`README.md`; `AGENTS.md`). Initial setup and AS-IS onboarding are accepted.
-The project is awaiting an explicit business task; no thesis objective or observed limitation
-authorizes business design or implementation. The constitution is ratified at version 1.0.0
-(`.specify/memory/constitution.md`, Governance).
+Every feature requires an explicit owner scope decision; no thesis objective, observed limitation
+or general permission to expand authorizes its implementation. Constitution 2.0.0 replaces the
+scope-authority rules of ratified version 1.0.0 after recorded owner approval
+(`.specify/memory/constitution.md`, Governance). Historical investigation metadata above is retained.
 
 See [Functional Baseline](FUNCTIONAL_BASELINE.md) for code-confirmed capabilities and
 [Known Limitations](KNOWN_LIMITATIONS.md) for evidence boundaries.

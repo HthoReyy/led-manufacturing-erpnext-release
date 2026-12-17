@@ -24,6 +24,7 @@ it does not mean implementation is complete or that a business/design gate is ap
 - [ ] CHK008 Are approved material-readiness, progress, priority, capacity, and adjustment scenarios covered when affected?
 - [ ] CHK009 Are role, source/target permission, company/warehouse scope, and human approval points explicit?
 - [ ] CHK010 Can acceptance outcomes and relevant operational metrics be measured objectively?
+- [ ] CHK011 Are measurable value, feasible delivery bounds and any expansion beyond the academic reference justified by an explicit owner scope decision?
 
 ## UI/UX review (when presentation is affected)
 

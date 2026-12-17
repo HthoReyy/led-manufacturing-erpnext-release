@@ -22,7 +22,8 @@
 **Transactions and recovery**: [Atomic boundaries, migration need, rollback or compensation, concurrency, idempotency]
 **RBAC**: [Roles, source and target permissions, company and warehouse scope]
 **Research impact**: [Frozen inputs/results affected, new evidence boundaries, or N/A]
-**Scale/Scope**: [Approved scenario bounds]
+**Scale/Scope**: [Owner-approved product bounds, feasible workload and applicable academic reference]
+**Value and feasibility**: [Measurable approved outcome, delivery bounds and verification dependencies]
 
 ## Constitution Check
 
@@ -30,7 +31,7 @@
 
 | Principle | Evidence and design decision | Status or unresolved risk |
 |---|---|---|
-| I. Business depth | [Approved scope, process continuity, native baseline] | [Pending/Pass/Risk] |
+| I. Business value and scope | [Measurable value, feasible approved scope, process continuity, native baseline] | [Pending/Pass/Risk] |
 | II. Native authority | [Native documents, adapters, no core or ledger manipulation] | [Pending/Pass/Risk] |
 | III. Planning safety | [Quantities, dates, allocation, traceability, stale/retry behavior] | [Pending/Pass/Risk] |
 | IV. Human approval | [Roles, source/target scope, decision owner] | [Pending/Pass/Risk] |
