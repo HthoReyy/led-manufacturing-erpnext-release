@@ -334,7 +334,7 @@ class RollingSettlementTests(unittest.TestCase):
         # Isolate loop behavior; native lineage is covered by the other tests.
         other=frappe._dict(self.f.claim,name='CL2',native_name='MR2')
         self.claims.append(other)
-        def reconcile(c):
+        def reconcile(c, **kwargs):
             if c.name=='CL2':raise PlanningError('unresolved')
             return {}
         with patch.object(mts_lineage,'reconcile_settled_claim',side_effect=reconcile):

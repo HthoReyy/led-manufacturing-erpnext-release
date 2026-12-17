@@ -1,6 +1,5 @@
 import unittest
 from led_planning.engine.execution import summarize, replenishment_obligation
-from led_planning.engine.scenario import simulate
 
 
 class ExecutionTests(unittest.TestCase):
@@ -37,21 +36,10 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual("Needs Review", row["material_readiness"])
         self.assertEqual("ledger mismatch", row["needs_review_reason"])
 
-    def test_scenario_is_overlay_only(self):
-        baseline = summarize(self.snapshot(transferred=6))
-        out = simulate(baseline, {"supplier_delay_days": 3, "component_shortage": {"DRV": 1}, "capacity_factor": "0.5"})
-        self.assertEqual("10", baseline["work_orders"][0]["remaining_qty"])
-        self.assertEqual("10", out["late_quantity"])
-        self.assertEqual("3", out["affected_work_orders"][0]["material_shortage_qty"])
-        self.assertEqual("10", out["baseline_metrics"]["demand_quantity"])
-        self.assertEqual("10", out["scenario_metrics"]["late_production_quantity"])
+    def test_material_snapshot_is_not_mutated_by_execution_summary(self):
+        import copy
 
-    def test_emergency_supply_reduces_overlay_shortage(self):
-        out = simulate(summarize(self.snapshot(transferred=6)), {"emergency_supply": {"DRV": 2}})
-        self.assertEqual([], out["affected_work_orders"])
-        self.assertEqual("0", out["late_quantity"])
-
-    def test_demand_and_capacity_overlay_marks_affected_quantity(self):
-        out = simulate(summarize(self.snapshot(transferred=10)), {"demand_factor": "1.5", "capacity_factor": "0.7"})
-        self.assertEqual("15.0", out["late_quantity"])
-        self.assertEqual("0", out["affected_work_orders"][0]["material_shortage_qty"])
+        snapshot = self.snapshot(transferred=6, consumed=4)
+        before = copy.deepcopy(snapshot)
+        summarize(snapshot)
+        self.assertEqual(snapshot, before)

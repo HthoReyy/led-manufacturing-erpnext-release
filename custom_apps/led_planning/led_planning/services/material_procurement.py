@@ -14,7 +14,7 @@ from led_planning.services.replenishment import _hash, _lock_obligation, base_id
 
 
 def scoped_purchase_requests(company, snapshot):
-    return frappe.db.sql("""
+    rows = frappe.db.sql("""
         SELECT DISTINCT mr.name, mri.item_code, mr.docstatus, mr.material_request_type,
             EXISTS (SELECT 1 FROM `tabLED Replenishment Claim` claim
                 WHERE claim.native_name=mr.name AND claim.native_doctype='Material Request'
@@ -26,6 +26,8 @@ def scoped_purchase_requests(company, snapshot):
         ORDER BY mr.name, mri.item_code
         """, {"company": company, "warehouses": tuple(snapshot["warehouses"]),
               "items": tuple(snapshot["boms"]), "prefix": DEMAND_PREFIX + "%"}, as_dict=True)
+    from led_planning.services.release_normalization import excluded
+    return [row for row in rows if not excluded("Material Request", row.name)]
 
 
 def _verify_mm_source(doc, claim, line, requested):
@@ -134,6 +136,13 @@ def current_purchase_read(company):
     The writer's MariaDB transaction may already have a repeatable-read view.
     Keep its locks and transaction open while the read-only connection checks supply.
     """
+    from led_planning.services.release_sources import current
+    proof = current()
+    if proof and proof.reader_open:
+        if proof.company != company or frappe.local.db is not proof.reader:
+            raise PlanningError("Operational proof reader scope mismatch")
+        yield
+        return
     _lock_obligation(_hash({"purchase_workflow": company}))
     writer = frappe.local.db
     frappe.connect(set_admin_as_user=False)

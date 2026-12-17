@@ -58,7 +58,7 @@ def reconcile_completed_request(name, company, snapshot, *, authorize_source=Non
     return trace
 
 
-def reconcile_settled_claim(claim):
+def reconcile_settled_claim(claim, *, authorize_source=None):
     """Prove an old claim is audit evidence only, never reusable demand coverage.
 
     No state changes. Any active allocation is conservatively unresolved, even
@@ -66,6 +66,9 @@ def reconcile_settled_claim(claim):
     """
     if claim.action != 'Manufacture' or claim.native_doctype != 'Material Request' or not claim.native_name:
         raise PlanningError(f'{claim.name}: historical claim scope requires Needs Review')
+    if authorize_source:
+        authorize_source('LED Replenishment Claim', claim.name)
+        authorize_source('Material Request', claim.native_name)
     if not frappe.db.table_exists('LED MTS Allocation'):
         raise PlanningError(f'{claim.name}: allocation metadata unavailable; Needs Review')
     doc = frappe.get_doc('Material Request', claim.native_name)
@@ -81,11 +84,15 @@ def reconcile_settled_claim(claim):
     orders = frappe.get_all('Work Order',
         or_filters={'material_request':doc.name,'material_request_item':doc.items[0].name},
         fields=['name','docstatus','material_request','material_request_item'])
+    if authorize_source:
+        for order in orders:
+            authorize_source('Work Order', order.name)
     if not orders or any(w.docstatus != 1 or w.material_request != doc.name or
             w.material_request_item != doc.items[0].name for w in orders):
         raise PlanningError(f'{claim.name}: ambiguous historical Work Order linkage; Needs Review')
     trace = reconcile_completed_request(doc.name, claim.company,
-        {'warehouses':[claim.warehouse], 'boms':{claim.item_code:True}})
+        {'warehouses':[claim.warehouse], 'boms':{claim.item_code:True}},
+        authorize_source=authorize_source)
     if trace['claim'] != claim.name:
         raise PlanningError(f'{claim.name}: historical claim ownership mismatch; Needs Review')
     return trace

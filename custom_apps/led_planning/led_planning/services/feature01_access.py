@@ -42,8 +42,15 @@ def role(*allowed):
 
 
 def require_read(doctype, name, user=None):
+    from led_planning.services.release_sources import reader_memo
+    memo = reader_memo("feature01_source_read")
+    key = (user or frappe.session.user, doctype, name) if memo is not None else None
+    if memo is not None and key in memo:
+        return
     try:
         if name and frappe.has_permission(doctype, "read", doc=name, user=user):
+            if memo is not None:
+                memo[key] = True
             return
     except frappe.DoesNotExistError:
         pass
@@ -51,12 +58,17 @@ def require_read(doctype, name, user=None):
 
 
 def check_scope(company, items, warehouses=(), orders=(), user=None):
+    from led_planning.services.release_sources import order_visibility
+    memo = order_visibility(company, user)
     require_read("Company", company, user)
     for name in set(items):
         require_read("Item", name, user)
     for name in set(warehouses):
         require_read("Warehouse", name, user)
     for name in set(orders):
+        key = (user or frappe.session.user, name) if memo is not None else None
+        if memo is not None and key in memo:
+            continue
         require_read("Sales Order", name, user)
         order = frappe.get_doc("Sales Order", name)
         if order.company != company:
@@ -76,6 +88,8 @@ def check_scope(company, items, warehouses=(), orders=(), user=None):
                 line.get("stock_qty") != row.stock_qty for line, row in zip(visible.items or [], order.items)
             ):
                 deny()
+        if isinstance(memo, dict):
+            memo[key] = True
 
 
 def maintainer(user=None):

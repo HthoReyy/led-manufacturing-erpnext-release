@@ -10,12 +10,23 @@ import frappe
 from frappe.core.doctype.user_permission.user_permission import get_user_permissions
 
 
+def _release_reader(company=None):
+    from led_planning.services.release_control import admitted_reader
+    return admitted_reader(company)
+
+
 def is_limited_planner():
     roles = set(frappe.get_roles())
     return 'LED Production Planner' in roles and 'System Manager' not in roles
 
 
 def authorize_mts_request(company, inputs):
+    if _release_reader(company):
+        frappe.only_for(['System Manager', 'Manufacturing Manager', 'LED Production Manager', 'LED Production Planner'])
+        frappe.has_permission('Company', ptype='read', doc=company, throw=True)
+        if frappe.session.user != 'Administrator' and any(get_user_permissions(frappe.session.user).values()):
+            frappe.throw('Operational validation requires complete authorized source scope.', frappe.PermissionError)
+        return
     frappe.only_for(['System Manager', 'LED Production Planner'])
     if not is_limited_planner():
         return
@@ -32,7 +43,7 @@ def authorize_mts_request(company, inputs):
 
 
 def require_source_read(doctype, name):
-    if is_limited_planner() or getattr(frappe.local, '_led_material_erpnext_scope', None):
+    if is_limited_planner() or _release_reader() or getattr(frappe.local, '_led_material_erpnext_scope', None):
         if not name or not frappe.has_permission(doctype, ptype='read', doc=name):
             frappe.throw('A planning source document is not readable by this user.', frappe.PermissionError)
 
@@ -65,7 +76,7 @@ def mts_erpnext_scope(company, warehouses):
     Direct non-MTS ERPNext planning stays System Manager-only. This context is
     removed in finally so a later call cannot inherit its authority.
     """
-    if not is_limited_planner():
+    if not is_limited_planner() and not _release_reader(company):
         yield
         return
     previous = getattr(frappe.local, '_led_mts_erpnext_scope', None)
@@ -81,7 +92,7 @@ def mts_erpnext_scope(company, warehouses):
 def authorize_erpnext_snapshot(company, inputs):
     """Require System Manager except for an exact MTS-scoped internal call."""
     material_scope = getattr(frappe.local, '_led_material_erpnext_scope', None)
-    if not is_limited_planner() and not material_scope:
+    if not is_limited_planner() and not _release_reader(company) and not material_scope:
         frappe.only_for('System Manager')
         return
     expected = material_scope or getattr(frappe.local, '_led_mts_erpnext_scope', None)
@@ -97,7 +108,8 @@ def authorize_erpnext_snapshot(company, inputs):
 
 
 def authorize_material_plan(company, warehouses, forecast):
-    frappe.only_for(['System Manager', 'LED Production Planner', 'LED Production Manager'])
+    if not _release_reader(company):
+        frappe.only_for(['System Manager', 'LED Production Planner', 'LED Production Manager'])
     if frappe.session.user != 'Administrator' and any(get_user_permissions(frappe.session.user).values()):
         frappe.throw('Material Planning requires complete access to the planning scope.', frappe.PermissionError)
     frappe.has_permission('Company', ptype='read', doc=company, throw=True)

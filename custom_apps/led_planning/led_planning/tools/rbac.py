@@ -205,9 +205,26 @@ def verify():
     if differences:
         frappe.throw("Missing or mismatched Custom DocPerm: " + ", ".join(differences))
     effective = get_valid_perms(roles=list(ROLES.values()))
-    if len(effective) != len(desired) or {_key(row): _grants(row) for row in effective} != desired:
-        frappe.throw("Effective LED DocPerm differs from the P01 matrix; review native and custom grants")
+    # The historical 120-row native matrix remains intact. Feature 003 adds
+    # exactly three scoped, read-only LED grants on its new control DocType.
+    control = {}
+    if frappe.db.exists("DocType", "LED Operational Release"):
+        control = {("LED Operational Release", role, 0, 0): {"read"}
+                   for role in ("LED Production Planner", "LED Production Manager", "LED Auditor")}
+    # Accepted Feature 01 metadata grants are outside the original P01 matrix.
+    # Preserve their exact rights instead of treating them as drift/removing them.
+    evaluation = {}
+    if frappe.db.exists("DocType", "LED Forecast Evaluation"):
+        evaluation = {
+            ("LED Forecast Evaluation", "LED Demand Planner", 0, 0): {"read", "create"},
+            ("LED Forecast Evaluation", "LED Production Planner", 0, 0): {"read"},
+            ("LED Forecast Evaluation", "LED Production Manager", 0, 0): {"read"},
+        }
+    expected_effective = {**desired, **evaluation, **control}
+    if len(effective) != len(expected_effective) or {_key(row): _grants(row) for row in effective} != expected_effective:
+        frappe.throw("Effective LED DocPerm differs from the approved matrix/control read grants; review native and custom grants")
     for doctype, name, expected, _ in _navigation_specs():
         if _navigation_roles(doctype, name) != expected:
             frappe.throw(f"{doctype} {name} Role grants differ from the release")
-    return {"roles": len(ROLES), "permission_rows": len(desired), "navigation_records": len(NAVIGATION)}
+    return {"roles": len(ROLES), "permission_rows": len(desired), "navigation_records": len(NAVIGATION),
+            "operational_control_read_rows": len(control), "forecast_evaluation_rows": len(evaluation)}

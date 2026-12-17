@@ -15,20 +15,40 @@ from led_planning.services.mts_access import (
     authorize_mts_request, ensure_mts_scope, mts_erpnext_scope,
     is_limited_planner, require_source_read,
 )
+from led_planning.services.release_normalization import excluded
+
+
+def _operational_source_authorizer():
+    from led_planning.services.release_control import admitted_reader
+    return require_source_read if admitted_reader() else None
+
+
+def _planner_projection():
+    from led_planning.services.release_control import admitted_reader, planner_projection
+    if admitted_reader():
+        return planner_projection()
+    return is_limited_planner()
 
 
 def _live_claims(company, item, warehouse, demand_id, due):
-    if is_limited_planner():
+    if _planner_projection():
         # The Planner path verifies all in-scope claims together with their MR.
         # Settled documents are audit evidence only, never reusable coverage.
         return [], set()
     claims = frappe.get_all('LED Replenishment Claim', filters={'company':company,'item_code':item,'warehouse':warehouse,'state':'Active'}, fields=['name','company','item_code','warehouse','state','demand_id','requirement_date','covered_qty','native_doctype','native_name','action','source_run','recommendation_index'])
     out, covered_docs = [], set()
+    authorize_source = _operational_source_authorizer()
     for c in claims:
+        if excluded('LED Replenishment Claim', c.name):
+            continue
+        if authorize_source:
+            authorize_source('LED Replenishment Claim', c.name)
+            if c.native_name:
+                authorize_source('Material Request', c.native_name)
         if c.demand_id != demand_id or str(c.requirement_date) != due or c.action != 'Manufacture':
             from led_planning.adapters.mts_lineage import reconcile_settled_claim
             try:
-                reconcile_settled_claim(c)
+                reconcile_settled_claim(c, authorize_source=authorize_source)
             except (PlanningError, frappe.DoesNotExistError) as exc:
                 raise PlanningError(f'{item}: overlapping claim requires review before MTS planning ({exc})') from exc
             # Keep the original claim/identity intact. Completed receipts are
@@ -49,7 +69,7 @@ def _live_claims(company, item, warehouse, demand_id, due):
         covered_docs.add(doc.name)
         if doc.docstatus == 1:
             from led_planning.adapters.mts_lineage import reconcile_submitted_request
-            trace = reconcile_submitted_request(doc, c)
+            trace = reconcile_submitted_request(doc, c, authorize_source=authorize_source)
             out.append({'source':c.name,'qty':trace['unconverted_coverage'], 'kind':'submitted_request', 'lineage':trace})
         else:
             out.append({'source':c.name,'qty':str(c.covered_qty), 'kind':'draft_request'})
@@ -201,6 +221,7 @@ def _reconcile_planner_obligations(company, requests, snapshot):
         active_claims = frappe.get_all('LED Replenishment Claim', filters={
             'company': company, 'warehouse': ['in', snapshot['warehouses']],
             'item_code': ['in', list(snapshot['boms'])], 'state': 'Active'}, pluck='name')
+        active_claims = [name for name in active_claims if not excluded('LED Replenishment Claim', name)]
         if set(active_claims) != verified_claims | set(snapshot.get('mm_purchase_claims', [])):
             raise PlanningError('Unverified active claim')
     except frappe.PermissionError:
@@ -226,6 +247,7 @@ def _validate_open_obligations(company, items, warehouse, claimed_docs, planned_
         AND mri.warehouse IN %(warehouses)s AND mri.item_code IN %(items)s ORDER BY mr.name, mri.idx''',
         {'company':company,'warehouses':tuple(planning_warehouses or [warehouse]),'items':tuple(planned_items or items),
          'mm_prefix': DEMAND_PREFIX + '%'}, as_dict=True)
+    requests = [row for row in requests if not excluded('Material Request', row.name)]
     shared = [row for row in requests if getattr(row, 'mm_purchase', False) and row.material_request_type == 'Purchase'
               and row.item_code not in items]
     if snapshot is not None and shared:
@@ -245,25 +267,30 @@ def _validate_open_obligations(company, items, warehouse, claimed_docs, planned_
         )
     else:
         traces = []
-    if is_limited_planner():
+    if _planner_projection():
         return traces + _reconcile_planner_obligations(company, requests, snapshot)
     purchase_traces = traces
     manufacturing_traces = []
     seen = set()
+    authorize_source = _operational_source_authorizer()
     for r in requests:
+        if authorize_source:
+            authorize_source('Material Request', r.name)
         if r.name not in claimed_docs:
             if (snapshot is not None and r.docstatus == 1
                     and getattr(r,'material_request_type',None) == 'Manufacture'):
                 if r.name not in seen:
                     from led_planning.adapters.mts_lineage import reconcile_completed_request
-                    trace = reconcile_completed_request(r.name,company,snapshot)
+                    trace = reconcile_completed_request(r.name,company,snapshot,
+                        authorize_source=authorize_source)
                     manufacturing_traces.append(trace);seen.add(r.name)
                 continue
             if (snapshot is not None and r.docstatus == 1
                     and getattr(r,'material_request_type',None) == 'Purchase' and r.item_code not in items):
                 if r.name not in seen:
                     from led_planning.adapters.purchase_lineage import reconcile_purchase_request
-                    trace = reconcile_purchase_request(r.name,company,snapshot,{d['id'] for d in snapshot['demands']})
+                    trace = reconcile_purchase_request(r.name,company,snapshot,{d['id'] for d in snapshot['demands']},
+                        authorize_source=authorize_source)
                     purchase_traces.append(trace);seen.add(r.name)
                 continue
             raise PlanningError(f'{r.item_code}: unmanaged or submitted Material Request {r.name} requires review')
@@ -528,7 +555,7 @@ def snapshot(company, as_of_date, horizon_days, inputs):
           'Sales Orders and direct Sales Order reservations are attributed by order item; ambiguous reservations and submitted MR lineage require review',
           'Material/capacity feasibility is not guaranteed',
           'No automatic inspection of native Item reorder rules; disable overlapping reorder rules before operation']}
-    if is_limited_planner():
+    if _planner_projection():
         _publish_planner_evidence(base)
     return base
 

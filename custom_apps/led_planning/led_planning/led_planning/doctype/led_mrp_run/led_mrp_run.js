@@ -31,9 +31,7 @@ frappe.ui.form.on("LED MRP Run", {
             });
         }
         if (!frm.is_new() && frm.doc.status === "Calculated" && frm.has_perm("read")) {
-            frm.add_custom_button(__("Create non-posting scenario"), () => {
-                frappe.new_doc("LED Production Scenario", {company: frm.doc.company, baseline_mrp_run: frm.doc.name, title: `${frm.doc.name} scenario`, input_json: JSON.stringify({demand_factor: 1, supplier_delay_days: 0, emergency_supply: {}, component_shortage: {}, capacity_factor: 1}, null, 2)});
-            });
+            refresh_release_status(frm);
         }
         ["input_json", "as_of_date", "mode", "company", "horizon_days"].forEach(field => {
             frm.set_df_property(field, "read_only", frm.doc.status === "Calculated");
@@ -51,7 +49,8 @@ function mrp_workflow_permissions(frm, stale) {
     const canReview = canWork && (frappe.session.user === 'Administrator' ||
         frappe.user.has_role(['Manufacturing Manager', 'System Manager', 'LED Production Manager']));
     const canUseDraft = canWork && (canReview || frappe.user.has_role('LED Production Planner'));
-    return {canReview, canUseDraft, canCreate: canUseDraft && frappe.model.can_create('Material Request')};
+    return {canReview, canUseDraft, canCreate: canUseDraft && Boolean(frm._led_release?.active_run === frm.doc.name)
+        && frm._led_release?.available !== false && frappe.model.can_create('Material Request')};
 }
 
 function mrp_line_actions(permissions, review, outstanding) {
@@ -314,6 +313,9 @@ function render_planning_results(frm) {
             if (rec.release_date && rec.release_date < frm.doc.as_of_date)
                 $('<div class="text-muted">').text(__('Release overdue')).appendTo(release);
             const reviewCell = td(tr, review.status || (actionable ? __('Pending') : '—'));
+            if (!mm && frm._led_release?.active_run === frm.doc.name && snapshot.mts?.fg_warehouse)
+                $('<div class="text-muted">').text(__('Review receiving warehouse · {0}',
+                    [snapshot.mts.fg_warehouse])).appendTo(reviewCell);
             if (!mm && actions.review) {
                 const buttons = $('<div class="led-toolbar">').appendTo(reviewCell);
                 button(buttons, 'Approve').on('click', () => runAction('review_recommendation', {recommendation_index: index, decision: 'Approved'}));
@@ -336,7 +338,8 @@ function render_planning_results(frm) {
         }
     }
     function chooseWarehouse(index) {
-        const scope = snapshot.warehouses || [];
+        const bound = reviews[String(index)]?.release_revision && snapshot.mts?.fg_warehouse;
+        const scope = bound ? [snapshot.mts.fg_warehouse] : (snapshot.warehouses || []);
         frappe.prompt([{fieldname: 'warehouse', fieldtype: 'Link', options: 'Warehouse', label: __('Target Warehouse'), reqd: 1,
             default: scope.length === 1 ? scope[0] : undefined,
             get_query: () => ({filters: {name: ['in', scope], company: frm.doc.company, is_group: 0, disabled: 0}})}],
@@ -349,6 +352,9 @@ function render_planning_results(frm) {
         busy = true;
         syncActions();
         try {
+            if (frm._led_release?.active_run === frm.doc.name) {
+                args.expected_release_revision = frm._led_release.revision;
+            }
             const response = await frm.call(method, args);
             if (method === 'reconcile_mts_allocations') {
                 const x = response.message;
@@ -473,4 +479,32 @@ function render_run_material_requests(frm, runName, company, root, table, td) {
     }
 
     load(1);
+}
+
+function refresh_release_status(frm) {
+    if (typeof frappe.xcall !== 'function' || !frm.doc.company) return;
+    const name = frm.doc.name;
+    frappe.xcall('led_planning.api.get_release_status', {company: frm.doc.company}, 'GET').then(state => {
+        if (frm.doc.name !== name) return;
+        frm._led_release = state;
+        const active = state.active_run === name;
+        frm.dashboard.add_comment(active ? __('Operational release revision {0}', [state.revision]) :
+            __('What-if planning. Select this plan for operational release before creating new requests.'), active ? 'green' : 'blue', true);
+        if (state.available === false)
+            frm.dashboard.add_comment(__('Operational release is unavailable on this site. Existing requests remain available for inspection.'), 'orange', true);
+        const reviewer = frappe.session.user === 'Administrator' || frappe.user.has_role(['Manufacturing Manager', 'System Manager', 'LED Production Manager']);
+        if (reviewer && frm.has_perm('write') && !active && state.available !== false) {
+            frm.add_custom_button(__('Use for operational release'), () => {
+                if (frm.is_dirty()) return frappe.msgprint(__('Save changes first.'));
+                frappe.xcall('led_planning.api.activate_operational_release', {run_name:name,
+                    expected_revision:state.revision, expected_modified:frm.doc.modified}).then(() => frm.reload_doc());
+            });
+        }
+        render_planning_results(frm);
+    }).catch(() => {
+        if (frm.doc.name !== name) return;
+        frm._led_release = null;
+        frm.dashboard.add_comment(__('Operational release status is unavailable. This is a what-if plan.'), 'orange', true);
+        render_planning_results(frm);
+    });
 }

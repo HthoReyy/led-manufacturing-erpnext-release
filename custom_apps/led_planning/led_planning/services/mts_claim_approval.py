@@ -14,7 +14,12 @@ from led_planning.services.replenishment import _hash, base_identity
 def _verify_settled_approval(snapshot, request, claim):
     """Return a proof digest for one persisted Claim/MR pair, never run data."""
     if not is_limited_planner():
-        raise frappe.PermissionError("Planner MTS approval verification is restricted")
+        from led_planning.services.release_control import planner_projection
+        if not planner_projection():
+            raise frappe.PermissionError("Planner MTS approval verification is restricted")
+        # Reproduce the saved Planner projection for the actual reviewer only
+        # inside the fenced reader; retain that actor's historical source rights.
+        require_source_read("LED MRP Run", claim.source_run)
     company = snapshot["company"]
     authorize_mts_request(company, {})
     if (request.company != company or request.docstatus != 1 or len(request.items) != 1

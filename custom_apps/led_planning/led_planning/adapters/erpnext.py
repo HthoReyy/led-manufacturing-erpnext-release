@@ -34,7 +34,9 @@ def snapshot(company, as_of_date, horizon_days, inputs):
             raise PlanningError(f"Warehouse {name} must be an enabled leaf in {company}")
     root_items = [d.get("item") for d in inputs["demands"] if isinstance(d, dict)]
     boms = snapshot_boms(root_items, inputs.get("bom_overrides"), company)
-    bounded = is_limited_planner() or getattr(getattr(frappe, 'local', None), '_led_material_erpnext_scope', None)
+    local = getattr(frappe, 'local', None)
+    bounded = (is_limited_planner() or getattr(local, '_led_material_erpnext_scope', None)
+               or getattr(local, '_led_mts_erpnext_scope', None))
     if bounded:
         for payload in boms.values():
             if payload:

@@ -1,0 +1,113 @@
+{
+  "doctype": "DocType",
+  "name": "LED Operational Release",
+  "module": "LED Planning",
+  "autoname": "field:company",
+  "field_order": [
+    "company",
+    "revision",
+    "state",
+    "active_run",
+    "decision_digest",
+    "scope_json",
+    "issued_manifest_json",
+    "activated_by",
+    "activated_at",
+    "history_json"
+  ],
+  "fields": [
+    {
+      "fieldname": "company",
+      "fieldtype": "Link",
+      "options": "Company",
+      "label": "Company",
+      "reqd": 1,
+      "unique": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "revision",
+      "fieldtype": "Int",
+      "label": "Revision",
+      "default": "0",
+      "read_only": 1
+    },
+    {
+      "fieldname": "state",
+      "fieldtype": "Select",
+      "label": "State",
+      "options": "Inactive\nActive",
+      "default": "Inactive",
+      "read_only": 1
+    },
+    {
+      "fieldname": "active_run",
+      "fieldtype": "Link",
+      "options": "LED MRP Run",
+      "label": "Active run",
+      "read_only": 1
+    },
+    {
+      "fieldname": "decision_digest",
+      "fieldtype": "Data",
+      "label": "Decision evidence",
+      "read_only": 1
+    },
+    {
+      "fieldname": "scope_json",
+      "fieldtype": "Code",
+      "options": "JSON",
+      "label": "Scope Json",
+      "read_only": 1
+    },
+    {
+      "fieldname": "issued_manifest_json",
+      "fieldtype": "Code",
+      "options": "JSON",
+      "label": "Issued Manifest Json",
+      "read_only": 1
+    },
+    {
+      "fieldname": "activated_by",
+      "fieldtype": "Link",
+      "options": "User",
+      "label": "Activated by",
+      "read_only": 1
+    },
+    {
+      "fieldname": "activated_at",
+      "fieldtype": "Datetime",
+      "label": "Activated at",
+      "read_only": 1
+    },
+    {
+      "fieldname": "history_json",
+      "fieldtype": "Code",
+      "options": "JSON",
+      "label": "History",
+      "read_only": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1
+    },
+    {
+      "role": "Manufacturing Manager",
+      "read": 1
+    },
+    {
+      "role": "LED Production Planner",
+      "read": 1
+    },
+    {
+      "role": "LED Production Manager",
+      "read": 1
+    },
+    {
+      "role": "LED Auditor",
+      "read": 1
+    }
+  ]
+}

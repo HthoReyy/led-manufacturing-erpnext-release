@@ -83,7 +83,7 @@ class CompletedManufacturingReplanTests(unittest.TestCase):
         with patch.object(mts, 'frappe', fake), patch.object(mts, 'is_limited_planner', return_value=False), \
              patch.object(mts_lineage, 'reconcile_completed_request', return_value=trace) as reconcile:
             purchases=mts._validate_open_obligations('C',['FG'],'WH',set(),['FG','SFG'],['WH'],snapshot)
-        reconcile.assert_called_once_with('MR','C',snapshot)
+        reconcile.assert_called_once_with('MR','C',snapshot,authorize_source=None)
         self.assertEqual(purchases,[])
         self.assertEqual(snapshot['completed_manufacturing_requests'],[trace])
         self.assertEqual(snapshot['supplies'],[])

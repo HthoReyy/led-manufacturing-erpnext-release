@@ -166,6 +166,8 @@ def validate_approval(run,rec,warehouse,decision,created_draft=None):
 
 
 def create_draft(run, rec, key, reviews, warehouse, decision):
+    from led_planning.services.release_sources import require_creation
+    require_creation()
     forecasts, bucket, live=_validate_scope(run,rec,warehouse,decision)
     _require_current_allocations(live,decision['demand_id'])
     target=max(Decimal(0),_q(bucket['qty'])-_q(decision['input']['on_hand'])); multiple=_q(decision['input']['order_multiple'])
@@ -195,12 +197,20 @@ def create_draft(run, rec, key, reviews, warehouse, decision):
             'warehouse':warehouse,'requirement_date':rec['date'],'demand_id':rec['demand_id'],
             'covered_qty':float(additional),'source_run':run.name,'recommendation_index':int(key),'state':'Active'})
         claim.insert()
-        draft=frappe.get_doc({'doctype':'Material Request','company':run.company,'material_request_type':'Manufacture',
-            'schedule_date':rec['date'],'items':[{'item_code':rec['item'],'qty':float(additional),
-                'warehouse':warehouse,'schedule_date':rec['date']}]})
+        from led_planning.services.stock_quantity import canonical_line, prepare_request, verify_request
+        line = canonical_line(rec['item'], additional, warehouse, rec['date'])
+        draft=frappe.get_doc({'doctype':'Material Request','__islocal':1,'company':run.company,'material_request_type':'Manufacture',
+            'schedule_date':rec['date'],'items':[line]})
+        prepare_request(draft, additional)
         draft.insert()
+        draft.reload()
+        verify_request(draft, additional, expected_item=rec['item'], expected_warehouse=warehouse,
+                       expected_date=rec['date'], expected_company=run.company, expected_action='Manufacture')
         claim.native_doctype='Material Request'; claim.native_name=draft.name; claim.save()
         chosen=claim; live.append((claim,draft,additional))
+    from led_planning.services.stock_quantity import verify_request
+    verify_request(draft, chosen.covered_qty, expected_item=rec['item'], expected_warehouse=warehouse,
+                   expected_date=rec['date'], expected_company=run.company, expected_action='Manufacture')
     review['draft']=draft.name
     review.setdefault('history',[]).append({'decision':'Existing delta reused' if additional==0 else 'Delta draft created',
         'user':frappe.session.user,'at':frappe.utils.now(),'doctype':'Material Request','name':draft.name})

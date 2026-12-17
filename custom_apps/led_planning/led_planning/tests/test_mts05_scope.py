@@ -21,7 +21,7 @@ class AllocationScopeTests(unittest.TestCase):
         fake=SimpleNamespace(db=SimpleNamespace(sql=Mock(return_value=[])),get_doc=Mock(return_value=fake_claim),
                              only_for=Mock(),has_permission=Mock(return_value=True))
         locks=[]
-        with patch.object(replenishment,'frappe',fake),patch.object(replenishment,'_lock_obligation',side_effect=locks.append):
+        with patch('led_planning.services.release_sources.require_creation'),patch.object(replenishment,'frappe',fake),patch.object(replenishment,'_lock_obligation',side_effect=locks.append):
             result=replenishment.claim_existing_or_create(run,rec,0,'W1')
         self.assertEqual(locks,[allocation_scope('C','FG','W1'),base_identity('C',rec,'W1')])
         self.assertEqual(str(result[1]),'5')

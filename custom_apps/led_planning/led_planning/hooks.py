@@ -39,3 +39,7 @@ doc_events.update({
 doc_events["DocShare"] = {"before_insert": _access + "prohibit_share", "before_validate": _access + "prohibit_share"}
 doc_events["Sales Order"] = {"before_insert": _access + "marker_guard", "before_validate": _access + "marker_guard",
                             "before_update_after_submit": _access + "marker_guard"}
+
+# Operational authority is service-owned and complete source scoped.
+has_permission["LED Operational Release"] = "led_planning.services.release_control.has_permission"
+permission_query_conditions["LED Operational Release"] = "led_planning.services.release_control.query_conditions"

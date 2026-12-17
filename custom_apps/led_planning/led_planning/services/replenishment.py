@@ -22,42 +22,39 @@ def allocation_scope(company, item, warehouse):
     return _hash({"kind":"allocation-scope-v1", "company":company, "item":item, "warehouse":warehouse})
 
 
-def _native_is_live(claim):
-    if not claim.native_name:
-        return False
-    if claim.native_doctype != "Material Request":
-        frappe.throw("Unsupported native document in replenishment claim; review required.")
-    name, visited = claim.native_name, set()
-    while name:
-        if name in visited:
-            frappe.throw("Cyclic native amendment lineage; review required.")
-        visited.add(name)
-        status = frappe.db.get_value("Material Request", name, "docstatus", for_update=True)
-        if status is None:
-            return False
-        if status == 2:
-            successors = frappe.db.sql("SELECT name FROM `tabMaterial Request` WHERE amended_from=%s FOR UPDATE", name, as_dict=True)
-            if len(successors) > 1:
-                frappe.throw("Multiple active amendments for a replenishment claim; review required.")
-            name = successors[0].name if successors else None
-            continue
-        doc = frappe.get_doc("Material Request", name, for_update=True)
-        if doc.docstatus == 1:
-            frappe.throw("Submitted Material Request is not a draft; replan and review its execution lineage.")
-        rows = doc.items
-        if (doc.company != claim.company or doc.material_request_type != claim.action or len(rows) != 1
-                or rows[0].item_code != claim.item_code or rows[0].warehouse != claim.warehouse
-                or str(rows[0].schedule_date) != str(claim.requirement_date)
-                or Decimal(str(rows[0].qty)) != Decimal(str(claim.covered_qty))):
-            frappe.throw("Native replenishment draft or amendment changed its covered obligation; review required.")
-        if name != claim.native_name:
-            claim.db_set("native_name", name)
-            claim.native_name = name
-        return True
-    return False
+def _native_is_live(claim, *, expected_child=None):
+    """Prove a canonical owned Draft without rewriting historical links.
+
+    A deleted/cancelled/amended/submitted target is not silently replaced.
+    Existing execution lineage has a separate, conservative read contract.
+    """
+    from led_planning.engine.explosion import PlanningError
+    from led_planning.services.stock_quantity import verify_request
+
+    if not claim.native_name or claim.native_doctype != "Material Request":
+        frappe.throw("Native replenishment link is missing or unsupported; Needs Review.")
+    status = frappe.db.get_value("Material Request", claim.native_name, "docstatus", for_update=True)
+    if status is None:
+        frappe.throw("Native replenishment link is missing; Needs Review.")
+    if status != 0:
+        frappe.throw("Submitted or cancelled Material Request is not a draft; replan and review its execution lineage.")
+    frappe.has_permission("Material Request", ptype="read", doc=claim.native_name, throw=True)
+    doc = frappe.get_doc("Material Request", claim.native_name, for_update=True)
+    try:
+        verify_request(doc, claim.covered_qty,
+                       expected_item=claim.item_code, expected_warehouse=claim.warehouse,
+                       expected_date=claim.requirement_date, expected_company=claim.company,
+                       expected_action=claim.action, expected_child=expected_child)
+        if getattr(claim, "base_key", None) != base_identity(claim.company,
+                {"action": claim.action, "item": claim.item_code,
+                 "date": str(claim.requirement_date), "demand_id": claim.demand_id}, claim.warehouse):
+            raise PlanningError("Needs Review: Claim obligation identity is inconsistent.")
+    except PlanningError as exc:
+        frappe.throw(str(exc))
+    return True
 
 
-def _lock_obligation(base):
+def _lock_obligation(base, *, timeout=15):
     """Serialize all quantities for an obligation through commit or rollback.
 
     The per-delta unique index alone cannot serialize concurrent requests for
@@ -72,7 +69,7 @@ def _lock_obligation(base):
         held = frappe.local.led_replenishment_locks = set()
     if name in held:
         return
-    if frappe.db.sql("SELECT GET_LOCK(%s, %s)", (name, 15))[0][0] != 1:
+    if frappe.db.sql("SELECT GET_LOCK(%s, %s)", (name, timeout))[0][0] != 1:
         frappe.throw("Replenishment obligation is busy; retry the transaction.")
     held.add(name)
     database = frappe.db
@@ -94,6 +91,8 @@ def claim_existing_or_create(run, rec, index, warehouse, *, max_additional=None)
     delta, represented by a deterministic second identity. Unique DB keys make
     simultaneous calls converge after retrying the duplicate-key winner.
     """
+    from led_planning.services.release_sources import require_creation
+    require_creation()
     # Server-owned Claim can be inserted only through an authorized MRP draft flow.
     run.check_permission("write")
     frappe.only_for(["Manufacturing Manager", "System Manager", "LED Production Manager", "LED Production Planner"])

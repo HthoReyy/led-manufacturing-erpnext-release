@@ -71,3 +71,14 @@ class MRPScopeTests(unittest.TestCase):
                    snapshot_json='{"company":"Demo","warehouses":["FG"]}')
         with patch.object(mrp_access,'frappe',self.frappe), patch.object(mrp_access,'get_user_permissions',return_value={'Warehouse':[{}]}):
             self.assertFalse(mrp_access._scope_allowed(row,'planner'))
+
+    def test_hidden_review_link_is_excluded_from_document_and_list(self):
+        with patch.object(mrp_access, 'frappe', self.frappe), patch.object(mrp_access, 'get_user_permissions', return_value={}):
+            self.frappe.has_permission.side_effect = lambda dt, **kw: kw.get('doc') != 'secret'
+            for value in ('{"0":{"draft":"secret"}}', '{"0":{"history":[{"doctype":"Material Request","name":"secret"}]}}'):
+                row = dict(self.row, review_json=value)
+                self.frappe.db.sql.return_value = [row]
+                with self.assertRaises(PermissionError):
+                    mrp_access.has_permission(row)
+                self.assertEqual(mrp_access.query_conditions(), '1=0')
+                self.assertIn('review_json', self.frappe.db.sql.call_args.args[0])

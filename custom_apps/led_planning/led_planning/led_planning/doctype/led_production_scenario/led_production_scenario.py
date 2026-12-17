@@ -1,31 +1,40 @@
-import json
+"""Preserved historical coarse overlays; new calculation is intentionally unavailable."""
 import frappe
 from frappe.model.document import Document
-from led_planning.adapters.execution import production_control
-from led_planning.engine.scenario import simulate
+
+
+COARSE_SCENARIO_NOTICE = (
+    "Historical overlay only. Shortage and lateness metrics are unsupported for operational "
+    "decisions. New coarse scenario calculations are unavailable; use the supported "
+    "Production Control capacity comparison."
+)
+EVIDENCE_FIELDS = ("baseline_json", "input_json", "result_json")
+
+
+class ScenarioUnsupportedError(frappe.ValidationError):
+    error_code = "SCENARIO_UNSUPPORTED"
+
+
+def reject_calculation():
+    """One backend outcome for both direct controller and public API entry points."""
+    frappe.throw(
+        frappe._(COARSE_SCENARIO_NOTICE),
+        ScenarioUnsupportedError,
+        title=frappe._("Scenario calculation unavailable"),
+    )
 
 
 class LEDProductionScenario(Document):
+    def validate(self):
+        # Exact strings preserve legacy spacing, precision and unknown schemas.
+        # Do not parse, normalize or recalculate existing evidence during a save.
+        if self.is_new():
+            return
+        previous = self.get_doc_before_save()
+        if not previous or any(self.get(field) != previous.get(field) for field in EVIDENCE_FIELDS):
+            frappe.throw(frappe._("Historical scenario inputs and results are read-only."))
+
     @frappe.whitelist()
     def calculate(self):
         self.check_permission("write")
-        if self.is_new() or self.status != "Draft": frappe.throw("Save a draft scenario before calculating.")
-        try:
-            baseline = production_control(self.company, self.from_date, self.to_date)
-            result = simulate(baseline, json.loads(self.input_json))
-            if self.baseline_mrp_run:
-                run = frappe.get_doc("LED MRP Run", self.baseline_mrp_run)
-                run.check_permission("read")
-                if run.company != self.company or run.status != "Calculated":
-                    frappe.throw("Baseline MRP Run must be calculated for this company.")
-                mrp = json.loads(run.result_json)
-                result["mrp_baseline"] = {"run": run.name, "shortage_count": len(mrp.get("shortages", [])),
-                                          "recommendation_count": len(mrp.get("recommendations", [])),
-                                          "immutable_snapshot": True}
-        except (TypeError, ValueError, json.JSONDecodeError) as exc:
-            frappe.throw(f"Invalid non-posting scenario: {exc}")
-        self.baseline_json = frappe.as_json(baseline, indent=2)
-        self.result_json = frappe.as_json(result, indent=2)
-        self.status = "Calculated"
-        self.save()
-        return result
+        reject_calculation()

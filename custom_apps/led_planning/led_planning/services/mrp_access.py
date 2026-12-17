@@ -116,6 +116,20 @@ def _scope_allowed(doc, user):
             wh_company = frappe.db.get_value("Warehouse", warehouse, "company")
             if company and wh_company != company:
                 return False
+        # A review can retain a native link in its history independently of
+        # the current draft. Apply the same restriction to list and form reads.
+        requests = set()
+        for review in _parse_object(doc.get("review_json")).values():
+            if not isinstance(review, dict):
+                return False
+            if review.get("draft"):
+                requests.add(review["draft"])
+            for event in review.get("history", ()):
+                if event.get("doctype") == "Material Request":
+                    requests.add(event.get("name"))
+        if any(not isinstance(name, str) or not name or not _scope_reference_readable(
+                "Material Request", name, user) for name in requests):
+            return False
         forecasts = [inputs.get("forecast_version"), (inputs.get("mts") or {}).get("forecast_version")]
         version = snapshot.get("forecast_version")
         if isinstance(version, dict):
@@ -157,7 +171,7 @@ def query_conditions(user=None, doctype=None):
     # letting an existing direct/everyone share bypass this scope boundary.
     if frappe.share.get_shared("LED MRP Run", user):
         raise frappe.PermissionError("Shared MRP runs require administrative review")
-    rows = frappe.db.sql("""SELECT name, company, mode, input_json, snapshot_json, result_json
+    rows = frappe.db.sql("""SELECT name, company, mode, input_json, snapshot_json, result_json, review_json
         FROM `tabLED MRP Run`""", as_dict=True)
     allowed = [row.name for row in rows if _scope_allowed(row, user)]
     if not allowed:
