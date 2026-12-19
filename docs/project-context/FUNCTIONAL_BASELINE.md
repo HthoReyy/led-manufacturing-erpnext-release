@@ -1,3 +1,12 @@
+**2026-12-19 source update:** this November baseline is historical. Current
+capabilities and boundaries are in [process map](PROCESS_INTEGRATION.md),
+[architecture](SYSTEM_ARCHITECTURE.md) and [code navigation](CODE_NAVIGATION.md).
+Feature 003 blocks new coarse LED Production Scenario calculations; its separate
+Production Control capacity comparison still exists. Forecasting uses certified
+native historical Sales Order quantities and the retained Feature 001 workflow;
+Feature 004 adds advisory evidence and future date ranges, accepted 2026-12-19 for demonstration and research.
+Do not use old function names below as the current code navigation.
+
 # Functional Baseline
 
 **Purpose:** Inventory current custom and native capabilities from source and recorded evidence.

@@ -1,54 +1,144 @@
-# System Architecture
+# System architecture — Feature 004 working tree
 
-**Purpose:** Map the observed code structure and boundaries without proposing a new design.
-**Reference Git commit:** `bb6a3e45de3dd16759a21b3ae6c3d1e559b010c9` (checkout HEAD at investigation; untracked governance files are newer).
-**Investigation date:** 2026-11-30 (UTC).
+Source-confirmed on 2026-12-19. [Current state](CURRENT_STATE.md) distinguishes
+the accepted Feature 004 checkpoint (not deployed) from released versions. No runtime
+workflow or database state was reverified by this documentation task.
 
-**Sources inspected:** `README.md`; `custom_apps/led_planning/led_planning/hooks.py`;
-`api.py`; `engine/`, `adapters/`, `services/`, inner `led_planning/` package; site app list;
-`.specify/scripts/bash/common.sh`.
-**Evidence limitations:** Module presence and source inspection establish available code paths,
-not current site behavior for every path. No migrations or posting tests were run.
+## Placement, layers and dependencies
 
-## Runtime placement and dependency
+The repository is a source overlay, not a complete Bench distribution.
+`custom_apps/led_planning` is the sole custom app, requiring ERPNext through
+`led_planning/hooks.py:required_apps`. Frappe supplies Desk, RPC, DocTypes,
+permissions and database/request transactions. ERPNext supplies native masters,
+operational controllers, stock and accounting. The existing Bench Python environment
+provides runtime dependencies; preserve its actual versions, not just app 0.1.0.
+Main and Feature 004 app mappings are different; see the [runbook](DEVELOPMENT_RUNBOOK.md).
 
-**RUNTIME-VERIFIED BEHAVIOR:** `bench --site lmd.localhost list-apps` reported `frappe
-16.56.0`, `erpnext 16.54.0`, and `led_planning 0.1.0` on 2026-11-30. Bench
-`apps/led_planning` is a symlink to this repository's `custom_apps/led_planning`.
-`hooks.py` declares `required_apps = ["erpnext"]`, CSS, an LED MRP Run permission hook and
-query condition, and a Material Request cancellation hook.
+```mermaid
+flowchart TB
+    U[Planner / manager in Frappe Desk] --> UI[Workspace, Pages, DocType forms]
+    UI --> RPC[Whitelisted adapters, api.py, document methods]
+    RPC --> S[Services: authorization, provenance, coverage, release]
+    RPC --> E[Pure planning and forecasting engines]
+    S --> E
+    RPC --> N[Permission-scoped native reads]
+    S --> N
+    N --> DB[(MariaDB: ERPNext sources and custom DocTypes)]
+    S --> C[Native Material Request controller: controlled Draft only]
+    C --> DB
+    H[Authorized humans: native ERPNext workflow] --> O[Submit / purchase / receive / manufacture]
+    O --> L[Native stock and accounting posting]
+    L --> DB
+```
 
-## Observed component map
+Source root `P = custom_apps/led_planning/led_planning`:
 
-| Layer | Existing responsibility | Evidence |
-|---|---|---|
-| `engine/` | Pure Decimal-based BOM explosion, timed MRP, MTS/time-phased calculations, forecast/reconciliation, capacity comparison, scenario and manufacturing simulation | `engine/explosion.py:run`, `timed.py:plan`, `mts.py:calculate`, `capacity_schedule.py:compare`, `reconciliation.py:reconcile` |
-| `adapters/` | Read native stock/BOM/supply/order state, authorize context, expose preview/save and execution queries | `erpnext.py:snapshot`, `bom.py:snapshot_boms`, `material_planning.py:preview/save`, `mts.py:preview/create_mrp`, `execution.py:production_control` |
-| `services/` | Backend access checks, purchase coverage, claim/allocation reconciliation, draft generation and delta validation | `mrp_access.py:has_permission`, `mts_access.py:authorize_material_plan`, `replenishment.py:claim_existing_or_create`, `material_generation.py` |
-| DocTypes | Persist forecast versions, MRP snapshots/reviews, claims, allocations, non-posting scenarios | inner `led_planning/doctype/*/*.json` and controllers |
-| Pages and Workspace | Desk entry points for Demand & Material Planning, MTS Inventory Planning, Production Control | inner `led_planning/page/*`, `workspace/led_planning` |
-| `tools/`, `tests/`, `research_data/` | Research runs, verification tools, tests, frozen inputs and results | named modules and manifests under those paths |
-| `scripts/` | Existing P01/P02/P03 master data and RBAC bootstrap | `led_manufacturing_p01.py`, `p02.py`, `p03.py` |
+| Layer | Responsibility and actual examples |
+|---|---|
+| `P/engine/` | Explicit-input numerical work: `timed.py:plan`, `explosion.py:run`, `mts_time_phased.py:calculate`, `operational_forecast.py:generate_projection`, `forecast_recommendation.py:derive_recommendation`. No Frappe writes or source permission decisions. |
+| `P/adapters/` | Whitelisted endpoints and native snapshot readers: `forecast_evaluation.py`, `forecast_generation.py`, `material_planning.py`, `mts.py`, `erpnext.py`, `execution.py`. This is the observed structure; some adapters orchestrate planning directly rather than calling a new service. |
+| `P/services/` | Source rights, restricted write intents, forecast lifecycle, coverage/allocation, release coordinator and fencing. Examples: `feature01_access.py`, `forecast_version.py`, `replenishment.py`, `release_control.py`, `release_sources.py`. |
+| `P/led_planning/` | DocType persistence/controllers; six Desk Page directories; Workspace/sidebar. Forms call adapters, `api.py` or whitelisted document methods. |
+| `P/tests/`, `tools/`, `research_data/` | Unit/service/isolated drivers, measurements and frozen research. Current code and historical source snapshots serve different purposes. |
 
-## Data and action boundaries
+`P/api.py` is a small entry point for run calculation/invalidation and release
+status/activation; it is not a gateway through which every adapter call passes.
+The actual endpoint and service chains are in [Code navigation](CODE_NAVIGATION.md).
 
-**SOURCE-CONFIRMED BEHAVIOR:** `adapters/erpnext.py:snapshot` builds a planning snapshot from
-Company, Warehouse, Item, BOM, stock, and supply through Frappe/ERPNext reads. Pure engines
-calculate suggestions from snapshots. `LED MRP Run` stores snapshot, results and review history.
-After review, `LEDMRPRun._store_recommendation_draft` creates a native Material Request **Draft**
-and records a Replenishment Claim. Native ERPNext handles submission, buying, receipts, Work
-Orders, Job Cards, and stock entries. `hooks.py` observes Material Request cancellation to
-release planning allocations. No custom direct Bin/SLE/GL posting path was identified in the
-inspected entry points; that is a scoped source finding, not a whole-repository proof.
+## Persistence and flows
 
-The production-control endpoints read Work Orders, Job Cards and stock movements. Capacity and
-scenario comparisons return non-posting results (`adapters/execution.py:compare_capacity`;
-`engine/scenario.py:simulate`). `api.py` delegates calculation/invalidation to DocType methods.
+Nine custom DocTypes are defined under `P/led_planning/doctype/`:
 
-## Spec Kit context
+| Entity | Data and authority |
+|---|---|
+| LED Historical Demand Dataset | Restricted registry, approved cutoff and certification prefix; no future staged demand exposed by a registry alone. |
+| LED Historical Day Evidence | Per-day certification against actual native Closed Sales Orders and Stock UOM quantities; certified zero differs from missing evidence. |
+| LED Forecast Evaluation | Immutable retained comparison, metrics/detail and provenance; recommendation is derived from evidence without rewriting it. |
+| LED Forecast Version | Signed daily forecast, provenance and review history; Draft → explicit authorized approval, with legacy Approved/Superseded handling retained. Feature 004 stores decision envelope in existing `provenance_json`. |
+| LED MRP Run | Immutable calculated input/snapshot/result, review and invalidation state; JSON fields hold recommendation/review rows. Calculated does not mean authorized for new operational creation. |
+| LED Operational Release | Service-owned authority domain, one active run/revision per Company, current decision binding and issued manifest. |
+| LED Replenishment Claim | Exact obligation/native Draft and child association; planning coverage, not physical stock reservation or receipt. |
+| LED MTS Allocation | Demand/supply association, revision/quantity conservation and Active/Released lifecycle; native cancellation hook releases affected allocations. |
+| LED Production Scenario | Historical non-posting scenario records; new coarse Scenario calculation is blocked. Production Control's separate capacity comparison remains available. |
 
-`.specify/init-options.json` and installed skills report v1.4.5. Templates resolve through
-`.specify/scripts/bash/resolve-template.sh`, with project replacements in
-`.specify/templates/overrides/`. Feature context resolves through
-`SPECIFY_FEATURE_DIRECTORY` or `.specify/feature.json` in
-`.specify/scripts/bash/common.sh:get_feature_paths`; a branch name alone is insufficient.
+No custom child DocType is defined in this nine-entity source inventory. Native
+BOM/MR/WO/Job Card child tables remain native. Feature 004 adds no schema/DocType.
+
+```mermaid
+sequenceDiagram
+    actor P as Demand Planner
+    participant UI as Existing Desk pages
+    participant A as Forecast adapters/services
+    participant H as Certified native history reader
+    participant E as Pure forecast/evaluation/recommendation engines
+    participant DB as Custom persisted records
+    actor M as Authorized Manager
+    P->>UI: Evaluate historical methods
+    UI->>A: forecast_evaluation.run
+    A->>H: Recheck Company, Item, dataset/source Read
+    H-->>A: Certified observed prefix
+    A->>E: Evaluate comparable periods; derive per-Item advice
+    A->>DB: Retain immutable Evaluation
+    P->>UI: Choose one method, dates, manual/recommended mode
+    UI->>A: forecast_generation.preview
+    A->>H: Verify actual history and exact evidence compatibility
+    A->>E: Generate origin-aligned daily rows
+    A-->>UI: Signed actor/site/expiry-bound preview
+    P->>A: Save preview intent
+    A->>DB: Lock dataset; check intent and existing Version
+    A->>H: Revalidate sources and selected Evaluation Read
+    A->>DB: Insert one sealed Draft or return exact authorized retry
+    M->>A: Explicit approve with expected modification
+    A->>DB: Lock, recheck source/rights; approve Draft
+```
+
+Forecast Evaluation's advice ranks each Item separately on identical complete
+common periods: WAPE when actual demand is positive, otherwise MAE; RMSE,
+absolute Bias and stable method identifier break eight-decimal half-even ties.
+At least two methods and two common periods are required. It never auto-approves
+or chooses a universal winner. A Version uses one explicitly chosen method.
+
+Future generation requires From/To after the site business date, inclusive request
+duration and at most 366 full days after the certified origin. Stored daily rows
+include bridge days from origin+1; displayed request totals exclude the bridge.
+Existing 28-day reconciliation alignment and MM/MTS horizon contracts remain.
+MM consumes same-day confirmed demand against forecast and reads current stock,
+firm supply and request coverage. MTS calculates finished-goods protection/reorder
+needs and transfers supported demand to a persisted MRP run. Both use the native
+snapshot and timed multi-level MRP; neither submits native transactions.
+
+## Permission and transaction boundaries
+
+`hooks.py` registers source-aware list/form hooks for dataset/evidence/evaluation/
+Version, MRP Run and Operational Release, plus protected lifecycle and sharing
+checks. `feature01_access.py` checks roles and actual source scope; its private
+service intents authorize exact writes, not arbitrary client fields. `mrp_access.py`
+and `mts_access.py` enforce Company/Warehouse/native-source scope. Role grants
+accumulate; a Manager role alone does not imply certified history Read. Feature
+004 decision disclosure separately checks Evaluation Read; consuming a valid
+Version checks the Version and source rights independently of Evaluation Read.
+
+Forecast Save locks the dataset before the Version, rechecks signed intent,
+current history, selection and first-save business date, then inserts a Draft.
+An exact successful retry validates the saved semantic decision and current
+rights. Approval is a separate locked manager operation. These writes participate
+in Frappe's request transaction; preview is not a persisted authorization grant.
+
+For operational creation, `release_control.issue` first permits only fully verified,
+readable existing Draft reuse; new creation requires the matching profile, active
+Company revision and current reviewed obligation. `release_sources.boundary`
+requires a clean writer, Company/obligation locks, complete indexed ranges over
+76 regular tables plus Singles, fresh authorization and one fresh reader. Draft,
+Claim, review and issued manifest are staged atomically; any failure rolls back.
+Locks survive until the outer commit/rollback. A 15-second acquisition budget is
+not a lock-hold/request deadline. See [known debt](KNOWN_LIMITATIONS.md).
+
+Native Draft quantity validation uses Stock UOM, conversion factor 1, exact child
+binding and representable native precision. Supported batches contain 1–50
+selections. Revision succession requires terminal reconciled prior obligations;
+submitted-source delta/carry-forward paths are explicitly restricted. Generic
+ERPNext/Snapshot/Linked Plan modes do not gain a bypass creation route.
+
+ERPNext alone owns submit/cancel, PO/receipt/Work Order/Job Card/Stock Entry and
+Bin/SLE/GL posting. The research simulator and Production Control comparison
+are decision support, not a native scheduler, production release or factory proof.

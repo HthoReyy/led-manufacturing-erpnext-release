@@ -1,3 +1,11 @@
+**2026-12-19 update:** counts and supplementary execution reports below retain
+their November conditions. Current Feature 004 reported results are indexed in
+[Current state](CURRENT_STATE.md); this documentation task ran only static
+preservation/link/symbol/checksum checks in [handover validation](HANDOVER_VALIDATION.md).
+The old external frappe-bench report tree is unavailable here. Frozen research
+manifests/source/results remain unchanged; checksum verification is not an
+experiment rerun or a fresh effectiveness result.
+
 # Test and Research Baseline
 
 **Purpose:** Identify existing verification assets and the original conditions of recorded results.

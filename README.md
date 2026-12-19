@@ -96,3 +96,11 @@ Hệ thống phục vụ phát triển, học tập, nghiên cứu và demo khó
 Repository chưa được xác nhận sẵn sàng cho môi trường production.
 
 Các tính năng mô phỏng không thay thế giao dịch tồn kho thực tế. Việc triển khai vận hành cần đánh giá riêng về bảo mật, phân quyền, hạ tầng và quy trình nghiệp vụ.
+
+## Coding-agent handover
+
+See [the handover index](docs/project-context/HANDOVER.md) for the verified local
+Feature 004 state, architecture, source navigation, preservation and Claude Code
+setup. Read [CLAUDE.md](CLAUDE.md) with shared [AGENTS.md](AGENTS.md) before work.
+Feature 004 was accepted on 2026-12-19 for demonstration and research and is committed
+locally; it is not deployed or released.

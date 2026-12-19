@@ -1,3 +1,61 @@
+## Current carried limitations — 2026-12-19
+
+- **Deferred Feature 003 performance:** broad complete source fencing across 76
+  regular tables plus Singles can block unrelated writers and other Companies.
+  Historical acquisition limits do not bound total request/lock-hold duration.
+  The accepted `technical-debt.md` in Feature 004 preserves measured contention:
+  up to 20.833 s lock window and 21.155 s instrumented request in its 26-writer
+  matrix; deterministic paired barriers had longer overall durations. These are
+  historical test conditions, not current latency guarantees or an SLA.
+- **Excessive planning SQL calls:** preserve the known repeated source/permission/
+  lineage reads and their query overhead; no new call count or optimization
+  benchmark was established in this handover. The accepted same-proof permission
+  memo is not general caching permission. Optimization is owner-deferred.
+- **Deployment restrictions:** Feature 003 technical acceptance is separate from
+  partial staging qualification and operational enablement. Keep creation disabled;
+  production load, arbitrary hooks, multi-worker services and the complete target
+  race/source-writer matrix are unqualified. No main deployment is authorized.
+- **Feature 004 compatibility:** the new decoder reads old and new decision
+  envelopes; an older server cannot decode new structured envelopes. Keep a
+  compatible decoder/forward fix. Never rewrite/reseal Approved records for a
+  downgrade. Historical site-bound seals correctly reject copied-site authority.
+  **Owner accepted this limitation on 2026-12-19**, retaining the compatible decoder.
+- **Forecast approver rights:** Manufacturing Manager alone lacks Read on Company,
+  Item, Warehouse and Sales Order, so it cannot approve a Forecast Version. No grant
+  was changed. The owner accepted adding the read-only LED Auditor role for designated
+  demonstration approvers; a dedicated role is deferred. See Feature 004
+  `approver-permission-assessment.md`.
+- **Feature 004 method comparison:** PPC-WLS and WLS tied in the five-method
+  demonstration. PPC-WLS was listed first by name order only; this is no evidence
+  of superior accuracy.
+- **Bounded evidence:** Feature 004's synthetic workload excludes database/browser
+  throughput; browser results cover Chromium HTTP, with no realtime service and
+  limited accessibility/cross-browser coverage. The owner accepted these limits
+  with Feature 004 on 2026-12-19. Tests are not production proof.
+- **Prior accepted exceptions:** Feature 001 Save extra-field classification,
+  fresh-install verification and final Golden restore limits remain as recorded
+  in its acceptance. Do not silently clear them because later tests passed.
+- **Evidence gaps:** approved outline is local-only and absent in this worktree;
+  older external frappe-bench/feature01-test-bench report paths are unavailable.
+  Advisor requests are owner-attributed in Feature 004 `owner-request.md`; no
+  separate direct advisor memo was found. Current site rows,
+  effective roles and process liveness were not re-audited.
+- **Process documentation differences:** integrated BPMN omits the later Feature 003
+  release controls (Feature 004 steps were added on 2026-12-19); downstream native reference is not custom automation.
+  Legacy November Scenario/generation descriptions below are superseded where
+  marked by the current architecture/process map. Owner interpretation remains
+  required for material business-process conflicts.
+
+Primary evidence: Feature 003 `completion-report.md`, `staging-qualification.md`,
+`deployment-runbook.md`; Feature 004 `technical-debt.md`, `completion-report.md`,
+`implementation-evidence.md`; [decision log](DECISION_LOG.md).
+These limits do not authorize fixes, performance redesign or new features.
+
+---
+
+The original November inventory below is retained as historical evidence; use the
+current [source navigation](CODE_NAVIGATION.md) rather than old symbol references.
+
 # Known Limitations and Evidence Gaps
 
 **Purpose:** Preserve observed constraints and unresolved evidence without proposing solutions.

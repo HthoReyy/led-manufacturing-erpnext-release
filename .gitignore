@@ -56,3 +56,15 @@
 # Local environment and credentials
 **/.env
 **/.env.*
+
+# Claude handover: share instructions and official skills; keep local settings private.
+!/CLAUDE.md
+!/.claude/
+/.claude/*
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/speckit-*/
+/.claude/skills/speckit-*/*
+!/.claude/skills/speckit-*/SKILL.md
+!/scripts/verify_handover.py
+!/led-handover.code-workspace

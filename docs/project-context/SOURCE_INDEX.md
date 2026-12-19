@@ -1,3 +1,15 @@
+> **Current entry point (2026-12-19): [Coding-agent handover](HANDOVER.md).**
+> Read [Current state](CURRENT_STATE.md), [Architecture](SYSTEM_ARCHITECTURE.md),
+> [Code navigation](CODE_NAVIGATION.md) and [Claude setup](CLAUDE_SETUP.md) for
+> Features 001–004. The original November investigation below is historical.
+> `.thesis-inputs/` is absent in Feature 004; the approved outline is available
+> locally in the original and Feature 003 checkouts (see the runbook). The older
+> supplementary `/workspace/development/frappe-bench/` report tree is unavailable
+> here; do not mistake its citations for current local files. Existing feature
+> approvals and execution evidence live under `specs/001-*` through `specs/004-*`.
+> Advisor-request attribution is retained in Feature 004 `owner-request.md`, section 3;
+> business/design decisions are in its `business-approval.md` and `technical-approval.md`.
+
 # Project Context Source Index
 
 **Purpose:** Load the smallest relevant AS-IS context and then inspect its primary evidence.

@@ -1,3 +1,17 @@
+> **2026-12-19 handover update.** Read [Current state](CURRENT_STATE.md) for actual
+> acceptance/deployment status and [Decision log](DECISION_LOG.md) for direction.
+> The November metadata below remains historical. The current owner direction is
+> business-focused planning, with Feature 004 accepted on 2026-12-19; Feature
+> 005 Procurement Intelligence and Financial Planning and later production/replanning/
+> exception/AI directions are proposals. Performance optimization is deferred.
+> The approved outline exists locally in the original and Feature 003 checkouts,
+> but not this Feature 004 root. Feature 004 [owner request, section 3](../../specs/004-intelligent-forecast-planning/owner-request.md)
+> records two approved advisor requests: explainable model recommendations after
+> Forecast Evaluation and flexible From/To forecast dates instead of month-only
+> generation. This is owner-retained attribution; no separate direct advisor memo
+> was found. Feature 004 addresses those requests without authorizing a new
+> forecasting methodology or automatic approval.
+
 # Project Overview
 
 **Purpose:** Orient future technical investigation to the approved thesis and the AS-IS baseline.

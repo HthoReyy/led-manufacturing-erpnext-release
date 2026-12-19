@@ -1,3 +1,13 @@
+**2026-12-19 source update:** the five-DocType November inventory below is
+historical. The current app defines nine DocTypes, including restricted Dataset,
+Day Evidence, Evaluation and service-owned Operational Release. See
+[architecture](SYSTEM_ARCHITECTURE.md) for the current data/permission model and
+[code navigation](CODE_NAVIGATION.md) for hooks/services. Company-scoped release,
+source fencing, exact Stock UOM/native child proof and permission-scoped encrypted
+decision disclosure supplement the older role matrix. No effective-user permission
+or database audit was run for this handover. A Manufacturing Manager role alone
+may lack certified source Read; role names are not a complete authority proof.
+
 # Data and Permissions
 
 **Purpose:** Identify document ownership, relationships, and observed authorization boundaries.

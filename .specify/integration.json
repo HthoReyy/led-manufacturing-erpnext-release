@@ -2,7 +2,8 @@
   "version": "1.4.5",
   "integration_state_schema": 1,
   "installed_integrations": [
-    "codex"
+    "codex",
+    "claude"
   ],
   "integration_settings": {
     "codex": {
@@ -10,6 +11,14 @@
       "raw_options": "--skills",
       "parsed_options": {
         "skills": true
+      },
+      "invoke_separator": "-"
+    },
+    "claude": {
+      "script": "sh",
+      "raw_options": "--no-model-invocation",
+      "parsed_options": {
+        "no_model_invocation": true
       },
       "invoke_separator": "-"
     }
