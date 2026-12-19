@@ -28,6 +28,7 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
     let forecastTicket = 0, materialTicket = 0, contextTicket = 0, forecastApplied, materialApplied, busy = false;
     let plan = null, saved = null, access = null;
     let materialSearch = '';
+    let linked = null;  // Scope handed over by another page, until it is applied or refused.
     const selected = new Set();
     let forecastCharts = [], materialChart = null;
     const company = field(common, 'Company', 'company', 'Link', {options: 'Company', reqd: 1});
@@ -344,6 +345,7 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
 
     async function loadMaterials() {
         if (busy || !canPlan) return;
+        if (linked) return showState(materialOut, 'The linked planning scope is still loading. Calculate again when it is shown.', true);
         const args = materialValues();
         const config = args.inputs.material_planning;
         resetMaterials('Calculating material requirements…');
@@ -622,6 +624,7 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
     const initialLoad = (async () => {
         try {
             await controlsReady;
+            if (claimLink()) return;
             const preferred = frappe.defaults.get_user_default('Company');
             const companies = await frappe.xcall('frappe.client.get_list', {doctype: 'Company',
                 fields: ['name'], filters: preferred ? {name: preferred} : {}, limit_page_length: 1}, 'GET');
@@ -630,27 +633,58 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
         } catch { showState(forecastOut, 'No company is available for your account.', true); }
     })();
 
+    function claimLink() {
+        const context = frappe.get_route()[0] === 'demand-forecast-explorer' &&
+            window.ledPlanningUI?.take('demand-forecast-explorer');
+        if (context?.company || context?.forecast_version) linked = context;
+        return linked;
+    }
+    async function refuseLink(target, message) {
+        // Never leave another Version selected in place of the linked one.
+        options = [];
+        settingControls = true;
+        try {
+            version.set_input('');
+            from.set_input('');
+            to.set_input('');
+            await items.set_value([]);
+        } finally { settingControls = false; }
+        resetForecast();
+        resetMaterials();
+        showState(target, message, true);
+    }
+
     async function applyLinkedScope() {
         const request = ++contextTicket;
+        claimLink();
         await initialLoad;
         if (request !== contextTicket || frappe.get_route()[0] !== 'demand-forecast-explorer') return;
-        const context = window.ledPlanningUI.take('demand-forecast-explorer');
+        const context = claimLink();
         const wantMaterials = canPlan && context?.mode !== 'forecast';
         if (canPlan) setTab(wantMaterials ? 'material' : 'forecast');
-        if (!context?.company) return;
+        if (!context) return;
+        const target = wantMaterials ? materialOut : forecastOut;
+        const unavailable = context.forecast_version
+            ? __('Forecast Version {0} could not be opened for planning. It may be unavailable to you or no longer Approved. Select an Approved Forecast Version to continue.', [context.forecast_version])
+            : 'The linked planning scope is unavailable. Select a company and an Approved Forecast Version.';
+        let evidence = null;
         resetMaterials('Loading linked planning scope…');
         try {
-            const companies = await frappe.xcall('frappe.client.get_list', {doctype: 'Company',
-                fields: ['name'], filters: {name: context.company}, limit_page_length: 1}, 'GET');
+            const companies = context.company ? await frappe.xcall('frappe.client.get_list', {doctype: 'Company',
+                fields: ['name'], filters: {name: context.company}, limit_page_length: 1}, 'GET') : [];
             if (request !== contextTicket) return;
-            if (!companies.length) return showState(wantMaterials ? materialOut : forecastOut, 'The linked company is unavailable.', true);
+            if (!companies.length) return await refuseLink(target, unavailable);
             company.set_input(companies[0].name);
             version.set_input(context.forecast_version || '');
-            const evidence = await loadForecast(true, false);
+            evidence = await loadForecast(true, false);
             if (request !== contextTicket || company.get_value() !== context.company) return;
+            // The planner selected another Version while this one was loading.
+            if (context.forecast_version && version.get_value() !== context.forecast_version) return;
             if (!evidence) {
-                version.set_input('');
-                return showState(wantMaterials ? materialOut : forecastOut, 'The linked forecast is unavailable. Choose an approved version.', true);
+                await refuseLink(target, unavailable);
+                // Keep the page usable for the planner's own selection.
+                if (canPlan) await loadWarehouses(context.company).catch(() => {});
+                return;
             }
             if (canPlan) await loadWarehouses(context.company);
             if (request !== contextTicket || company.get_value() !== context.company || version.get_value() !== evidence.version) return;
@@ -691,7 +725,12 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
                 showState(forecastOut, scopeChanged ? warning : 'Review the forecast scope and apply filters.', scopeChanged);
             }
         } catch {
-            if (request === contextTicket) showState(wantMaterials ? materialOut : forecastOut, 'Linked planning context is unavailable.', true);
+            if (request !== contextTicket) return;
+            if (!evidence) await refuseLink(target, unavailable);
+            else showState(target, 'Some linked planning filters could not be loaded. Review the scope before proceeding.', true);
+        } finally {
+            // Leaving the page keeps the link, so the same Version resumes on return.
+            if (request === contextTicket) linked = null;
         }
     }
     wrapper.showMaterials = applyLinkedScope;

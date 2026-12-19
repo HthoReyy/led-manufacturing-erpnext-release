@@ -1,0 +1,15 @@
+✔ recommendation explains zero demand, tie and exclusions, then hands off the chosen model (13.073541ms)
+✔ recommendation renders the score margin to the next eligible model (1.162667ms)
+✔ empty evaluation removes prior advice and explains insufficient common periods (0.808167ms)
+✔ compatible model requires explicit selection and preview keeps requested/full coverage distinct (2.353084ms)
+✔ an item subset cannot attach historical advice or use a multi-item recommendation (1.249459ms)
+✔ date edits reject invalid ranges and discard an in-flight preview (1.172625ms)
+✔ Version renders permitted choice and ignores older decision requests after refresh (1.679167ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23.70875

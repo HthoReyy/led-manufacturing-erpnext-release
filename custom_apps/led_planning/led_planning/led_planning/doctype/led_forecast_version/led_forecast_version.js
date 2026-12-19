@@ -16,6 +16,12 @@
         recursive_extension: "Continued with Weekday Mean", fallback: "Used a baseline"};
     const total = rows => rows.reduce((sum, row) => sum + Number(row.forecast_qty), 0);
     const hasRole = roles => frappe.session.user === "Administrator" || roles.some(role => frappe.user.has_role(role));
+    function periodDays(first, last) {
+        if (!first || !last) return null;
+        const days = (Date.parse(last) - Date.parse(first)) / 86400000 + 1;
+        return Number.isInteger(days) && days > 0 ? days : null;
+    }
+
     const inRequested = (row, p) => Boolean(p?.from && p?.to && row.forecast_date >= p.from && row.forecast_date <= p.to);
 
     function nativeVisibility(frm) {
@@ -137,11 +143,17 @@
             frm.dashboard.parent.find(`.${sectionClass}`).remove();
             frm.$wrapper.addClass("led-experience");
             nativeVisibility(frm);
-            const state = {};
+            const state = {visible: true};
             frm.__feature01Review = state;
             $(frm.page.wrapper).off(".ledForecastVersion")
-                .on("hide.ledForecastVersion", () => state.disposeChart?.())
-                .on("show.ledForecastVersion", () => state.drawChart?.());
+                .on("hide.ledForecastVersion", () => {
+                    state.visible = false;
+                    state.disposeChart?.();
+                })
+                .on("show.ledForecastVersion", () => {
+                    state.visible = true;
+                    state.drawChart?.();
+                });
 
             if (frm.is_new()) frm.disable_save();
             if (hasRole(["Manufacturing Manager", "System Manager", "LED Demand Planner"]) &&
@@ -173,10 +185,13 @@
                 byItem.get(entry.item_code).push(entry);
             }
             for (const daily of byItem.values()) daily.sort((a, b) => a.forecast_date.localeCompare(b.forecast_date));
-            const current = () => frm.doc.name === name && frm.doc.modified === modified && frm.__feature01Review === state;
+            const current = () => state.visible && frm.doc.name === name &&
+                frm.doc.modified === modified && frm.__feature01Review === state;
             facts(panel, [["Lifecycle status", frm.doc.status], ["Verification status", frm.doc.verification_status],
                 ["Forecast origin", frm.doc.forecast_origin], ["Full coverage (stored rows)", `${dates[0]} – ${dates.at(-1)}`],
+                ["Full coverage days", periodDays(dates[0], dates.at(-1))],
                 ["Company", frm.doc.company], ["Requested dates", p?.from && p?.to ? `${p.from} – ${p.to}` : null],
+                ["Requested days", periodDays(p?.from, p?.to)],
                 ["Forecast method", methodLabel(frm.doc.method)], ["Source", frm.doc.data_source]]);
             if (!p) $("<p class='text-muted'>").text(__("Legacy version. Dataset and new provenance are unavailable.")).appendTo(panel);
             if (p?.fallback) $("<p class='led-notice led-warning'>")
@@ -234,12 +249,36 @@
                 $("<p class='text-muted small'>").text(reason).appendTo(methodology);
             }
             if (p) {
-                frappe.xcall("led_planning.adapters.forecast_version.evaluation_reference", {name}, "GET")
-                    .then(evaluation => {
-                        if (evaluation && current() && panel[0].isConnected) {
-                            frm.add_custom_button(__("Open Evaluation"), () => frappe.set_route("forecast-evaluation", evaluation));
+                const decision = section(panel, "Forecast selection");
+                const output = $("<div aria-live='polite'>").text(__("Loading forecast selection…")).appendTo(decision);
+                const active = () => current() && panel[0].isConnected;
+                const openEvaluation = evaluation => {
+                    if (evaluation && active()) frm.add_custom_button(__("Open Evaluation"),
+                        () => frappe.set_route("forecast-evaluation", evaluation));
+                };
+                frappe.xcall("led_planning.adapters.forecast_version.decision", {name}, "GET")
+                    .then(async result => {
+                        if (!active()) return;
+                        if (result?.status !== "available") {
+                            output.text(__("Supporting selection evidence is unavailable."));
+                            // Older verified Versions may still have a readable evaluation link.
+                            openEvaluation(await frappe.xcall("led_planning.adapters.forecast_version.evaluation_reference",
+                                {name}, "GET"));
+                            return;
                         }
-                    }).catch(() => {});
+                        output.empty();
+                        $("<p>").text(result.mode === "recommended" ? __("Recommended model selected: {0}", [methodLabel(result.method)]) :
+                            __("Manual selection: {0}", [methodLabel(result.method)])).appendTo(output);
+                        for (const [item, entry] of Object.entries(result.summary || {})) {
+                            const metric = entry.metric === "wape" ? __("WAPE") : __("MAE");
+                            const score = quantity(Number(entry.score)) + (entry.metric === "wape" ? "%" : "");
+                            $("<p class='led-meta'>").text(__("{0} · {1} {2} · {3} common periods · {4} daily pairs",
+                                [item, metric, score, entry.common_periods, entry.pairs])).appendTo(output);
+                        }
+                        openEvaluation(result.evaluation);
+                    }).catch(() => {
+                        if (active()) output.text(__("Supporting selection evidence is unavailable."));
+                    });
             }
         },
     });

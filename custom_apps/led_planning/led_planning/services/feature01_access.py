@@ -181,7 +181,14 @@ def evaluation_query(user=None):
 
 
 def version_query(user=None):
-    return query_condition(VERSION, user)
+    # Version pickers probe inaccessible records while collecting allowed IDs.
+    # Suppress messages about those records, without changing the predicate.
+    previous = frappe.flags.mute_messages
+    frappe.flags.mute_messages = True
+    try:
+        return query_condition(VERSION, user)
+    finally:
+        frappe.flags.mute_messages = previous
 
 
 def prohibit_document_transition(doc, method=None):

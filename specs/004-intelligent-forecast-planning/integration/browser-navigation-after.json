@@ -1,0 +1,134 @@
+{
+  "site": "led-f004-test.localhost",
+  "browser": "Chromium headless shell",
+  "started_utc": "2026-12-19T08:50:45Z",
+  "scenarios": {
+    "mm_slow_page": {
+      "opened_version": "LED-FC-00015",
+      "delay_ms": 20000,
+      "shown_version": "LED-FC-00015",
+      "from_date": "19-12-2026",
+      "to_date": "27-01-2027",
+      "calculated_version": [
+        "LED-FC-00015"
+      ],
+      "result_rendered": true
+    },
+    "mm_normal_speed": {
+      "opened_version": "LED-FC-00015",
+      "delay_ms": 0,
+      "shown_version": "LED-FC-00015",
+      "from_date": "19-12-2026",
+      "to_date": "27-01-2027",
+      "calculated_version": [
+        "LED-FC-00015"
+      ],
+      "result_rendered": true
+    },
+    "mm_missing_version": {
+      "linked_version": "LED-FC-99999",
+      "company": "LED Manufacturing Demo",
+      "shown_version": "",
+      "from_date": "",
+      "to_date": "",
+      "message": "Forecast Version LED-FC-99999 could not be opened for planning. It may be unavailable to you or no longer Approved. Select an Approved Forecast Version to continue.",
+      "calculated_version": []
+    },
+    "mm_inaccessible_version": {
+      "linked_version": "LED-FC-00001",
+      "company": "LED Manufacturing Demo",
+      "shown_version": "",
+      "from_date": "",
+      "to_date": "",
+      "message": "Forecast Version LED-FC-00001 could not be opened for planning. It may be unavailable to you or no longer Approved. Select an Approved Forecast Version to continue.",
+      "calculated_version": []
+    },
+    "mm_draft_version": {
+      "linked_version": "LED-FC-00011",
+      "company": "LED Manufacturing Demo",
+      "shown_version": "",
+      "from_date": "",
+      "to_date": "",
+      "message": "Forecast Version LED-FC-00011 could not be opened for planning. It may be unavailable to you or no longer Approved. Select an Approved Forecast Version to continue.",
+      "calculated_version": []
+    },
+    "mm_unavailable_company": {
+      "linked_version": "LED-FC-00015",
+      "company": "No Such Company",
+      "shown_version": "",
+      "from_date": "",
+      "to_date": "",
+      "message": "Forecast Version LED-FC-00015 could not be opened for planning. It may be unavailable to you or no longer Approved. Select an Approved Forecast Version to continue.",
+      "calculated_version": []
+    },
+    "mm_without_version": {
+      "shown_version": "LED-FC-00016",
+      "from_date": "02-12-2026",
+      "to_date": "20-01-2027"
+    },
+    "mts_slow_page": {
+      "opened_version": "LED-FC-00015",
+      "delay_ms": 20000,
+      "shown_version": "LED-FC-00015",
+      "from_date": null,
+      "to_date": null,
+      "calculated_version": [
+        "LED-FC-00015"
+      ],
+      "result_rendered": true
+    },
+    "mts_normal_speed": {
+      "opened_version": "LED-FC-00015",
+      "delay_ms": 0,
+      "shown_version": "LED-FC-00015",
+      "from_date": null,
+      "to_date": null,
+      "calculated_version": [
+        "LED-FC-00015"
+      ],
+      "result_rendered": true
+    },
+    "mts_missing_version": {
+      "linked_version": "LED-FC-99999",
+      "company": "LED Manufacturing Demo",
+      "shown_version": "",
+      "from_date": null,
+      "to_date": null,
+      "message": "Forecast Version LED-FC-99999 could not be opened for planning. It may be unavailable to you or no longer Approved. Select an Approved Forecast Version to continue.",
+      "calculated_version": []
+    },
+    "mts_inaccessible_version": {
+      "linked_version": "LED-FC-00001",
+      "company": "LED Manufacturing Demo",
+      "shown_version": "",
+      "from_date": null,
+      "to_date": null,
+      "message": "Forecast Version LED-FC-00001 could not be opened for planning. It may be unavailable to you or no longer Approved. Select an Approved Forecast Version to continue.",
+      "calculated_version": []
+    },
+    "mts_draft_version": {
+      "linked_version": "LED-FC-00011",
+      "company": "LED Manufacturing Demo",
+      "shown_version": "",
+      "from_date": null,
+      "to_date": null,
+      "message": "Forecast Version LED-FC-00011 could not be opened for planning. It may be unavailable to you or no longer Approved. Select an Approved Forecast Version to continue.",
+      "calculated_version": []
+    },
+    "mts_unavailable_company": {
+      "linked_version": "LED-FC-00015",
+      "company": "No Such Company",
+      "shown_version": "",
+      "from_date": null,
+      "to_date": null,
+      "message": "Forecast Version LED-FC-00015 could not be opened for planning. It may be unavailable to you or no longer Approved. Select an Approved Forecast Version to continue.",
+      "calculated_version": []
+    },
+    "mts_without_version": {
+      "shown_version": "",
+      "from_date": null,
+      "to_date": null
+    }
+  },
+  "assertions": "passed"
+}

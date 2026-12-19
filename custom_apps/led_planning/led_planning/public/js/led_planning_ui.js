@@ -10,7 +10,12 @@
         "forecast_version", "date_from", "date_to", "from_date", "to_date",
         "forecast_from", "forecast_to", "planning_date", "evaluation", "method", "mode",
     ];
+    // A hand-off belongs to one navigation, however long its destination takes to load.
+    // It is dropped as soon as Desk moves to any other page.
     let handoff = null;
+    frappe.router.on("change", () => {
+        if (handoff && frappe.get_route()[0] !== handoff.destination) handoff = null;
+    });
 
     function safeText(value) {
         return typeof value === "string" && value.length <= 140 && !/[\u0000-\u001f]/.test(value);
@@ -36,13 +41,11 @@
             }
             copy.settings = settings;
         }
-        handoff = {destination, copy, expires: Date.now() + 15000};
+        handoff = {destination, copy};
         return frappe.set_route(destination);
     }
 
     function take(destination) {
-        if (!handoff) return {};
-        if (Date.now() > handoff.expires) handoff = null;
         if (handoff?.destination !== destination) return {};
         const selection = handoff.copy;
         handoff = null;

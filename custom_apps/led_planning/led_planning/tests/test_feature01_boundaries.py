@@ -22,7 +22,7 @@ def reject(message, *args):
 
 class ForecastBoundaryTests(unittest.TestCase):
     def setUp(self):
-        self.env = SimpleNamespace(local=SimpleNamespace(site="test.invalid"),
+        self.env = SimpleNamespace(flags=SimpleNamespace(mute_messages=False), local=SimpleNamespace(site="test.invalid"),
                                    session=SimpleNamespace(user="planner"), _=str, ValidationError=Rejected,
                                    utils=SimpleNamespace(nowdate=lambda: "2026-12-07"),
                                    conf={"encryption_key": "test-only-key"},
@@ -239,6 +239,24 @@ class ForecastBoundaryTests(unittest.TestCase):
             demands, meta = forecast.demands_from_version("FC", "C", "2026-12-07", stale_policy="drop_past_targets")
             self.assertEqual((meta["coverage_start"], meta["coverage_end"], len(demands)), ("2026-12-07", "2027-02-28", 84))
             self.assertEqual(demands[0]["unrounded_forecast_qty"], "2.125")
+
+    def test_version_picker_silences_rejected_records_without_granting_read(self):
+        self.env.get_all = lambda *_args, **_kwargs: ["allowed-version", "restricted-version"]
+        self.env.get_doc = lambda _doctype, name: SimpleNamespace(name=name)
+        self.env.db = SimpleNamespace(escape=lambda name: "'" + name + "'")
+        messages = []
+
+        def permission(_doctype, _action, doc, **_kwargs):
+            if doc.name == "allowed-version":
+                return True
+            if not self.env.flags.mute_messages:
+                messages.append(doc.name)
+            return False
+
+        self.env.has_permission = permission
+        self.assertEqual(access.version_query(), "`tabLED Forecast Version`.`name` in ('allowed-version')")
+        self.assertEqual(messages, [])
+        self.assertFalse(self.env.flags.mute_messages)
 
     def test_native_scope_does_not_check_reference_and_api_masks_it(self):
         from cryptography.fernet import Fernet

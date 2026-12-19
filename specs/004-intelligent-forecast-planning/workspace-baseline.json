@@ -1,0 +1,21 @@
+{
+  "feature003": {
+    "path": "/workspace/development/lmd-bench/feature003-implementation",
+    "head": "565f412e149606a9dfe158fcd3cf59d3421b4e68",
+    "branch": "003-planning-integrity-execution-readiness-impl",
+    "status": "",
+    "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "main": {
+    "path": "/workspace/development/lmd-bench/led-manufacturing-erpnext-release",
+    "head": "719c1231ea8ec2c9d47fb9650f1c37d0f5e300db",
+    "branch": "main",
+    "status": " M .specify/memory/constitution.md\n M .specify/templates/overrides/checklist-template.md\n M .specify/templates/overrides/plan-template.md\n M .specify/templates/overrides/spec-template.md\n M AGENTS.md\n M README.md\n M docs/project-context/PROJECT_OVERVIEW.md\n M docs/project-context/SOURCE_INDEX.md\n?? specs/003-planning-integrity-execution-readiness/\n",
+    "diff_sha256": "838385cd0aefbf9fc104a3538d937758fe5c46ffb28dc038701f06ccca1b8043"
+  },
+  "app_mapping": "/workspace/development/lmd-bench/led-manufacturing-erpnext-release/custom_apps/led_planning",
+  "protected_config": {
+    "/workspace/development/lmd-bench/sites/common_site_config.json": "dde993677f70012eff571bbe005aee1867d8313a1e8f8f41f1e95cc0439b271f",
+    "/workspace/development/lmd-bench/sites/lmd.localhost/site_config.json": "781fb6c9dc341264dec41a480ce6892b2c7ce0f09fc64ad7d24cdecd3d89364c"
+  }
+}

@@ -26,6 +26,13 @@ frappe.pages["forecast-evaluation"].on_page_load = function (wrapper) {
     const readableDate = value => fullDateFormat.format(new Date(value));
     let revision = 0;
     let chart;
+    let generationDates;
+    const canGenerate = () => frappe.user.has_role(["LED Demand Planner", "Manufacturing Manager", "System Manager"]);
+    function day(value) {
+        if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(Date.parse(value))) return false;
+        return new Date(value).toISOString().slice(0, 10) === value;
+    }
+    const daysBetween = (first, last) => day(first) && day(last) ? (Date.parse(last) - Date.parse(first)) / 86400000 : null;
 
     function control(host, fieldname, label, fieldtype, properties = {}) {
         const {change = reset, ...rest} = properties;
@@ -52,11 +59,25 @@ frappe.pages["forecast-evaluation"].on_page_load = function (wrapper) {
     const controlsReady = asset.then(() => window.ledPlanningUI.safeMultiSelect(items, reset));
     const periodGroup = $("<fieldset class='led-evaluation-period'>").appendTo(form);
     $("<legend class='control-label'>").text(__("Historical Evaluation Period")).appendTo(periodGroup);
+    const mode = selection(periodGroup, "Evaluation window", [
+        ["calendar", __("Calendar months")], ["profile", __("Exact lead profile")]
+    ]);
     const months = $("<div class='led-fields led-evaluation-months'>").appendTo(periodGroup);
     const startLabel = $("<label class='control-label'>").text(__("From month")).appendTo(months);
     const from = $("<input type='month' class='form-control' name='start_month' required>").appendTo(startLabel);
     const endLabel = $("<label class='control-label'>").text(__("Through month (optional)")).appendTo(months);
     const to = $("<input type='month' class='form-control' name='end_month'>").appendTo(endLabel);
+    const profile = $("<div class='led-fields'>").appendTo(periodGroup).hide();
+    const profileFrom = control(profile, "evaluation_start", "Historical From Date", "Date");
+    const profileTo = control(profile, "evaluation_end", "Historical To Date", "Date");
+    const targetDays = control(profile, "target_days", "Target days", "Int", {default: 28});
+    $("<p class='led-meta text-muted'>").text(__("For an exact profile, use the requested duration as Target days and count the days before the first target as the lead gap.")).appendTo(profile);
+    mode.on("change", () => {
+        months.toggle(mode.val() !== "profile");
+        profile.toggle(mode.val() === "profile");
+        if (mode.val() === "profile") details.prop("open", true);
+        reset();
+    });
     const methodGroup = $("<fieldset class='led-toolbar led-evaluation-methods'>").appendTo(filters);
     $("<legend class='control-label'>").text(__("Forecasting Methods")).appendTo(methodGroup);
     const methodChecks = Object.entries(methods).map(([value, label]) => {
@@ -69,7 +90,7 @@ frappe.pages["forecast-evaluation"].on_page_load = function (wrapper) {
     $("<summary>").text(__("Advanced Details")).appendTo(details);
     const advanced = $("<div class='led-fields'>").appendTo(details);
     const gap = control(advanced, "gap_days", "Days before the evaluation period", "Int", {default: 0});
-    $("<p class='led-meta text-muted'>").text(__("Use zero for a forecast made the day before the month starts. Add a gap to test forecasts made further ahead.")).appendTo(details);
+    $("<p class='led-meta text-muted'>").text(__("Use zero for a forecast made the day before the target starts. Add a gap to test forecasts made further ahead.")).appendTo(details);
     const tuning = $("<div class='led-fields'>").appendTo(details);
     const delta = control(tuning, "delta", "PPC width (δ)", "Select", {options: "0\n0.025\n0.05\n0.10", default: "0.05"});
     const review = control(tuning, "review_days", "Review period (days)", "Int", {default: 7});
@@ -134,6 +155,81 @@ frappe.pages["forecast-evaluation"].on_page_load = function (wrapper) {
         });
     }
 
+    function renderRecommendation(host, result) {
+        const advisory = Object.entries(result.recommendation?.items || {});
+        const reasons = {
+            NO_VALID_PERIOD: "No complete verified period could be scored.",
+            INSUFFICIENT_COMMON_PERIODS: "At least two common periods are needed.",
+            INSUFFICIENT_ELIGIBLE_METHODS: "At least two eligible methods are needed.",
+            EVIDENCE_UNAVAILABLE: "The evidence is unavailable for recommendation."
+        };
+        const ties = {
+            rmse: "The primary scores tied. Lower RMSE determined the ranking.",
+            absolute_bias: "The primary scores and RMSE tied. Lower absolute Bias determined the ranking.",
+            method_id: "The primary scores, RMSE and absolute Bias tied. A stable method order determined the ranking."
+        };
+        for (const [item, entry] of advisory) {
+            const line = $("<div class='mb-2'>").appendTo(host);
+            const label = methods[entry.winner];
+            if (entry.status === "recommended" && label) {
+                $("<strong>").text(__("{0} · Recommended model: {1}", [item, __(label)])).appendTo(line);
+                $("<p class='led-meta mb-1'>").text(__("Best among evaluated eligible models")).appendTo(line);
+                const metric = entry.metric === "wape" ? __("WAPE") : __("MAE");
+                const score = format(Number(entry.score)) + (entry.metric === "wape" ? "%" : "");
+                $("<p class='led-meta mb-1'>").text(__("Ranking score: {0} {1} · {2} common periods · {3} daily pairs",
+                    [metric, score, entry.common_periods, entry.pairs])).appendTo(line);
+                if (!entry.tie_break) {
+                    const alternativeScores = (entry.eligible_methods || []).filter(method => method !== entry.winner)
+                        .map(method => entry.scores?.[method]?.[entry.metric])
+                        .filter(value => value != null && Number.isFinite(Number(value))).map(Number);
+                    const difference = Math.min(...alternativeScores) - Number(entry.score);
+                    if (Number.isFinite(difference) && difference > 0) {
+                        const margin = difference < 0.01 ? __("less than {0}", [format(0.01)]) : format(difference);
+                        $("<p class='led-meta mb-1'>").text(entry.metric === "wape"
+                            ? __("Next eligible model: {0} percentage points higher.", [margin])
+                            : __("Next eligible score is {0} higher.", [margin])).appendTo(line);
+                    }
+                }
+                if (entry.metric === "mae") $("<p class='led-meta mb-1'>").text(
+                    __("WAPE is undefined because observed demand is zero. MAE is used for ranking.")).appendTo(line);
+                if (ties[entry.tie_break]) $("<p class='led-meta mb-1'>").text(
+                    __(ties[entry.tie_break]) + " " + __("A ranking tie does not establish greater forecast accuracy.")).appendTo(line);
+            } else {
+                $("<p class='led-meta mb-1'>").text(__("{0} · {1}", [item,
+                    __(reasons[entry.reason] || "The evidence is unavailable for recommendation.")])).appendTo(line);
+            }
+            const excluded = Object.entries(entry.excluded_methods || {}).map(([method, reason]) =>
+                __("{0} ({1})", [__(methods[method] || method), __(exclusions[reason] || "Could not be scored")]));
+            if (excluded.length) $("<p class='led-meta text-muted mb-1'>").text(
+                __("Excluded from the recommendation: {0}", [excluded.join(", ")])).appendTo(line);
+        }
+        const names = Object.keys(result.recommendation?.items || {});
+        const winners = names.map(name => result.recommendation.items[name]?.winner);
+        const unanimous = winners[0] && winners.every(winner => winner === winners[0]) ? winners[0] : null;
+        if (!canGenerate() || !result.provenance || !result.name) return;
+        const scope = result.provenance;
+        const actions = $("<div class='led-toolbar'>").appendTo(host);
+        const open = async (method, selectedItems, mode) => {
+            const request = revision;
+            await asset;
+            if (request !== revision) return;
+            window.ledPlanningUI.go("generate-forecast", {company: scope.company, items: selectedItems,
+                method, settings: scope.settings, evaluation: result.name, mode, ...generationDates});
+        };
+        if (unanimous) {
+            $("<button class='btn btn-primary btn-sm' type='button'>").text(__("Review recommended model")).appendTo(actions)
+                .on("click", () => open(unanimous, scope.items, "recommended"));
+        } else if (winners.some(Boolean) && names.length > 1) {
+            $("<p class='led-meta'>").text(__("The items do not share one recommendation. Choose a method for the full selection or review one item.")).appendTo(host);
+            const picker = selection(actions, "Item to review", names.map(name => [name, name]));
+            $("<button class='btn btn-default btn-sm' type='button'>").text(__("Review selected item")).appendTo(actions)
+                .on("click", () => {
+                    const selected = picker.val();
+                    return open(result.recommendation.items[selected]?.winner || scope.methods[0], [selected], "advisory");
+                });
+        }
+    }
+
     function render(result) {
         chart?.destroy?.();
         chart = null;
@@ -142,8 +238,9 @@ frappe.pages["forecast-evaluation"].on_page_load = function (wrapper) {
         $("<p class='led-meta'>").text(__("{0} to {1} · Valid periods {2} · Excluded {3}",
             [readableDate(result.range_start), readableDate(result.range_end), result.valid_period_count, result.excluded_periods.length])).appendTo(summary);
         if (result.provenance) {
-            const {company, horizon, period_mode, gap_days, observed_through} = result.provenance;
-            const timing = period_mode === "calendar" ? __("Lead gap {0} days", [gap_days]) : __("{0}-day forecast", [horizon]);
+            const {company, horizon, period_mode, gap_days, observed_through, lead_profiles} = result.provenance;
+            const timing = period_mode === "calendar" ? __("Lead gap {0} days", [gap_days]) :
+                __("{0} target days · Lead gap {1} days", [lead_profiles?.[0]?.[1] ?? horizon, gap_days]);
             $("<p class='led-meta text-muted'>").text(__("{0} · {1} · Certified through {2}",
                 [company, timing, readableDate(observed_through)])).appendTo(summary);
         }
@@ -159,10 +256,12 @@ frappe.pages["forecast-evaluation"].on_page_load = function (wrapper) {
             });
         }
         if (!result.valid_period_count) {
-            $("<p class='text-muted'>").text(__("No complete verified period could be scored.")).appendTo(summary);
+            if (Object.keys(result.recommendation?.items || {}).length) renderRecommendation(summary, result);
+            else $("<p class='text-muted'>").text(__("No complete verified period could be scored.")).appendTo(summary);
             return;
         }
 
+        renderRecommendation(block("Model recommendation"), result);
         const comparison = block("Method comparison");
         metricTable(comparison, result.item_metrics, result.method_behavior);
         const metricsHelp = $("<details>").appendTo(comparison);
@@ -196,18 +295,23 @@ frappe.pages["forecast-evaluation"].on_page_load = function (wrapper) {
         const view = revision;
         let seriesRevision = 0;
 
-        async function showSeries() {
+        async function showSeries(pageIndex = 0) {
             const request = ++seriesRevision;
             chart?.destroy?.();
             chart = null;
             data.text(__("Loading selected series…"));
             try {
                 const selected = await frappe.xcall(api + ".get_series",
-                    {name: result.name, item_code: item.val(), method: method.val(), origin: period.val()}, "GET");
+                    {name: result.name, item_code: item.val(), method: method.val(), origin: period.val(), page: pageIndex}, "GET");
                 if (view !== revision || request !== seriesRevision) return;
                 data.empty();
                 if (!selected.rows.length) return data.text(__("No rows are available for this series."));
                 const rows = selected.rows;
+                if (selected.total > selected.page_size) {
+                    const navigation = $("<nav class='led-toolbar' aria-label='Observed and forecast series pages'>").appendTo(data);
+                    window.ledPlanningUI.pager(navigation, pageIndex + 1, selected.page_size, selected.total,
+                        nextPage => showSeries(nextPage - 1));
+                }
                 const uom = selected.stock_uom;
                 if (frappe.Chart) {
                     const host = $("<div class='led-chart'>").appendTo(data);
@@ -242,38 +346,55 @@ frappe.pages["forecast-evaluation"].on_page_load = function (wrapper) {
                 if (view === revision && request === seriesRevision) {
                     data.text(__("Selected series is unavailable."));
                     $("<button class='btn btn-default btn-sm ml-2' type='button'>").text(__("Retry")).appendTo(data)
-                        .on("click", showSeries);
+                        .on("click", () => showSeries(pageIndex));
                 }
             }
         }
-        choices.on("change", "select", showSeries);
+        choices.on("change", "select", () => showSeries());
         showSeries();
 
-        if (frappe.user.has_role(["LED Demand Planner", "Manufacturing Manager", "System Manager"])) {
+        if (canGenerate() && result.provenance) {
             const footer = $("<div class='led-toolbar'>").appendTo(plot);
-            $("<button class='btn btn-default btn-sm' type='button'>").text(__("Generate Forecast")).appendTo(footer)
+            $("<button class='btn btn-default btn-sm' type='button'>").text(__("Continue to forecast generation")).appendTo(footer)
                 .on("click", async () => {
                     const selectedMethod = method.val();
                     await asset;
                     if (view !== revision) return;
                     window.ledPlanningUI.go("generate-forecast", {company: result.provenance.company,
                         items: result.provenance.items, method: selectedMethod, settings: result.provenance.settings,
-                        evaluation: result.provenance.algorithm === "operational-forecast-v2" ? result.name : undefined});
+                        evaluation: result.provenance.algorithm === "operational-forecast-v2" ? result.name : undefined,
+                        ...generationDates});
                 });
         }
     }
 
     async function run() {
         if (!frappe.user.has_role(["LED Demand Planner", "Manufacturing Manager", "System Manager"])) return;
-        const args = {company: company.get_value(), items: items.get_value(), start_month: from.val(),
-            end_month: to.val() || from.val(), gap_days: Number(gap.get_value()),
+        const isProfile = mode.val() === "profile";
+        const args = {company: company.get_value(), items: items.get_value() || [], gap_days: Number(gap.get_value()),
             methods: methodChecks.filter(check => check.prop("checked")).map(check => check.val())};
+        if (isProfile) {
+            Object.assign(args, {period_mode: "profile", target_days: Number(targetDays.get_value()),
+                evaluation_start: profileFrom.get_value(), evaluation_end: profileTo.get_value()});
+        } else {
+            Object.assign(args, {start_month: from.val(), end_month: to.val() || from.val()});
+        }
         if (args.methods.includes("ppc_wls")) args.settings = {delta: Number(delta.get_value()),
             review_days: Number(review.get_value()), lead_days: Number(lead.get_value())};
         const request = ++revision;
-        if (!args.company || !args.items.length || args.items.length > 3 || !args.start_month ||
-                !args.end_month || args.end_month < args.start_month || !args.methods.length) {
-            status("Select a company, one to three items, valid historical months and at least one method.");
+        if (!args.company || !args.items.length || args.items.length > 3 || !args.methods.length) {
+            status("Select a company, one to three items and at least one method.");
+            return;
+        }
+        if (isProfile) {
+            if (!day(args.evaluation_start) || !day(args.evaluation_end) || args.evaluation_end < args.evaluation_start ||
+                    !Number.isInteger(args.target_days) || args.target_days < 1 || !Number.isInteger(args.gap_days) ||
+                    args.gap_days < 0 || args.target_days + args.gap_days > 366) {
+                status("Choose valid historical dates and a lead gap plus target duration of at most 366 days.");
+                return;
+            }
+        } else if (!args.start_month || args.end_month < args.start_month) {
+            status("Select valid historical months.");
             return;
         }
         status("Evaluating selected methods…");
@@ -321,6 +442,7 @@ frappe.pages["forecast-evaluation"].on_page_load = function (wrapper) {
     }
 
     async function acceptContext() {
+        generationDates = undefined;
         const name = frappe.get_route()[1];
         if (name) return loadSaved(name);
         const request = ++revision;
@@ -340,6 +462,25 @@ frappe.pages["forecast-evaluation"].on_page_load = function (wrapper) {
             if (!permitted.length) return status("The linked scope is unavailable. Select a company and items.");
             company.set_input(permitted[0].name);
             items.set_value(matching.map(row => row.name));
+            if (scope.mode === "profile") {
+                const length = daysBetween(scope.forecast_from, scope.forecast_to);
+                const lead = daysBetween(scope.planning_date, scope.forecast_from);
+                if (length != null && length >= 0 && lead > 0 && length + lead <= 366) {
+                    generationDates = {from_date: scope.forecast_from, to_date: scope.forecast_to};
+                    mode.val("profile").trigger("change");
+                    targetDays.set_input(length + 1);
+                    gap.set_input(lead - 1);
+                    details.prop("open", true);
+                    profileFrom.set_input(day(scope.date_from) ? scope.date_from : "");
+                    profileTo.set_input(day(scope.date_to) ? scope.date_to : "");
+                }
+            }
+            if (scope.settings) {
+                const {delta: width, review_days: reviewDays, lead_days: leadDays} = scope.settings;
+                if ([0, 0.025, 0.05, 0.10].includes(width)) delta.set_input(width === 0.10 ? "0.10" : String(width));
+                if (Number.isInteger(reviewDays)) review.set_input(reviewDays);
+                if (Number.isInteger(leadDays)) lead.set_input(leadDays);
+            }
             reset();
             if (matching.length !== requested.length) {
                 status("Some linked items are unavailable. Review the scope before evaluating.");

@@ -53,6 +53,7 @@ frappe.pages['mts-inventory-planning'].on_page_load = async function (wrapper) {
     const dateAfter = (day, days) => frappe.datetime.add_days(day, days).slice(0, 10);
     let forecast = null, approvedInputs = null, approvedDigest = null, busy = false;
     let previewRevision = 0, scopeRevision = 0, contextRevision = 0;
+    let linked = null;  // Scope handed over by another page, until it is applied or refused.
 
     if (frappe.user.has_role(['LED Demand Planner', 'Manufacturing Manager', 'System Manager'])) {
         page.add_inner_button(__('Generate Forecast'), async () => {
@@ -267,6 +268,7 @@ frappe.pages['mts-inventory-planning'].on_page_load = async function (wrapper) {
         await controlsReady;
         if (busy || frappe.get_route()[0] !== 'mts-inventory-planning') return;
         stale();
+        if (linked) return state('The linked planning scope is still loading. Calculate again when it is shown.', true);
         let data;
         try { data = payload(); }
         catch (error) { state(error.message, true); return; }
@@ -319,16 +321,37 @@ frappe.pages['mts-inventory-planning'].on_page_load = async function (wrapper) {
         window.ledPlanningUI.safeMultiSelect(warehouses, stale);
     });
 
+    function claimLink() {
+        const scope = frappe.get_route()[0] === 'mts-inventory-planning' &&
+            window.ledPlanningUI?.take('mts-inventory-planning');
+        if (scope?.company || scope?.forecast_version) linked = scope;
+        return linked;
+    }
+    async function refuseLink(scope) {
+        // Never leave another Version selected in place of the linked one.
+        stale();
+        ++scopeRevision;
+        forecast = null;
+        coverage.empty();
+        version.set_input('');
+        await items.set_value([]);
+        state(scope.forecast_version
+            ? __('Forecast Version {0} could not be opened for planning. It may be unavailable to you or no longer Approved. Select an Approved Forecast Version to continue.', [scope.forecast_version])
+            : 'The linked planning scope is unavailable. Select a company and an Approved Forecast Version.', true);
+    }
     async function applyLinkedScope() {
         const request = ++contextRevision;
+        claimLink();
+        let scope = null;
         try {
-            await controlsReady;
+            await initial;
             if (request !== contextRevision || frappe.get_route()[0] !== 'mts-inventory-planning') return;
-            const scope = window.ledPlanningUI.take('mts-inventory-planning');
-            if (!scope?.company) return;
-            const companies = await getList('Company', {filters: {name: scope.company}, fields: ['name'], limit_page_length: 1});
+            scope = claimLink();
+            if (!scope) return;
+            const companies = scope.company
+                ? await getList('Company', {filters: {name: scope.company}, fields: ['name'], limit_page_length: 1}) : [];
             if (request !== contextRevision) return;
-            if (!companies.length) return state('The linked company is unavailable.', true);
+            if (!companies.length) return await refuseLink(scope);
             company.set_input(companies[0].name);
             await loadCompany();
             if (request !== contextRevision || company.get_value() !== companies[0].name) return;
@@ -344,6 +367,9 @@ frappe.pages['mts-inventory-planning'].on_page_load = async function (wrapper) {
                 version.set_input(scope.forecast_version);
                 await loadVersion();
                 if (request !== contextRevision) return;
+                // The planner selected another Version while this one was loading.
+                if (version.get_value() && version.get_value() !== scope.forecast_version) return;
+                if (!forecast) return await refuseLink(scope);
                 const available = new Set((forecast?.items || []).map(row => row.item_code));
                 if (Array.isArray(scope.items)) {
                     const retained = scope.items.filter(name => available.has(name));
@@ -355,7 +381,12 @@ frappe.pages['mts-inventory-planning'].on_page_load = async function (wrapper) {
                 state('Some linked items or warehouses are unavailable. Review the planning scope.', true);
             }
         } catch {
-            if (request === contextRevision) state('Linked planning scope is unavailable. Select accessible filters.', true);
+            if (request !== contextRevision) return;
+            if (scope && !forecast) await refuseLink(scope);
+            else state('Some linked planning filters could not be loaded. Review the planning scope.', true);
+        } finally {
+            // Leaving the page keeps the link, so the same Version resumes on return.
+            if (request === contextRevision) linked = null;
         }
     }
     // The Page may still be initializing when Desk emits its first show event.
@@ -365,6 +396,7 @@ frappe.pages['mts-inventory-planning'].on_page_load = async function (wrapper) {
         updatePeriod();
         try {
             await controlsReady;
+            if (claimLink()) return;
             const preferred = frappe.defaults.get_user_default('Company');
             const companies = await getList('Company', {fields: ['name'], filters: preferred ? {name: preferred} : {},
                 limit_page_length: 1});
@@ -373,7 +405,7 @@ frappe.pages['mts-inventory-planning'].on_page_load = async function (wrapper) {
             state('A company could not be selected. Choose a company to begin.', true);
         }
     })();
-    wrapper.showMtsPlanning = () => initial.then(applyLinkedScope);
+    wrapper.showMtsPlanning = applyLinkedScope;
     $(wrapper).on('hide.ledMts', () => { ++scopeRevision; ++contextRevision; stale(); });
 };
 

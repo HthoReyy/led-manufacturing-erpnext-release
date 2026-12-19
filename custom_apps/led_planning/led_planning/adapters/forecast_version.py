@@ -44,3 +44,10 @@ def get(name):
 def evaluation_reference(name):
     require_read(VERSION, name)
     return service.visible_evaluation(frappe.get_doc(VERSION, name))
+
+
+
+@frappe.whitelist(methods=["GET"])
+def decision(name):
+    require_read(VERSION, name)
+    return service.visible_decision(frappe.get_doc(VERSION, name))

@@ -4,6 +4,10 @@ LED Planning dùng **LED Forecast Version** đã duyệt làm nguồn nhu cầu 
 
 Demand Planner xem trước và lưu Forecast Version nháp. Manufacturing Manager hoặc System Manager có quyền phù hợp phê duyệt qua hành động riêng và xác nhận fallback nếu có. MM và MTS dùng bản Approved.
 
+Trong **Forecast Evaluation**, Demand Planner có thể xem phương pháp được đề xuất cho từng Item, các chỉ số so sánh trên cùng kỳ lịch sử và lý do loại trừ hoặc thiếu dữ liệu. Một Forecast Version dùng một phương pháp do Planner chọn. Khi các Item có đề xuất khác nhau, Planner chọn chung một phương pháp thủ công hoặc đánh giá lại một Item riêng. Evaluation dùng làm bằng chứng phải khớp toàn bộ Item, cấu hình và độ trễ/số ngày dự báo. Khi không có bằng chứng phù hợp, Planner vẫn có thể chọn thủ công.
+
+Trong **Generate Forecast**, chọn **From Date** và **To Date** sau ngày nghiệp vụ, giới hạn ngày kết thúc trong 366 ngày tính từ mốc lịch sử đã xác minh. Số ngày và tổng ở bản xem trước tính theo khoảng yêu cầu, gồm cả hai đầu mút. Forecast Version lưu đủ các ngày từ sau mốc lịch sử tới To Date để các luồng MM/MTS tiếp tục dùng vùng dữ liệu đầy đủ theo quy tắc riêng. Các yêu cầu theo tháng hợp lệ vẫn cho cùng kết quả. Yêu cầu tạo Forecast với ngày đã qua được từ chối, dùng Forecast Evaluation cho việc đánh giá quá khứ.
+
 ## Kiểm soát phát hành Feature 003
 
 Phần này mô tả hành vi trong source Feature 003, không phải xác nhận triển khai hoặc nghiệm thu trên site. **Operational release mặc định bị tắt.** Tính toán và lưu MM/MTS vẫn phục vụ phân tích what-if; một run Calculated hay recommendation Approved riêng lẻ không cấp quyền tạo chứng từ mới. Profile phát hành phải khớp site, source, manifest và schema đã được chứng minh, kèm tham chiếu bằng chứng. Bật một cờ cấu hình hoặc gửi proof từ client không đủ điều kiện phát hành. Khi profile chưa được chứng minh, form giữ thông báo unavailable và activation, operational review, tạo draft mới bị chặn.

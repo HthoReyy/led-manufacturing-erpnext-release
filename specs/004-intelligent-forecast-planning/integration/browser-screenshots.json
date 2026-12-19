@@ -1,0 +1,12 @@
+{
+  "site": "led-f004-test.localhost",
+  "browser": "Chromium headless shell",
+  "journey": [
+    {
+      "step": "evaluate exact lead profile",
+      "recommendation": "LED-DOWNLIGHT-12W \u00b7 Recommended model: PPC-WLS",
+      "target_days": 40,
+      "gap_days": 17
+    }
+  ]
+}

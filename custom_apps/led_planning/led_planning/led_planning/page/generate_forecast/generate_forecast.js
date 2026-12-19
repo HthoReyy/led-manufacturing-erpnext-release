@@ -6,6 +6,8 @@ frappe.pages["generate-forecast"].on_page_load = function (wrapper) {
     const filters = $("<section class='led-panel'>").appendTo(root);
     const form = $("<div class='led-fields'>").appendTo(filters);
     const availability = $("<p class='led-meta text-muted' aria-live='polite'>").appendTo(filters);
+    const duration = $("<p class='led-meta' aria-live='polite'>").appendTo(filters);
+    const advice = $("<section aria-live='polite'>").appendTo(filters);
     const advanced = $("<details>").appendTo(filters);
     $("<summary>").text(__("Advanced Details")).appendTo(advanced);
     const tuning = $("<div class='led-fields'>").appendTo(advanced);
@@ -15,13 +17,18 @@ frappe.pages["generate-forecast"].on_page_load = function (wrapper) {
     const quantityFormat = new Intl.NumberFormat(undefined, {maximumFractionDigits: 2});
     const dateFormat = new Intl.DateTimeFormat(undefined, {month: "short", day: "numeric", timeZone: "UTC"});
     const longDateFormat = new Intl.DateTimeFormat(undefined, {year: "numeric", month: "short", day: "numeric", timeZone: "UTC"});
-    const monthFormat = new Intl.DateTimeFormat(undefined, {year: "numeric", month: "long", timeZone: "UTC"});
     const quantity = value => quantityFormat.format(Number(value));
     let token;
     let chart;
-    let suggestedEvaluation;
+    let evaluationContext;
+    let compatibleContext;
+    let datesEdited = false;
+    let settingDates = false;
+    let settingScope = false;
+    let linkedSettings = false;
     let revision = 0;
     let historyRevision = 0;
+    let handoffRevision = 0;
     let historyKey;
     let historyPending;
     let history;
@@ -44,8 +51,22 @@ frappe.pages["generate-forecast"].on_page_load = function (wrapper) {
     function option(select, value, label) {
         $("<option>").val(value).text(label).appendTo(select);
     }
-    function monthDescription(value) {
-        return monthFormat.format(new Date(value + "-01"));
+    const dayMilliseconds = 86400000;
+    function isoDay(value) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return null;
+        const date = new Date(value);
+        return Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === value ? date : null;
+    }
+    function daysBetween(first, last) {
+        const start = isoDay(first), end = isoDay(last);
+        return start && end ? (end - start) / dayMilliseconds : null;
+    }
+    function shiftDay(value, days) {
+        const day = isoDay(value);
+        return day ? new Date(day.valueOf() + days * dayMilliseconds).toISOString().slice(0, 10) : null;
+    }
+    function rangeText(first, last) {
+        return __("{0} to {1}", [longDateFormat.format(new Date(first)), longDateFormat.format(new Date(last))]);
     }
 
     const company = control(form, "company", "Company", "Link", {options: "Company", reqd: 1});
@@ -58,8 +79,10 @@ frappe.pages["generate-forecast"].on_page_load = function (wrapper) {
         }))).catch(() => [])
     });
     const controlsReady = asset.then(() => window.ledPlanningUI.safeMultiSelect(items, inputChanged));
-    const monthLabel = $("<label class='control-label'>").text(__("Forecast Month")).appendTo(form);
-    const month = $("<input class='form-control' type='month' name='forecast_month' required>").appendTo(monthLabel);
+    const from = control(form, "from_date", "From Date", "Date", {reqd: 1, change: dateChanged});
+    const to = control(form, "to_date", "To Date", "Date", {reqd: 1, change: dateChanged});
+    const monthLabel = $("<label class='control-label'>").text(__("Fill dates from a month (optional)")).appendTo(advanced);
+    const month = $("<input class='form-control' type='month' name='forecast_month'>").appendTo(monthLabel);
     const method = selection(form, "Forecasting Method").attr("required", true);
     Object.entries(methods).forEach(([value, label]) => option(method, value, __(label)));
     method.val("weekday_mean");
@@ -68,8 +91,17 @@ frappe.pages["generate-forecast"].on_page_load = function (wrapper) {
     const review = control(tuning, "review_days", "Review period (days)", "Int", {default: 7});
     const lead = control(tuning, "lead_days", "Lead time (days)", "Int", {default: 7});
     $("<p class='led-meta text-muted'>").text(__("Compatible evaluation references are available after generation.")).appendTo(advanced);
-    form.add(tuning).on("input", "input", invalidate);
-    month.on("change", invalidate);
+    form.add(tuning).on("input", "input", event => {
+        if (event.target === from.$input?.[0] || event.target === to.$input?.[0]) dateChanged();
+        else invalidate();
+    });
+    month.on("change", () => {
+        const first = month.val() + "-01";
+        if (!isoDay(first)) return;
+        const next = new Date(first);
+        next.setUTCMonth(next.getUTCMonth() + 1);
+        setDates(first, shiftDay(next.toISOString().slice(0, 10), -1), true);
+    });
     method.on("change", inputChanged);
 
     function clearResult() {
@@ -85,13 +117,116 @@ frappe.pages["generate-forecast"].on_page_load = function (wrapper) {
     function invalidate() {
         revision++;
         token = null;
+        compatibleContext = null;
         page.clear_secondary_action();
         clearResult();
+        showRange();
+        showAdvice();
     }
     function inputChanged() {
+        if (settingScope) return;
         invalidate();
         tuning.toggle(method.val() === "ppc_wls");
         updateHistory();
+    }
+    function dateChanged() {
+        if (settingDates) return;
+        datesEdited = true;
+        month.val("");
+        invalidate();
+    }
+    function setDates(first, last, edited = false) {
+        settingDates = true;
+        from.set_input(first);
+        to.set_input(last);
+        settingDates = false;
+        if (edited) datesEdited = true;
+        invalidate();
+    }
+    function currentRange() {
+        return {first: from.get_value(), last: to.get_value()};
+    }
+    function showRange() {
+        const {first, last} = currentRange();
+        const requested = daysBetween(first, last);
+        const coverage = daysBetween(history?.coverage_end, last);
+        duration.empty();
+        if (requested === null || requested < 0) return;
+        duration.text(__("Requested period: {0} days", [requested + 1]));
+        if (coverage > 0 && coverage <= 366) {
+            duration.append(document.createTextNode(__(" · Full coverage from the certified origin: {0} days", [coverage])));
+        }
+    }
+    function selectedSettings() {
+        return method.val() === "ppc_wls" || linkedSettings ? {delta: Number(delta.get_value()),
+            review_days: Number(review.get_value()), lead_days: Number(lead.get_value())} : undefined;
+    }
+    function evaluationFit() {
+        const provenance = evaluationContext?.provenance;
+        if (!provenance || provenance.company !== company.get_value()) return null;
+        const selected = [...(items.get_value() || [])].sort();
+        const source = [...(provenance.items || [])].sort();
+        if (!selected.some(item => source.includes(item))) return null;
+        const {first, last} = currentRange();
+        const leadDays = daysBetween(history?.coverage_end, first);
+        const days = daysBetween(first, last);
+        const profile = provenance.lead_profiles;
+        const sameItems = selected.length === source.length && selected.every((item, index) => item === source[index]);
+        const sameProfile = leadDays > 0 && days >= 0 && Array.isArray(profile) && profile.length === 1 &&
+            profile[0][0] === leadDays && profile[0][1] === days + 1;
+        const winners = selected.map(item => evaluationContext.recommendation?.items?.[item]?.winner);
+        const unanimous = winners[0] && winners.every(winner => winner === winners[0]) ? winners[0] : null;
+        const compatible = sameItems && sameProfile && compatibleContext === evaluationContext.name;
+        return {selected, sameItems, sameProfile, compatible, unanimous};
+    }
+    function offerEvaluation() {
+        const {first, last} = currentRange();
+        const origin = history?.coverage_end;
+        const leadDays = daysBetween(origin, first);
+        const days = daysBetween(first, last);
+        const companyName = company.get_value(), itemSelection = items.get_value() || [];
+        if (!companyName || !itemSelection.length || leadDays <= 0 || days < 0 || days === null || leadDays + days > 366) return;
+        const source = evaluationContext?.provenance?.company === companyName ? evaluationContext : null;
+        window.ledPlanningUI.go("forecast-evaluation", {company: companyName, items: itemSelection,
+            mode: "profile", forecast_from: first, forecast_to: last, planning_date: origin,
+            date_from: source?.range_start, date_to: source?.range_end, settings: selectedSettings() || source?.provenance?.settings});
+    }
+    function showAdvice(failed = false) {
+        advice.empty();
+        const fit = evaluationFit();
+        if (!fit && !failed) return;
+        if (fit) {
+            const recommendations = fit.selected.flatMap(item => {
+                const winner = evaluationContext.recommendation?.items?.[item]?.winner;
+                return Object.hasOwn(methods, winner) ? [__("{0}: {1}", [item, __(methods[winner])])] : [];
+            });
+            const label = fit.compatible ? __("Compatible evaluation") :
+                __("Historical advice only · Compatibility has not been verified");
+            $("<p class='led-meta'>").text(recommendations.length ? label + " · " + recommendations.join(" · ") :
+                __("No recommendation is available for the selected items.")).appendTo(advice);
+            if (!fit.sameItems || !fit.sameProfile) {
+                $("<p class='text-muted'>").text(!fit.sameItems ?
+                    __("The evaluation covers a different item selection.") :
+                    __("The evaluation uses a different lead profile.")).appendTo(advice);
+            } else if (fit.compatible && fit.unanimous === method.val()) {
+                const name = evaluationContext.name;
+                button(advice, "Use recommended model", () => generate(name, "recommended"));
+            } else if (fit.unanimous && fit.unanimous !== method.val()) {
+                button(advice, "Preview recommended method", () => {
+                    method.val(fit.unanimous);
+                    inputChanged();
+                    return generate();
+                });
+            }
+        }
+        if (failed) $("<p class='led-notice led-warning'>").text(
+            __("The linked evaluation or recommendation is unavailable for these inputs.")).appendTo(advice);
+        const {first, last} = currentRange();
+        if (daysBetween(history?.coverage_end, first) > 0 && daysBetween(first, last) >= 0 && isoDay(last) &&
+                daysBetween(history.coverage_end, last) <= 366) {
+            button(advice, "Run compatible evaluation", offerEvaluation);
+        }
+        button(advice, "Continue with manual selection", () => generate());
     }
     function updateHistory() {
         const selectedCompany = company.get_value();
@@ -112,6 +247,20 @@ frappe.pages["generate-forecast"].on_page_load = function (wrapper) {
                 availability.text(history.coverage_end ? __("Verified demand history · {0} to {1}",
                     [longDateFormat.format(new Date(history.coverage_start)), longDateFormat.format(new Date(history.coverage_end))])
                     : __("Verified demand history is unavailable for this selection."));
+                if (!datesEdited && isoDay(history.coverage_end) && isoDay(history.business_date)) {
+                    const first = shiftDay(history.business_date, 1);
+                    const max = shiftDay(history.coverage_end, 366);
+                    if (history.coverage_end <= history.business_date && first <= max) {
+                        const proposed = shiftDay(first, 27);
+                        setDates(first, proposed < max ? proposed : max);
+                    } else {
+                        setDates("", "");
+                        availability.append(document.createTextNode(__(" · No future range is available within the coverage limit.")));
+                    }
+                } else {
+                    showRange();
+                    showAdvice();
+                }
             }).catch(() => {
                 if (request === historyRevision) availability.text(__("Verified demand history could not be confirmed for this selection."));
             });
@@ -139,15 +288,18 @@ frappe.pages["generate-forecast"].on_page_load = function (wrapper) {
             choices.forEach(record => option(select, record.name, __("{0} · {1} to {2}",
                 [__(methods[record.method]), record.start, record.end])));
             select.val(evaluation || "").on("change", () => generate(select.val()));
-            if (!evaluation && suggestedEvaluation && choices.some(record => record.name === suggestedEvaluation)) {
-                button(lineage, "Use linked evaluation", () => generate(suggestedEvaluation));
-            }
         } else {
             $("<p class='text-muted'>").text(__("No compatible evaluation is available.")).appendTo(lineage);
         }
 
         const card = $("<section class='led-panel'>").appendTo(panel);
-        $("<h3>").text(monthDescription(scope.forecast_month)).appendTo(card);
+        $("<h3>").text(rangeText(scope.from, scope.to)).appendTo(card);
+        $("<p class='led-meta'>").text(__("Requested period: {0} days · Full coverage: {1} days ({2})", [
+            result.requested_days ?? daysBetween(scope.from, scope.to) + 1, scope.horizon,
+            rangeText(result.coverage_start, scope.to)] )).appendTo(card);
+        $("<p class='led-meta'>").text(result.decision?.mode === "recommended" ?
+            __("Recommended model selected: {0}", [__(methods[scope.method])]) :
+            __("Manual selection: {0}", [__(methods[scope.method])])).appendTo(card);
         const series = Object.entries(result.stock_uom_by_item);
         const selected = series.length > 1 ? selection(card, "Item") : null;
         series.forEach(([item, unit]) => { if (selected) option(selected, item, item + " · " + unit); });
@@ -220,36 +372,52 @@ frappe.pages["generate-forecast"].on_page_load = function (wrapper) {
         }
     }
 
-    async function generate(evaluation) {
+    async function generate(evaluation, selectionMode = "manual") {
         if (saving) return;
-        const request = ++revision;
-        token = null;
-        page.clear_secondary_action();
-        const args = {company: company.get_value(), items: items.get_value(), forecast_month: month.val(), method: method.val()};
-        if (!args.company || !args.items?.length || args.items.length > 3 || !args.forecast_month) {
-            status("Select a company, one to three items and a forecast month.");
+        invalidate();
+        const request = revision;
+        const {first, last} = currentRange();
+        const args = {company: company.get_value(), items: items.get_value(), from_date: first,
+            to_date: last, method: method.val(), selection_mode: selectionMode};
+        if (!args.company || !args.items?.length || args.items.length > 3 || !isoDay(first) || !isoDay(last)) {
+            status("Select a company, one to three items, a From Date and a To Date.");
             return;
         }
-        if (args.method === "ppc_wls") args.settings = {delta: Number(delta.get_value()),
-            review_days: Number(review.get_value()), lead_days: Number(lead.get_value())};
+        if (first > last) return status("To Date must be on or after From Date.");
+        if (history) {
+            if (first <= history.business_date || first <= history.coverage_end) {
+                return status("From Date must be after the business date and the certified origin.");
+            }
+            if (daysBetween(history.coverage_end, last) > 366) {
+                return status("To Date exceeds 366 days of full coverage from the certified origin.");
+            }
+        }
+        const settings = selectedSettings();
+        if (settings) args.settings = settings;
         if (evaluation) args.optional_evaluation = evaluation;
         status("Generating forecast…");
         try {
             const result = await frappe.xcall(api + ".preview", args);
             if (request !== revision) return;
-            token = result.preview_token;
+            if (evaluationContext && result.compatible_evaluations?.includes(evaluationContext.name)) {
+                compatibleContext = evaluationContext.name;
+            }
             render(result, evaluation);
+            token = result.preview_token;
+            showAdvice();
             page.set_secondary_action(__("Save Draft"), () => save(request));
         } catch {
             if (request === revision) {
                 token = null;
-                status("Forecast unavailable. Review the validation message and check the selected month and history.");
+                status("Forecast unavailable. Check the selected dates, method and verified demand history.");
+                if (evaluation) showAdvice(true);
             }
         }
     }
 
     wrapper.showGeneration = async () => {
-        const request = revision;
+        const handoff = ++handoffRevision;
+        const request = ++revision;
         try {
             await controlsReady;
             if (request !== revision || frappe.get_route()[0] !== "generate-forecast") return;
@@ -271,43 +439,52 @@ frappe.pages["generate-forecast"].on_page_load = function (wrapper) {
             ]);
             if (request !== revision) return;
             if (!permitted.length) return status("The linked scope is unavailable. Select a company and items.");
-            suggestedEvaluation = scope.evaluation || null;
+            evaluationContext = null;
+            settingScope = true;
             company.set_input(permitted[0].name);
             items.set_value(matching.map(row => row.name));
             month.val("");
+            datesEdited = false;
             if (Object.hasOwn(methods, scope.method)) method.val(scope.method);
+            linkedSettings = Boolean(scope.settings);
             if (scope.settings) {
                 const {delta: width, review_days: interval, lead_days: leadTime} = scope.settings;
                 if ([0, 0.025, 0.05, 0.10].includes(width)) delta.set_input(width === 0.10 ? "0.10" : String(width));
                 if (Number.isInteger(interval)) review.set_input(interval);
                 if (Number.isInteger(leadTime)) lead.set_input(leadTime);
             }
-            inputChanged();
-            const linkedRevision = revision;
-            await updateHistory();
-            if (linkedRevision !== revision) return;
+            settingScope = false;
+            historyKey = null;
             const first = scope.from_date || scope.forecast_from || scope.date_from;
             const last = scope.to_date || scope.forecast_to || scope.date_to;
-            if (history?.coverage_end && first && last && first.endsWith("-01") &&
-                    first > history.business_date && first > history.coverage_end) {
-                const [year, monthNumber] = first.split("-").map(Number);
-                const monthEnd = new Date(Date.UTC(year, monthNumber, 0)).toISOString().slice(0, 10);
-                if (last === monthEnd && (new Date(last) - new Date(history.coverage_end)) / 86400000 <= 366) {
-                    month.val(first.slice(0, 7));
-                }
-            }
+            setDates(isoDay(first) && isoDay(last) ? first : "", isoDay(first) && isoDay(last) ? last : "",
+                Boolean(isoDay(first) && isoDay(last)));
+            inputChanged();
             if (matching.length !== requested.length) status("Some linked items are unavailable. Review the selection before generating.");
+            if (!scope.evaluation) return;
+            // Fetch the source under current permissions. Route state is only a hint.
+            const selectedScope = JSON.stringify([company.get_value(), [...(items.get_value() || [])].sort(), method.val()]);
+            const evaluation = await frappe.xcall("led_planning.adapters.forecast_evaluation.get", {name: scope.evaluation}, "GET")
+                .catch(() => null);
+            if (handoff !== handoffRevision || frappe.get_route()[0] !== "generate-forecast" ||
+                    selectedScope !== JSON.stringify([company.get_value(), [...(items.get_value() || [])].sort(), method.val()])) return;
+            if (evaluation?.provenance?.company === company.get_value()) {
+                evaluationContext = evaluation;
+                showAdvice();
+            }
         } catch {
             if (request === revision) status("The linked scope is unavailable. Select a company and items.");
         }
     };
     $(wrapper).on("hide.ledGeneration", () => {
-        suggestedEvaluation = null;
+        handoffRevision++;
+        evaluationContext = null;
         historyKey = null;
+        history = null;
         historyRevision++;
         invalidate();
     });
-    page.set_primary_action(__("Generate Forecast"), () => generate(null));
+    page.set_primary_action(__("Generate Forecast"), () => generate());
     tuning.hide();
 };
 

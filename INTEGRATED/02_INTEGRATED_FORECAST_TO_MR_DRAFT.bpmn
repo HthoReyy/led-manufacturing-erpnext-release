@@ -22,12 +22,23 @@
     <bpmn:association id="Association_Integrated_Detail_3" associationDirection="None" sourceRef="I_GwReview" targetRef="Annotation_Integrated_Detail_3" />
     <bpmn:association id="Association_Integrated_Detail_5" associationDirection="None" sourceRef="I_End" targetRef="Annotation_Integrated_Detail_5" />
     <bpmn:association id="Association_Integrated_Detail_4" associationDirection="None" sourceRef="I_Insert" targetRef="Annotation_Integrated_Detail_4" />
+    <bpmn:textAnnotation id="Annotation_Integrated_Detail_6">
+      <bpmn:text>Đề xuất chỉ mang tính tư vấn, cần ít nhất hai phương pháp và hai kỳ chung. Khi hòa điểm, thứ tự định danh không chứng minh mô hình chính xác hơn.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Integrated_Detail_6" associationDirection="None" sourceRef="I_Recommend" targetRef="Annotation_Integrated_Detail_6" />
+    <bpmn:textAnnotation id="Annotation_Integrated_Detail_7">
+      <bpmn:text>From Date sau ngày nghiệp vụ, To Date trong 366 ngày từ mốc lịch sử. Mỗi phiên bản dùng một phương pháp. Evaluation chỉ được gắn khi khớp toàn bộ Item, cấu hình và độ trễ.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Integrated_Detail_7" associationDirection="None" sourceRef="I_SelectForecast" targetRef="Annotation_Integrated_Detail_7" />
   </bpmn:collaboration>
   <bpmn:process id="Process_Integrated_Detail" name="Quy trình tích hợp — Từ dự báo đến Material Request nháp" isExecutable="false">
     <bpmn:laneSet id="LaneSet_Integrated_Detail">
       <bpmn:lane id="Lane_Integrated_Detail_00" name="LED Demand Planner">
         <bpmn:flowNodeRef>I_Start</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>I_GwNew</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_GwEval</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_Evaluate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_SelectForecast</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>I_DraftForecast</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>I_JoinForecast</bpmn:flowNodeRef>
       </bpmn:lane>
@@ -46,6 +57,9 @@
         <bpmn:flowNodeRef>I_Rejected</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="Lane_Integrated_Detail_03" name="led_planning (system)">
+        <bpmn:flowNodeRef>I_Recommend</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_PreviewForecast</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>I_GwForecast</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>I_Validate</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>I_GwValid</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>I_Invalid</bpmn:flowNodeRef>
@@ -79,9 +93,59 @@
       <bpmn:outgoing>Flow_Integrated_Detail_02</bpmn:outgoing>
       <bpmn:outgoing>Flow_Integrated_Detail_03</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:userTask id="I_DraftForecast" name="I01: Tạo phiên bản dự báo nháp">
-      <bpmn:documentation>E2E+ | Tham chiếu I_DraftForecast | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+    <bpmn:exclusiveGateway id="I_GwEval" name="Cần bằng chứng đánh giá mô hình?" gatewayDirection="Diverging" default="Flow_Integrated_Detail_34">
+      <bpmn:documentation>F004 | Tham chiếu I_GwEval | Đánh giá là tùy chọn. Thiếu đánh giá tương thích không chặn việc tạo dự báo thủ công. Bằng chứng: specs/004-intelligent-forecast-planning/acceptance-results.md. Chưa xác nhận nghiệm thu hoặc triển khai.</bpmn:documentation>
       <bpmn:incoming>Flow_Integrated_Detail_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_33</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Integrated_Detail_34</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="I_Evaluate" name="I16: Đánh giá mô hình trên nhu cầu lịch sử đã xác minh">
+      <bpmn:documentation>F004 | Tham chiếu I_Evaluate | So sánh trên cùng các kỳ lịch sử đầy đủ, với độ trễ và số ngày khớp khoảng cần dự báo. Bằng chứng: specs/004-intelligent-forecast-planning/acceptance-results.md. Chưa xác nhận nghiệm thu hoặc triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_33</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_35</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="I_Recommend" name="I17: Đề xuất mô hình cho từng Item hoặc báo thiếu bằng chứng">
+      <bpmn:documentation>F004 | Tham chiếu I_Recommend | Xếp hạng WAPE, hoặc MAE khi nhu cầu thực tế bằng 0, rồi RMSE, độ lớn Bias và thứ tự định danh. Bằng chứng: specs/004-intelligent-forecast-planning/acceptance-results.md. Chưa xác nhận nghiệm thu hoặc triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_35</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_36</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="I_SelectForecast" name="I18: Chọn khoảng ngày và một phương pháp dự báo">
+      <bpmn:documentation>F004 | Tham chiếu I_SelectForecast | Planner chọn From Date, To Date và chủ động dùng mô hình được đề xuất hoặc chọn thủ công. Bằng chứng: specs/004-intelligent-forecast-planning/acceptance-results.md. Chưa xác nhận nghiệm thu hoặc triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_34</bpmn:incoming>
+      <bpmn:incoming>Flow_Integrated_Detail_36</bpmn:incoming>
+      <bpmn:incoming>Flow_Integrated_Detail_39</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_37</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="I_PreviewForecast" name="I19: Kiểm tra phạm vi và lập bản xem trước dự báo">
+      <bpmn:documentation>F004 | Tham chiếu I_PreviewForecast | Kiểm tra quyền, ngày nghiệp vụ, độ phủ tối đa 366 ngày và tính tương thích của bằng chứng. Bằng chứng: specs/004-intelligent-forecast-planning/acceptance-results.md. Chưa xác nhận nghiệm thu hoặc triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_37</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_38</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="I_GwForecast" name="Bản xem trước được chấp nhận?" gatewayDirection="Diverging" default="Flow_Integrated_Detail_39">
+      <bpmn:documentation>F004 | Tham chiếu I_GwForecast | Thay đổi lựa chọn làm bản xem trước cũ mất hiệu lực và cần lập lại. Bằng chứng: specs/004-intelligent-forecast-planning/acceptance-results.md. Chưa xác nhận nghiệm thu hoặc triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_38</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Detail_39</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Integrated_Detail_40</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_33" name="Có" sourceRef="I_GwEval" targetRef="I_Evaluate">
+      <bpmn:conditionExpression>
+        <bpmn:documentation>Planner cần so sánh mô hình trên dữ liệu lịch sử.</bpmn:documentation>
+      </bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_34" name="Không, chọn thủ công" sourceRef="I_GwEval" targetRef="I_SelectForecast" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_35" sourceRef="I_Evaluate" targetRef="I_Recommend" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_36" sourceRef="I_Recommend" targetRef="I_SelectForecast" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_37" sourceRef="I_SelectForecast" targetRef="I_PreviewForecast" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_38" sourceRef="I_PreviewForecast" targetRef="I_GwForecast" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_39" name="Không, chọn lại" sourceRef="I_GwForecast" targetRef="I_SelectForecast" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_40" name="Có" sourceRef="I_GwForecast" targetRef="I_DraftForecast">
+      <bpmn:conditionExpression>
+        <bpmn:documentation>Planner chấp nhận bản xem trước còn hiệu lực.</bpmn:documentation>
+      </bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:userTask id="I_DraftForecast" name="I01: Lưu phiên bản dự báo nháp">
+      <bpmn:documentation>E2E+ | Tham chiếu I_DraftForecast | P0-05 đạt 52/52 kiểm tra xuyên suốt đến Material Request mua hàng ở trạng thái nháp và Claim có hiệu lực. Có kiểm tra việc chạy lại mà không tạo trùng và việc phân tách nhiệm vụ (SoD).</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Detail_40</bpmn:incoming>
       <bpmn:outgoing>Flow_Integrated_Detail_04</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:userTask id="I_ApproveForecast" name="I02: Phê duyệt phiên bản dự báo">
@@ -229,7 +293,7 @@
         <bpmn:documentation>Đã có phiên bản dự báo được phê duyệt.</bpmn:documentation>
       </bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_Integrated_Detail_03" name="Không" sourceRef="I_GwNew" targetRef="I_DraftForecast" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Detail_03" name="Không" sourceRef="I_GwNew" targetRef="I_GwEval" />
     <bpmn:sequenceFlow id="Flow_Integrated_Detail_04" sourceRef="I_DraftForecast" targetRef="I_ApproveForecast" />
     <bpmn:sequenceFlow id="Flow_Integrated_Detail_05" sourceRef="I_ApproveForecast" targetRef="I_JoinForecast" />
     <bpmn:sequenceFlow id="Flow_Integrated_Detail_06" sourceRef="I_JoinForecast" targetRef="I_Scope" />
@@ -300,30 +364,30 @@
   <bpmndi:BPMNDiagram id="BPMNDiagram_Integrated_Detail">
     <bpmndi:BPMNPlane id="BPMNPlane_Integrated_Detail" bpmnElement="Collaboration_Integrated_Detail">
       <bpmndi:BPMNShape id="Shape_Participant_Integrated_Detail" bpmnElement="Participant_Integrated_Detail" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="154" y="84" width="5673" height="1028" />
+        <dc:Bounds x="154" y="84" width="6863" height="1028" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_Lane_Integrated_Detail_00" bpmnElement="Lane_Integrated_Detail_00" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="184" y="84" width="5643" height="180" />
+        <dc:Bounds x="184" y="84" width="6833" height="180" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_Lane_Integrated_Detail_01" bpmnElement="Lane_Integrated_Detail_01" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="184" y="264" width="5643" height="172" />
+        <dc:Bounds x="184" y="264" width="6833" height="172" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_Lane_Integrated_Detail_02" bpmnElement="Lane_Integrated_Detail_02" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="184" y="436" width="5643" height="172" />
+        <dc:Bounds x="184" y="436" width="6833" height="172" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_Lane_Integrated_Detail_03" bpmnElement="Lane_Integrated_Detail_03" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="184" y="608" width="5643" height="228" />
+        <dc:Bounds x="184" y="608" width="6833" height="228" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_Lane_Integrated_Detail_04" bpmnElement="Lane_Integrated_Detail_04" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="184" y="836" width="5643" height="156" />
+        <dc:Bounds x="184" y="836" width="6833" height="156" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_Lane_Integrated_Forecast_Approver" bpmnElement="Lane_Integrated_Forecast_Approver" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="184" y="992" width="5643" height="120" />
+        <dc:Bounds x="184" y="992" width="6833" height="120" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_Start" bpmnElement="I_Start" bioc:stroke="#000000" bioc:fill="#ffffff">
@@ -338,133 +402,225 @@
           <dc:Bounds x="401" y="112" width="119" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_GwEval" bpmnElement="I_GwEval" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="600" y="150" width="48" height="48" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="651" y="183" width="78" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_Evaluate" bpmnElement="I_Evaluate" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="730" y="132" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_Recommend" bpmnElement="I_Recommend" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="960" y="680" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_SelectForecast" bpmnElement="I_SelectForecast" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1190" y="132" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_PreviewForecast" bpmnElement="I_PreviewForecast" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1420" y="680" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_I_GwForecast" bpmnElement="I_GwForecast" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1650" y="698" width="48" height="48" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1620" y="751" width="108" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_33" bpmnElement="Flow_Integrated_Detail_33" bioc:stroke="#000000">
+        <di:waypoint x="648" y="174" />
+        <di:waypoint x="730" y="174" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="680" y="153" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_34" bpmnElement="Flow_Integrated_Detail_34" bioc:stroke="#000000">
+        <di:waypoint x="624" y="150" />
+        <di:waypoint x="624" y="108" />
+        <di:waypoint x="1275" y="108" />
+        <di:waypoint x="1275" y="132" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="640" y="90" width="112" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_35" bpmnElement="Flow_Integrated_Detail_35" bioc:stroke="#000000">
+        <di:waypoint x="900" y="174" />
+        <di:waypoint x="930" y="174" />
+        <di:waypoint x="930" y="722" />
+        <di:waypoint x="960" y="722" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_36" bpmnElement="Flow_Integrated_Detail_36" bioc:stroke="#000000">
+        <di:waypoint x="1130" y="722" />
+        <di:waypoint x="1160" y="722" />
+        <di:waypoint x="1160" y="174" />
+        <di:waypoint x="1190" y="174" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_37" bpmnElement="Flow_Integrated_Detail_37" bioc:stroke="#000000">
+        <di:waypoint x="1275" y="216" />
+        <di:waypoint x="1275" y="722" />
+        <di:waypoint x="1420" y="722" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_38" bpmnElement="Flow_Integrated_Detail_38" bioc:stroke="#000000">
+        <di:waypoint x="1590" y="722" />
+        <di:waypoint x="1650" y="722" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_39" bpmnElement="Flow_Integrated_Detail_39" bioc:stroke="#000000">
+        <di:waypoint x="1674" y="698" />
+        <di:waypoint x="1674" y="195" />
+        <di:waypoint x="1360" y="195" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1580" y="174" width="84" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_40" bpmnElement="Flow_Integrated_Detail_40" bioc:stroke="#000000">
+        <di:waypoint x="1698" y="722" />
+        <di:waypoint x="1748" y="722" />
+        <di:waypoint x="1748" y="174" />
+        <di:waypoint x="1798" y="174" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1712" y="701" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Detail_6" bpmnElement="Annotation_Integrated_Detail_6" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="945" y="290" width="200" height="130" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Detail_7" bpmnElement="Annotation_Integrated_Detail_7" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1295" y="290" width="300" height="110" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Association_Integrated_Detail_6" bpmnElement="Association_Integrated_Detail_6" bioc:stroke="#000000">
+        <di:waypoint x="1045" y="680" />
+        <di:waypoint x="1045" y="420" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Association_Integrated_Detail_7" bpmnElement="Association_Integrated_Detail_7" bioc:stroke="#000000">
+        <di:waypoint x="1330" y="216" />
+        <di:waypoint x="1400" y="290" />
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Shape_I_DraftForecast" bpmnElement="I_DraftForecast" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="608" y="132" width="170" height="84" />
+        <dc:Bounds x="1798" y="132" width="170" height="84" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_ApproveForecast" bpmnElement="I_ApproveForecast" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="825" y="1010" width="170" height="84" />
+        <dc:Bounds x="2015" y="1010" width="170" height="84" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_JoinForecast" bpmnElement="I_JoinForecast" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="1061" y="150" width="48" height="48" />
+        <dc:Bounds x="2251" y="150" width="48" height="48" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1011" y="112" width="149" height="14" />
+          <dc:Bounds x="2201" y="112" width="149" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_Scope" bpmnElement="I_Scope" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="1193" y="308" width="170" height="84" />
+        <dc:Bounds x="2383" y="308" width="170" height="84" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_Validate" bpmnElement="I_Validate" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="1407" y="680" width="170" height="84" />
+        <dc:Bounds x="2597" y="680" width="170" height="84" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_GwValid" bpmnElement="I_GwValid" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="1650" y="698" width="48" height="48" />
+        <dc:Bounds x="2840" y="698" width="48" height="48" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1625" y="751" width="89" height="27" />
+          <dc:Bounds x="2815" y="751" width="89" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_Invalid" bpmnElement="I_Invalid" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="1867" y="632" width="36" height="36" />
+        <dc:Bounds x="3057" y="632" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1914" y="632" width="103" height="27" />
+          <dc:Bounds x="3104" y="632" width="103" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_NeedsReview" bpmnElement="I_NeedsReview" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="2556" y="277" width="36" height="36" />
+        <dc:Bounds x="3746" y="277" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2615" y="287" width="128" height="14" />
+          <dc:Bounds x="3805" y="287" width="128" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_CheckDigest" bpmnElement="I_CheckDigest" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="2745" y="680" width="170" height="84" />
+        <dc:Bounds x="3935" y="680" width="170" height="84" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_GwDigest" bpmnElement="I_GwDigest" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="2993" y="698" width="48" height="48" />
+        <dc:Bounds x="4183" y="698" width="48" height="48" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2975" y="666" width="69" height="27" />
+          <dc:Bounds x="4165" y="666" width="69" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_Run" bpmnElement="I_Run" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="3119" y="680" width="170" height="84" />
+        <dc:Bounds x="4309" y="680" width="170" height="84" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_CreateCmd" bpmnElement="I_CreateCmd" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="3774" y="306" width="192" height="88" />
+        <dc:Bounds x="4964" y="306" width="192" height="88" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_InvalidClaim" bpmnElement="I_InvalidClaim" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="4552" y="624" width="36" height="36" />
+        <dc:Bounds x="5742" y="624" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="4613" y="631" width="122" height="27" />
+          <dc:Bounds x="5803" y="631" width="122" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_Insert" bpmnElement="I_Insert" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="4474" y="708" width="192" height="92" />
+        <dc:Bounds x="5664" y="708" width="192" height="92" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_PurchRead" bpmnElement="I_PurchRead" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="5125" y="872" width="170" height="84" />
+        <dc:Bounds x="6315" y="872" width="170" height="84" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_End" bpmnElement="I_End" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="5403" y="896" width="36" height="36" />
+        <dc:Bounds x="6593" y="896" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="5341" y="937" width="160" height="27" />
+          <dc:Bounds x="6531" y="937" width="160" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_Pending" bpmnElement="I_Pending" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="3834" y="561" width="36" height="36" />
+        <dc:Bounds x="5024" y="561" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="3899" y="572" width="76" height="14" />
+          <dc:Bounds x="5089" y="572" width="76" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_Reuse" bpmnElement="I_Reuse" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="4753" y="646" width="170" height="84" />
+        <dc:Bounds x="5943" y="646" width="170" height="84" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_GwClaim" bpmnElement="I_GwClaim" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="4288" y="698" width="48" height="48" />
+        <dc:Bounds x="5478" y="698" width="48" height="48" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="4173" y="773" width="123" height="27" />
+          <dc:Bounds x="5363" y="773" width="123" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_1gmu0ej_di" bpmnElement="Gateway_1gmu0ej" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="5001" y="890" width="48" height="48" />
+        <dc:Bounds x="6191" y="890" width="48" height="48" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="4981" y="946" width="97" height="27" />
+          <dc:Bounds x="6171" y="946" width="97" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_ManagerReview" bpmnElement="I_ManagerReview" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="3337" y="480" width="170" height="84" />
+        <dc:Bounds x="4527" y="480" width="170" height="84" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_GwReview" bpmnElement="I_GwReview" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="3582" y="498" width="48" height="48" />
+        <dc:Bounds x="4772" y="498" width="48" height="48" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="3610" y="476" width="60" height="27" />
+          <dc:Bounds x="4800" y="476" width="60" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_Rejected" bpmnElement="I_Rejected" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="3834" y="504" width="36" height="36" />
+        <dc:Bounds x="5024" y="504" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="3891" y="506" width="92" height="27" />
+          <dc:Bounds x="5081" y="506" width="92" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_CheckClaim" bpmnElement="I_CheckClaim" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="4039" y="680" width="170" height="84" />
+        <dc:Bounds x="5229" y="680" width="170" height="84" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_Preview" bpmnElement="I_Preview" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="1809" y="680" width="170" height="84" />
+        <dc:Bounds x="2999" y="680" width="170" height="84" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_CheckPreview" bpmnElement="I_CheckPreview" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="2039" y="321" width="170" height="84" />
+        <dc:Bounds x="3229" y="321" width="170" height="84" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_GwDemand" bpmnElement="I_GwDemand" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="2288" y="339" width="48" height="48" />
+        <dc:Bounds x="3478" y="339" width="48" height="48" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2334" y="392" width="142" height="27" />
+          <dc:Bounds x="3524" y="392" width="142" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_Transfer" bpmnElement="I_Transfer" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="2489" y="321" width="170" height="84" />
+        <dc:Bounds x="3679" y="321" width="170" height="84" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_I_NoDemand" bpmnElement="I_NoDemand" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="2556" y="652" width="36" height="36" />
+        <dc:Bounds x="3746" y="652" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2524" y="692" width="111" height="27" />
+          <dc:Bounds x="3714" y="692" width="111" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_01" bpmnElement="Flow_Integrated_Detail_01" bioc:stroke="#000000">
@@ -474,249 +630,249 @@
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_02" bpmnElement="Flow_Integrated_Detail_02" bioc:stroke="#000000">
         <di:waypoint x="475" y="198" />
         <di:waypoint x="475" y="241" />
-        <di:waypoint x="1085" y="241" />
-        <di:waypoint x="1085" y="198" />
+        <di:waypoint x="2275" y="241" />
+        <di:waypoint x="2275" y="198" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="492" y="220" width="135" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_03" bpmnElement="Flow_Integrated_Detail_03" bioc:stroke="#000000">
         <di:waypoint x="499" y="174" />
-        <di:waypoint x="608" y="174" />
+        <di:waypoint x="600" y="174" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="536" y="153" width="32" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_04" bpmnElement="Flow_Integrated_Detail_04" bioc:stroke="#000000">
-        <di:waypoint x="778" y="174" />
-        <di:waypoint x="800" y="174" />
-        <di:waypoint x="800" y="1052" />
-        <di:waypoint x="825" y="1052" />
+        <di:waypoint x="1968" y="174" />
+        <di:waypoint x="1990" y="174" />
+        <di:waypoint x="1990" y="1052" />
+        <di:waypoint x="2015" y="1052" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_05" bpmnElement="Flow_Integrated_Detail_05" bioc:stroke="#000000">
-        <di:waypoint x="995" y="1052" />
-        <di:waypoint x="1032" y="1052" />
-        <di:waypoint x="1032" y="174" />
-        <di:waypoint x="1061" y="174" />
+        <di:waypoint x="2185" y="1052" />
+        <di:waypoint x="2222" y="1052" />
+        <di:waypoint x="2222" y="174" />
+        <di:waypoint x="2251" y="174" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_06" bpmnElement="Flow_Integrated_Detail_06" bioc:stroke="#000000">
-        <di:waypoint x="1109" y="174" />
-        <di:waypoint x="1151" y="174" />
-        <di:waypoint x="1151" y="350" />
-        <di:waypoint x="1193" y="350" />
+        <di:waypoint x="2299" y="174" />
+        <di:waypoint x="2341" y="174" />
+        <di:waypoint x="2341" y="350" />
+        <di:waypoint x="2383" y="350" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_07" bpmnElement="Flow_Integrated_Detail_07" bioc:stroke="#000000">
-        <di:waypoint x="1363" y="350" />
-        <di:waypoint x="1385" y="350" />
-        <di:waypoint x="1385" y="722" />
-        <di:waypoint x="1407" y="722" />
+        <di:waypoint x="2553" y="350" />
+        <di:waypoint x="2575" y="350" />
+        <di:waypoint x="2575" y="722" />
+        <di:waypoint x="2597" y="722" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_08" bpmnElement="Flow_Integrated_Detail_08" bioc:stroke="#000000">
-        <di:waypoint x="1577" y="722" />
-        <di:waypoint x="1650" y="722" />
+        <di:waypoint x="2767" y="722" />
+        <di:waypoint x="2840" y="722" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_09" bpmnElement="Flow_Integrated_Detail_09" bioc:stroke="#000000">
-        <di:waypoint x="1674" y="698" />
-        <di:waypoint x="1674" y="650" />
-        <di:waypoint x="1867" y="650" />
+        <di:waypoint x="2864" y="698" />
+        <di:waypoint x="2864" y="650" />
+        <di:waypoint x="3057" y="650" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1684" y="629" width="32" height="14" />
+          <dc:Bounds x="2874" y="629" width="32" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_10" bpmnElement="Flow_Integrated_Detail_10" bioc:stroke="#000000">
-        <di:waypoint x="1698" y="722" />
-        <di:waypoint x="1809" y="722" />
+        <di:waypoint x="2888" y="722" />
+        <di:waypoint x="2999" y="722" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1712" y="701" width="15" height="14" />
+          <dc:Bounds x="2902" y="701" width="15" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_13" bpmnElement="Flow_Integrated_Detail_13" bioc:stroke="#000000">
-        <di:waypoint x="2312" y="339" />
-        <di:waypoint x="2312" y="295" />
-        <di:waypoint x="2556" y="295" />
+        <di:waypoint x="3502" y="339" />
+        <di:waypoint x="3502" y="295" />
+        <di:waypoint x="3746" y="295" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2375" y="274" width="113" height="14" />
+          <dc:Bounds x="3565" y="274" width="113" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_16" bpmnElement="Flow_Integrated_Detail_16" bioc:stroke="#000000">
-        <di:waypoint x="2659" y="363" />
-        <di:waypoint x="2702" y="363" />
-        <di:waypoint x="2702" y="722" />
-        <di:waypoint x="2745" y="722" />
+        <di:waypoint x="3849" y="363" />
+        <di:waypoint x="3892" y="363" />
+        <di:waypoint x="3892" y="722" />
+        <di:waypoint x="3935" y="722" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_17" bpmnElement="Flow_Integrated_Detail_17" bioc:stroke="#000000">
-        <di:waypoint x="2915" y="722" />
-        <di:waypoint x="2993" y="722" />
+        <di:waypoint x="4105" y="722" />
+        <di:waypoint x="4183" y="722" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_18" bpmnElement="Flow_Integrated_Detail_18" bioc:stroke="#000000">
-        <di:waypoint x="3017" y="746" />
-        <di:waypoint x="3017" y="811" />
-        <di:waypoint x="1894" y="811" />
-        <di:waypoint x="1894" y="764" />
+        <di:waypoint x="4207" y="746" />
+        <di:waypoint x="4207" y="811" />
+        <di:waypoint x="3084" y="811" />
+        <di:waypoint x="3084" y="764" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2455" y="790" width="111" height="14" />
+          <dc:Bounds x="3645" y="790" width="111" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_19" bpmnElement="Flow_Integrated_Detail_19" bioc:stroke="#000000">
-        <di:waypoint x="3041" y="722" />
-        <di:waypoint x="3119" y="722" />
+        <di:waypoint x="4231" y="722" />
+        <di:waypoint x="4309" y="722" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="3067" y="701" width="27" height="14" />
+          <dc:Bounds x="4257" y="701" width="27" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_20" bpmnElement="Flow_Integrated_Detail_20" bioc:stroke="#000000">
-        <di:waypoint x="3289" y="722" />
-        <di:waypoint x="3313" y="722" />
-        <di:waypoint x="3313" y="522" />
-        <di:waypoint x="3337" y="522" />
+        <di:waypoint x="4479" y="722" />
+        <di:waypoint x="4503" y="722" />
+        <di:waypoint x="4503" y="522" />
+        <di:waypoint x="4527" y="522" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_24" bpmnElement="Flow_Integrated_Detail_24" bioc:stroke="#000000">
-        <di:waypoint x="3606" y="498" />
-        <di:waypoint x="3606" y="350" />
-        <di:waypoint x="3774" y="350" />
+        <di:waypoint x="4796" y="498" />
+        <di:waypoint x="4796" y="350" />
+        <di:waypoint x="4964" y="350" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="3684" y="329" width="45" height="14" />
+          <dc:Bounds x="4874" y="329" width="45" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_25" bpmnElement="Flow_Integrated_Detail_25" bioc:stroke="#000000">
-        <di:waypoint x="3966" y="350" />
-        <di:waypoint x="4002.5" y="350" />
-        <di:waypoint x="4002.5" y="722" />
-        <di:waypoint x="4039" y="722" />
+        <di:waypoint x="5156" y="350" />
+        <di:waypoint x="5192.5" y="350" />
+        <di:waypoint x="5192.5" y="722" />
+        <di:waypoint x="5229" y="722" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_27" bpmnElement="Flow_Integrated_Detail_27" bioc:stroke="#000000">
-        <di:waypoint x="4312" y="698" />
-        <di:waypoint x="4312" y="642" />
-        <di:waypoint x="4552" y="642" />
+        <di:waypoint x="5502" y="698" />
+        <di:waypoint x="5502" y="642" />
+        <di:waypoint x="5742" y="642" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="4355" y="621" width="125" height="14" />
+          <dc:Bounds x="5545" y="621" width="125" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_29" bpmnElement="Flow_Integrated_Detail_29" bioc:stroke="#000000">
-        <di:waypoint x="4312" y="746" />
-        <di:waypoint x="4312" y="754" />
-        <di:waypoint x="4474" y="754" />
+        <di:waypoint x="5502" y="746" />
+        <di:waypoint x="5502" y="754" />
+        <di:waypoint x="5664" y="754" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="4374" y="738" width="43" height="14" />
+          <dc:Bounds x="5564" y="738" width="43" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1dsqly4_di" bpmnElement="Flow_1dsqly4" bioc:stroke="#000000">
-        <di:waypoint x="4570" y="800" />
-        <di:waypoint x="4570" y="914" />
-        <di:waypoint x="5001" y="914" />
+        <di:waypoint x="5760" y="800" />
+        <di:waypoint x="5760" y="914" />
+        <di:waypoint x="6191" y="914" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_193iwd0_di" bpmnElement="Flow_193iwd0" bioc:stroke="#000000">
-        <di:waypoint x="5049" y="914" />
-        <di:waypoint x="5125" y="914" />
+        <di:waypoint x="6239" y="914" />
+        <di:waypoint x="6315" y="914" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_32" bpmnElement="Flow_Integrated_Detail_32" bioc:stroke="#000000">
-        <di:waypoint x="5295" y="914" />
-        <di:waypoint x="5403" y="914" />
+        <di:waypoint x="6485" y="914" />
+        <di:waypoint x="6593" y="914" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_14" bpmnElement="Flow_Integrated_Detail_14" bioc:stroke="#000000">
-        <di:waypoint x="2312" y="387" />
-        <di:waypoint x="2312" y="670" />
-        <di:waypoint x="2556" y="670" />
+        <di:waypoint x="3502" y="387" />
+        <di:waypoint x="3502" y="670" />
+        <di:waypoint x="3746" y="670" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2358" y="649" width="140" height="14" />
+          <dc:Bounds x="3548" y="649" width="140" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_23" bpmnElement="Flow_Integrated_Detail_23" bioc:stroke="#000000">
-        <di:waypoint x="3606" y="546" />
-        <di:waypoint x="3606" y="579" />
-        <di:waypoint x="3834" y="579" />
+        <di:waypoint x="4796" y="546" />
+        <di:waypoint x="4796" y="579" />
+        <di:waypoint x="5024" y="579" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="3680" y="558" width="52" height="14" />
+          <dc:Bounds x="4870" y="558" width="52" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_28" bpmnElement="Flow_Integrated_Detail_28" bioc:stroke="#000000">
-        <di:waypoint x="4336" y="722" />
-        <di:waypoint x="4370" y="722" />
-        <di:waypoint x="4370" y="688" />
-        <di:waypoint x="4753" y="688" />
+        <di:waypoint x="5526" y="722" />
+        <di:waypoint x="5560" y="722" />
+        <di:waypoint x="5560" y="688" />
+        <di:waypoint x="5943" y="688" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="4426" y="667" width="98" height="14" />
+          <dc:Bounds x="5616" y="667" width="98" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1c2f0vf_di" bpmnElement="Flow_1c2f0vf" bioc:stroke="#000000">
-        <di:waypoint x="4838" y="730" />
-        <di:waypoint x="4838" y="857" />
-        <di:waypoint x="5025" y="857" />
-        <di:waypoint x="5025" y="890" />
+        <di:waypoint x="6028" y="730" />
+        <di:waypoint x="6028" y="857" />
+        <di:waypoint x="6215" y="857" />
+        <di:waypoint x="6215" y="890" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_26" bpmnElement="Flow_Integrated_Detail_26" bioc:stroke="#000000">
-        <di:waypoint x="4209" y="722" />
-        <di:waypoint x="4288" y="722" />
+        <di:waypoint x="5399" y="722" />
+        <di:waypoint x="5478" y="722" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_21" bpmnElement="Flow_Integrated_Detail_21" bioc:stroke="#000000">
-        <di:waypoint x="3507" y="522" />
-        <di:waypoint x="3582" y="522" />
+        <di:waypoint x="4697" y="522" />
+        <di:waypoint x="4772" y="522" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_22" bpmnElement="Flow_Integrated_Detail_22" bioc:stroke="#000000">
-        <di:waypoint x="3630" y="522" />
-        <di:waypoint x="3834" y="522" />
+        <di:waypoint x="4820" y="522" />
+        <di:waypoint x="5024" y="522" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="3733" y="501" width="38" height="14" />
+          <dc:Bounds x="4923" y="501" width="38" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_11" bpmnElement="Flow_Integrated_Detail_11" bioc:stroke="#000000">
-        <di:waypoint x="1979" y="722" />
-        <di:waypoint x="2030" y="722" />
-        <di:waypoint x="2030" y="363" />
-        <di:waypoint x="2039" y="363" />
+        <di:waypoint x="3169" y="722" />
+        <di:waypoint x="3220" y="722" />
+        <di:waypoint x="3220" y="363" />
+        <di:waypoint x="3229" y="363" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_12" bpmnElement="Flow_Integrated_Detail_12" bioc:stroke="#000000">
-        <di:waypoint x="2209" y="363" />
-        <di:waypoint x="2288" y="363" />
+        <di:waypoint x="3399" y="363" />
+        <di:waypoint x="3478" y="363" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Detail_15" bpmnElement="Flow_Integrated_Detail_15" bioc:stroke="#000000">
-        <di:waypoint x="2336" y="363" />
-        <di:waypoint x="2489" y="363" />
+        <di:waypoint x="3526" y="363" />
+        <di:waypoint x="3679" y="363" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2352" y="342" width="113" height="14" />
+          <dc:Bounds x="3542" y="342" width="113" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Association_Integrated_Detail_1" bpmnElement="Association_Integrated_Detail_1" bioc:stroke="#000000">
-        <di:waypoint x="910" y="132" />
-        <di:waypoint x="910" y="97" />
-        <di:waypoint x="1179" y="97" />
-        <di:waypoint x="1179" y="144" />
-        <di:waypoint x="1190" y="144" />
+        <di:waypoint x="2100" y="132" />
+        <di:waypoint x="2100" y="97" />
+        <di:waypoint x="2369" y="97" />
+        <di:waypoint x="2369" y="144" />
+        <di:waypoint x="2380" y="144" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Association_Integrated_Detail_2" bpmnElement="Association_Integrated_Detail_2" bioc:stroke="#000000">
-        <di:waypoint x="3204" y="680" />
-        <di:waypoint x="3204" y="660" />
-        <di:waypoint x="3035" y="660" />
-        <di:waypoint x="3035" y="522" />
-        <di:waypoint x="3052" y="522" />
+        <di:waypoint x="4394" y="680" />
+        <di:waypoint x="4394" y="660" />
+        <di:waypoint x="4225" y="660" />
+        <di:waypoint x="4225" y="522" />
+        <di:waypoint x="4242" y="522" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Association_Integrated_Detail_4" bpmnElement="Association_Integrated_Detail_4" bioc:stroke="#000000">
-        <di:waypoint x="4474" y="781" />
-        <di:waypoint x="4444" y="781" />
-        <di:waypoint x="4387" y="842" />
+        <di:waypoint x="5664" y="781" />
+        <di:waypoint x="5634" y="781" />
+        <di:waypoint x="5577" y="842" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Association_Integrated_Detail_5" bpmnElement="Association_Integrated_Detail_5" bioc:stroke="#000000">
-        <di:waypoint x="5439" y="914" />
-        <di:waypoint x="5515" y="914" />
+        <di:waypoint x="6629" y="914" />
+        <di:waypoint x="6705" y="914" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_Association_Integrated_Detail_3" bpmnElement="Association_Integrated_Detail_3" bioc:stroke="#000000">
-        <di:waypoint x="3600" y="504" />
-        <di:waypoint x="3512" y="422" />
+        <di:waypoint x="4790" y="504" />
+        <di:waypoint x="4702" y="422" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Detail_1" bpmnElement="Annotation_Integrated_Detail_1" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="1190" y="108" width="280" height="72" />
+        <dc:Bounds x="2380" y="108" width="280" height="72" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Detail_2" bpmnElement="Annotation_Integrated_Detail_2" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="3052" y="475" width="218" height="86" />
+        <dc:Bounds x="4242" y="475" width="218" height="86" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Detail_5" bpmnElement="Annotation_Integrated_Detail_5" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="5515" y="879" width="235" height="72" />
+        <dc:Bounds x="6705" y="879" width="235" height="72" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Detail_4" bpmnElement="Annotation_Integrated_Detail_4" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="4193" y="842" width="287" height="72" />
+        <dc:Bounds x="5383" y="842" width="287" height="72" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Detail_3" bpmnElement="Annotation_Integrated_Detail_3" bioc:stroke="#000000" bioc:fill="#ffffff">
-        <dc:Bounds x="3330" y="350" width="261" height="72" />
+        <dc:Bounds x="4520" y="350" width="261" height="72" />
       </bpmndi:BPMNShape>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

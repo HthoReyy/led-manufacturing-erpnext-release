@@ -1,0 +1,247 @@
+✖ demand-forecast-explorer: a page slower than any timeout still calculates the chosen Version (4.41075ms)
+✖ demand-forecast-explorer: an unavailable linked Version is named, cleared and never replaced (1.195583ms)
+✖ demand-forecast-explorer: a linked company outside the planner's scope leaves no usable Version (1.1815ms)
+✖ demand-forecast-explorer: leaving before the link is applied resumes the same Version on return (1.447333ms)
+✖ demand-forecast-explorer: calculation waits for the linked Version (2.014334ms)
+✖ demand-forecast-explorer: a link abandoned for another page is not applied later (0.938917ms)
+✔ demand-forecast-explorer: normal navigation keeps the existing default behaviour (1.335334ms)
+✔ demand-forecast-explorer: the most recent link wins over an earlier Version (1.00225ms)
+✖ mts-inventory-planning: a page slower than any timeout still calculates the chosen Version (1.590083ms)
+✖ mts-inventory-planning: an unavailable linked Version is named, cleared and never replaced (0.8755ms)
+✖ mts-inventory-planning: a linked company outside the planner's scope leaves no usable Version (0.790708ms)
+✖ mts-inventory-planning: leaving before the link is applied resumes the same Version on return (1.028417ms)
+✖ mts-inventory-planning: calculation waits for the linked Version (1.226584ms)
+✖ mts-inventory-planning: a link abandoned for another page is not applied later (0.682ms)
+✔ mts-inventory-planning: normal navigation keeps the existing default behaviour (1.143625ms)
+✔ mts-inventory-planning: the most recent link wins over an earlier Version (0.919584ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 4
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24.185417
+
+✖ failing tests:
+
+test at custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:127:5
+✖ demand-forecast-explorer: a page slower than any timeout still calculates the chosen Version (4.41075ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'LED-FC-00016'
+  - 'LED-FC-00015'
+                ^
+  
+      at TestContext.<anonymous> (/workspace/development/lmd-bench/feature004-specification/custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:136:16)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'LED-FC-00016',
+    expected: 'LED-FC-00015',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:141:5
+✖ demand-forecast-explorer: an unavailable linked Version is named, cleared and never replaced (1.195583ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Forecast Version LED-FC-00015 could not be opened.*Select an Approved Forecast Version/. Input:
+  
+  'Review approved demand forecasts and prepare materials for the selected period. | Demand Forecast | Material Planning | Planning Filters | Stock and incoming supply use today’s snapshot. Earlier open demand is included before the From Date filter. | Apply Filters | The forecast could not be loaded. Check the date range and access. | The linked forecast is unavailable. Choose an approved version.'
+  
+      at TestContext.<anonymous> (/workspace/development/lmd-bench/feature004-specification/custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:148:16)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Review approved demand forecasts and prepare materials for the selected period. | Demand Forecast | Material Planning | Planning Filters | Stock and incoming supply use today’s snapshot. Earlier open demand is included before the From Date filter. | Apply Filters | The forecast could not be loaded. Check the date range and access. | The linked forecast is unavailable. Choose an approved version.',
+    expected: /Forecast Version LED-FC-00015 could not be opened.*Select an Approved Forecast Version/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:156:5
+✖ demand-forecast-explorer: a linked company outside the planner's scope leaves no usable Version (1.1815ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'LED-FC-00016' !== ''
+  
+      at TestContext.<anonymous> (/workspace/development/lmd-bench/feature004-specification/custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:165:16)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'LED-FC-00016',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:170:5
+✖ demand-forecast-explorer: leaving before the link is applied resumes the same Version on return (1.447333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'LED-FC-00016'
+  - 'LED-FC-00015'
+                ^
+  
+      at TestContext.<anonymous> (/workspace/development/lmd-bench/feature004-specification/custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:186:16)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'LED-FC-00016',
+    expected: 'LED-FC-00015',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:190:5
+✖ demand-forecast-explorer: calculation waits for the linked Version (2.014334ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'LED-FC-00016'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (/workspace/development/lmd-bench/feature004-specification/custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:204:16)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:210:5
+✖ demand-forecast-explorer: a link abandoned for another page is not applied later (0.938917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'LED-FC-00015'
+  - 'LED-FC-00016'
+                ^
+  
+      at TestContext.<anonymous> (/workspace/development/lmd-bench/feature004-specification/custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:216:16)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'LED-FC-00015',
+    expected: 'LED-FC-00016',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:127:5
+✖ mts-inventory-planning: a page slower than any timeout still calculates the chosen Version (1.590083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '' !== 'LED-FC-00015'
+  
+      at TestContext.<anonymous> (/workspace/development/lmd-bench/feature004-specification/custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:136:16)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'LED-FC-00015',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:141:5
+✖ mts-inventory-planning: an unavailable linked Version is named, cleared and never replaced (0.8755ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Forecast Version LED-FC-00015 could not be opened.*Select an Approved Forecast Version/. Input:
+  
+  'Decide how much finished stock to replenish for the next cycle. | Planning Filters | Replenishment Policy | MRP horizon 28 days. Protection period 14 days. Expected receipt 2026-12-19. | Advanced Details | Review returns and ambiguous source documents before transferring a plan. Stock and incoming supply use the planning snapshot. | Calculate MTS | Transfer to MRP | Some linked items or warehouses are unavailable. Review the planning scope.'
+  
+      at TestContext.<anonymous> (/workspace/development/lmd-bench/feature004-specification/custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:148:16)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Decide how much finished stock to replenish for the next cycle. | Planning Filters | Replenishment Policy | MRP horizon 28 days. Protection period 14 days. Expected receipt 2026-12-19. | Advanced Details | Review returns and ambiguous source documents before transferring a plan. Stock and incoming supply use the planning snapshot. | Calculate MTS | Transfer to MRP | Some linked items or warehouses are unavailable. Review the planning scope.',
+    expected: /Forecast Version LED-FC-00015 could not be opened.*Select an Approved Forecast Version/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:156:5
+✖ mts-inventory-planning: a linked company outside the planner's scope leaves no usable Version (0.790708ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /could not be opened/. Input:
+  
+  'Decide how much finished stock to replenish for the next cycle. | Planning Filters | Replenishment Policy | MRP horizon 28 days. Protection period 14 days. Expected receipt 2026-12-19. | Advanced Details | Review returns and ambiguous source documents before transferring a plan. Stock and incoming supply use the planning snapshot. | Calculate MTS | Transfer to MRP | The linked company is unavailable.'
+  
+      at TestContext.<anonymous> (/workspace/development/lmd-bench/feature004-specification/custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:166:16)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Decide how much finished stock to replenish for the next cycle. | Planning Filters | Replenishment Policy | MRP horizon 28 days. Protection period 14 days. Expected receipt 2026-12-19. | Advanced Details | Review returns and ambiguous source documents before transferring a plan. Stock and incoming supply use the planning snapshot. | Calculate MTS | Transfer to MRP | The linked company is unavailable.',
+    expected: /could not be opened/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:170:5
+✖ mts-inventory-planning: leaving before the link is applied resumes the same Version on return (1.028417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '' !== 'LED-FC-00015'
+  
+      at TestContext.<anonymous> (/workspace/development/lmd-bench/feature004-specification/custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:186:16)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'LED-FC-00015',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:190:5
+✖ mts-inventory-planning: calculation waits for the linked Version (1.226584ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'LED-FC-00016'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (/workspace/development/lmd-bench/feature004-specification/custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:204:16)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:210:5
+✖ mts-inventory-planning: a link abandoned for another page is not applied later (0.682ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'LED-FC-00015' !== ''
+  
+      at TestContext.<anonymous> (/workspace/development/lmd-bench/feature004-specification/custom_apps/led_planning/led_planning/tests/test_forecast_navigation_ui.js:216:16)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'LED-FC-00015',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
