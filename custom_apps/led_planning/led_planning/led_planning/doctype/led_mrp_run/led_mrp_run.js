@@ -192,13 +192,15 @@ function render_planning_results(frm) {
     ).appendTo(root);
     const permissions = mrp_workflow_permissions(frm, stale);
     const {canReview, canCreate} = permissions;
+    // The table is drawn again when the release status arrives; rows ticked before that would be lost.
+    const selectable = mm && frm._led_release !== undefined && (canReview || canCreate);
     let busy = false;
 
     const purchases = section('Purchase Recommendations', true);
     const selected = new Set();
     const toolbar = $('<div class="led-toolbar">').appendTo(purchases);
     const q = search(toolbar, 'Filter purchase recommendations');
-    const selectBar = $('<div class="led-toolbar">').appendTo(purchases).toggle(mm && (canReview || canCreate));
+    const selectBar = $('<div class="led-toolbar">').appendTo(purchases).toggle(selectable);
     const count = $('<strong>').appendTo(selectBar);
     const approve = button(selectBar, 'Approve Selected').toggle(canReview);
     const reject = button(selectBar, 'Reject Selected').toggle(canReview);
@@ -280,7 +282,7 @@ function render_planning_results(frm) {
     (result.assumptions || []).forEach(text => $('<li>').text(__(text)).appendTo(limits));
 
     function renderRecommendations(parent, rows, isPurchase) {
-        const showSelection = mm && isPurchase && (canReview || canCreate);
+        const showSelection = isPurchase && selectable;
         const body = table(parent, [...(showSelection ? ['Select'] : []), 'Item', 'Quantity', 'Stock UOM', 'Required', 'Release',
             'Review', 'Handoff']);
         for (const {rec, index} of rows) {
@@ -294,7 +296,7 @@ function render_planning_results(frm) {
             if (showSelection) {
                 const cell = td(tr);
                 if (actionable && !review.draft) $('<input type="checkbox">').prop('checked', selected.has(index))
-                    .attr('aria-label', __('Select {0} for {1}', [rec.item, rec.date])).appendTo(cell)
+                    .attr('aria-label', __('Select {0} {1} for {2}', [rec.item, qty(openAmount), rec.date])).appendTo(cell)
                     .on('change', function () {
                         if (this.checked && selected.size >= 50) {
                             this.checked = false;
@@ -484,6 +486,7 @@ function render_run_material_requests(frm, runName, company, root, table, td) {
 function refresh_release_status(frm) {
     if (typeof frappe.xcall !== 'function' || !frm.doc.company) return;
     const name = frm.doc.name;
+    frm._led_release = undefined;
     frappe.xcall('led_planning.api.get_release_status', {company: frm.doc.company}, 'GET').then(state => {
         if (frm.doc.name !== name) return;
         frm._led_release = state;

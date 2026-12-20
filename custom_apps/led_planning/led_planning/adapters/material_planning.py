@@ -17,6 +17,7 @@ from led_planning.engine.timed import plan
 from led_planning.services.material_procurement import (
     add_purchase_supplies, read_purchases, request_balances, scoped_purchase_requests,
 )
+from led_planning.services.planning_reads import planning_reads
 from led_planning.services.mts_access import authorize_material_plan, material_erpnext_scope, require_source_read
 
 
@@ -28,6 +29,7 @@ def _strings(values, label, maximum, allow_empty=False):
     return sorted(values)
 
 
+@planning_reads()
 def snapshot(company, planning_date, inputs):
     if isinstance(inputs, str):
         inputs = json.loads(inputs)
@@ -193,6 +195,7 @@ def save(company, planning_date, inputs, snapshot_digest):
 
 
 @frappe.whitelist(methods=["GET"])
+@planning_reads()
 def saved_rows(name):
     run = frappe.get_doc("LED MRP Run", name)
     run.check_permission("read")

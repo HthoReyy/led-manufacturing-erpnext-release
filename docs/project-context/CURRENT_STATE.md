@@ -1,5 +1,13 @@
 # Verified current state — 2026-12-20 UTC
 
+## Integrated journey 001 to 008 — built and verified 2026-12-20, awaiting owner acceptance
+
+- One uninterrupted journey on `led-f006-demo.localhost`: approved forecast, material plan, purchase proposal and decision, Feature 003 release,
+  requests, order, receipts, Production Plan, Work Orders, production, readiness, replan and problems.
+- Read [evidence](../../specs/integration-001-008/evidence.md) first, then [lineage](../../specs/integration-001-008/lineage.md),
+  [performance](../../specs/integration-001-008/performance.md) and the [demo script](../../specs/integration-001-008/demo-script.md).
+- The release is off. Not for daily operation.
+
 ## Features 006 to 008 — accepted 2026-12-20 for demonstration and research
 
 - Worktree `feature006-008-implementation`, branch `006-production-execution-journey`, committed locally, not pushed or merged. Site `led-f006-demo.localhost`.

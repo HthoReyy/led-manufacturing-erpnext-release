@@ -1,5 +1,7 @@
 # Kịch bản demo tích hợp 006–008
 
+> Kịch bản xuyên suốt 001–008 nằm ở [integration-001-008/demo-script.md](../integration-001-008/demo-script.md). Bản này là kịch bản ngắn đã nghiệm thu, dùng làm dự phòng.
+
 **Người xem**: hội đồng và chủ dự án · **Thời lượng dự kiến**: 12–15 phút, sẽ chốt sau diễn tập
 **Site**: `led-f006-demo.localhost` · **T** là ngày demo
 
@@ -55,6 +57,10 @@ Ngày kết thúc thật của Work Order do ERPNext đặt khi submit, nên ng�
 3. Chờ trang dashboard tải xong hẳn trước khi phục hồi ảnh. Yêu cầu cũ còn chạy làm việc phục hồi chậm thêm vài phút.
 
 Ở bước 0, đề xuất mua hiện "Requirement: Changed" vì site có forecast mới hơn. Đây là cảnh báo đúng của Feature 005.
+
+## Thao tác tay trên form
+
+Bước 4, 11 và 12 làm theo [hướng dẫn thao tác tay](rehearsal/huong-dan-thao-tac-tay.md). Ở bước 11 **không bấm Start Job**; Shop Floor ghi giờ ở tab Time logs.
 
 ## Phương án dự phòng
 

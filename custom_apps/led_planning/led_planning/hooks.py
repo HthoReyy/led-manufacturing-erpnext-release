@@ -6,6 +6,7 @@ app_email = ""
 app_license = "MIT"
 required_apps = ["erpnext"]
 app_include_css = ["led_planning.bundle.css"]
+doctype_js = {"Production Plan": "public/js/production_plan.js"}
 
 # Bootstrap navigation roles and the service-only import role before DocPerm sync.
 before_install = "led_planning.patches.feature01.bootstrap_roles"

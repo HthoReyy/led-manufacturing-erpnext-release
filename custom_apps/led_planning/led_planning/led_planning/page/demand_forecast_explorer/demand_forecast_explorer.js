@@ -26,7 +26,7 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
 
     let options = [], eligibleWarehouses = [], active = canPlan ? 'material' : 'forecast', settingControls = false;
     let forecastTicket = 0, materialTicket = 0, contextTicket = 0, forecastApplied, materialApplied, busy = false;
-    let plan = null, saved = null, access = null;
+    let plan = null, saved = null, access = null, releaseState = null;
     let materialSearch = '';
     let linked = null;  // Scope handed over by another page, until it is applied or refused.
     const selected = new Set();
@@ -95,7 +95,7 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
         if (materialChart) materialChart.destroy();
         materialChart = null;
         materialApplied = null;
-        plan = saved = access = null;
+        plan = saved = access = releaseState = null;
         materialSearch = '';
         selected.clear();
         showState(materialOut, message || (canPlan
@@ -441,7 +441,7 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
                 const tr = $('<tr>').appendTo(body);
                 const cell = $('<td>').appendTo(tr);
                 if (row.actionable && !row.draft) $('<input type="checkbox">').attr('aria-label',
-                    __('Select {0} for {1}', [row.item, row.required_date])).prop('checked', selected.has(row.index)).appendTo(cell)
+                    __('Select {0} {1} for {2}', [row.item, format(row.outstanding_qty), row.required_date])).prop('checked', selected.has(row.index)).appendTo(cell)
                     .on('change', function () {
                         if (this.checked && selected.size >= 50) {
                             this.checked = false;
@@ -497,8 +497,9 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
             count.text(__('{0} selected', [selected.size]));
             const rows = plan.rows.filter(row => selected.has(row.index));
             review.prop('disabled', busy || (access?.can_review && !selected.size));
-            create.prop('disabled', busy || !selected.size || rows.some(row => row.review !== 'Approved'));
-            note.text(saved ? __('Approved lines create draft Purchase requests.') : __('Save the plan to review and release selected lines.'));
+            const allowed = window.ledPlanningUI.release(releaseState, saved);
+            create.prop('disabled', busy || !selected.size || allowed.revision == null || rows.some(row => row.review !== 'Approved'));
+            note.text(allowed.note);
         }
         updateActions();
         save.on('click', () => {
@@ -607,12 +608,19 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
         }
     }
     async function updateSaved() {
-        const response = await frappe.call({method: material + 'saved_rows', type: 'GET', args: {name: saved}});
+        const [response, state] = await Promise.all([
+            frappe.call({method: material + 'saved_rows', type: 'GET', args: {name: saved}}),
+            frappe.xcall('led_planning.api.get_release_status', {company: materialValues().company}, 'GET').catch(() => null),
+        ]);
         if (!isCurrent()) return;
         access = response.message;
+        releaseState = state;
         plan.rows = access.rows;
     }
     async function documentAction(method, args) {
+        // A review or request of the plan in operational release belongs to its revision.
+        const {revision} = window.ledPlanningUI.release(releaseState, saved);
+        if (revision != null) args.expected_release_revision = revision;
         const response = await frappe.call({method: 'run_doc_method', freeze: true,
             args: {dt: 'LED MRP Run', dn: saved, method, args: JSON.stringify(args)}});
         return response.message;

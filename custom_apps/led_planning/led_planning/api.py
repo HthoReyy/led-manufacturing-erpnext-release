@@ -29,8 +29,10 @@ def invalidate_mrp_run(name, reason):
 
 @frappe.whitelist(methods=["GET"])
 def get_release_status(company):
+    from led_planning.services.planning_reads import planning_reads
     from led_planning.services.release_control import status
-    return status(company)
+    with planning_reads():
+        return status(company)
 
 
 @frappe.whitelist(methods=["POST"])

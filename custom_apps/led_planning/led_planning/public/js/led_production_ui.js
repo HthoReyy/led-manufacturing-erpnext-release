@@ -74,12 +74,12 @@
 
     /** One change at a time. The server message explains a refusal and entered values stay. */
     let busy = false;
-    async function act(control, method, args, done) {
+    async function act(control, method, args, done, type) {
         if (busy) return;
         busy = true;
         control?.prop("disabled", true);
         try {
-            await done(await frappe.xcall(method, args));
+            await done(await (type ? frappe.xcall(method, args, type) : frappe.xcall(method, args)));
         } catch (error) {
             // Desk already shows the message of the server.
         } finally {

@@ -123,5 +123,14 @@
         };
     }
 
-    window.ledPlanningUI = Object.freeze({go, take, control, safeMultiSelect, pager, revision});
+    /** What a saved material plan may do now. Only the plan selected for operational release has a revision. */
+    function release(state, run) {
+        if (!run) return {note: __('Save the plan to review and release selected lines.')};
+        if (!state) return {note: __('Operational release status is unavailable. This is a what-if plan.')};
+        if (state.available === false) return {note: __('Operational release is unavailable on this site. No purchase request can be created.')};
+        if (state.active_run !== run) return {note: __('What-if plan. A manager selects it for operational release in the MRP Run first.')};
+        return {revision: state.revision, note: __('Operational release revision {0}. Approved lines create draft Purchase requests.', [state.revision])};
+    }
+
+    window.ledPlanningUI = Object.freeze({go, take, control, safeMultiSelect, pager, revision, release});
 })();

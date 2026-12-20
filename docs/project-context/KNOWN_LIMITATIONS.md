@@ -11,6 +11,13 @@
 - **Features 006 to 008, problems:** there is no background scan. The closing time is the time of the check. A problem that appears and
   disappears between two checks is not recorded.
 - **Features 006 to 008, chain:** no continuous link from a forecast to the finished-goods Work Orders. A changed forecast is sent to MM or MTS Planning.
+- **Integrated journey 001 to 008 (2026-12-20):** one synthetic story, three open Work Orders, one user at a time; no load test. An approval or a
+  release step holds source locks for 6 to 10 seconds. Browser steps were pressed by an automated driver; the owner has not operated them.
+- **Release switch:** a running web server keeps the site configuration for about one minute. After the release is switched off, that server
+  can still accept a release request until it notices (62 s measured). Restart the web server to stop at once.
+- **Planning warehouses:** do not choose a WIP warehouse for a material plan. Material already issued to running orders would count as available.
+- **MM Planning page:** it is reset when the user leaves it. Review and creation of purchase requests continue on the MRP Run form.
+- **Older claims tile:** the 33 to 44 s recorded for Features 006 to 008 is now 1.4 s on the same data (`specs/integration-001-008/performance.md`).
 - **Feature 003 native drivers:** `tests/feature003_native.py` records the answer of `production_control`, and `tests/feature003_replay.py` reads
   its former `summary` keys. Feature 006 changed that answer. Recorded evidence stays readable; a new Feature 003 native run would need that assertion updated.
 

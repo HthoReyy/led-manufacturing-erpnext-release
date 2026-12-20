@@ -5,6 +5,7 @@ import frappe.share
 
 from led_planning.adapters import procurement_sources as sources
 from led_planning.services import procurement_proposal as service
+from led_planning.services.planning_reads import planning_reads
 
 
 def _parsed(value, kind, label):
@@ -27,11 +28,13 @@ def _specs(value):
 
 
 @frappe.whitelist(methods=["GET"])
+@planning_reads()
 def get_requirements(run):
     return service.requirements(run)
 
 
 @frappe.whitelist(methods=["GET"])
+@planning_reads()
 def find_runs(company):
     """Recent valid material plans that the planner may read."""
     frappe.has_permission("LED MRP Run", "read", throw=True)

@@ -7,6 +7,7 @@ from frappe import _
 from led_planning.services.planning_dashboard import (
     DashboardReader, MAX_PAGE_SIZE, SECTIONS, UNAVAILABLE, Scope, Unavailable,
 )
+from led_planning.services.planning_reads import planning_reads
 
 
 def _page_number(value, maximum):
@@ -38,7 +39,8 @@ def get_view(section, scope, page=1, page_size=25):
     previous_mute = frappe.flags.mute_messages
     frappe.flags.mute_messages = True
     try:
-        result = DashboardReader(filters, page_number, page_limit).view(section)
+        with planning_reads():
+            result = DashboardReader(filters, page_number, page_limit).view(section)
         return {**meta, "scope": filters.public(result.get("run_reference")), **result}
     except Unavailable as exc:
         return {**meta, "state": "unavailable", "count": None, "rows": [], "message": _(str(exc) or UNAVAILABLE)}

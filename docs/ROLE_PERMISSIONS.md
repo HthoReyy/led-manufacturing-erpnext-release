@@ -173,6 +173,13 @@ Không cấp thêm quyền native. Hai DocType mới chỉ có quyền Đọc; m
 
 `rbac.verify()` đếm riêng các hàng mới ở trường **production_rows=9** khi hai DocType đã cài.
 
+### Bổ sung hành trình tích hợp 001–008 (chờ chủ dự án nghiệm thu)
+
+Không thêm, không bớt quyền nào.
+
+- **Tạo Work Order từ Production Plan.** Production Manager có quyền tạo Work Order nhưng chỉ Đọc Production Plan. Nút gốc của ERPNext gửi lại cả Production Plan nên đòi quyền Ghi và từ chối Manager. App thay thao tác của nút này, cho người dùng không có quyền Ghi, bằng cùng hàm native chạy trên bản đã lưu. Máy chủ vẫn kiểm tra quyền Đọc Production Plan và quyền Tạo Work Order.
+- **Planning Origin** dành cho Planner, Production Manager, Manufacturing Manager và System Manager, chỉ đọc. Chứng từ nào người dùng không đọc được thì tên bị ẩn. Warehouse và Shop Floor bị từ chối.
+
 ## 9. Nguồn và kết quả kiểm thử
 
 - [P01 Master Data](../scripts/led_manufacturing_p01.py) và [ma trận RBAC](../custom_apps/led_planning/led_planning/tools/rbac.py).

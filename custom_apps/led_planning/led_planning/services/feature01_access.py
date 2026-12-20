@@ -7,6 +7,8 @@ from pathlib import Path
 import frappe
 from frappe.model import get_permitted_fields
 
+from led_planning.services.planning_reads import planning_reads, proven
+
 DATASET = "LED Historical Demand Dataset"
 EVIDENCE = "LED Historical Day Evidence"
 EVALUATION = "LED Forecast Evaluation"
@@ -47,10 +49,15 @@ def require_read(doctype, name, user=None):
     key = (user or frappe.session.user, doctype, name) if memo is not None else None
     if memo is not None and key in memo:
         return
+    seen = proven(user)
+    if seen is not None and (doctype, name) in seen:
+        return
     try:
         if name and frappe.has_permission(doctype, "read", doc=name, user=user):
             if memo is not None:
                 memo[key] = True
+            if seen is not None:
+                seen.add((doctype, name))
             return
     except frappe.DoesNotExistError:
         pass
@@ -60,6 +67,7 @@ def require_read(doctype, name, user=None):
 def check_scope(company, items, warehouses=(), orders=(), user=None):
     from led_planning.services.release_sources import order_visibility
     memo = order_visibility(company, user)
+    seen = proven(user, ("order", company))
     require_read("Company", company, user)
     for name in set(items):
         require_read("Item", name, user)
@@ -68,6 +76,8 @@ def check_scope(company, items, warehouses=(), orders=(), user=None):
     for name in set(orders):
         key = (user or frappe.session.user, name) if memo is not None else None
         if memo is not None and key in memo:
+            continue
+        if seen is not None and name in seen:
             continue
         require_read("Sales Order", name, user)
         order = frappe.get_doc("Sales Order", name)
@@ -90,6 +100,8 @@ def check_scope(company, items, warehouses=(), orders=(), user=None):
                 deny()
         if isinstance(memo, dict):
             memo[key] = True
+        if seen is not None:
+            seen.add(name)
 
 
 def maintainer(user=None):
@@ -152,7 +164,8 @@ def has_permission(doc, user=None, permission_type=None, ptype=None):
         return True  # Native permission plus controller guard on insertion.
     try:
         scope = scope_for(doc, user)
-        check_scope(user=user, **scope)
+        with planning_reads():  # A thousand orders share a few items and warehouses.
+            check_scope(user=user, **scope)
     except (frappe.PermissionError, frappe.DoesNotExistError, ValueError, KeyError, TypeError):
         return False
     return True  # Native DocPerm/User Permission must still pass.

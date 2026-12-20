@@ -6,6 +6,7 @@ import frappe
 import frappe.share
 from frappe.core.doctype.user_permission.user_permission import get_user_permissions
 from led_planning.engine.material_planning import PURPOSE
+from led_planning.services.planning_reads import planning_reads, proven
 
 
 _LINEAGE_DOCUMENTS = {
@@ -29,7 +30,13 @@ def _scope_reference_readable(doctype, name, user):
     admit = scope_reference_admission.get()
     if admit is not None:
         admit(doctype, (name,))
-    return frappe.has_permission(doctype, ptype="read", doc=name, user=user)
+    seen = proven(user)
+    if seen is not None and (doctype, name) in seen:
+        return True
+    readable = frappe.has_permission(doctype, ptype="read", doc=name, user=user)
+    if readable and seen is not None:
+        seen.add((doctype, name))
+    return readable
 
 
 def _legacy_mts_evidence_allowed(*payloads, user):
@@ -157,7 +164,9 @@ def _scope_allowed(doc, user):
 
 
 def has_permission(doc, ptype=None, user=None, debug=False):
-    if not _scope_allowed(doc, user or frappe.session.user):
+    with planning_reads():  # One decision names the same forecast, orders and items many times.
+        allowed = _scope_allowed(doc, user or frappe.session.user)
+    if not allowed:
         # Raising also prevents Frappe's DocShare fallback from overriding denial.
         raise frappe.PermissionError("MRP run contains an unauthorized or ambiguous planning scope")
     return True
@@ -173,7 +182,8 @@ def query_conditions(user=None, doctype=None):
         raise frappe.PermissionError("Shared MRP runs require administrative review")
     rows = frappe.db.sql("""SELECT name, company, mode, input_json, snapshot_json, result_json, review_json
         FROM `tabLED MRP Run`""", as_dict=True)
-    allowed = [row.name for row in rows if _scope_allowed(row, user)]
+    with planning_reads():
+        allowed = [row.name for row in rows if _scope_allowed(row, user)]
     if not allowed:
         return "1=0"
     return "`tabLED MRP Run`.`name` IN (" + ",".join(frappe.db.escape(n) for n in allowed) + ")"

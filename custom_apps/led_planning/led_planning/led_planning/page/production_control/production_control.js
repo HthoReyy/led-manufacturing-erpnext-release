@@ -220,7 +220,50 @@ frappe.pages["production-control"].on_page_load = function (wrapper) {
             cell => { $("<div>").text(line.item).appendTo(cell); $("<div class='small text-muted'>").text(line.warehouse || __("No warehouse")).appendTo(cell); },
             ui.qty(line.required, line.uom), ui.qty(line.in_wip), ui.qty(line.from_stock), ui.qty(line.short_now), cell => supply(cell, line)]));
         $("<p class='text-muted small'>").text(__("“Can use now” follows the order of precedence. It is not a reservation.")).appendTo(host);
+        if (decides) {
+            const origin = $("<div aria-live='polite'>");
+            const open = ui.button(links, "Planning Origin", () => ui.act(open, "led_planning.adapters.planning_origin.get_origin",
+                {work_order: row.name}, data => renderOrigin(origin.empty(), data), "GET"));
+            origin.appendTo(host);
+        }
         if (!selected) host[0]?.scrollIntoView?.({behavior: "smooth", block: "nearest"});
+    }
+
+    /** The stored path from the forecast plan to the purchase that was planned for this order. */
+    function renderOrigin(parent, data) {
+        $("<h4>").text(__("Planning origin of {0}", [data.work_order])).appendTo(parent);
+        if (data.state !== "Planned") {
+            ui.notice(parent, __({"No customer order": "This Work Order has no Sales Order, so its plan cannot be traced.",
+                Hidden: "A part of this path is not available to you."}[data.state]
+                || "No released purchase was planned for this Sales Order. Its material comes from stock or other purchases."));
+            return;
+        }
+        const link = (doctype, name) => cell => ui.record(cell, doctype, name, __("Not available to you"));
+        const path = $("<p>").appendTo(parent);
+        for (const [label, doctype, name] of [["Customer order", "Sales Order", data.sales_order], ["Production Plan", "Production Plan", data.production_plan]]) {
+            if (name) link(doctype, name)($("<span class='mr-3'>").text(__(label) + " · ").appendTo(path));
+        }
+        ui.table(parent, ["Material", "Purchased for this order#", "Forecast", "Material plan", "Purchase proposal", "Material Request", "Purchase Order and receipts"],
+            data.rows.map(line => [
+                cell => { $("<div>").text(line.item).appendTo(cell); $("<div class='small text-muted'>").text(__("needed {0}", [ui.day(line.required_date)])).appendTo(cell); },
+                ui.qty(line.qty, line.uom),
+                cell => {
+                    link("LED Forecast Version", line.forecast_version)(cell);
+                    if (Number(line.forecast_replaced)) $("<div class='small text-muted'>").text(__("the order replaced {0} of the forecast for {1}",
+                        [ui.qty(line.forecast_replaced), ui.day(line.demand_date)])).appendTo(cell);
+                },
+                link("LED MRP Run", line.run), line.proposal ? link("LED Procurement Proposal", line.proposal) : "–", link("Material Request", line.material_request),
+                cell => {
+                    if (!line.orders.length) $("<span class='text-muted'>").text(__("Not ordered yet")).appendTo(cell);
+                    line.orders.forEach(order => {
+                        const text = $("<div>").appendTo(cell);
+                        link("Purchase Order", order.name)(text);
+                        $("<span class='small text-muted'>").text(" " + __("received {0} of {1}", [ui.qty(order.received), ui.qty(order.qty)])).appendTo(text);
+                        order.receipts.forEach(name => link("Purchase Receipt", name)($("<div>").appendTo(cell)));
+                    });
+                },
+            ]));
+        $("<p class='text-muted small'>").text(__("This shows what was bought for the customer order. Received stock is shared: the order of precedence decides who uses it.")).appendTo(parent);
     }
 
     function supply(cell, line) {

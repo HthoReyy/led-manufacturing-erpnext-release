@@ -131,10 +131,10 @@ def native_step(name):
     return json.loads(answer.stdout.strip().splitlines()[-1])
 
 
-def run(browser, steps):
+def run(browser, steps, perform=native_step, opening=True, shown=0):
+    """`perform` does steps 4, 11 and 12. `opening` shows the saved 004 and 005 records of the short demonstration."""
     d = json.loads((RUNTIME / "demo.json").read_text())
     a, b, c, po = d["A"], d["B"], d["C"], d["purchase_order"]
-    shown = 0
 
     def step(name, picture=None, top=True, **facts):
         nonlocal shown
@@ -150,21 +150,21 @@ def run(browser, steps):
         print("OK", name, json.dumps(facts, ensure_ascii=False, default=str)[:260], flush=True)
 
     def says(*texts):
-        page = browser.text()
         for text in texts:
-            assert text in page, f"Not displayed: {text}"
+            browser.wait(f"[...document.querySelectorAll('.page-container')].some(x => x.getClientRects().length && x.innerText.includes({json.dumps(text)}))", f"Not displayed: {text}")
 
     def control_rows():
         return {row["name"]: row for row in browser.done("production_control")[0]["work_orders"]}
 
     # 0-3. Planner: saved Features 004 and 005 records, where the orders come from, then readiness
     browser.sign_in("planner")
-    browser.form("LED Forecast Version", d["forecast"])
-    assert browser.native("LED Forecast Version", d["forecast"])["status"] == "Approved"
-    step("0a saved forecast (no automatic link to the orders below)", "saved-forecast")
-    browser.evaluate(f"void frappe.set_route('procurement-payment-planning', {json.dumps(d['saved_proposal'])}); true")
-    browser.wait("document.body.innerText.includes('Approved as a purchasing decision. Nothing has been ordered.')", "Saved purchase proposal", 180)
-    step("0b saved Feature 005 purchase proposal", "saved-purchase-proposal", proposal=d["saved_proposal"])
+    if opening:
+        browser.form("LED Forecast Version", d["forecast"])
+        assert browser.native("LED Forecast Version", d["forecast"])["status"] == "Approved"
+        step("0a saved forecast (no automatic link to the orders below)", "saved-forecast")
+        browser.evaluate(f"void frappe.set_route('procurement-payment-planning', {json.dumps(d['saved_proposal'])}); true")
+        browser.wait("document.body.innerText.includes('Approved as a purchasing decision. Nothing has been ordered.')", "Saved purchase proposal", 180)
+        step("0b saved Feature 005 purchase proposal", "saved-purchase-proposal", proposal=d["saved_proposal"])
     browser.form("Production Plan", d["plan"])
     step("1 native Production Plan", "native-production-plan")
     browser.go("production-control")
@@ -185,8 +185,8 @@ def run(browser, steps):
     assert float(sink["stock"]) == stock["actual_qty"] == 500 and not stock["reserved_stock"], stock
     step("3 Materials of B, stock equals the native Bin", "materials-of-b", top=False, native_bin=stock, held_earlier=sink["held_earlier"])
 
-    native_step("delay")
-    step("4 native: supplier later, customer earlier (native API)")
+    perform("delay")
+    step("4 native: supplier later, customer earlier")
 
     # 5. Manager: the exception list
     browser.sign_in("manager")
@@ -279,7 +279,7 @@ def run(browser, steps):
     says("No open problem. Every source was read.")
     step("10c every problem was closed by its source", "no-open-problem")
 
-    native_step("produce")
+    perform("produce")
     browser.sign_in("shopfloor")
     browser.go("production-control")
     rows = control_rows()
@@ -288,7 +288,7 @@ def run(browser, steps):
     says("100 / 320 Nos", "Yes, continue")
     assert not browser.has("Plan Again") and not browser.has("Review Plans")
     step("11 Shop Floor follows the partial completion of B", "partial-completion", native_produced=native["produced_qty"])
-    native_step("receive")
+    perform("receive")
     browser.sign_in("manager")
     browser.go("production-control")
     rows = control_rows()

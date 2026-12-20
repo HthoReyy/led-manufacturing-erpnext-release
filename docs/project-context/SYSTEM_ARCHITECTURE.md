@@ -141,6 +141,16 @@ flowchart LR
 4. `production_exceptions` derives seven kinds of problems from the same snapshot. A record holds the person, notes and history.
    Only `check_now` closes a record, and only after every source was read.
 
+### Integrated journey 001 to 008 (built 2026-12-20, awaiting owner acceptance)
+
+1. The chain is joined at the Sales Order. The demand rows of a saved material plan name the Sales Order row, and the native Work Order
+   names the same Sales Order. `adapters/planning_origin.py` follows these stored identities backwards and only reads.
+   There is no direct link from a forecast to a Work Order, and stock is pooled.
+2. `services/planning_reads.py` reuses a positive read answer inside one calculation, one read-only view or one access decision, for one user and
+   one connection. A refusal is never kept. It is inert inside the Feature 003 release boundary, which keeps its own reuse.
+3. `public/js/production_plan.js` lets a user who may create Work Orders but not write the Production Plan run ERPNext's own
+   `make_work_order` on the stored plan. No right was added.
+
 ## Permission and transaction boundaries
 
 `hooks.py` registers source-aware list/form hooks for dataset/evidence/evaluation/

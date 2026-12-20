@@ -265,3 +265,33 @@ test("Purchasing opens native records only, and other roles get no list", async 
     await other.list();
     assert.equal(other.calls.length, 0);
 });
+
+const origin = (state, rows = []) => ({work_order: "WO-B", sales_order: "SO-1", production_plan: null, state, rows});
+const planned = {item: "SINK", qty: "320", uom: "Nos", required_date: "2026-12-27", demand_date: "2026-12-28", demand_qty: "320", forecast_replaced: "13", run: "RUN-1",
+    planned_on: "2026-12-20", forecast_version: "FC-1", proposal: null, material_request: "MR-1",
+    orders: [{name: "PO-1", qty: "320", received: "200", date: "2026-12-23", receipts: ["PR-1", null]}]};
+
+test("the planning origin links every stored record and does not claim that stock belongs to the order", async () => {
+    const page = await desk([PLANNER], {...operations, get_origin: origin("Planned", [planned])}).page();
+    await page.click("Materials of WO-B");
+    await page.click("Planning Origin");
+    assert.deepEqual([page.last("get_origin").args.work_order, page.last("get_origin").type], ["WO-B", "GET"]);
+    for (const name of ["FC-1", "RUN-1", "MR-1", "PO-1", "PR-1"]) assert.ok(page.button(name), name);
+    assert.match(page.text(), /Customer order · /);
+    assert.match(page.text(), /replaced 13 of the forecast for 2026-12-28/);
+    assert.match(page.text(), /received 200 of 320/);
+    assert.match(page.text(), /Not available to you/);
+    assert.match(page.text(), /Received stock is shared/);
+});
+
+test("an order without a traceable purchase says so, and Shop Floor is not offered the origin", async () => {
+    for (const [state, words] of [["No customer order", /no Sales Order/], ["No released purchase", /comes from stock or other purchases/], ["Hidden", /not available to you/]]) {
+        const page = await desk([MANAGER], {...operations, get_origin: origin(state)}).page();
+        await page.click("Materials of WO-B");
+        await page.click("Planning Origin");
+        assert.match(page.text(), words);
+    }
+    const floor = await desk([FLOOR], operations).page();
+    await floor.click("Materials of WO-B");
+    assert.equal(floor.button("Planning Origin"), undefined);
+});

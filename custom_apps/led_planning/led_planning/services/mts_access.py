@@ -9,6 +9,8 @@ from contextlib import contextmanager
 import frappe
 from frappe.core.doctype.user_permission.user_permission import get_user_permissions
 
+from led_planning.services.planning_reads import proven
+
 
 def _release_reader(company=None):
     from led_planning.services.release_control import admitted_reader
@@ -44,8 +46,13 @@ def authorize_mts_request(company, inputs):
 
 def require_source_read(doctype, name):
     if is_limited_planner() or _release_reader() or getattr(frappe.local, '_led_material_erpnext_scope', None):
+        seen = proven()
+        if seen is not None and (doctype, name) in seen:
+            return
         if not name or not frappe.has_permission(doctype, ptype='read', doc=name):
             frappe.throw('A planning source document is not readable by this user.', frappe.PermissionError)
+        if seen is not None:
+            seen.add((doctype, name))
 
 
 def ensure_mts_scope(company, warehouses, fg_warehouse, forecast):

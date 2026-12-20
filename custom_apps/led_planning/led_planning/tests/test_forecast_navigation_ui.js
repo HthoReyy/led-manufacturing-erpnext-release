@@ -38,6 +38,7 @@ function desk(route, {api} = {}) {
         on(events, handler) { for (const event of events.split(" ")) this.handlers[event] = handler; return this; }
         trigger(event) { return this.handlers[event]?.(); }
         parent() { return this.up || new Element("parent"); }
+        is(state) { return Boolean(this.attrs[state.slice(1)]); }
         get isConnected() { return true; }
     }
     for (const name of ["toggle", "toggleClass", "addClass", "find", "prev", "eq", "last", "wrapInner", "each"])
@@ -65,7 +66,7 @@ function desk(route, {api} = {}) {
         require: () => Promise.resolve(), pages: {[MM]: {}, [MTS]: {}}, session: {user: "planner"},
         user: {has_role: () => true}, defaults: {get_user_default: () => "Company"},
         datetime: {get_today: () => "2026-12-19", add_days: day => day},
-        utils: {escape_html: value => value}, Chart: class { destroy() {} }, msgprint() {},
+        utils: {escape_html: value => value}, Chart: class { destroy() {} }, msgprint() {}, show_alert() {},
         get_route: () => current,
         set_route: (...next) => { current = next; listeners.forEach(listener => listener()); return Promise.resolve(); },
         router: {on(event, listener) { if (event === "change") listeners.push(listener); }},
@@ -95,6 +96,7 @@ function desk(route, {api} = {}) {
     const ui = {
         fields, calls, primary,
         version: () => fields[route === MM ? "version" : "forecast_version"].get_value(),
+        node: (label, attribute) => walk(main).find(node => attribute ? node.attrs[attribute] === label : node.label === label),
         text: () => walk(main).map(node => node.label).filter(Boolean).join(" | "),
         advance: ms => { now += ms; },
         go: scope => context.window.ledPlanningUI.go(route, scope),
@@ -237,3 +239,46 @@ for (const route of [MM, MTS]) {
         assert.deepEqual(await ui.calculate(), [LATEST]);
     });
 }
+
+const purchaseRow = {index: 3, item: "Item-A", actionable: true, gross_qty: "5", allocated_qty: "0", outstanding_qty: "5", uom: "Nos",
+    required_date: "2026-12-28", release_date: "2026-12-20", status: "Due Soon", requests: [], later_requests: [], incoming: [], requirements: [],
+    warnings: [], review: "Approved"};
+
+/** A saved plan with one approved, selected row; `state` is the release status the server reports. */
+async function savedPlan(state) {
+    const ui = desk(MM, {api: (method, args) => {
+        if (method.endsWith("material_planning.preview")) return {rows: [{...purchaseRow}], exceptions: [], assumptions: [], snapshot_digest: "digest",
+            can_save: true, filters: {due_soon_days: 7}, summary: {schedule: {}}};
+        if (method.endsWith("material_planning.save")) return {run: "RUN-1"};
+        if (method.endsWith("saved_rows")) return {rows: [{...purchaseRow}], can_review: false, can_create: true};
+        if (method.endsWith("get_release_status")) return state instanceof Error ? state : {...state};
+        if (method === "run_doc_method") return [{name: "MR-1"}, {name: "MR-2"}];
+    }});
+    ui.enter();
+    await settle();
+    await ui.calculate();
+    const press = async label => { ui.node(label).trigger("click"); await settle(); };
+    await press("Save Material Plan");
+    ui.node("Select Item-A 5 for 2026-12-28", "aria-label").handlers.change.call({checked: true});
+    return {ui, press, create: () => ui.node("Create Purchase Request")};
+}
+
+test(`${MM}: the plan in operational release sends its revision with the request`, async () => {
+    const {ui, press, create} = await savedPlan({available: true, active_run: "RUN-1", revision: 7});
+    assert.equal(create().attrs.disabled, false);
+    assert.match(ui.text(), /Operational release revision 7/);
+    await press("Create Purchase Request");
+    const sent = ui.calls.find(call => call.method === "run_doc_method");
+    assert.equal(sent.args.method, "create_material_purchase_requests");
+    assert.deepEqual(JSON.parse(sent.args.args), {indexes: [3], expected_release_revision: 7});
+});
+
+for (const [name, state, reason] of [
+    ["a what-if plan", {available: true, active_run: "RUN-9", revision: 7}, /What-if plan/],
+    ["a disabled release", {available: false, active_run: "RUN-1", revision: 7}, /unavailable on this site/],
+    ["an unknown release status", Error("denied"), /status is unavailable/],
+]) test(`${MM}: ${name} cannot create a request and the page says why`, async () => {
+    const {ui, create} = await savedPlan(state);
+    assert.equal(create().attrs.disabled, true);
+    assert.match(ui.text(), reason);
+});
