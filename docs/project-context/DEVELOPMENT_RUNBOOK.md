@@ -106,6 +106,32 @@ Feature 003 deployment-runbook.md is a separate, gated procedure. No main migrat
 asset remap, operational activation, native posting, recovery or enablement is
 included in this handover. Main app mapping must stay as verified.
 
+### Integrated site for Features 001 to 009 (2026-12-21)
+
+`led-int009-demo.localhost`, runtime `../verification/int009-runtime-20261221`, redis 16510, web 18510, own database account. It was built from a read-only
+snapshot of masters. From the worktree, with `PYTHONPATH=$PWD/custom_apps/led_planning` and the Bench Python:
+
+```bash
+python scripts/integrated_isolated/provision.py check            # changes nothing; `create` refuses an occupied identity
+python scripts/integrated_isolated/provision.py save|restore NAME  # database, demo.json and users.json together, digests checked
+python -m led_planning.tests.integrated_009_site [trial] PHASE   # `trial` rolls back and compares every table
+```
+
+Order: restore `masters` → `base` → save the opening → `certify` → restore the opening → journey → `chain`, `native`, `baselines`, `batch`, `cost_*`. The exact commands
+are in the [demo script](../../specs/integration-001-009/demo-script.md). A changed product file makes `enable` refuse until `certify` runs again.
+
+### After the code arrives on another Bench
+
+Not authorized by this document; it lists what the code needs. Back up the site and prove a restore first.
+
+1. `bench --site SITE migrate` creates the DocTypes and pages of Features 005 to 009. It changed no business record on the isolated site.
+2. `scripts/led_manufacturing_p01.py --bench BENCH --site SITE --rbac-only`, then `--verify`, applies and checks the approved permission matrix.
+3. `bench build --app led_planning`. The built stylesheet is not in Git, and an old asset map leaves the new pages without layout.
+4. `led_release_enabled` stays `false`. Nobody may see a production cost there until the owner accepts the cost roles for that site.
+
+Recovery: restore the backup, or check out the former commit. The new DocTypes hold their own records only; native documents do not refer to them, so the
+former code ignores their tables. Do not delete the tables, because proposals, replans and baselines are the history of decisions.
+
 ## Verified source preservation package
 
 Local package: `/workspace/development/handover-preservation-20261219` (outside

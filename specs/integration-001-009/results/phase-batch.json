@@ -1,0 +1,16 @@
+{
+ "phase": "batch",
+ "site_time": "2026-12-21 00:32:21.003672",
+ "passed": 1,
+ "failed": 0,
+ "checks": [
+  {
+   "check": "batch: the order is completed natively",
+   "passed": true,
+   "detail": [
+    "Completed",
+    50.0
+   ]
+  }
+ ]
+}

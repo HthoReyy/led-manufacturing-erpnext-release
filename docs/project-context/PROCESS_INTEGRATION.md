@@ -16,6 +16,11 @@ historical execution conditions. No new business interpretation is approved here
 | Production Control | Read current native WO/Job Card/Stock Entry state, material readiness, progress and capacity; compare priority/split scenarios at one selected Workstation. | Custom comparison does not edit priorities, reschedule or post work. Native Manager/Shop Floor/Warehouse roles carry out WO, Job Card, transfer and Manufacture lifecycle. `adapters/execution.py`, `engine/capacity_schedule.py`. |
 | Replanning | Read new actual supply/completion, reconcile purchase/manufacturing obligations and allocations, calculate a new run, then obtain new review. Authority succession requires terminal old obligations. | No automatic rolling release, unproven submitted-source delta or nonterminal carry-forward. Research rolling simulation is separate; Advanced Production Control/Rolling Replanning remain proposed. |
 
+| Production cost (Feature 009) | Standard, recorded value, differences and missing data of one Work Order. Read only; a second person approves each standard. | Native Stock Ledger, Job Card and BOM values. Not a complete actual cost. `adapters/production_cost.py`. |
+
+The executed journey as a draft diagram, not approved: [BPMN 05](../../specs/integration-001-009/bpmn-draft/README.md). The rows above on Procurement, Production Control and Replanning describe the state before Features 005 to 008. The executed journey of Features 001 to 009,
+with its stored and inferred links, is in [integration 001 to 009](../../specs/integration-001-009/evidence.md).
+
 Source symbols and corresponding tests are mapped in [Code navigation](CODE_NAVIGATION.md).
 [MM/PP guide](../MM_PP_PLANNING.md) describes business actions; [role guidance](../ROLE_PERMISSIONS.md)
 and backend predicates jointly define permitted actors.

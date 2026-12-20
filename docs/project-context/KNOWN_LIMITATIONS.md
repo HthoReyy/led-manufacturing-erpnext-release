@@ -13,6 +13,12 @@
 - **Features 006 to 008, chain:** no continuous link from a forecast to the finished-goods Work Orders. A changed forecast is sent to MM or MTS Planning.
 - **Integrated journey 001 to 008 (2026-12-20):** one synthetic story, three open Work Orders, one user at a time; no load test. An approval or a
   release step holds source locks for 6 to 10 seconds. Browser steps were pressed by an automated driver; the owner has not operated them.
+- **Journey 001 to 009 (2026-12-21):** the order that the forecast plan bought for (B) has no conclusive cost, even when it is complete: its sub-assemblies
+  come from opening stock at a nominal price of 1,000 and its production store is shared. The batch with a conclusive comparison (D) has its own
+  purchases and no forecast behind it. No single order shows both.
+- **Built stylesheet:** the CSS bundle is not in Git. After the code arrives on a Bench, run `bench build --app led_planning`; without it the new pages work
+  but lose their layout, because the asset map still names an older file.
+- **Vietnamese labels:** Feature 009 is translated. Production Control and the planning pages are partly English for a Vietnamese user.
 - **Release switch:** a running web server keeps the site configuration for about one minute. After the release is switched off, that server
   can still accept a release request until it notices (62 s measured). Restart the web server to stop at once.
 - **Planning warehouses:** do not choose a WIP warehouse for a material plan. Material already issued to running orders would count as available.

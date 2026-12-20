@@ -3,42 +3,48 @@
 Short restart record for any coding agent. Update it after each milestone. It holds no credentials.
 It records state; it grants no permission.
 
-**Last update**: 2026-12-20 (site date 2026-12-20), by Claude Code.
+**Last update**: 2026-12-20 UTC (site date 2026-12-21), by Claude Code.
 
 ## Where
 
 | | |
 |---|---|
 | Worktree | `/workspace/development/lmd-bench/feature009-implementation` |
-| Branch | `009-production-cost-explanation`, from `229b0f7` (Features 001 to 008) |
-| Active feature | `specs/009-production-cost-explanation` |
-| Stage | **Accepted 2026-12-20 for demonstration and research only** ([record](../../specs/009-production-cost-explanation/acceptance-record.md)). Not for daily operation |
-| Git | Two local commits: `8d665b5` (the feature), then the accepted qualification changes, the commit that adds `acceptance-record.md`. Not pushed, not merged. Never reset, clean or stash |
-| Isolated site | `led-f009-demo.localhost`, runtime `../verification/f009-runtime-20261220`, redis 16509, web 18509 |
-| Feature 003 release on that site | Off, and must stay off |
+| Branch | `integration/001-009`, from the accepted `a7052da` of `009-production-cost-explanation` |
+| Stage | Features 001 to 009 run together on one isolated site. **Waiting for the owner**: acceptance of the journey and the gates below |
+| Git | The branch is prepared for a pull request into `main`. `main` is unchanged. Never reset, clean, stash or amend an accepted commit |
+| Isolated site | `led-int009-demo.localhost`, runtime `../verification/int009-runtime-20261221`, redis 16510, web 18510 |
+| Feature 003 release | Off on every site, and must stay off |
 
-The 006 to 008 worktree and `led-f006-demo.localhost` are evidence of the earlier stage. Feature 009 did not change them.
+`led-f009-demo.localhost` (accepted Feature 009 demo) and `led-f006-demo.localhost` are evidence of earlier stages and were not changed.
 
 ## Read first
 
-`specs/009-production-cost-explanation/`: `acceptance-record.md`, `final-qualification.md`, then `evidence.md`, `spec.md`, `plan.md`, `audit.md`, `report-vi.md`, `demo-script.md`.
+`specs/integration-001-009/`: `evidence.md`, `report-vi.md`, `demo-script.md`. Then `specs/009-production-cost-explanation/acceptance-record.md` and the
+[runbook](DEVELOPMENT_RUNBOOK.md).
 
 ## Approvals and open gates
 
-- Authorized 2026-12-20: scope, planning and implementation of Feature 009 in one step, its own isolated site, a local commit.
-- Authorized 2026-12-20: qualification and limited corrections on the same worktree and site.
-- Authorized 2026-12-20: one local commit of the accepted qualification changes.
-- **Not authorized**: any further commit, an amend of `8d665b5`, push, merge, deployment, a further restore of the site (the one for the 006 to 008 regression is used), any change to another site.
-- **Open for the owner**: the 10 checklist items of Feature 009, all unmarked (CHK002, 004, 006, 008 and 010 wait for a named confirmation); acceptance of the integrated journey 001 to 008; its manual steps;
-  the 13 items in `specs/integration-006-008/reviewer-checklist.md`; the 32 Feature 005 items; BPMN `INTEGRATED/02`, `03`, `04` and the draft in
-  `specs/integration-001-008/bpmn-draft/`. Never mark or approve any of them.
+- Authorized 2026-12-20: integration, tests on an isolated site, new local commits, push of the integration branch, a pull request into `main`. Merge only when every
+  required gate is met.
+- **Not authorized**: merge while a gate is open, deployment to `lmd.localhost` or another site in use, operational release, an amend of an accepted commit.
+- **Open for the owner**: acceptance of the journeys 001 to 008 and 001 to 009; reviewer items of 003 (32), 005 (32), 006 to 008 (13) and 009 (10);
+  BPMN `INTEGRATED/02`, `03`, `04` and the draft in `specs/integration-001-009/bpmn-draft/`. Never mark or approve any of them.
+- The main worktree holds uncommitted governance files of the owner. Do not touch them; a later local update of `main` must deal with them first.
 
 ## Next action
 
-1. The owner confirms the waiting checklist items.
-2. A person rehearses `demo-script.md` and records the real duration.
+1. The owner decides on the acceptance of the journey and the open gates, then on the merge.
+2. After that: the review of base forecasting and OLS/WLS/PPC-WLS. Do not start it before.
 
-## Rules for this site
+## Rules for the integrated site
+
+- One phase, browser run or restore at a time. Do not cross 17:00 UTC during one scenario. Plans for a release must be made on the same day.
+- Snapshots: `created`, `masters` (migrated), `opening` (2026-12-21), `journey-api`, `demo` (final state: journey, baselines, batch D), `f006-open` (regression).
+  `provision.py restore NAME` restores the database, `demo.json` and `users.json` together.
+- `trial PHASE` rolls back and compares every table. `moved` and the phases of the release read through another connection, so they cannot run as a trial.
+
+## Rules for the Feature 009 site, `led-f009-demo.localhost`
 
 - One phase, browser run or restore at a time. Do not cross 17:00 UTC (midnight in Vietnam) during one scenario.
 - A phase that posts documents can run without a restore: `python -m led_planning.tests.feature009_site_suite trial PHASE` rolls everything back and compares every table. Set `LED_F009_EVIDENCE` to a new folder first.

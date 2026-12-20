@@ -1,0 +1,756 @@
+{
+ "phase": "journey",
+ "site_time": "2026-12-21 00:08:19.801975",
+ "passed": 72,
+ "failed": 0,
+ "checks": [
+  {
+   "check": "003: a wrong source_digest keeps the release off",
+   "passed": true
+  },
+  {
+   "check": "003: a wrong runtime_digest keeps the release off",
+   "passed": true
+  },
+  {
+   "check": "003: a wrong manifest_digest keeps the release off",
+   "passed": true
+  },
+  {
+   "check": "003: a profile of another site keeps the release off",
+   "passed": true
+  },
+  {
+   "check": "003: the qualified profile enables it",
+   "passed": true
+  },
+  {
+   "check": "time: material plan: calculate",
+   "passed": true,
+   "seconds": {
+    "total": 4.13,
+    "sql_read": 2.04,
+    "queries": 31698,
+    "calculation_and_python": 2.09,
+    "named_lock_wait": 0.0,
+    "row_locking": 0.0,
+    "file_proof": 0.0,
+    "locks_held": 0.0,
+    "rows_locked": 0
+   }
+  },
+  {
+   "check": "time: material plan: save",
+   "passed": true,
+   "seconds": {
+    "total": 6.54,
+    "sql_read": 3.4,
+    "queries": 50693,
+    "calculation_and_python": 3.13,
+    "named_lock_wait": 0.0,
+    "row_locking": 0.0,
+    "file_proof": 0.0,
+    "locks_held": 0.0,
+    "rows_locked": 0
+   }
+  },
+  {
+   "check": "001-004: the plan needs only heat sinks, for both customer orders and the later forecast",
+   "passed": true,
+   "detail": [
+    [
+     "RM-ALUMINUM-HEAT-SINK"
+    ],
+    770
+   ]
+  },
+  {
+   "check": "time: proposal: hand over",
+   "passed": true,
+   "seconds": {
+    "total": 5.17,
+    "sql_read": 2.68,
+    "queries": 40911,
+    "calculation_and_python": 2.49,
+    "named_lock_wait": 0.0,
+    "row_locking": 0.0,
+    "file_proof": 0.0,
+    "locks_held": 0.0,
+    "rows_locked": 0
+   }
+  },
+  {
+   "check": "time: proposal: compare and save",
+   "passed": true,
+   "seconds": {
+    "total": 0.1,
+    "sql_read": 0.02,
+    "queries": 249,
+    "calculation_and_python": 0.08,
+    "named_lock_wait": 0.0,
+    "row_locking": 0.0,
+    "file_proof": 0.0,
+    "locks_held": 0.0,
+    "rows_locked": 0
+   }
+  },
+  {
+   "check": "time: proposal: submit",
+   "passed": true,
+   "seconds": {
+    "total": 0.01,
+    "sql_read": 0.0,
+    "queries": 71,
+    "calculation_and_python": 0.01,
+    "named_lock_wait": 0.0,
+    "row_locking": 0.0,
+    "file_proof": 0.0,
+    "locks_held": 0.0,
+    "rows_locked": 0
+   }
+  },
+  {
+   "check": "005: the Planner cannot approve a purchase",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "time: proposal: approve",
+   "passed": true,
+   "seconds": {
+    "total": 11.7,
+    "sql_read": 5.9,
+    "queries": 87054,
+    "calculation_and_python": 5.78,
+    "named_lock_wait": 0.0,
+    "row_locking": 0.03,
+    "file_proof": 0.0,
+    "locks_held": 6.41,
+    "rows_locked": 27141
+   }
+  },
+  {
+   "check": "005: proposal approved",
+   "passed": true,
+   "detail": "Approved"
+  },
+  {
+   "check": "005: an approval creates no native document",
+   "passed": true,
+   "detail": {
+    "Material Request": 69,
+    "Material Request Item": 69,
+    "LED Replenishment Claim": 68,
+    "Purchase Order": 54,
+    "Purchase Receipt": 15,
+    "Work Order": 1,
+    "Stock Entry": 35,
+    "Stock Ledger Entry": 160
+   }
+  },
+  {
+   "check": "003: the Planner cannot activate a release",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "time: release: activate",
+   "passed": true,
+   "seconds": {
+    "total": 9.99,
+    "sql_read": 4.24,
+    "queries": 59165,
+    "calculation_and_python": 4.27,
+    "named_lock_wait": 0.002,
+    "row_locking": 0.02,
+    "file_proof": 1.46,
+    "locks_held": 6.95,
+    "rows_locked": 27141
+   }
+  },
+  {
+   "check": "003: not approved rows are refused",
+   "passed": true
+  },
+  {
+   "check": "time: release: review",
+   "passed": true,
+   "seconds": {
+    "total": 9.4,
+    "sql_read": 4.02,
+    "queries": 57124,
+    "calculation_and_python": 4.03,
+    "named_lock_wait": 0.002,
+    "row_locking": 0.02,
+    "file_proof": 1.33,
+    "locks_held": 6.55,
+    "rows_locked": 27141
+   }
+  },
+  {
+   "check": "003: nothing is created before the release",
+   "passed": true,
+   "detail": {
+    "Material Request": 69,
+    "Material Request Item": 69,
+    "LED Replenishment Claim": 68,
+    "Purchase Order": 54,
+    "Purchase Receipt": 15,
+    "Work Order": 1,
+    "Stock Entry": 35,
+    "Stock Ledger Entry": 160
+   }
+  },
+  {
+   "check": "time: release: create requests",
+   "passed": true,
+   "seconds": {
+    "total": 11.13,
+    "sql_read": 4.9,
+    "queries": 69076,
+    "calculation_and_python": 4.86,
+    "named_lock_wait": 0.002,
+    "row_locking": 0.02,
+    "file_proof": 1.35,
+    "locks_held": 6.91,
+    "rows_locked": 27141
+   }
+  },
+  {
+   "check": "003: one request and one Claim for each row",
+   "passed": true,
+   "detail": [
+    6,
+    6
+   ]
+  },
+  {
+   "check": "time: release: the same request again",
+   "passed": true,
+   "seconds": {
+    "total": 1.45,
+    "sql_read": 0.73,
+    "queries": 10175,
+    "calculation_and_python": 0.71,
+    "named_lock_wait": 0.0,
+    "row_locking": 0.0,
+    "file_proof": 0.0,
+    "locks_held": 0.0,
+    "rows_locked": 0
+   }
+  },
+  {
+   "check": "003: a retry returns the same documents",
+   "passed": true,
+   "detail": [
+    [
+     "MAT-MR-2026-00070",
+     "MAT-MR-2026-00071",
+     "MAT-MR-2026-00072",
+     "MAT-MR-2026-00073",
+     "MAT-MR-2026-00074",
+     "MAT-MR-2026-00075"
+    ],
+    75
+   ]
+  },
+  {
+   "check": "native: every order row names its request",
+   "passed": true,
+   "detail": [
+    [
+     "MAT-MR-2026-00070",
+     "MAT-MR-2026-00071",
+     "MAT-MR-2026-00072",
+     "MAT-MR-2026-00073",
+     "MAT-MR-2026-00074",
+     "MAT-MR-2026-00075"
+    ],
+    770
+   ]
+  },
+  {
+   "check": "ledger: no heat sink in stock before the receipt",
+   "passed": true,
+   "detail": 0.0
+  },
+  {
+   "check": "native: partial receipt of 500",
+   "passed": true,
+   "detail": [
+    500.0,
+    "Purchase Receipt",
+    "To Receive and Bill"
+   ]
+  },
+  {
+   "check": "003: the release is off after the requests exist",
+   "passed": true
+  },
+  {
+   "check": "native: the Work Orders name the planned Sales Orders",
+   "passed": true,
+   "detail": [
+    "SAL-ORD-2026-01070",
+    "SAL-ORD-2026-01071"
+   ]
+  },
+  {
+   "check": "native: the Production Plan bought nothing twice",
+   "passed": true,
+   "detail": 75
+  },
+  {
+   "check": "step 2: material states",
+   "passed": true,
+   "detail": [
+    "Ready",
+    "Awaiting Receipt",
+    "Ready"
+   ]
+  },
+  {
+   "check": "step 2: can make now",
+   "passed": true,
+   "detail": [
+    "400",
+    "100",
+    "120"
+   ]
+  },
+  {
+   "check": "step 2: B names what is missing",
+   "passed": true,
+   "detail": [
+    {
+     "item": "RM-ALUMINUM-HEAT-SINK",
+     "qty": "220",
+     "uom": "Nos",
+     "no_date": false
+    }
+   ]
+  },
+  {
+   "check": "step 2: B expected",
+   "passed": true,
+   "detail": "2026-12-24"
+  },
+  {
+   "check": "006-AC-02: C matches the native order",
+   "passed": true,
+   "detail": [
+    200.0,
+    80.0,
+    null
+   ]
+  },
+  {
+   "check": "opening: no exception",
+   "passed": true,
+   "detail": []
+  },
+  {
+   "check": "step 5: three exceptions recorded",
+   "passed": true,
+   "detail": [
+    3,
+    3
+   ]
+  },
+  {
+   "check": "step 5: the expected problems",
+   "passed": true,
+   "detail": [
+    [
+     "Late order",
+     "MFG-WO-2026-00003"
+    ],
+    [
+     "Late purchase",
+     "PUR-ORD-2026-00052"
+    ],
+    [
+     "Material shortage",
+     "MFG-WO-2026-00003"
+    ]
+   ]
+  },
+  {
+   "check": "008-AC-04: taken and noted",
+   "passed": true,
+   "detail": [
+    "In Progress",
+    [
+     "Found",
+     "Taken",
+     "Note"
+    ]
+   ]
+  },
+  {
+   "check": "008: another role cannot take it",
+   "passed": true,
+   "detail": "This problem is no longer open or is not available to you. Reload the list."
+  },
+  {
+   "check": "008: Purchasing takes the purchase",
+   "passed": true,
+   "detail": "In Progress"
+  },
+  {
+   "check": "step 6: principal workstation",
+   "passed": true,
+   "detail": "Electrical Test Bench"
+  },
+  {
+   "check": "step 6: order kept, B is 6 days late (bench on T+9, packaging ends on T+10)",
+   "passed": true,
+   "detail": [
+    "2026-12-30",
+    "2026-12-31",
+    6
+   ]
+  },
+  {
+   "check": "measured: first view and calculation (s)",
+   "passed": true,
+   "detail": [
+    0.01,
+    0.006
+   ]
+  },
+  {
+   "check": "step 7: B on time",
+   "passed": true,
+   "detail": [
+    "Ready",
+    "2026-12-22",
+    0
+   ]
+  },
+  {
+   "check": "step 7: A waits for 220 and stays on time",
+   "passed": true,
+   "detail": [
+    "180",
+    "220",
+    0
+   ]
+  },
+  {
+   "check": "step 7: the shortage stays",
+   "passed": true,
+   "detail": [
+    1,
+    1
+   ]
+  },
+  {
+   "check": "007: a reason is required",
+   "passed": true,
+   "detail": "Explain why the plan changes."
+  },
+  {
+   "check": "007: a stale preview is not saved",
+   "passed": true,
+   "detail": "Stock, supply, orders or progress changed. Calculate the plan again."
+  },
+  {
+   "check": "007: the Manager does not see a Draft",
+   "passed": true,
+   "detail": "This plan is not available to you."
+  },
+  {
+   "check": "step 8: submitted",
+   "passed": true,
+   "detail": [
+    "Pending Approval",
+    false
+   ]
+  },
+  {
+   "check": "step 8: the Planner cannot approve",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "step 9: approved",
+   "passed": true,
+   "detail": [
+    "Approved",
+    false
+   ]
+  },
+  {
+   "check": "measured: protected approval (s)",
+   "passed": true,
+   "detail": {
+    "waited_seconds": 0.0,
+    "held_seconds": 0.386,
+    "rows_held": 27191
+   }
+  },
+  {
+   "check": "007-AC-13: a repeated approval is one decision",
+   "passed": true,
+   "detail": [
+    "Saved",
+    "Submitted",
+    "Approved"
+   ]
+  },
+  {
+   "check": "006/007/008: no native record changed",
+   "passed": true,
+   "detail": {}
+  },
+  {
+   "check": "006-AC-08: the approved priority decides",
+   "passed": true,
+   "detail": [
+    "Ready",
+    "Awaiting Receipt",
+    "180"
+   ]
+  },
+  {
+   "check": "step 9: plan not carried out is listed",
+   "passed": true
+  },
+  {
+   "check": "007-AC-12: carried out after native edits",
+   "passed": true,
+   "detail": [
+    true,
+    "{'Updated'}"
+   ]
+  },
+  {
+   "check": "008-AC-05, AC-13: every exception closed by its source",
+   "passed": true,
+   "detail": [
+    0,
+    []
+   ]
+  },
+  {
+   "check": "008: the history is kept",
+   "passed": true,
+   "detail": [
+    "Found",
+    "Taken",
+    "Note",
+    "Source confirms it is solved"
+   ]
+  },
+  {
+   "check": "008-AC-06: the same record opens again",
+   "passed": true,
+   "detail": [
+    1,
+    2,
+    "New"
+   ]
+  },
+  {
+   "check": "008-AC-06: and closes again",
+   "passed": true,
+   "detail": 0
+  },
+  {
+   "check": "step 11: B in progress, proven by the ledger",
+   "passed": true,
+   "detail": [
+    "100",
+    "220",
+    "Ready",
+    null
+   ]
+  },
+  {
+   "check": "step 12: A is ready after the receipt",
+   "passed": true,
+   "detail": [
+    1,
+    "Ready",
+    "400"
+   ]
+  },
+  {
+   "check": "step 13: nothing is open",
+   "passed": true,
+   "detail": 0
+  },
+  {
+   "check": "reconcile: requested = ordered = received",
+   "passed": true,
+   "detail": [
+    770,
+    770,
+    770
+   ]
+  },
+  {
+   "check": "reconcile: order B took its 320 heat sinks from this stock",
+   "passed": true,
+   "detail": 320
+  },
+  {
+   "check": "reconcile: Bin = ledger = receipts - use",
+   "passed": true,
+   "detail": [
+    450.0,
+    450.0,
+    450.0
+   ]
+  },
+  {
+   "check": "reconcile: the stock was empty before the first receipt of this order",
+   "passed": true,
+   "detail": [
+    [
+     "Purchase Receipt",
+     "MAT-PRE-2026-00016",
+     13.0,
+     359.0
+    ],
+    [
+     "Purchase Receipt",
+     "MAT-PRE-2026-00016",
+     11.0,
+     370.0
+    ],
+    [
+     "Purchase Receipt",
+     "MAT-PRE-2026-00016",
+     130.0,
+     500.0
+    ],
+    [
+     "Stock Entry",
+     "MAT-STE-2026-00036",
+     -320.0,
+     180.0
+    ],
+    [
+     "Purchase Receipt",
+     "MAT-PRE-2026-00017",
+     270.0,
+     450.0
+    ]
+   ]
+  },
+  {
+   "check": "reconcile: B finished 100 of 320",
+   "passed": true,
+   "detail": 100.0
+  },
+  {
+   "check": "documents",
+   "passed": true,
+   "detail": {
+    "date": "2026-12-21",
+    "forecast": "LED-FC-00134",
+    "C": "MFG-WO-2026-00001",
+    "sales_a": "SAL-ORD-2026-01070",
+    "sales_b": "SAL-ORD-2026-01071",
+    "need": 770,
+    "later": 50,
+    "quotations": [
+     "PUR-SQTN-2026-00028",
+     "PUR-SQTN-2026-00029"
+    ],
+    "run": "LED-MRP-00135",
+    "proposal": "LED-PP-00096",
+    "indexes": [
+     1,
+     3,
+     5,
+     7,
+     9,
+     11
+    ],
+    "requests": [
+     "MAT-MR-2026-00070",
+     "MAT-MR-2026-00071",
+     "MAT-MR-2026-00072",
+     "MAT-MR-2026-00073",
+     "MAT-MR-2026-00074",
+     "MAT-MR-2026-00075"
+    ],
+    "revision": 12,
+    "purchase_order": "PUR-ORD-2026-00052",
+    "first_receipt": "MAT-PRE-2026-00016",
+    "plan": "MFG-PP-2026-00001",
+    "A": "MFG-WO-2026-00002",
+    "B": "MFG-WO-2026-00003",
+    "receipts": [
+     "MAT-PRE-2026-00016",
+     "MAT-PRE-2026-00017"
+    ],
+    "ledger": [
+     [
+      "Stock Entry",
+      "MAT-STE-2026-00032",
+      200.0,
+      200.0
+     ],
+     [
+      "Stock Entry",
+      "MAT-STE-2026-00034",
+      -200.0,
+      0.0
+     ],
+     [
+      "Purchase Receipt",
+      "MAT-PRE-2026-00016",
+      320.0,
+      320.0
+     ],
+     [
+      "Purchase Receipt",
+      "MAT-PRE-2026-00016",
+      13.0,
+      333.0
+     ],
+     [
+      "Purchase Receipt",
+      "MAT-PRE-2026-00016",
+      13.0,
+      346.0
+     ],
+     [
+      "Purchase Receipt",
+      "MAT-PRE-2026-00016",
+      13.0,
+      359.0
+     ],
+     [
+      "Purchase Receipt",
+      "MAT-PRE-2026-00016",
+      11.0,
+      370.0
+     ],
+     [
+      "Purchase Receipt",
+      "MAT-PRE-2026-00016",
+      130.0,
+      500.0
+     ],
+     [
+      "Stock Entry",
+      "MAT-STE-2026-00036",
+      -320.0,
+      180.0
+     ],
+     [
+      "Purchase Receipt",
+      "MAT-PRE-2026-00017",
+      270.0,
+      450.0
+     ]
+    ]
+   }
+  }
+ ]
+}

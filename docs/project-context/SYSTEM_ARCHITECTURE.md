@@ -151,6 +151,31 @@ flowchart LR
 3. `public/js/production_plan.js` lets a user who may create Work Orders but not write the Production Plan run ERPNext's own
    `make_work_order` on the stored plan. No right was added.
 
+### Production cost explanation (Feature 009, accepted for demonstration and research)
+
+1. `adapters/cost_sources.py` reads the native Work Order, Stock Entries, Stock Ledger, Job Cards, BOM and buying prices of one order.
+   `engine/cost_standard.py` and `engine/production_cost.py` calculate with Decimal. `adapters/production_cost.py` answers with GET only.
+2. `LED Standard Cost Baseline` is the only stored record: one person prepares it, another approves it, then it cannot be edited.
+3. The recorded value is the value in the Stock Ledger. The page explains it and never changes it. Missing sources are named, not shown as zero.
+
+### One journey 001 to 009 (2026-12-21, isolated site, awaiting owner acceptance)
+
+```mermaid
+flowchart LR
+    F[Forecast Version] --> M[LED MRP Run]
+    SO[Sales Order] --> M
+    M --> P[Purchase proposal 005] -. decision only .-> R[Release 003]
+    M --> R --> MR[Material Request] --> PO[Purchase Order] --> PR[Purchase Receipt] --> ST[(Shared stock)]
+    SO --> PP[Production Plan] --> WO[Work Order] --> JC[Job Card, Stock Entry] --> SL[(Stock Ledger)]
+    ST --> JC
+    WO --> X[006 readiness, 007 replan, 008 problems]
+    JC --> C[009 cost explanation]
+    SL --> C
+```
+
+Stored links are solid. The purchase side and the production side meet at the **Sales Order** and at **shared stock**. No stored field names a
+forecast, a plan or a receipt on a Work Order. Evidence: [integration 001 to 009](../../specs/integration-001-009/evidence.md).
+
 ## Permission and transaction boundaries
 
 `hooks.py` registers source-aware list/form hooks for dataset/evidence/evaluation/

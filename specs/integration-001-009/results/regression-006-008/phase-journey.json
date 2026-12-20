@@ -1,0 +1,289 @@
+{
+ "phase": "journey",
+ "site_time": "2026-12-21 00:33:40.079699",
+ "passed": 36,
+ "failed": 0,
+ "checks": [
+  {
+   "check": "step 2: material states",
+   "passed": true,
+   "detail": [
+    "Ready",
+    "Awaiting Receipt",
+    "Ready"
+   ]
+  },
+  {
+   "check": "step 2: can make now",
+   "passed": true,
+   "detail": [
+    "400",
+    "100",
+    "120"
+   ]
+  },
+  {
+   "check": "step 2: B names what is missing",
+   "passed": true,
+   "detail": [
+    {
+     "item": "RM-ALUMINUM-HEAT-SINK",
+     "qty": "220",
+     "uom": "Nos",
+     "no_date": false
+    }
+   ]
+  },
+  {
+   "check": "step 2: B expected",
+   "passed": true,
+   "detail": "2026-12-24"
+  },
+  {
+   "check": "006-AC-02: C matches the native order",
+   "passed": true,
+   "detail": [
+    200.0,
+    80.0,
+    null
+   ]
+  },
+  {
+   "check": "opening: no exception",
+   "passed": true,
+   "detail": []
+  },
+  {
+   "check": "step 5: three exceptions recorded",
+   "passed": true,
+   "detail": [
+    3,
+    3
+   ]
+  },
+  {
+   "check": "step 5: the expected problems",
+   "passed": true,
+   "detail": [
+    [
+     "Late order",
+     "MFG-WO-2026-00003"
+    ],
+    [
+     "Late purchase",
+     "PUR-ORD-2026-00052"
+    ],
+    [
+     "Material shortage",
+     "MFG-WO-2026-00003"
+    ]
+   ]
+  },
+  {
+   "check": "008-AC-04: taken and noted",
+   "passed": true,
+   "detail": [
+    "In Progress",
+    [
+     "Found",
+     "Taken",
+     "Note"
+    ]
+   ]
+  },
+  {
+   "check": "008: another role cannot take it",
+   "passed": true,
+   "detail": "This problem is no longer open or is not available to you. Reload the list."
+  },
+  {
+   "check": "008: Purchasing takes the purchase",
+   "passed": true,
+   "detail": "In Progress"
+  },
+  {
+   "check": "step 6: principal workstation",
+   "passed": true,
+   "detail": "Electrical Test Bench"
+  },
+  {
+   "check": "step 6: order kept, B is 6 days late (bench on T+9, packaging ends on T+10)",
+   "passed": true,
+   "detail": [
+    "2026-12-30",
+    "2026-12-31",
+    6
+   ]
+  },
+  {
+   "check": "measured: first view and calculation (s)",
+   "passed": true,
+   "detail": [
+    0.014,
+    0.007
+   ]
+  },
+  {
+   "check": "step 7: B on time",
+   "passed": true,
+   "detail": [
+    "Ready",
+    "2026-12-22",
+    0
+   ]
+  },
+  {
+   "check": "step 7: A waits for 220 and stays on time",
+   "passed": true,
+   "detail": [
+    "180",
+    "220",
+    0
+   ]
+  },
+  {
+   "check": "step 7: the shortage stays",
+   "passed": true,
+   "detail": [
+    1,
+    1
+   ]
+  },
+  {
+   "check": "007: a reason is required",
+   "passed": true,
+   "detail": "Explain why the plan changes."
+  },
+  {
+   "check": "007: a stale preview is not saved",
+   "passed": true,
+   "detail": "Stock, supply, orders or progress changed. Calculate the plan again."
+  },
+  {
+   "check": "007: the Manager does not see a Draft",
+   "passed": true,
+   "detail": "This plan is not available to you."
+  },
+  {
+   "check": "step 8: submitted",
+   "passed": true,
+   "detail": [
+    "Pending Approval",
+    false
+   ]
+  },
+  {
+   "check": "step 8: the Planner cannot approve",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "step 9: approved",
+   "passed": true,
+   "detail": [
+    "Approved",
+    false
+   ]
+  },
+  {
+   "check": "measured: protected approval (s)",
+   "passed": true,
+   "detail": {
+    "waited_seconds": 0.0,
+    "held_seconds": 0.437,
+    "rows_held": 27130
+   }
+  },
+  {
+   "check": "007-AC-13: a repeated approval is one decision",
+   "passed": true,
+   "detail": [
+    "Saved",
+    "Submitted",
+    "Approved"
+   ]
+  },
+  {
+   "check": "006/007/008: no native record changed",
+   "passed": true,
+   "detail": {}
+  },
+  {
+   "check": "006-AC-08: the approved priority decides",
+   "passed": true,
+   "detail": [
+    "Ready",
+    "Awaiting Receipt",
+    "180"
+   ]
+  },
+  {
+   "check": "step 9: plan not carried out is listed",
+   "passed": true
+  },
+  {
+   "check": "007-AC-12: carried out after native edits",
+   "passed": true,
+   "detail": [
+    true,
+    "{'Updated'}"
+   ]
+  },
+  {
+   "check": "008-AC-05, AC-13: every exception closed by its source",
+   "passed": true,
+   "detail": [
+    0,
+    []
+   ]
+  },
+  {
+   "check": "008: the history is kept",
+   "passed": true,
+   "detail": [
+    "Found",
+    "Taken",
+    "Note",
+    "Source confirms it is solved"
+   ]
+  },
+  {
+   "check": "008-AC-06: the same record opens again",
+   "passed": true,
+   "detail": [
+    1,
+    2,
+    "New"
+   ]
+  },
+  {
+   "check": "008-AC-06: and closes again",
+   "passed": true,
+   "detail": 0
+  },
+  {
+   "check": "step 11: B in progress, proven by the ledger",
+   "passed": true,
+   "detail": [
+    "100",
+    "220",
+    "Ready",
+    null
+   ]
+  },
+  {
+   "check": "step 12: A is ready after the receipt",
+   "passed": true,
+   "detail": [
+    1,
+    "Ready",
+    "400"
+   ]
+  },
+  {
+   "check": "step 13: nothing is open",
+   "passed": true,
+   "detail": 0
+  }
+ ]
+}

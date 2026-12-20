@@ -1,0 +1,469 @@
+{
+  "result": "passed",
+  "site": "led-int009-demo.localhost",
+  "synthetic_data": true,
+  "started": "2026-12-20T17:22:38Z",
+  "notes": [
+    "Dialog: Confirm Permanently Submit MAT-MR-2026-00070? No Yes",
+    "Dialog: Confirm Permanently Submit MAT-MR-2026-00071? No Yes",
+    "Dialog: Confirm Permanently Submit MAT-MR-2026-00072? No Yes",
+    "Dialog: Confirm Permanently Submit MAT-MR-2026-00073? No Yes",
+    "Dialog: Confirm Permanently Submit MAT-MR-2026-00074? No Yes",
+    "Dialog: Confirm Permanently Submit MAT-MR-2026-00075? No Yes",
+    "Dialog: Select Material Request Name search_term Select Material Request Item allow_child_item_selection Required By schedule_date filter_area No filters selected + Add",
+    "Dialog: Confirm Permanently Submit PUR-ORD-2026-00052? No Yes",
+    "Dialog: Confirm Permanently Submit MAT-PRE-2026-00016? No Yes",
+    "Dialog: Confirm Permanently Submit MFG-PP-2026-00001? No Yes",
+    "Dialog: Confirm Permanently Submit MFG-WO-2026-00002? No Yes",
+    "Dialog: Confirm Permanently Submit MFG-WO-2026-00003? No Yes",
+    "Dialog: Update Items trans_items Items Item Code Item Name Target Warehouse Reqd by date Qty Rate RM-ALUMINUM-HEAT-SINK: Aluminum Heat Sink Aluminum Heat Sink Demo Stor",
+    "Dialog: Update Items trans_items Items Item Code Item Name Source Warehouse Delivery Date Qty Rate Begin typing for results. item_code item_name Begin typing for result",
+    "Dialog: Select Quantity Qty for Material Transfer for Manufacture Max: 320 qty Create",
+    "Dialog: Confirm Permanently Submit MAT-STE-2026-00036? No Yes",
+    "Job Cards of B: ['PO-JOB00010', 'PO-JOB00011', 'PO-JOB00012']",
+    "PO-JOB00010 saved by shop floor: [[\"2026-12-20 11:00:00\",\"2026-12-20 11:30:00\",30,320]]",
+    "Dialog: Confirm Permanently Submit PO-JOB00010? No Yes",
+    "PO-JOB00011 saved by shop floor: [[\"2026-12-20 11:35:00\",\"2026-12-20 12:05:00\",30,320]]",
+    "Dialog: Confirm Permanently Submit PO-JOB00011? No Yes",
+    "PO-JOB00012 saved by shop floor: [[\"2026-12-20 12:10:00\",\"2026-12-20 12:40:00\",30,320]]",
+    "Dialog: Confirm Permanently Submit PO-JOB00012? No Yes",
+    "Dialog: Select Quantity Qty for Manufacture Max: 320 qty Create",
+    "Dialog: Confirm Permanently Submit MAT-STE-2026-00037? No Yes",
+    "Dialog: Confirm Permanently Submit MAT-PRE-2026-00017? No Yes"
+  ],
+  "popups": [
+    {
+      "user": "led.f006.purchasing@example.invalid",
+      "page": "Form/Purchase Order",
+      "text": "Insufficient Permission for Supplier Group"
+    },
+    {
+      "user": "led.f006.warehouse@example.invalid",
+      "page": "Form/Purchase Receipt",
+      "text": "No permission for Buying Settings"
+    },
+    {
+      "user": "led.f006.warehouse@example.invalid",
+      "page": "Form/Purchase Receipt",
+      "text": "No permission for Buying Settings"
+    },
+    {
+      "user": "led.f006.manager@example.invalid",
+      "page": "Form/Production Plan",
+      "text": "Work Order created\nNo Purchase Orders were created"
+    },
+    {
+      "user": "led.f006.warehouse@example.invalid",
+      "page": "Form/Stock Entry",
+      "text": "No permission for Stock Settings"
+    },
+    {
+      "user": "led.f006.shopfloor@example.invalid",
+      "page": "Form/Job Card",
+      "text": "Insufficient Permission for Employee"
+    },
+    {
+      "user": "led.f006.shopfloor@example.invalid",
+      "page": "Form/Job Card",
+      "text": "Insufficient Permission for Employee"
+    },
+    {
+      "user": "led.f006.shopfloor@example.invalid",
+      "page": "Form/Job Card",
+      "text": "Insufficient Permission for Employee"
+    },
+    {
+      "user": "led.f006.warehouse@example.invalid",
+      "page": "Form/Stock Entry",
+      "text": "No permission for Stock Settings"
+    },
+    {
+      "user": "led.f006.warehouse@example.invalid",
+      "page": "Form/Purchase Receipt",
+      "text": "No permission for Buying Settings"
+    },
+    {
+      "user": "led.f006.warehouse@example.invalid",
+      "page": "Form/Purchase Receipt",
+      "text": "No permission for Buying Settings"
+    }
+  ],
+  "steps": [
+    {
+      "step": "1 approved Forecast Version",
+      "open_seconds": 5.11,
+      "forecast": "LED-FC-00134",
+      "picture": "01-approved-forecast.png",
+      "console_errors": []
+    },
+    {
+      "step": "2 planning filters",
+      "open_seconds": 0.97,
+      "picture": "02-planning-filters.png",
+      "console_errors": []
+    },
+    {
+      "step": "3 material plan calculated",
+      "seconds": 4.06,
+      "picture": "03-material-plan.png",
+      "console_errors": []
+    },
+    {
+      "step": "4 material plan saved, no request possible yet",
+      "seconds": 8.83,
+      "picture": "04-saved-plan.png",
+      "console_errors": []
+    },
+    {
+      "step": "5 purchase requirement",
+      "open_seconds": 1.94,
+      "picture": "05-purchase-requirement.png",
+      "console_errors": []
+    },
+    {
+      "step": "6 handed over to Purchasing",
+      "seconds": 5.33,
+      "proposal": "LED-PP-00096",
+      "console_errors": []
+    },
+    {
+      "step": "7 Purchasing compares two suppliers",
+      "seconds": 0.18,
+      "suppliers": [
+        "Demo Metal Works (synthetic)",
+        "F005 Payment Guard 4d9a2d",
+        "F005 Payment Main 1a8c0a",
+        "F005 Payment Main 3bc485",
+        "F005 Payment Main 5a7d7d",
+        "F005 Payment Restriction 1a8c0a",
+        "F005 Payment Restriction 3bc485",
+        "F005 Payment Restriction 5a7d7d",
+        "Saigon Industrial Materials Co., Ltd."
+      ],
+      "picture": "06-supplier-comparison.png",
+      "console_errors": []
+    },
+    {
+      "step": "8 submitted for approval",
+      "picture": "07-proposal-submitted.png",
+      "console_errors": []
+    },
+    {
+      "step": "9 Manager approves; nothing is ordered",
+      "seconds": 12.13,
+      "picture": "08-proposal-approved.png",
+      "console_errors": []
+    },
+    {
+      "step": "10 the release is off: no button",
+      "picture": "09-release-off.png",
+      "console_errors": [
+        "Unhandled: Cannot read properties of undefined (reading 'config')"
+      ]
+    },
+    {
+      "step": "11 Manager selects the plan for operational release",
+      "seconds": 18.84,
+      "web_server_noticed_after_seconds": 46.6,
+      "picture": "10-release-activated.png",
+      "console_errors": [
+        "Unhandled: Cannot read properties of undefined (reading 'config')"
+      ]
+    },
+    {
+      "step": "12 Manager reviews the six rows",
+      "seconds": 11.58,
+      "rows": [
+        "Select RM-ALUMINUM-HEAT-SINK 320 for 2026-12-28",
+        "Select RM-ALUMINUM-HEAT-SINK 13 for 2026-12-29",
+        "Select RM-ALUMINUM-HEAT-SINK 13 for 2026-12-30",
+        "Select RM-ALUMINUM-HEAT-SINK 13 for 2026-12-31",
+        "Select RM-ALUMINUM-HEAT-SINK 11 for 2027-01-01",
+        "Select RM-ALUMINUM-HEAT-SINK 400 for 2027-01-01"
+      ],
+      "picture": "11-release-reviewed.png",
+      "console_errors": [
+        "Unhandled: Cannot read properties of undefined (reading 'config')"
+      ]
+    },
+    {
+      "step": "13 Planner creates the purchase requests",
+      "seconds": 13.6,
+      "requests": [
+        "MAT-MR-2026-00070",
+        "MAT-MR-2026-00071",
+        "MAT-MR-2026-00072",
+        "MAT-MR-2026-00073",
+        "MAT-MR-2026-00074",
+        "MAT-MR-2026-00075"
+      ],
+      "picture": "12-requests-created.png",
+      "console_errors": [
+        "Unhandled: Cannot read properties of undefined (reading 'config')"
+      ]
+    },
+    {
+      "step": "14 the release is off again, answered by the web server",
+      "web_server_noticed_after_seconds": 62.9,
+      "console_errors": [
+        "Unhandled: Cannot read properties of undefined (reading 'config')"
+      ]
+    },
+    {
+      "step": "15 Planner submits the six Material Requests",
+      "picture": "13-material-request.png",
+      "console_errors": []
+    },
+    {
+      "step": "16 one Purchase Order from the six requests",
+      "order": "PUR-ORD-2026-00052",
+      "total": 32186000,
+      "picture": "14-purchase-order.png",
+      "console_errors": [
+        "Unhandled: undefined",
+        "Unhandled: undefined"
+      ]
+    },
+    {
+      "step": "17 partial receipt of 500 of 770",
+      "receipt": "MAT-PRE-2026-00016",
+      "picture": "15-partial-receipt.png",
+      "console_errors": []
+    },
+    {
+      "step": "18 Planner: Production Plan of the two Sales Orders",
+      "plan": "MFG-PP-2026-00001",
+      "picture": "16-production-plan.png",
+      "console_errors": []
+    },
+    {
+      "step": "19 Manager: two native Work Orders",
+      "orders": {
+        "A": "MFG-WO-2026-00002",
+        "B": "MFG-WO-2026-00003",
+        "C": "MFG-WO-2026-00001"
+      },
+      "picture": "17-work-orders.png",
+      "console_errors": []
+    },
+    {
+      "step": "1 native Production Plan",
+      "picture": "18-native-production-plan.png",
+      "console_errors": []
+    },
+    {
+      "step": "2 Planner reads Production Control",
+      "seconds": 0.041,
+      "compared_with_native": {
+        "MFG-WO-2026-00002": {
+          "qty": 400,
+          "produced": 0,
+          "material": "Ready",
+          "can_make_now": "400"
+        },
+        "MFG-WO-2026-00003": {
+          "qty": 320,
+          "produced": 0,
+          "material": "Awaiting Receipt",
+          "can_make_now": "100"
+        },
+        "MFG-WO-2026-00001": {
+          "qty": 200,
+          "produced": 80,
+          "material": "Ready",
+          "can_make_now": "120"
+        }
+      },
+      "picture": "19-production-control.png",
+      "console_errors": []
+    },
+    {
+      "step": "3 Materials of B, stock equals the native Bin",
+      "native_bin": {
+        "actual_qty": 500.0,
+        "reserved_stock": 0.0
+      },
+      "held_earlier": [
+        {
+          "name": "MFG-WO-2026-00002",
+          "qty": "400"
+        }
+      ],
+      "picture": "20-materials-of-b.png",
+      "console_errors": []
+    },
+    {
+      "step": "4 native: supplier later, customer earlier",
+      "console_errors": []
+    },
+    {
+      "step": "5 Manager sees three problems",
+      "problems": [
+        [
+          "Late order",
+          "MFG-WO-2026-00003"
+        ],
+        [
+          "Late purchase",
+          "PUR-ORD-2026-00052"
+        ],
+        [
+          "Material shortage",
+          "MFG-WO-2026-00003"
+        ]
+      ],
+      "picture": "21-three-problems.png",
+      "console_errors": []
+    },
+    {
+      "step": "6a Planner takes the problem and adds a note",
+      "history": [
+        "Found",
+        "Taken",
+        "Note"
+      ],
+      "picture": "22-taken-and-noted.png",
+      "console_errors": []
+    },
+    {
+      "step": "6b Plan Again: what happens if the order is kept",
+      "seconds": 0.022,
+      "late_days": 6,
+      "picture": "23-plan-again-kept.png",
+      "console_errors": []
+    },
+    {
+      "step": "7 the proposal",
+      "seconds": 0.017,
+      "before": {
+        "late_orders": 1,
+        "late_days": 6,
+        "short_lines": 1,
+        "unscheduled": 0
+      },
+      "after": {
+        "late_orders": 0,
+        "late_days": 0,
+        "short_lines": 1,
+        "unscheduled": 0
+      },
+      "picture": "24-plan-again-proposal.png",
+      "console_errors": []
+    },
+    {
+      "step": "7b a changed forecast is sent to planning",
+      "picture": "25-forecast-goes-to-planning.png",
+      "console_errors": []
+    },
+    {
+      "step": "8 submitted; the Planner cannot approve",
+      "plan": "LED-RP-00001",
+      "direct_request_status": 403,
+      "picture": "26-submitted-no-approve-button.png",
+      "console_errors": []
+    },
+    {
+      "step": "9a Manager compares before and after",
+      "picture": "27-manager-decision.png",
+      "console_errors": []
+    },
+    {
+      "step": "9b approved, no native record changed",
+      "seconds": 0.475,
+      "protected_seconds": {
+        "waited_seconds": 0,
+        "held_seconds": 0.43,
+        "rows_held": 27191
+      },
+      "native_records_changed": [],
+      "picture": "28-approved-nothing-changed.png",
+      "console_errors": []
+    },
+    {
+      "step": "9c the plan that waits for its native edit is listed",
+      "picture": "29-plan-not-carried-out.png",
+      "console_errors": []
+    },
+    {
+      "step": "10a Manager changes the dates on the native Work Order form",
+      "picture": "30-native-work-order.png",
+      "console_errors": []
+    },
+    {
+      "step": "10b the plan is carried out",
+      "picture": "31-carried-out.png",
+      "console_errors": []
+    },
+    {
+      "step": "10c every problem was closed by its source",
+      "picture": "32-no-open-problem.png",
+      "console_errors": []
+    },
+    {
+      "step": "11 Shop Floor follows the partial completion of B",
+      "native_produced": 100,
+      "picture": "33-partial-completion.png",
+      "console_errors": []
+    },
+    {
+      "step": "12 the receipt makes A ready",
+      "a": "Ready",
+      "can_make_now": "400",
+      "picture": "34-a-is-ready.png",
+      "console_errors": []
+    },
+    {
+      "step": "13 the history is complete",
+      "picture": "35-resolved-history.png",
+      "console_errors": []
+    },
+    {
+      "step": "narrow width 420 px",
+      "page_overflow_px": 0,
+      "picture": "36-narrow-production-control.png",
+      "console_errors": []
+    },
+    {
+      "step": "Purchasing has no check and no plans",
+      "plan_request_status": 403,
+      "picture": "37-purchasing-view.png",
+      "console_errors": []
+    },
+    {
+      "step": "Auditor reads only",
+      "plan_readable": 200,
+      "console_errors": []
+    },
+    {
+      "step": "outsider is refused",
+      "requests": {
+        "execution.production_control?x=1": 403,
+        "production_exceptions.get_view?x=1": 403,
+        "production_replan.get_plan?x=1": 403
+      },
+      "plan": 403,
+      "console_errors": []
+    },
+    {
+      "step": "limited is refused",
+      "requests": {
+        "execution.production_control?x=1": 403,
+        "production_exceptions.get_view?x=1": 403,
+        "production_replan.get_plan?x=1": 403
+      },
+      "plan": 403,
+      "console_errors": []
+    },
+    {
+      "step": "20 Planner follows order B back to its forecast plan and purchase",
+      "seconds": 2.78,
+      "request": "MAT-MR-2026-00070",
+      "picture": "38-planning-origin.png",
+      "console_errors": []
+    },
+    {
+      "step": "21 identities and quantities reconciled in the native tables",
+      "console_errors": []
+    }
+  ]
+}

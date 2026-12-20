@@ -1,0 +1,65 @@
+{
+ "phase": "chain",
+ "site_time": "2026-12-21 00:32:17.759449",
+ "passed": 8,
+ "failed": 0,
+ "checks": [
+  {
+   "check": "chain: the plan names the approved forecast",
+   "passed": true
+  },
+  {
+   "check": "chain: the proposal names the plan",
+   "passed": true,
+   "detail": [
+    "LED-MRP-00135",
+    "Approved"
+   ]
+  },
+  {
+   "check": "chain: each released row of the plan has one request",
+   "passed": true,
+   "detail": [
+    "MAT-MR-2026-00070",
+    "MAT-MR-2026-00071",
+    "MAT-MR-2026-00072",
+    "MAT-MR-2026-00073",
+    "MAT-MR-2026-00074",
+    "MAT-MR-2026-00075"
+   ]
+  },
+  {
+   "check": "chain: request, order and receipts are linked row by row",
+   "passed": true,
+   "detail": [
+    "MAT-PRE-2026-00016",
+    "MAT-PRE-2026-00017"
+   ]
+  },
+  {
+   "check": "chain: the Work Order names the Sales Order and the Production Plan",
+   "passed": true,
+   "detail": [
+    "SAL-ORD-2026-01071",
+    "MFG-PP-2026-00001"
+   ]
+  },
+  {
+   "check": "chain: Planning Origin meets the plan at the Sales Order",
+   "passed": true,
+   "detail": "Planned"
+  },
+  {
+   "check": "chain: no forecast, plan or receipt is named by the Work Order itself",
+   "passed": true
+  },
+  {
+   "check": "chain: the cost reads exactly the native entries of this order",
+   "passed": true,
+   "detail": [
+    "MAT-STE-2026-00036",
+    "MAT-STE-2026-00037"
+   ]
+  }
+ ]
+}

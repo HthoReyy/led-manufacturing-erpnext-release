@@ -1,0 +1,159 @@
+{
+ "phase": "boundaries",
+ "site_time": "2026-12-21 00:34:20.021625",
+ "passed": 16,
+ "failed": 0,
+ "checks": [
+  {
+   "check": "007-AC-14: the reason 'Forecast' saves nothing",
+   "passed": true,
+   "detail": [
+    417,
+    0
+   ]
+  },
+  {
+   "check": "007-AC-14: the reason '' saves nothing",
+   "passed": true,
+   "detail": [
+    417,
+    0
+   ]
+  },
+  {
+   "check": "007-AC-14: the reason 'Other' saves nothing",
+   "passed": true,
+   "detail": [
+    417,
+    0
+   ]
+  },
+  {
+   "check": "007-AC-05: the running order keeps its place, with a reason",
+   "passed": true,
+   "detail": [
+    [
+     "MFG-WO-2026-00001",
+     true
+    ]
+   ]
+  },
+  {
+   "check": "007: a plan of yesterday is not approved",
+   "passed": true,
+   "detail": [
+    417,
+    true,
+    "Pending Approval"
+   ]
+  },
+  {
+   "check": "006-AC-08: the approved priority is used",
+   "passed": true,
+   "detail": [
+    "Ready",
+    "180"
+   ]
+  },
+  {
+   "check": "006-AC-11: a date filter does not change the other orders",
+   "passed": true,
+   "detail": {
+    "MFG-WO-2026-00002": "180"
+   }
+  },
+  {
+   "check": "007: a cancelled plan gives its priority back",
+   "passed": true,
+   "detail": [
+    200,
+    "Cancelled",
+    "400",
+    "100"
+   ]
+  },
+  {
+   "check": "008-AC-08: no number and no empty list",
+   "passed": true,
+   "detail": [
+    "unavailable",
+    null,
+    null
+   ]
+  },
+  {
+   "check": "008-AC-08: the check is refused",
+   "passed": true,
+   "detail": "Not every source could be read. No exception was closed."
+  },
+  {
+   "check": "008-AC-08: nothing was closed",
+   "passed": true,
+   "detail": [
+    {
+     "name": "LED-EX-00001",
+     "state": "New",
+     "modified": "2026-12-21 00:34:19.351626"
+    },
+    {
+     "name": "LED-EX-00002",
+     "state": "New",
+     "modified": "2026-12-21 00:34:19.355733"
+    },
+    {
+     "name": "LED-EX-00003",
+     "state": "New",
+     "modified": "2026-12-21 00:34:19.356662"
+    }
+   ]
+  },
+  {
+   "check": "008-AC-03: a purchase that nobody waits for is no problem",
+   "passed": true,
+   "detail": [
+    "PUR-ORD-2026-00052"
+   ]
+  },
+  {
+   "check": "006-AC-09: ERPNext reserved 50 for the last order; the others do not get them",
+   "passed": true,
+   "detail": [
+    [
+     50.0
+    ],
+    "Ready",
+    "400",
+    "50"
+   ]
+  },
+  {
+   "check": "006-AC-16 (K1): reservation first, then the running order, then the others",
+   "passed": true,
+   "detail": [
+    "50",
+    true,
+    "450",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "check": "006-AC-17 (K2): an earlier order that cannot start names what is missing",
+   "passed": true,
+   "detail": [
+    false,
+    [
+     "RM-ALUMINUM-HEAT-SINK"
+    ]
+   ]
+  },
+  {
+   "check": "006-AC-01: the stock used by all orders does not exceed the native stock",
+   "passed": true,
+   "detail": [
+    490.0,
+    490.0
+   ]
+  }
+ ]
+}

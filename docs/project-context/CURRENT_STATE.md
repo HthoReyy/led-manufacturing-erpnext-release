@@ -1,5 +1,11 @@
 # Verified current state — 2026-12-20 UTC
 
+## Features 001 to 009 together — verified 2026-12-21 (site date), awaiting owner acceptance
+
+- One app, one isolated site, one journey: approved forecast to the cost of the same Work Order. [Evidence](../../specs/integration-001-009/evidence.md).
+- Product code equals the accepted `a7052da`. Branch `integration/001-009` carries it to a pull request. `main` still holds Features 001 and 002 only.
+- Not for daily operation. No site in use was changed, and the release is off.
+
 ## Feature 009, production cost explanation — accepted 2026-12-20 for demonstration and research
 
 - [Acceptance record](../../specs/009-production-cost-explanation/acceptance-record.md). Not for daily operation, no push or merge. Cost viewing is accepted for the demo site only. The 10 checklist items stay unmarked.

@@ -1,0 +1,232 @@
+{
+ "phase": "certify",
+ "site_time": "2026-12-21 00:06:25.334386",
+ "passed": 24,
+ "failed": 0,
+ "checks": [
+  {
+   "check": "time: material plan: calculate",
+   "passed": true,
+   "seconds": {
+    "total": 4.14,
+    "sql_read": 2.05,
+    "queries": 31698,
+    "calculation_and_python": 2.09,
+    "named_lock_wait": 0.0,
+    "row_locking": 0.0,
+    "file_proof": 0.0,
+    "locks_held": 0.0,
+    "rows_locked": 0
+   }
+  },
+  {
+   "check": "time: material plan: save",
+   "passed": true,
+   "seconds": {
+    "total": 6.52,
+    "sql_read": 3.37,
+    "queries": 50693,
+    "calculation_and_python": 3.14,
+    "named_lock_wait": 0.0,
+    "row_locking": 0.0,
+    "file_proof": 0.0,
+    "locks_held": 0.0,
+    "rows_locked": 0
+   }
+  },
+  {
+   "check": "003: the disabled release refuses everyone",
+   "passed": true
+  },
+  {
+   "check": "003: the Planner cannot activate",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "003: a user limited to one warehouse cannot activate",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "003: an old revision is refused",
+   "passed": true
+  },
+  {
+   "check": "time: release: activate",
+   "passed": true,
+   "seconds": {
+    "total": 8.5,
+    "sql_read": 4.18,
+    "queries": 59193,
+    "calculation_and_python": 4.3,
+    "named_lock_wait": 0.002,
+    "row_locking": 0.02,
+    "file_proof": 0.0,
+    "locks_held": 6.97,
+    "rows_locked": 27141
+   }
+  },
+  {
+   "check": "003: activated once",
+   "passed": true,
+   "detail": [
+    "LED-MRP-00135",
+    12,
+    true
+   ]
+  },
+  {
+   "check": "003: locks are given back and the read-only reader was used",
+   "passed": true,
+   "detail": {
+    "rows_scanned": 27141,
+    "fence_acquisition_seconds": 0.029521250005927868,
+    "lock_hold_seconds": 6.401378919996205,
+    "release_body_seconds": 6.40112308699463
+   }
+  },
+  {
+   "check": "003: a row without review is refused",
+   "passed": true
+  },
+  {
+   "check": "003: the Planner cannot review",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "time: release: review",
+   "passed": true,
+   "seconds": {
+    "total": 8.11,
+    "sql_read": 4.0,
+    "queries": 57092,
+    "calculation_and_python": 4.08,
+    "named_lock_wait": 0.002,
+    "row_locking": 0.02,
+    "file_proof": 0.0,
+    "locks_held": 6.58,
+    "rows_locked": 27141
+   }
+  },
+  {
+   "check": "003: changed stock between review and release is refused",
+   "passed": true
+  },
+  {
+   "check": "003: refusals created nothing",
+   "passed": true,
+   "detail": {
+    "Material Request": 69,
+    "Material Request Item": 69,
+    "LED Replenishment Claim": 68,
+    "Purchase Order": 54,
+    "Purchase Receipt": 15,
+    "Work Order": 1
+   }
+  },
+  {
+   "check": "time: release: create two requests",
+   "passed": true,
+   "seconds": {
+    "total": 9.55,
+    "sql_read": 4.77,
+    "queries": 67167,
+    "calculation_and_python": 4.76,
+    "named_lock_wait": 0.002,
+    "row_locking": 0.02,
+    "file_proof": 0.0,
+    "locks_held": 6.62,
+    "rows_locked": 27149
+   }
+  },
+  {
+   "check": "003: locks are given back and the read-only reader was used",
+   "passed": true,
+   "detail": {
+    "rows_scanned": 27149,
+    "fence_acquisition_seconds": 0.027477832991280593,
+    "lock_hold_seconds": 6.624794959992869,
+    "release_body_seconds": 6.6243378770013805
+   }
+  },
+  {
+   "check": "003: an exact retry creates nothing",
+   "passed": true,
+   "detail": [
+    [
+     "MAT-MR-2026-00070",
+     "MAT-MR-2026-00071"
+    ],
+    71
+   ]
+  },
+  {
+   "check": "003: a failure at the last write leaves nothing behind",
+   "passed": true
+  },
+  {
+   "check": "003: a stock posting waits until the release is committed",
+   "passed": true,
+   "detail": {
+    "order": [
+     "release",
+     "writer"
+    ],
+    "waited": [
+     [
+      "MAT-STE-2026-00037",
+      9.38
+     ]
+    ]
+   }
+  },
+  {
+   "check": "003: the rest is released once",
+   "passed": true,
+   "detail": [
+    6,
+    6
+   ]
+  },
+  {
+   "check": "time: material plan: calculate",
+   "passed": true,
+   "seconds": {
+    "total": 4.06,
+    "sql_read": 2.05,
+    "queries": 31557,
+    "calculation_and_python": 2.01,
+    "named_lock_wait": 0.0,
+    "row_locking": 0.0,
+    "file_proof": 0.0,
+    "locks_held": 0.0,
+    "rows_locked": 0
+   }
+  },
+  {
+   "check": "time: material plan: save",
+   "passed": true,
+   "seconds": {
+    "total": 6.6,
+    "sql_read": 3.43,
+    "queries": 50581,
+    "calculation_and_python": 3.17,
+    "named_lock_wait": 0.0,
+    "row_locking": 0.0,
+    "file_proof": 0.0,
+    "locks_held": 0.0,
+    "rows_locked": 0
+   }
+  },
+  {
+   "check": "003: an open obligation blocks the next plan",
+   "passed": true
+  },
+  {
+   "check": "003: the release is off again",
+   "passed": true
+  }
+ ]
+}
