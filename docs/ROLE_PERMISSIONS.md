@@ -180,7 +180,7 @@ Không thêm, không bớt quyền nào.
 - **Tạo Work Order từ Production Plan.** Production Manager có quyền tạo Work Order nhưng chỉ Đọc Production Plan. Nút gốc của ERPNext gửi lại cả Production Plan nên đòi quyền Ghi và từ chối Manager. App thay thao tác của nút này, cho người dùng không có quyền Ghi, bằng cùng hàm native chạy trên bản đã lưu. Máy chủ vẫn kiểm tra quyền Đọc Production Plan và quyền Tạo Work Order.
 - **Planning Origin** dành cho Planner, Production Manager, Manufacturing Manager và System Manager, chỉ đọc. Chứng từ nào người dùng không đọc được thì tên bị ẩn. Warehouse và Shop Floor bị từ chối.
 
-### Bổ sung Feature 009 – Giá thành sản xuất (chờ chủ dự án nghiệm thu)
+### Bổ sung Feature 009 – Giá thành sản xuất (nghiệm thu cho trình diễn và nghiên cứu, quyền xem giá chỉ cho site demo)
 
 Không cấp thêm quyền native. DocType mới chỉ có quyền Đọc; mọi thay đổi đi qua service.
 
@@ -190,7 +190,11 @@ Không cấp thêm quyền native. DocType mới chỉ có quyền Đọc; mọi
 | LED Standard Cost Baseline | Đọc: Master Data Manager, Production Manager, Auditor. Lập và bỏ bản nháp: Master Data Manager, Manufacturing Manager. Duyệt: Production Manager hoặc Manufacturing Manager, khác người lập |
 
 Trang từ chối toàn bộ câu trả lời khi người xem thiếu quyền Đọc ở Company, Work Order, BOM, một kho, một phiếu kho hoặc một Job Card của lệnh.
+Người có nhiều vai trò xem được nếu một vai trò được phép. Thu hồi vai trò đó thì bị từ chối ngay ở yêu cầu sau.
 `rbac.verify()` đếm riêng ở trường **cost_rows=3** khi DocType đã cài.
+
+**Quyền native không đổi và rộng hơn trang này.** Planner, Warehouse và Shop Floor vẫn đọc được BOM (có giá) và Stock Entry (có giá trị). Purchasing đọc được BOM, bảng giá, đơn mua và phiếu nhận.
+Vì vậy không được nói các vai trò này không thấy giá nào trong ERPNext. Chủ dự án chỉ chấp nhận danh sách vai trò ở đây cho site demo `led-f009-demo.localhost`, chưa phải quyền vận hành.
 
 ## 9. Nguồn và kết quả kiểm thử
 

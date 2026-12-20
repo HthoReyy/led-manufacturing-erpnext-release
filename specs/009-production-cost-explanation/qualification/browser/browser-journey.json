@@ -1,0 +1,138 @@
+{
+  "site": "led-f009-demo.localhost",
+  "synthetic_data": true,
+  "started": "2026-12-20T16:08:31Z",
+  "identities": {
+    "date": "2026-12-20",
+    "forecast": "LED-FC-00134",
+    "C": "MFG-WO-2026-00001",
+    "sales_a": "SAL-ORD-2026-01070",
+    "sales_b": "SAL-ORD-2026-01071",
+    "need": 776,
+    "later": 56,
+    "quotations": [
+      "PUR-SQTN-2026-00028",
+      "PUR-SQTN-2026-00029"
+    ],
+    "baseline_12w": "LED-SCB-00001",
+    "baseline_9w": "LED-SCB-00002",
+    "baseline_9w_assumed": "LED-SCB-00003",
+    "D": "MFG-WO-2026-00006",
+    "D_module": "MFG-WO-2026-00004",
+    "D_driver": "MFG-WO-2026-00005",
+    "D_request": "MAT-MR-2026-00076",
+    "D_order": "PUR-ORD-2026-00053",
+    "D_receipt": "MAT-PRE-2026-00018",
+    "D_issue": "MAT-STE-2026-00042",
+    "D_made": [
+      "MAT-STE-2026-00043",
+      "MAT-STE-2026-00044"
+    ],
+    "B": "MFG-WO-2026-00003"
+  },
+  "result": "passed",
+  "steps": [
+    {
+      "step": "Production Control: materials of order B",
+      "picture": "01-production-control-b.png",
+      "console_errors": []
+    },
+    {
+      "step": "Order B: batch",
+      "opened_seconds": 0.18,
+      "request_seconds": 0.029,
+      "native_value": 727187.5,
+      "picture": "02-b-batch.png",
+      "console_errors": []
+    },
+    {
+      "step": "B: Định mức",
+      "picture": "03-b-standard.png",
+      "console_errors": []
+    },
+    {
+      "step": "B: Chênh lệch",
+      "picture": "04-b-differences.png",
+      "console_errors": []
+    },
+    {
+      "step": "B: Nguồn số liệu",
+      "picture": "05-b-sources.png",
+      "console_errors": []
+    },
+    {
+      "step": "Work Order B: the View menu offers the cost",
+      "picture": "06-work-order-b.png",
+      "console_errors": []
+    },
+    {
+      "step": "Work Order B opens its cost",
+      "console_errors": []
+    },
+    {
+      "step": "Batch D: batch",
+      "request_seconds": 0.021,
+      "native_value": 10960950,
+      "picture": "07-d-batch.png",
+      "console_errors": []
+    },
+    {
+      "step": "D: Định mức",
+      "picture": "08-d-standard.png",
+      "console_errors": []
+    },
+    {
+      "step": "D: Chênh lệch",
+      "picture": "09-d-differences.png",
+      "console_errors": []
+    },
+    {
+      "step": "D: Nguồn số liệu",
+      "picture": "10-d-sources.png",
+      "console_errors": []
+    },
+    {
+      "step": "A source opens the native Stock Entry",
+      "picture": "11-d-native-entry.png",
+      "console_errors": []
+    },
+    {
+      "step": "Batch D with an assumed division: the recorded value does not move",
+      "picture": "12-d-assumed-split.png",
+      "console_errors": []
+    },
+    {
+      "step": "The approved baseline is read only",
+      "picture": "13-baseline.png",
+      "console_errors": []
+    },
+    {
+      "step": "Product 9W: its batches",
+      "picture": "14-product-batches.png",
+      "console_errors": []
+    },
+    {
+      "step": "Phone width",
+      "page_wider_than_screen": false,
+      "picture": "15-phone.png",
+      "console_errors": []
+    },
+    {
+      "step": "The Auditor sees the cost",
+      "picture": "16-auditor.png",
+      "console_errors": []
+    },
+    {
+      "step": "The planner is refused by the page and by the API",
+      "status": 403,
+      "picture": "17-planner-refused.png",
+      "console_errors": []
+    },
+    {
+      "step": "The warehouse is refused by the page and by the API",
+      "status": 403,
+      "picture": "18-warehouse-refused.png",
+      "console_errors": []
+    }
+  ]
+}

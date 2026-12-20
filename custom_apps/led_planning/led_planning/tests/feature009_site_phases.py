@@ -91,6 +91,8 @@ def reconcile(report):
     report.equal("D: differences by hand", [d["comparison"]["variances"][k] for k in ("price", "usage", "time", "rate", "shared_store")], ["84200", "84000", "8000", "0", "0"])
     report.equal("D: nothing is left in process", [d["process"]["units"], d["process"]["value"]], ["0", "0"])
     report.check("D: combined hour rate and missing overhead are declared as missing data", codes(d, "missing") == ["combined_rate", "overhead_missing"], codes(d))
+    levels(report, b, d)
+    products(report, b, d)
     assumed = cost(known["D"], baseline=known["baseline_9w_assumed"])
     c = assumed["comparison"]
     # 82.5 minutes at 20,000/h = 27,500; standard 75 minutes = 25,000
@@ -102,6 +104,56 @@ def reconcile(report):
     module = cost(known["D_module"])
     report.check("A sub-assembly order has its own cost and a lamp order does not repeat its materials",
                  "RM-LED-CHIP-3030" not in {m["item"] for m in d["comparison"]["materials"]} and close(D(module["recorded"]["value"]) / 50, "36384"), module["recorded"]["value"])
+
+
+def levels(report, b, d):
+    """Two views of one total: what the order recorded, and the same value through all levels of the BOM."""
+    known = f.facts()
+    g, v = d["comparison"]["groups"], d["comparison"]["variances"]
+    report.equal("D: one basis, material: standard, recorded, difference by hand", [g["material"][k] for k in ("standard", "recorded", "difference")], ["10706000", "10874200", "168200"])
+    report.equal("D: one basis, work: standard, recorded, difference by hand", [g["work"][k] for k in ("standard", "recorded", "difference")], ["78750", "86750", "8000"])
+    report.check("D: the summary equals the sum of its reasons", D(g["material"]["difference"]) == D(v["price"]) + D(v["usage"]) + D(v["shared_store"]) and D(g["work"]["difference"]) == D(v["time"]) + D(v["rate"]), [g, v])
+    made = {o: one("SELECT SUM(total_time_in_mins * hour_rate / 60) FROM `tabJob Card` WHERE work_order = %s AND docstatus = 1", known[o])[0] for o in ("D_module", "D_driver")}
+    planned = {o: one("SELECT SUM(planned_operating_cost) FROM `tabWork Order Operation` WHERE parent = %s", known[o])[0] for o in made}
+    inside = d["comparison"]["levels"]["inside"]
+    report.check("D: work inside sub-assemblies equals the Job Cards of the two orders that made them", close(sum(made.values()), inside["recorded"]) and inside["recorded"] == "37200", [{k: str(x) for k, x in made.items()}, inside])
+    report.check("D: its standard equals the native planned cost of those orders", close(sum(planned.values()), inside["standard"]) and inside["standard"] == "36000", [{k: str(x) for k, x in planned.items()}, inside])
+    # Purchased material from the ledger of the two sub-assembly orders, plus what batch D bought for itself
+    bought = -one("""SELECT SUM(l.stock_value_difference) FROM `tabStock Ledger Entry` l JOIN `tabStock Entry` e ON e.name = l.voucher_no WHERE e.work_order IN (%s, %s, %s) AND e.purpose = 'Manufacture'
+        AND l.is_cancelled = 0 AND l.actual_qty < 0 AND l.item_code LIKE 'RM-%%'""", known["D"], known["D_module"], known["D_driver"])[0]
+    material = d["comparison"]["levels"]["material"]
+    report.check("D: purchased material of all levels equals the ledger of the three orders", close(bought, material["recorded"]) and material["recorded"] == "10837000", [str(bought), material])
+    for side, total in (("standard", d["comparison"]["standard"]), ("recorded", d["recorded"]["value"])):
+        report.check(f"D: both views have the same {side} total", sum(D(x[side]) for x in d["comparison"]["levels"].values()) == sum(D(x[side]) for x in g.values()) == D(total), total)
+    report.equal("D: the orders that made the sub-assemblies", d["makers"], {"LED-MODULE-STANDARD": [known["D_module"]], "DRIVER-ASSEMBLY-STANDARD": [known["D_driver"]]})
+    report.check("D: is conclusive", d["conclusive"])
+    report.check("B: opening stock proves no maker, so the work inside is missing and not zero", b["makers"] == {"LED-MODULE-STANDARD": None, "DRIVER-ASSEMBLY-STANDARD": None}
+                 and b["comparison"]["levels"]["inside"]["recorded"] is None and b["comparison"]["levels"]["material"]["recorded"] is None and "inside_unknown" in codes(b), b["comparison"]["levels"])
+    report.check("B: is not conclusive", not b["conclusive"])
+    left = one("""SELECT SUM(l.stock_value_difference) FROM `tabStock Ledger Entry` l JOIN `tabStock Entry` e ON e.name = l.voucher_no JOIN `tabWork Order` w ON w.name = e.work_order
+        WHERE w.name = %s AND l.warehouse = w.wip_warehouse AND l.is_cancelled = 0""", known["B"])[0]
+    report.check("B: issued less used equals the ledger of the production store", close(left, b["process"]["ledger_value"]) and b["process"]["ledger_value"] == "13380000", [str(left), b["process"]["ledger_value"]])
+    report.equal("B: material in production by hand, 220 x (38,000 + 6 x 1,000)", b["process"]["material_value"], "9680000")
+    report.check("B: the gap between the two figures is the shared store effect", D(b["process"]["material_value"]) - D(b["process"]["ledger_value"]) == D(b["comparison"]["variances"]["shared_store"]) == -3700000)
+    store = one("SELECT SUM(b.stock_value) FROM tabBin b JOIN `tabWork Order` w ON w.wip_warehouse = b.warehouse WHERE w.name = %s", known["B"])[0]
+    report.check("B: the whole production store is worth more than the part of this order, and is not assigned to it", D(str(store)) > D(b["process"]["ledger_value"]) and
+                 "shared_process" in codes(b) and [i["count"] for i in b["issues"] if i["code"] == "shared_process"] == [1], str(store))
+
+
+def products(report, b, d):
+    """The two products have one standard because their BOMs are the same, not because a source was mixed up."""
+    known = f.facts()
+    for view, name, item in ((b, known["baseline_12w"], s.ITEM_B), (d, known["baseline_9w"], s.ITEM_A)):
+        row = frappe.db.get_value(BASELINE, name, ["item", "bom", "total_cost"], as_dict=True)
+        wo = frappe.db.get_value("Work Order", view["order"]["name"], ["bom_no", "production_item"], as_dict=True)
+        report.check(f"{item}: order, baseline and BOM belong together", view["baseline"]["name"] == name and view["standard"]["item"] == row.item == wo.production_item == item
+                     and view["standard"]["bom"] == row.bom == wo.bom_no == frappe.db.get_value("BOM", {"item": item, "is_default": 1, "docstatus": 1}, "name"), [row, wo])
+    lines = {item: frappe.db.sql("""SELECT i.item_code, i.stock_qty, i.stock_uom, i.rate, i.bom_no FROM `tabBOM Item` i JOIN tabBOM b ON b.name = i.parent WHERE b.item = %s AND b.is_default = 1 ORDER BY i.idx""", item)
+             for item in (s.ITEM_A, s.ITEM_B)}
+    steps = {item: frappe.db.sql("""SELECT o.operation, o.workstation, o.time_in_mins, o.hour_rate FROM `tabBOM Operation` o JOIN tabBOM b ON b.name = o.parent WHERE b.item = %s AND b.is_default = 1 ORDER BY o.idx""", item)
+             for item in (s.ITEM_A, s.ITEM_B)}
+    report.check("9W and 12W: the native BOMs have the same lines and operations", lines[s.ITEM_A] == lines[s.ITEM_B] and steps[s.ITEM_A] == steps[s.ITEM_B] and len(lines[s.ITEM_A]) == 7, lines[s.ITEM_A])
+    report.refused("the baseline of another product is refused", lambda: cost(known["B"], baseline=known["baseline_9w"]), frappe.ValidationError, "not approved for this product")
 
 
 # Who may see a cost ---------------------------------------------------------------------
@@ -136,6 +188,7 @@ def rights(report):
     report.check("a hidden order price is left out, the cost stays", view["recorded"]["value"] == "10960950" and known["D_order"] not in json.dumps(view), view["prices"])
     rule.delete()
     frappe.db.commit()
+    leaks(report, known)
     # Baseline authority
     report.refused("the Planner cannot prepare a baseline", lambda: f.prepare("planner", item, 50, 2), frappe.PermissionError)
     report.refused("the Auditor cannot prepare a baseline", lambda: f.prepare("auditor", item, 50, 2), frappe.PermissionError)
@@ -145,6 +198,63 @@ def rights(report):
     report.refused("a draft cannot be used for a comparison", lambda: cost(order, baseline=draft), frappe.ValidationError, "not approved")
     f.decide("manager", draft, approve=False)
     report.equal("a draft can be discarded", frappe.db.get_value(BASELINE, draft, "state"), "Discarded")
+
+
+def leaks(report, known):
+    """Other doors to the same figures: the general API, error texts, several roles, and a right that was taken away."""
+    figures = ("219219", "215695", "10960950", "10784750", "176200", "37200", "35760", "36384")
+    name = known["baseline_9w"]
+    doors = {"get_baseline": lambda: api.get_baseline(name), "get_components": lambda: api.get_components(s.COMPANY, s.ITEM_A),
+        "client.get": lambda: s.api("frappe.client.get", doctype=BASELINE, name=name), "client.get_list": lambda: s.api("frappe.client.get_list", doctype=BASELINE, fields='["name","total_cost","content_json"]'),
+        "client.get_value": lambda: s.api("frappe.client.get_value", doctype=BASELINE, filters=name, fieldname="total_cost"),
+        "form load": lambda: s.api("frappe.desk.form.load.getdoc", doctype=BASELINE, name=name), "report view": lambda: s.api("frappe.desk.reportview.get", doctype=BASELINE, fields='["`tabLED Standard Cost Baseline`.`total_cost`"]'),
+        "page": lambda: s.api("frappe.desk.desk_page.getpage", name="production-cost")}
+    for user in ("planner", "purchasing", "warehouse", "shopfloor", "sales", "demand"):
+        passed = []
+        for label, call in doors.items():
+            try:
+                as_user(user, call)
+                passed.append(label)
+            except Exception as error:  # Any answer is read: a refusal must carry no figure.
+                said = str(error) + json.dumps(frappe.local.message_log, default=str) + json.dumps(frappe.local.response, default=str)
+                passed += [f"{label}: {figure}" for figure in figures if figure in said]
+            frappe.db.rollback()
+            frappe.local.message_log = []
+        report.equal(f"{user}: {len(doors)} other doors give no cost", passed, [])
+    texts = []
+    for order in (known["D"], known["B"], "MFG-WO-0000-00000", "' OR 1=1 --", "", None):
+        try:
+            cost(order, "planner")
+        except frappe.PermissionError as error:
+            texts.append(str(error) + json.dumps(frappe.local.message_log, default=str))
+        frappe.db.rollback()
+        frappe.local.message_log = []
+    report.check("a refused role gets the same answer for a real, an unknown and a malformed order, without a figure or a name", len(texts) == 6 and len(set(texts)) == 1
+                 and not any(t in texts[0] for t in (*figures, "MFG-WO")), texts[0])
+    report.equal("two roles together: Planner and Production Manager sees the cost by the second role", cost(known["D"], "combined")["recorded"]["unit"], "219219")
+    doc = frappe.get_doc("User", s.email("combined"))
+    doc.remove_roles("LED Production Manager")
+    frappe.db.commit()
+    report.refused("the same user without that role is refused at the next request", lambda: cost(known["D"], "combined"), frappe.PermissionError)
+    doc.add_roles("LED Production Manager")
+    frappe.db.commit()
+    # The work inside a sub-assembly comes from another Work Order. Without a right on it the figure is missing, not shown.
+    s_wh = frappe.get_doc({"doctype": "User Permission", "user": s.email("manager2"), "allow": "Work Order", "for_value": known["D"], "apply_to_all_doctypes": 0, "applicable_for": "Work Order"}).insert()
+    frappe.db.commit()
+    view = cost(known["D"], "manager2")
+    report.check("an unreadable sub-assembly order hides its name and its work", view["comparison"]["levels"]["inside"]["recorded"] is None and known["D_module"] not in json.dumps(view)
+                 and "37200" not in json.dumps(view), view["comparison"]["levels"])
+    s_wh.delete()
+    frappe.db.commit()
+    seen = {}
+    for user in ("planner", "warehouse", "shopfloor"):  # Recorded as a fact about ERPNext, outside this feature: what a native form already shows.
+        entry = as_user(user, lambda: s.api("frappe.client.get", doctype="Stock Entry", name=known["D_made"][0]))
+        bom = as_user(user, lambda: s.api("frappe.client.get", doctype="BOM", name="BOM-LED-DOWNLIGHT-9W-001"))
+        seen[user] = {"Stock Entry value of the lamps": next((r.get("amount") for r in entry["items"] if r.get("is_finished_item")), None), "BOM total cost": bom.get("total_cost")}
+    report.check("what the native forms show to roles that this page refuses", len(seen) == 3, seen)
+    native = {user: [d for d in ("BOM", "Item Price", "Work Order", "Job Card", "Stock Entry", "Stock Ledger Entry", "Purchase Order", "Purchase Receipt", BASELINE)
+                     if as_user(user, frappe.has_permission, d, "read")] for user in ("planner", "warehouse", "shopfloor", "purchasing", "auditor", "manager")}
+    report.check("native rights are listed as they are, and none of them opens the baseline to the four refused roles", all(BASELINE not in native[u] for u in ("planner", "warehouse", "shopfloor", "purchasing")), native)
 
 
 # The history of a baseline ----------------------------------------------------------------
@@ -294,6 +404,66 @@ def boundaries(report):
                  and known["D_made"][1] not in [d["name"] for d in less["documents"]], [less["state"], less["recorded"]])
     bridge(report, "after the cancellation", less)
     report.check("after the cancellation the work of 20 lamps is in process", close(less["process"]["work_value"], "34700"), less["process"]["work_value"])
+
+
+# Loss and disassembly with native documents. Run as `trial limits`, so nothing stays. -----------------
+
+def limits(report):
+    known = f.facts()
+    leaves = {"RM-LED-PCB-ALUMINUM": 20, "RM-LED-CHIP-3030": 120, "RM-THERMAL-PASTE": 20}
+    f.buy(leaves, **{"RM-LED-PCB-ALUMINUM": 18000, "RM-LED-CHIP-3030": 2500, "RM-THERMAL-PASTE": 3000})  # the chip costs 100 more than its standard
+    module = known["D_module"]
+    content = f.prepare("master", "LED-MODULE-STANDARD", 10)
+    f.decide("manager", content)
+
+    lot = f.work_order("LED-MODULE-STANDARD", 10)
+    f.stock(lot, "Material Transfer for Manufacture", 10)
+    submit_cards(lot, 10)
+    with s.acting("warehouse"):
+        doc = s.api("erpnext.manufacturing.doctype.work_order.work_order.make_stock_entry", work_order_id=lot, purpose="Manufacture", qty=10)
+        doc.process_loss_qty = 1
+        for row in doc.get("items"):
+            if row.is_finished_item:
+                row.qty = row.transfer_qty = 9
+        s.submit(s.insert(doc))
+    view, wo = cost(lot), frappe.db.get_value("Work Order", lot, ["status", "produced_qty", "process_loss_qty"], as_dict=True)
+    report.check("loss: the native order has 9 good units and 1 lost", [wo.status, float(wo.produced_qty), float(wo.process_loss_qty)] == ["Completed", 9, 1] and view["recorded"]["good"] == "9", wo)
+    c = view["comparison"]
+    # One lost module holds 35,400 of material by the standard; 60 chips x 100 = 6,000 of price
+    report.equal("loss: its material by hand, apart from the normal quantity", [c["abnormal_units"], c["variances"]["abnormal_loss"], c["variances"]["usage"], c["variances"]["price"]], ["1", "35400", "0", "6000"])
+    report.check("loss: it is declared", "abnormal_loss" in codes(view), codes(view))
+    bridge(report, "loss", view)
+
+    whole = f.work_order("LED-MODULE-STANDARD", 10)
+    f.stock(whole, "Material Transfer for Manufacture", 10)
+    submit_cards(whole, 10)
+    made = f.stock(whole, "Manufacture", 10)
+    before = cost(whole)
+    with s.acting("warehouse"):
+        doc = s.api("erpnext.manufacturing.doctype.work_order.work_order.make_stock_entry", work_order_id=whole, purpose="Disassemble", qty=4, source_stock_entry=made)
+        s.submit(s.insert(doc))
+    view = cost(whole)
+    report.check("disassembly: the batch compared before it", before["comparison"] is not None and before["recorded"]["good"] == "10")
+    report.check("disassembly: the page names it and gives no difference", view["comparison"] is None and not view["conclusive"] and "disassembled" in codes(view, "missing")
+                 and view["state"] == "Recorded, with gaps", [view["state"], codes(view)])
+    report.equal("disassembly: the units by hand", [i["qty"] for i in view["issues"] if i["code"] == "disassembled"], ["4"])
+
+    # Four lamps from a store that holds modules of two batches with different work in each unit: the ledger cannot say which ones went in.
+    n = 4
+    f.buy({"RM-DRIVER-PCB": n, "RM-DRIVER-IC-ACDC": n, "RM-WIRE-CONNECTOR": 2 * n, "RM-SILICONE-WIRE": 2 * n, "RM-ALUMINUM-HOUSING": n, s.SINK: n, "RM-POLYCARBONATE-DIFFUSER": n, "RM-PACKAGING-CARTON": n},
+          **{"RM-DRIVER-PCB": 35000, "RM-DRIVER-IC-ACDC": 28000, "RM-WIRE-CONNECTOR": 3500, "RM-SILICONE-WIRE": 5000, "RM-ALUMINUM-HOUSING": 42000, s.SINK: 38000, "RM-POLYCARBONATE-DIFFUSER": 12000,
+             "RM-PACKAGING-CARTON": 6000})
+    driver = f.work_order("DRIVER-ASSEMBLY-STANDARD", n)
+    lamp = f.work_order(s.ITEM_A, n)
+    for order in (driver, lamp):
+        f.stock(order, "Material Transfer for Manufacture", n)
+        submit_cards(order, n)
+        f.stock(order, "Manufacture", n)
+    view = cost(lamp)
+    report.equal("mixed modules: no order is named for them, the driver is traced", view["makers"], {"LED-MODULE-STANDARD": None, "DRIVER-ASSEMBLY-STANDARD": [driver]})
+    report.check("mixed modules: the work inside is missing, and the total is still explained", view["comparison"]["levels"]["inside"]["recorded"] is None and "inside_unknown" in codes(view), view["comparison"]["levels"])
+    bridge(report, "mixed modules", view)
+    report.check("an earlier batch keeps its figures", cost(module)["recorded"]["value"] == "1819200")
 
 
 # Reading changes nothing, waits for nobody, and is quick ----------------------------------------

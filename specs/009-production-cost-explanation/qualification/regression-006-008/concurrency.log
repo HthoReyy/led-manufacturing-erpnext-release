@@ -1,0 +1,14 @@
+PASS 007-AC-07: a source that changed after submission stops the approval and is named 
+PASS 007-AC-09: two managers approve two plans at once, one plan is effective 
+PASS 007-AC-13: three simultaneous approvals of one plan are one decision 
+PASS 007-AC-13: at least one answer confirms it 
+PASS 007: the earlier plan is superseded 
+PASS 007-AC-11: approvals changed no native record 
+PASS 007-AC-08: while a colleague edits a source, the approval is refused and saves nothing 
+PASS 007-AC-08: the message says to try again 
+PASS 007-AC-08: a native edit during the approval waits and then continues 
+PASS 008-AC-10: three checks at once create no duplicate 
+PASS 008-AC-10: two Planners take one problem, one gets it 
+PASS 008-AC-10: the other one reads who has it 
+{"phase": "concurrency", "passed": 12, "failed": 0}
+20.8 s

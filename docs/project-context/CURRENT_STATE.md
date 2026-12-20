@@ -1,11 +1,13 @@
 # Verified current state — 2026-12-20 UTC
 
-## Feature 009, production cost explanation — built and verified 2026-12-20, awaiting owner acceptance
+## Feature 009, production cost explanation — accepted 2026-12-20 for demonstration and research
 
+- [Acceptance record](../../specs/009-production-cost-explanation/acceptance-record.md). Not for daily operation, no push or merge. Cost viewing is accepted for the demo site only. The 10 checklist items stay unmarked.
 - Worktree `feature009-implementation`, branch `009-production-cost-explanation` from `229b0f7`. Committed locally, not pushed or merged. Site `led-f009-demo.localhost`.
 - A read-only page explains the standard cost, the recorded cost of a Work Order, each difference and what is missing. It is analysis: no stock value, ledger or native document changes.
 - It shows recorded value plus estimates, not a complete actual cost. ERPNext holds one combined hour rate and no overhead, storage or payroll documents.
-- Read [evidence](../../specs/009-production-cost-explanation/evidence.md) first, then the [council report](../../specs/009-production-cost-explanation/report-vi.md)
+- Qualified on 2026-12-20 after the first commit. Corrected: the summary and the reasons now use one basis. The accepted changes are in a second local commit. The 006 to 008 site regression passed 100 of 100 on the corrected code.
+- Read the [final qualification](../../specs/009-production-cost-explanation/final-qualification.md) first, then the [evidence](../../specs/009-production-cost-explanation/evidence.md), then the [council report](../../specs/009-production-cost-explanation/report-vi.md)
   and the [demo script](../../specs/009-production-cost-explanation/demo-script.md).
 
 ## Integrated journey 001 to 008 — built and verified 2026-12-20, awaiting owner acceptance

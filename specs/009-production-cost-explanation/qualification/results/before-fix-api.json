@@ -1,0 +1,2104 @@
+{
+ "B": {
+  "order": {
+   "name": "MFG-WO-2026-00003",
+   "company": "LED Manufacturing Demo",
+   "item": "LED-DOWNLIGHT-12W",
+   "item_name": "LED Downlight 12W",
+   "uom": "Nos",
+   "status": "In Process",
+   "qty": "320",
+   "produced": "100",
+   "process_loss": "0",
+   "bom": "BOM-LED-DOWNLIGHT-12W-001",
+   "sales_order": "SAL-ORD-2026-01071",
+   "planned_start_date": "2026-12-20 08:00:00",
+   "actual_start_date": "2026-12-19 11:00:00",
+   "actual_end_date": "2026-12-19 12:40:00",
+   "multi_level": false
+  },
+  "read_at": "2026-12-20 22:59:03.129443",
+  "currency": "VND",
+  "baseline": {
+   "name": "LED-SCB-00001",
+   "version": 1,
+   "bom": "BOM-LED-DOWNLIGHT-12W-001",
+   "valid_from": "2026-12-20",
+   "lot_size": "320",
+   "has_assumption": 0,
+   "approved_by": "led.f006.manager@example.invalid",
+   "approved_at": "2026-12-20 21:20:44.705027",
+   "prepared_by": "led.f006.master@example.invalid",
+   "why": "first",
+   "approved": true
+  },
+  "baselines": [
+   {
+    "name": "LED-SCB-00001",
+    "version": 1,
+    "bom": "BOM-LED-DOWNLIGHT-12W-001",
+    "valid_from": "2026-12-20",
+    "has_assumption": false,
+    "same_bom": true,
+    "after_start": true
+   }
+  ],
+  "standard": {
+   "bom": "BOM-LED-DOWNLIGHT-12W-001",
+   "boms": [
+    {
+     "item": "LED-DOWNLIGHT-12W",
+     "modified": "2026-11-27 11:24:21.488363",
+     "name": "BOM-LED-DOWNLIGHT-12W-001",
+     "price_list": "Standard Buying",
+     "price_rule": "Price List"
+    },
+    {
+     "item": "LED-MODULE-STANDARD",
+     "modified": "2026-11-27 11:24:21.355751",
+     "name": "BOM-LED-MODULE-STANDARD-001",
+     "price_list": "Standard Buying",
+     "price_rule": "Price List"
+    },
+    {
+     "item": "DRIVER-ASSEMBLY-STANDARD",
+     "modified": "2026-11-27 11:24:21.408288",
+     "name": "BOM-DRIVER-ASSEMBLY-STANDARD-001",
+     "price_list": "Standard Buying",
+     "price_rule": "Price List"
+    }
+   ],
+   "composition": {
+    "combined": "2295",
+    "labour": "0",
+    "machine": "0",
+    "material": "213400",
+    "overhead": "0"
+   },
+   "currency": "VND",
+   "direct": [
+    {
+     "amount": "35760",
+     "bom": "BOM-LED-MODULE-STANDARD-001",
+     "item": "LED-MODULE-STANDARD",
+     "item_name": "LED Module Standard",
+     "price": null,
+     "qty": "1",
+     "rate": "35760",
+     "uom": "Nos"
+    },
+    {
+     "amount": "75360",
+     "bom": "BOM-DRIVER-ASSEMBLY-STANDARD-001",
+     "item": "DRIVER-ASSEMBLY-STANDARD",
+     "item_name": "Driver Assembly Standard",
+     "price": null,
+     "qty": "1",
+     "rate": "75360",
+     "uom": "Nos"
+    },
+    {
+     "amount": "42000",
+     "bom": null,
+     "item": "RM-ALUMINUM-HOUSING",
+     "item_name": "Aluminum Luminaire Housing",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-12-19 17:56:20.811279",
+      "name": "esgepmt5gf",
+      "rate": "42000",
+      "supplier": "Saigon Industrial Materials Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "42000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "38000",
+     "bom": null,
+     "item": "RM-ALUMINUM-HEAT-SINK",
+     "item_name": "Aluminum Heat Sink",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-11-27 11:24:20.855510",
+      "name": "esgkv857mt",
+      "rate": "38000",
+      "supplier": "Saigon Industrial Materials Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "38000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "12000",
+     "bom": null,
+     "item": "RM-POLYCARBONATE-DIFFUSER",
+     "item_name": "Polycarbonate Diffuser",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-12-20 01:16:51.780283",
+      "name": "p65hd7r74j",
+      "rate": "12000",
+      "supplier": null,
+      "valid_from": "2026-12-20"
+     },
+     "qty": "1",
+     "rate": "12000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "5000",
+     "bom": null,
+     "item": "RM-SILICONE-WIRE",
+     "item_name": "Silicone Insulated Wire",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-11-27 11:24:20.857684",
+      "name": "esgv995hb2",
+      "rate": "5000",
+      "supplier": "Saigon Industrial Materials Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "5000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "6000",
+     "bom": null,
+     "item": "RM-PACKAGING-CARTON",
+     "item_name": "LED Product Packaging Carton",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-12-20 08:03:20.774835",
+      "name": "esgtihjkbb",
+      "rate": "6000",
+      "supplier": "Saigon Industrial Materials Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "6000",
+     "uom": "Nos"
+    }
+   ],
+   "exploded": [
+    {
+     "amount": "18000",
+     "item": "RM-LED-PCB-ALUMINUM",
+     "item_name": "Aluminum LED PCB",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-11-27 11:24:20.841674",
+      "name": "esgoqku3j2",
+      "rate": "18000",
+      "supplier": "Viet LED Components Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "18000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "14400",
+     "item": "RM-LED-CHIP-3030",
+     "item_name": "LED Chip 3030",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-12-19 17:56:20.795574",
+      "name": "esg1s57eij",
+      "rate": "2400",
+      "supplier": "Viet LED Components Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "6",
+     "rate": "2400",
+     "uom": "Nos"
+    },
+    {
+     "amount": "3000",
+     "item": "RM-THERMAL-PASTE",
+     "item_name": "Thermal Paste",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-11-27 11:24:20.866614",
+      "name": "esgju3848s",
+      "rate": "3000",
+      "supplier": "Saigon Industrial Materials Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "3000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "35000",
+     "item": "RM-DRIVER-PCB",
+     "item_name": "Driver Printed Circuit Board",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-11-27 11:24:20.848701",
+      "name": "esgulvriqg",
+      "rate": "35000",
+      "supplier": "Viet LED Components Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "35000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "28000",
+     "item": "RM-DRIVER-IC-ACDC",
+     "item_name": "AC DC Driver IC",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-11-27 11:24:20.850938",
+      "name": "esgc2cue9f",
+      "rate": "28000",
+      "supplier": "Viet LED Components Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "28000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "7000",
+     "item": "RM-WIRE-CONNECTOR",
+     "item_name": "Wire Connector",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-12-20 01:20:05.298929",
+      "name": "r2lh9t2gh9",
+      "rate": "3500",
+      "supplier": null,
+      "valid_from": "2026-12-20"
+     },
+     "qty": "2",
+     "rate": "3500",
+     "uom": "Nos"
+    },
+    {
+     "amount": "10000",
+     "item": "RM-SILICONE-WIRE",
+     "item_name": "Silicone Insulated Wire",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-11-27 11:24:20.857684",
+      "name": "esgv995hb2",
+      "rate": "5000",
+      "supplier": "Saigon Industrial Materials Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "2",
+     "rate": "5000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "42000",
+     "item": "RM-ALUMINUM-HOUSING",
+     "item_name": "Aluminum Luminaire Housing",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-12-19 17:56:20.811279",
+      "name": "esgepmt5gf",
+      "rate": "42000",
+      "supplier": "Saigon Industrial Materials Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "42000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "38000",
+     "item": "RM-ALUMINUM-HEAT-SINK",
+     "item_name": "Aluminum Heat Sink",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-11-27 11:24:20.855510",
+      "name": "esgkv857mt",
+      "rate": "38000",
+      "supplier": "Saigon Industrial Materials Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "38000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "12000",
+     "item": "RM-POLYCARBONATE-DIFFUSER",
+     "item_name": "Polycarbonate Diffuser",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-12-20 01:16:51.780283",
+      "name": "p65hd7r74j",
+      "rate": "12000",
+      "supplier": null,
+      "valid_from": "2026-12-20"
+     },
+     "qty": "1",
+     "rate": "12000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "6000",
+     "item": "RM-PACKAGING-CARTON",
+     "item_name": "LED Product Packaging Carton",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-12-20 08:03:20.774835",
+      "name": "esgtihjkbb",
+      "rate": "6000",
+      "supplier": "Saigon Industrial Materials Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "6000",
+     "uom": "Nos"
+    }
+   ],
+   "item": "LED-DOWNLIGHT-12W",
+   "loss_pct": "0",
+   "lot": "320",
+   "operations": [
+    {
+     "amount": "500",
+     "bom": "BOM-LED-DOWNLIGHT-12W-001",
+     "item": "LED-DOWNLIGHT-12W",
+     "minutes": "0.5",
+     "operation": "Final Assembly",
+     "own": true,
+     "rate": "60000",
+     "shares": {
+      "combined": "1",
+      "labour": "0",
+      "machine": "0",
+      "overhead": "0"
+     },
+     "workstation": "Final Assembly Bench"
+    },
+    {
+     "amount": "900",
+     "bom": "BOM-LED-DOWNLIGHT-12W-001",
+     "item": "LED-DOWNLIGHT-12W",
+     "minutes": "0.75",
+     "operation": "Electrical Testing",
+     "own": true,
+     "rate": "72000",
+     "shares": {
+      "combined": "1",
+      "labour": "0",
+      "machine": "0",
+      "overhead": "0"
+     },
+     "workstation": "Electrical Test Bench"
+    },
+    {
+     "amount": "175",
+     "bom": "BOM-LED-DOWNLIGHT-12W-001",
+     "item": "LED-DOWNLIGHT-12W",
+     "minutes": "0.25",
+     "operation": "Packaging",
+     "own": true,
+     "rate": "42000",
+     "shares": {
+      "combined": "1",
+      "labour": "0",
+      "machine": "0",
+      "overhead": "0"
+     },
+     "workstation": "Packaging Bench"
+    },
+    {
+     "amount": "360",
+     "bom": "BOM-LED-MODULE-STANDARD-001",
+     "item": "LED-MODULE-STANDARD",
+     "minutes": "0.45",
+     "operation": "LED Module Assembly",
+     "own": false,
+     "rate": "48000",
+     "shares": {
+      "combined": "1",
+      "labour": "0",
+      "machine": "0",
+      "overhead": "0"
+     },
+     "workstation": "LED Module Bench"
+    },
+    {
+     "amount": "360",
+     "bom": "BOM-DRIVER-ASSEMBLY-STANDARD-001",
+     "item": "DRIVER-ASSEMBLY-STANDARD",
+     "minutes": "0.45",
+     "operation": "Driver Assembly",
+     "own": false,
+     "rate": "48000",
+     "shares": {
+      "combined": "1",
+      "labour": "0",
+      "machine": "0",
+      "overhead": "0"
+     },
+     "workstation": "Driver Assembly Bench"
+    }
+   ],
+   "overhead": null,
+   "schema": 1,
+   "split": {},
+   "split_note": null,
+   "split_source": null,
+   "total": "215695",
+   "uom": "Nos",
+   "warnings": []
+  },
+  "recorded": {
+   "good": "100",
+   "value": "727187.5",
+   "unit": "7271.875",
+   "material": "700000",
+   "work": "27187.5",
+   "other": "0",
+   "residual": "0",
+   "separate_use": "0",
+   "issued": "14080000",
+   "returned": "0",
+   "work_recorded": "87000"
+  },
+  "process": {
+   "units": "220",
+   "materials": [
+    {
+     "item": "LED-MODULE-STANDARD",
+     "uom": "Nos",
+     "issued": "320",
+     "returned": "0",
+     "used": "100",
+     "qty": "220",
+     "rate": "1000",
+     "value": "220000"
+    },
+    {
+     "item": "DRIVER-ASSEMBLY-STANDARD",
+     "uom": "Nos",
+     "issued": "320",
+     "returned": "0",
+     "used": "100",
+     "qty": "220",
+     "rate": "1000",
+     "value": "220000"
+    },
+    {
+     "item": "RM-ALUMINUM-HOUSING",
+     "uom": "Nos",
+     "issued": "320",
+     "returned": "0",
+     "used": "100",
+     "qty": "220",
+     "rate": "1000",
+     "value": "220000"
+    },
+    {
+     "item": "RM-ALUMINUM-HEAT-SINK",
+     "uom": "Nos",
+     "issued": "320",
+     "returned": "0",
+     "used": "100",
+     "qty": "220",
+     "rate": "38000",
+     "value": "8360000"
+    },
+    {
+     "item": "RM-POLYCARBONATE-DIFFUSER",
+     "uom": "Nos",
+     "issued": "320",
+     "returned": "0",
+     "used": "100",
+     "qty": "220",
+     "rate": "1000",
+     "value": "220000"
+    },
+    {
+     "item": "RM-SILICONE-WIRE",
+     "uom": "Nos",
+     "issued": "320",
+     "returned": "0",
+     "used": "100",
+     "qty": "220",
+     "rate": "1000",
+     "value": "220000"
+    },
+    {
+     "item": "RM-PACKAGING-CARTON",
+     "uom": "Nos",
+     "issued": "320",
+     "returned": "0",
+     "used": "100",
+     "qty": "220",
+     "rate": "1000",
+     "value": "220000"
+    }
+   ],
+   "material_value": "9680000",
+   "work_value": "59812.5",
+   "unassigned_work": "0",
+   "separate_use": "0",
+   "value": "9739812.5"
+  },
+  "operations": [
+   {
+    "name": "sndbcgsqqq",
+    "item": "LED-DOWNLIGHT-12W",
+    "operation": "Final Assembly",
+    "workstation": "Final Assembly Bench",
+    "minutes": "30",
+    "cost": "30000",
+    "completed": "320",
+    "rate": "60000",
+    "part": "0.3125",
+    "absorbed": "9375",
+    "output_minutes": "9.375",
+    "output_cost": "9375",
+    "waiting_cost": "20625",
+    "draft_minutes": "0",
+    "cards": [
+     "PO-JOB00010"
+    ]
+   },
+   {
+    "name": "snda26g4v9",
+    "item": "LED-DOWNLIGHT-12W",
+    "operation": "Electrical Testing",
+    "workstation": "Electrical Test Bench",
+    "minutes": "30",
+    "cost": "36000",
+    "completed": "320",
+    "rate": "72000",
+    "part": "0.3125",
+    "absorbed": "11250",
+    "output_minutes": "9.375",
+    "output_cost": "11250",
+    "waiting_cost": "24750",
+    "draft_minutes": "0",
+    "cards": [
+     "PO-JOB00011"
+    ]
+   },
+   {
+    "name": "snd22c6ho2",
+    "item": "LED-DOWNLIGHT-12W",
+    "operation": "Packaging",
+    "workstation": "Packaging Bench",
+    "minutes": "30",
+    "cost": "21000",
+    "completed": "320",
+    "rate": "42000",
+    "part": "0.3125",
+    "absorbed": "6562.5",
+    "output_minutes": "9.375",
+    "output_cost": "6562.5",
+    "waiting_cost": "14437.5",
+    "draft_minutes": "0",
+    "cards": [
+     "PO-JOB00012"
+    ]
+   }
+  ],
+  "issues": [
+   {
+    "code": "open_order",
+    "level": "warning",
+    "planned": "320",
+    "good": "100"
+   },
+   {
+    "code": "combined_rate",
+    "level": "missing"
+   },
+   {
+    "code": "overhead_missing",
+    "level": "missing"
+   },
+   {
+    "code": "price_outlier",
+    "level": "warning",
+    "items": [
+     "LED-MODULE-STANDARD",
+     "DRIVER-ASSEMBLY-STANDARD",
+     "RM-ALUMINUM-HOUSING",
+     "RM-POLYCARBONATE-DIFFUSER",
+     "RM-SILICONE-WIRE",
+     "RM-PACKAGING-CARTON"
+    ]
+   },
+   {
+    "code": "shared_store",
+    "level": "warning",
+    "value": "-3700000",
+    "items": [
+     "RM-ALUMINUM-HEAT-SINK"
+    ]
+   },
+   {
+    "code": "later_baseline",
+    "level": "warning",
+    "start": "2026-12-19",
+    "valid_from": "2026-12-20"
+   }
+  ],
+  "comparison": {
+   "materials": [
+    {
+     "item": "LED-MODULE-STANDARD",
+     "item_name": "LED Module Standard",
+     "uom": "Nos",
+     "made_item": true,
+     "used_qty": "100",
+     "used_value": "100000",
+     "used_rate": "1000",
+     "issue_rate": "1000",
+     "standard_qty": "100",
+     "standard_rate": "35760",
+     "standard_value": "3576000",
+     "price": "-3476000",
+     "shared_store": "0",
+     "usage": "0",
+     "abnormal_loss": "0",
+     "outside": "0",
+     "difference": "-3476000"
+    },
+    {
+     "item": "DRIVER-ASSEMBLY-STANDARD",
+     "item_name": "Driver Assembly Standard",
+     "uom": "Nos",
+     "made_item": true,
+     "used_qty": "100",
+     "used_value": "100000",
+     "used_rate": "1000",
+     "issue_rate": "1000",
+     "standard_qty": "100",
+     "standard_rate": "75360",
+     "standard_value": "7536000",
+     "price": "-7436000",
+     "shared_store": "0",
+     "usage": "0",
+     "abnormal_loss": "0",
+     "outside": "0",
+     "difference": "-7436000"
+    },
+    {
+     "item": "RM-ALUMINUM-HOUSING",
+     "item_name": "Aluminum Luminaire Housing",
+     "uom": "Nos",
+     "made_item": false,
+     "used_qty": "100",
+     "used_value": "100000",
+     "used_rate": "1000",
+     "issue_rate": "1000",
+     "standard_qty": "100",
+     "standard_rate": "42000",
+     "standard_value": "4200000",
+     "price": "-4100000",
+     "shared_store": "0",
+     "usage": "0",
+     "abnormal_loss": "0",
+     "outside": "0",
+     "difference": "-4100000"
+    },
+    {
+     "item": "RM-ALUMINUM-HEAT-SINK",
+     "item_name": "Aluminum Heat Sink",
+     "uom": "Nos",
+     "made_item": false,
+     "used_qty": "100",
+     "used_value": "100000",
+     "used_rate": "1000",
+     "issue_rate": "38000",
+     "standard_qty": "100",
+     "standard_rate": "38000",
+     "standard_value": "3800000",
+     "price": "0",
+     "shared_store": "-3700000",
+     "usage": "0",
+     "abnormal_loss": "0",
+     "outside": "0",
+     "difference": "-3700000"
+    },
+    {
+     "item": "RM-POLYCARBONATE-DIFFUSER",
+     "item_name": "Polycarbonate Diffuser",
+     "uom": "Nos",
+     "made_item": false,
+     "used_qty": "100",
+     "used_value": "100000",
+     "used_rate": "1000",
+     "issue_rate": "1000",
+     "standard_qty": "100",
+     "standard_rate": "12000",
+     "standard_value": "1200000",
+     "price": "-1100000",
+     "shared_store": "0",
+     "usage": "0",
+     "abnormal_loss": "0",
+     "outside": "0",
+     "difference": "-1100000"
+    },
+    {
+     "item": "RM-SILICONE-WIRE",
+     "item_name": "Silicone Insulated Wire",
+     "uom": "Nos",
+     "made_item": false,
+     "used_qty": "100",
+     "used_value": "100000",
+     "used_rate": "1000",
+     "issue_rate": "1000",
+     "standard_qty": "100",
+     "standard_rate": "5000",
+     "standard_value": "500000",
+     "price": "-400000",
+     "shared_store": "0",
+     "usage": "0",
+     "abnormal_loss": "0",
+     "outside": "0",
+     "difference": "-400000"
+    },
+    {
+     "item": "RM-PACKAGING-CARTON",
+     "item_name": "LED Product Packaging Carton",
+     "uom": "Nos",
+     "made_item": false,
+     "used_qty": "100",
+     "used_value": "100000",
+     "used_rate": "1000",
+     "issue_rate": "1000",
+     "standard_qty": "100",
+     "standard_rate": "6000",
+     "standard_value": "600000",
+     "price": "-500000",
+     "shared_store": "0",
+     "usage": "0",
+     "abnormal_loss": "0",
+     "outside": "0",
+     "difference": "-500000"
+    }
+   ],
+   "operations": [
+    {
+     "item": "LED-DOWNLIGHT-12W",
+     "operation": "Final Assembly",
+     "workstation": "Final Assembly Bench",
+     "own": true,
+     "in_standard": true,
+     "standard_minutes": "50",
+     "standard_rate": "60000",
+     "standard_value": "50000",
+     "shares": {
+      "combined": "1",
+      "labour": "0",
+      "machine": "0",
+      "overhead": "0"
+     },
+     "timed": true,
+     "minutes": "9.375",
+     "rate_used": "60000",
+     "value": "9375",
+     "absorbed": "9375",
+     "all_minutes": "30",
+     "cards": [
+      "PO-JOB00010"
+     ],
+     "time": "-40625",
+     "rate": "0",
+     "timing": "0",
+     "not_timed": "0",
+     "outside": "0"
+    },
+    {
+     "item": "LED-DOWNLIGHT-12W",
+     "operation": "Electrical Testing",
+     "workstation": "Electrical Test Bench",
+     "own": true,
+     "in_standard": true,
+     "standard_minutes": "75",
+     "standard_rate": "72000",
+     "standard_value": "90000",
+     "shares": {
+      "combined": "1",
+      "labour": "0",
+      "machine": "0",
+      "overhead": "0"
+     },
+     "timed": true,
+     "minutes": "9.375",
+     "rate_used": "72000",
+     "value": "11250",
+     "absorbed": "11250",
+     "all_minutes": "30",
+     "cards": [
+      "PO-JOB00011"
+     ],
+     "time": "-78750",
+     "rate": "0",
+     "timing": "0",
+     "not_timed": "0",
+     "outside": "0"
+    },
+    {
+     "item": "LED-DOWNLIGHT-12W",
+     "operation": "Packaging",
+     "workstation": "Packaging Bench",
+     "own": true,
+     "in_standard": true,
+     "standard_minutes": "25",
+     "standard_rate": "42000",
+     "standard_value": "17500",
+     "shares": {
+      "combined": "1",
+      "labour": "0",
+      "machine": "0",
+      "overhead": "0"
+     },
+     "timed": true,
+     "minutes": "9.375",
+     "rate_used": "42000",
+     "value": "6562.5",
+     "absorbed": "6562.5",
+     "all_minutes": "30",
+     "cards": [
+      "PO-JOB00012"
+     ],
+     "time": "-10937.5",
+     "rate": "0",
+     "timing": "0",
+     "not_timed": "0",
+     "outside": "0"
+    }
+   ],
+   "variances": {
+    "price": "-17012000",
+    "shared_store": "-3700000",
+    "usage": "0",
+    "abnormal_loss": "0",
+    "outside": "0",
+    "time": "-130312.5",
+    "rate": "0",
+    "timing": "0",
+    "not_timed": "0",
+    "other": "0"
+   },
+   "standard": "21569500",
+   "standard_unit": "215695",
+   "difference": "-20842312.5",
+   "unexplained": "0",
+   "kinds": {
+    "labour": {
+     "standard": "0",
+     "recorded": "0",
+     "time": "0"
+    },
+    "machine": {
+     "standard": "0",
+     "recorded": "0",
+     "time": "0"
+    },
+    "overhead": {
+     "standard": "0",
+     "recorded": "0",
+     "time": "0"
+    },
+    "combined": {
+     "standard": "157500",
+     "recorded": "27187.5",
+     "time": "-130312.5"
+    }
+   },
+   "abnormal_units": "0",
+   "allocation": null
+  },
+  "state": "Interim",
+  "documents": [
+   {
+    "doctype": "BOM",
+    "name": "BOM-LED-DOWNLIGHT-12W-001",
+    "proves": "standard",
+    "value": null
+   },
+   {
+    "doctype": "Work Order",
+    "name": "MFG-WO-2026-00003",
+    "proves": "quantity",
+    "value": null
+   },
+   {
+    "doctype": "Stock Entry",
+    "name": "MAT-STE-2026-00036",
+    "proves": "issued",
+    "date": "2026-12-20",
+    "qty": "320",
+    "value_in": "14080000",
+    "value_out": "14080000",
+    "added": "0"
+   },
+   {
+    "doctype": "Stock Entry",
+    "name": "MAT-STE-2026-00037",
+    "proves": "made",
+    "date": "2026-12-20",
+    "qty": "100",
+    "value_in": "727187.5",
+    "value_out": "700000",
+    "added": "27187.5"
+   },
+   {
+    "doctype": "Job Card",
+    "name": "PO-JOB00010",
+    "proves": "time",
+    "operation": "Final Assembly",
+    "qty": "320",
+    "minutes": "30",
+    "rate": "60000",
+    "value": "30000"
+   },
+   {
+    "doctype": "Job Card",
+    "name": "PO-JOB00011",
+    "proves": "time",
+    "operation": "Electrical Testing",
+    "qty": "320",
+    "minutes": "30",
+    "rate": "72000",
+    "value": "36000"
+   },
+   {
+    "doctype": "Job Card",
+    "name": "PO-JOB00012",
+    "proves": "time",
+    "operation": "Packaging",
+    "qty": "320",
+    "minutes": "30",
+    "rate": "42000",
+    "value": "21000"
+   }
+  ],
+  "prices": {
+   "RM-ALUMINUM-HOUSING": {
+    "ordered": {
+     "doctype": "Purchase Order",
+     "name": "PUR-ORD-2026-00053",
+     "rate": "43500",
+     "date": "2026-12-20"
+    },
+    "received": {
+     "doctype": "Purchase Receipt",
+     "name": "MAT-PRE-2026-00018",
+     "rate": "43500",
+     "date": "2026-12-20"
+    }
+   },
+   "RM-ALUMINUM-HEAT-SINK": {
+    "ordered": {
+     "doctype": "Purchase Order",
+     "name": "PUR-ORD-2026-00053",
+     "rate": "38000",
+     "date": "2026-12-20"
+    },
+    "received": {
+     "doctype": "Purchase Receipt",
+     "name": "MAT-PRE-2026-00018",
+     "rate": "38000",
+     "date": "2026-12-20"
+    }
+   },
+   "RM-POLYCARBONATE-DIFFUSER": {
+    "ordered": {
+     "doctype": "Purchase Order",
+     "name": "PUR-ORD-2026-00053",
+     "rate": "11500",
+     "date": "2026-12-20"
+    },
+    "received": {
+     "doctype": "Purchase Receipt",
+     "name": "MAT-PRE-2026-00018",
+     "rate": "11500",
+     "date": "2026-12-20"
+    }
+   },
+   "RM-SILICONE-WIRE": {
+    "ordered": {
+     "doctype": "Purchase Order",
+     "name": "PUR-ORD-2026-00053",
+     "rate": "5000",
+     "date": "2026-12-20"
+    },
+    "received": {
+     "doctype": "Purchase Receipt",
+     "name": "MAT-PRE-2026-00018",
+     "rate": "5000",
+     "date": "2026-12-20"
+    }
+   },
+   "RM-PACKAGING-CARTON": {
+    "ordered": {
+     "doctype": "Purchase Order",
+     "name": "PUR-ORD-2026-00053",
+     "rate": "6000",
+     "date": "2026-12-20"
+    },
+    "received": {
+     "doctype": "Purchase Receipt",
+     "name": "MAT-PRE-2026-00018",
+     "rate": "6000",
+     "date": "2026-12-20"
+    }
+   }
+  },
+  "makers": {
+   "DRIVER-ASSEMBLY-STANDARD": [
+    {
+     "work_order": "MFG-WO-2026-00005",
+     "entry": "MAT-STE-2026-00041",
+     "qty": "50",
+     "rate": "75360"
+    }
+   ],
+   "LED-MODULE-STANDARD": [
+    {
+     "work_order": "MFG-WO-2026-00004",
+     "entry": "MAT-STE-2026-00039",
+     "qty": "50",
+     "rate": "36384"
+    }
+   ]
+  }
+ },
+ "D": {
+  "order": {
+   "name": "MFG-WO-2026-00006",
+   "company": "LED Manufacturing Demo",
+   "item": "LED-DOWNLIGHT-9W",
+   "item_name": "LED Downlight 9W",
+   "uom": "Nos",
+   "status": "Completed",
+   "qty": "50",
+   "produced": "50",
+   "process_loss": "0",
+   "bom": "BOM-LED-DOWNLIGHT-9W-001",
+   "sales_order": null,
+   "planned_start_date": "2026-12-20 06:00:00",
+   "actual_start_date": "2026-12-20 06:50:30",
+   "actual_end_date": "2026-12-20 08:23:00",
+   "multi_level": false
+  },
+  "read_at": "2026-12-20 22:59:03.148731",
+  "currency": "VND",
+  "baseline": {
+   "name": "LED-SCB-00002",
+   "version": 1,
+   "bom": "BOM-LED-DOWNLIGHT-9W-001",
+   "valid_from": "2026-12-20",
+   "lot_size": "50",
+   "has_assumption": 0,
+   "approved_by": "led.f006.manager@example.invalid",
+   "approved_at": "2026-12-20 21:20:44.752383",
+   "prepared_by": "led.f006.master@example.invalid",
+   "why": "effective",
+   "approved": true
+  },
+  "baselines": [
+   {
+    "name": "LED-SCB-00003",
+    "version": 2,
+    "bom": "BOM-LED-DOWNLIGHT-9W-001",
+    "valid_from": "2026-12-21",
+    "has_assumption": true,
+    "same_bom": true,
+    "after_start": true
+   },
+   {
+    "name": "LED-SCB-00002",
+    "version": 1,
+    "bom": "BOM-LED-DOWNLIGHT-9W-001",
+    "valid_from": "2026-12-20",
+    "has_assumption": false,
+    "same_bom": true,
+    "after_start": false
+   }
+  ],
+  "standard": {
+   "bom": "BOM-LED-DOWNLIGHT-9W-001",
+   "boms": [
+    {
+     "item": "LED-DOWNLIGHT-9W",
+     "modified": "2026-11-27 11:24:21.447133",
+     "name": "BOM-LED-DOWNLIGHT-9W-001",
+     "price_list": "Standard Buying",
+     "price_rule": "Price List"
+    },
+    {
+     "item": "LED-MODULE-STANDARD",
+     "modified": "2026-11-27 11:24:21.355751",
+     "name": "BOM-LED-MODULE-STANDARD-001",
+     "price_list": "Standard Buying",
+     "price_rule": "Price List"
+    },
+    {
+     "item": "DRIVER-ASSEMBLY-STANDARD",
+     "modified": "2026-11-27 11:24:21.408288",
+     "name": "BOM-DRIVER-ASSEMBLY-STANDARD-001",
+     "price_list": "Standard Buying",
+     "price_rule": "Price List"
+    }
+   ],
+   "composition": {
+    "combined": "2295",
+    "labour": "0",
+    "machine": "0",
+    "material": "213400",
+    "overhead": "0"
+   },
+   "currency": "VND",
+   "direct": [
+    {
+     "amount": "35760",
+     "bom": "BOM-LED-MODULE-STANDARD-001",
+     "item": "LED-MODULE-STANDARD",
+     "item_name": "LED Module Standard",
+     "price": null,
+     "qty": "1",
+     "rate": "35760",
+     "uom": "Nos"
+    },
+    {
+     "amount": "75360",
+     "bom": "BOM-DRIVER-ASSEMBLY-STANDARD-001",
+     "item": "DRIVER-ASSEMBLY-STANDARD",
+     "item_name": "Driver Assembly Standard",
+     "price": null,
+     "qty": "1",
+     "rate": "75360",
+     "uom": "Nos"
+    },
+    {
+     "amount": "42000",
+     "bom": null,
+     "item": "RM-ALUMINUM-HOUSING",
+     "item_name": "Aluminum Luminaire Housing",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-12-19 17:56:20.811279",
+      "name": "esgepmt5gf",
+      "rate": "42000",
+      "supplier": "Saigon Industrial Materials Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "42000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "38000",
+     "bom": null,
+     "item": "RM-ALUMINUM-HEAT-SINK",
+     "item_name": "Aluminum Heat Sink",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-11-27 11:24:20.855510",
+      "name": "esgkv857mt",
+      "rate": "38000",
+      "supplier": "Saigon Industrial Materials Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "38000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "12000",
+     "bom": null,
+     "item": "RM-POLYCARBONATE-DIFFUSER",
+     "item_name": "Polycarbonate Diffuser",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-12-20 01:16:51.780283",
+      "name": "p65hd7r74j",
+      "rate": "12000",
+      "supplier": null,
+      "valid_from": "2026-12-20"
+     },
+     "qty": "1",
+     "rate": "12000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "5000",
+     "bom": null,
+     "item": "RM-SILICONE-WIRE",
+     "item_name": "Silicone Insulated Wire",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-11-27 11:24:20.857684",
+      "name": "esgv995hb2",
+      "rate": "5000",
+      "supplier": "Saigon Industrial Materials Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "5000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "6000",
+     "bom": null,
+     "item": "RM-PACKAGING-CARTON",
+     "item_name": "LED Product Packaging Carton",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-12-20 08:03:20.774835",
+      "name": "esgtihjkbb",
+      "rate": "6000",
+      "supplier": "Saigon Industrial Materials Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "6000",
+     "uom": "Nos"
+    }
+   ],
+   "exploded": [
+    {
+     "amount": "18000",
+     "item": "RM-LED-PCB-ALUMINUM",
+     "item_name": "Aluminum LED PCB",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-11-27 11:24:20.841674",
+      "name": "esgoqku3j2",
+      "rate": "18000",
+      "supplier": "Viet LED Components Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "18000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "14400",
+     "item": "RM-LED-CHIP-3030",
+     "item_name": "LED Chip 3030",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-12-19 17:56:20.795574",
+      "name": "esg1s57eij",
+      "rate": "2400",
+      "supplier": "Viet LED Components Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "6",
+     "rate": "2400",
+     "uom": "Nos"
+    },
+    {
+     "amount": "3000",
+     "item": "RM-THERMAL-PASTE",
+     "item_name": "Thermal Paste",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-11-27 11:24:20.866614",
+      "name": "esgju3848s",
+      "rate": "3000",
+      "supplier": "Saigon Industrial Materials Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "3000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "35000",
+     "item": "RM-DRIVER-PCB",
+     "item_name": "Driver Printed Circuit Board",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-11-27 11:24:20.848701",
+      "name": "esgulvriqg",
+      "rate": "35000",
+      "supplier": "Viet LED Components Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "35000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "28000",
+     "item": "RM-DRIVER-IC-ACDC",
+     "item_name": "AC DC Driver IC",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-11-27 11:24:20.850938",
+      "name": "esgc2cue9f",
+      "rate": "28000",
+      "supplier": "Viet LED Components Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "28000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "7000",
+     "item": "RM-WIRE-CONNECTOR",
+     "item_name": "Wire Connector",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-12-20 01:20:05.298929",
+      "name": "r2lh9t2gh9",
+      "rate": "3500",
+      "supplier": null,
+      "valid_from": "2026-12-20"
+     },
+     "qty": "2",
+     "rate": "3500",
+     "uom": "Nos"
+    },
+    {
+     "amount": "10000",
+     "item": "RM-SILICONE-WIRE",
+     "item_name": "Silicone Insulated Wire",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-11-27 11:24:20.857684",
+      "name": "esgv995hb2",
+      "rate": "5000",
+      "supplier": "Saigon Industrial Materials Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "2",
+     "rate": "5000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "42000",
+     "item": "RM-ALUMINUM-HOUSING",
+     "item_name": "Aluminum Luminaire Housing",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-12-19 17:56:20.811279",
+      "name": "esgepmt5gf",
+      "rate": "42000",
+      "supplier": "Saigon Industrial Materials Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "42000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "38000",
+     "item": "RM-ALUMINUM-HEAT-SINK",
+     "item_name": "Aluminum Heat Sink",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-11-27 11:24:20.855510",
+      "name": "esgkv857mt",
+      "rate": "38000",
+      "supplier": "Saigon Industrial Materials Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "38000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "12000",
+     "item": "RM-POLYCARBONATE-DIFFUSER",
+     "item_name": "Polycarbonate Diffuser",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-12-20 01:16:51.780283",
+      "name": "p65hd7r74j",
+      "rate": "12000",
+      "supplier": null,
+      "valid_from": "2026-12-20"
+     },
+     "qty": "1",
+     "rate": "12000",
+     "uom": "Nos"
+    },
+    {
+     "amount": "6000",
+     "item": "RM-PACKAGING-CARTON",
+     "item_name": "LED Product Packaging Carton",
+     "price": {
+      "list": "Standard Buying",
+      "modified": "2026-12-20 08:03:20.774835",
+      "name": "esgtihjkbb",
+      "rate": "6000",
+      "supplier": "Saigon Industrial Materials Co., Ltd.",
+      "valid_from": "2026-11-27"
+     },
+     "qty": "1",
+     "rate": "6000",
+     "uom": "Nos"
+    }
+   ],
+   "item": "LED-DOWNLIGHT-9W",
+   "loss_pct": "0",
+   "lot": "50",
+   "operations": [
+    {
+     "amount": "500",
+     "bom": "BOM-LED-DOWNLIGHT-9W-001",
+     "item": "LED-DOWNLIGHT-9W",
+     "minutes": "0.5",
+     "operation": "Final Assembly",
+     "own": true,
+     "rate": "60000",
+     "shares": {
+      "combined": "1",
+      "labour": "0",
+      "machine": "0",
+      "overhead": "0"
+     },
+     "workstation": "Final Assembly Bench"
+    },
+    {
+     "amount": "900",
+     "bom": "BOM-LED-DOWNLIGHT-9W-001",
+     "item": "LED-DOWNLIGHT-9W",
+     "minutes": "0.75",
+     "operation": "Electrical Testing",
+     "own": true,
+     "rate": "72000",
+     "shares": {
+      "combined": "1",
+      "labour": "0",
+      "machine": "0",
+      "overhead": "0"
+     },
+     "workstation": "Electrical Test Bench"
+    },
+    {
+     "amount": "175",
+     "bom": "BOM-LED-DOWNLIGHT-9W-001",
+     "item": "LED-DOWNLIGHT-9W",
+     "minutes": "0.25",
+     "operation": "Packaging",
+     "own": true,
+     "rate": "42000",
+     "shares": {
+      "combined": "1",
+      "labour": "0",
+      "machine": "0",
+      "overhead": "0"
+     },
+     "workstation": "Packaging Bench"
+    },
+    {
+     "amount": "360",
+     "bom": "BOM-LED-MODULE-STANDARD-001",
+     "item": "LED-MODULE-STANDARD",
+     "minutes": "0.45",
+     "operation": "LED Module Assembly",
+     "own": false,
+     "rate": "48000",
+     "shares": {
+      "combined": "1",
+      "labour": "0",
+      "machine": "0",
+      "overhead": "0"
+     },
+     "workstation": "LED Module Bench"
+    },
+    {
+     "amount": "360",
+     "bom": "BOM-DRIVER-ASSEMBLY-STANDARD-001",
+     "item": "DRIVER-ASSEMBLY-STANDARD",
+     "minutes": "0.45",
+     "operation": "Driver Assembly",
+     "own": false,
+     "rate": "48000",
+     "shares": {
+      "combined": "1",
+      "labour": "0",
+      "machine": "0",
+      "overhead": "0"
+     },
+     "workstation": "Driver Assembly Bench"
+    }
+   ],
+   "overhead": null,
+   "schema": 1,
+   "split": {},
+   "split_note": null,
+   "split_source": null,
+   "total": "215695",
+   "uom": "Nos",
+   "warnings": []
+  },
+  "recorded": {
+   "good": "50",
+   "value": "10960950",
+   "unit": "219219",
+   "material": "10874200",
+   "work": "86750",
+   "other": "0",
+   "residual": "0",
+   "separate_use": "0",
+   "issued": "10874200",
+   "returned": "0",
+   "work_recorded": "86750"
+  },
+  "process": {
+   "units": "0",
+   "materials": [],
+   "material_value": "0",
+   "work_value": "0",
+   "unassigned_work": "0",
+   "separate_use": "0",
+   "value": "0"
+  },
+  "operations": [
+   {
+    "name": "qjhra33su7",
+    "item": "LED-DOWNLIGHT-9W",
+    "operation": "Final Assembly",
+    "workstation": "Final Assembly Bench",
+    "minutes": "30",
+    "cost": "30000",
+    "completed": "50",
+    "rate": "60000",
+    "part": "1",
+    "absorbed": "30000",
+    "output_minutes": "30",
+    "output_cost": "30000",
+    "waiting_cost": "0",
+    "draft_minutes": "0",
+    "cards": [
+     "PO-JOB00015",
+     "PO-JOB00018"
+    ]
+   },
+   {
+    "name": "qjh8a97mil",
+    "item": "LED-DOWNLIGHT-9W",
+    "operation": "Electrical Testing",
+    "workstation": "Electrical Test Bench",
+    "minutes": "40",
+    "cost": "48000",
+    "completed": "50",
+    "rate": "72000",
+    "part": "1",
+    "absorbed": "48000",
+    "output_minutes": "40",
+    "output_cost": "48000",
+    "waiting_cost": "0",
+    "draft_minutes": "0",
+    "cards": [
+     "PO-JOB00016",
+     "PO-JOB00019"
+    ]
+   },
+   {
+    "name": "qjhurlou6o",
+    "item": "LED-DOWNLIGHT-9W",
+    "operation": "Packaging",
+    "workstation": "Packaging Bench",
+    "minutes": "12.5",
+    "cost": "8750",
+    "completed": "50",
+    "rate": "42000",
+    "part": "1",
+    "absorbed": "8750",
+    "output_minutes": "12.5",
+    "output_cost": "8750",
+    "waiting_cost": "0",
+    "draft_minutes": "0",
+    "cards": [
+     "PO-JOB00017",
+     "PO-JOB00020"
+    ]
+   }
+  ],
+  "issues": [
+   {
+    "code": "combined_rate",
+    "level": "missing"
+   },
+   {
+    "code": "overhead_missing",
+    "level": "missing"
+   }
+  ],
+  "comparison": {
+   "materials": [
+    {
+     "item": "LED-MODULE-STANDARD",
+     "item_name": "LED Module Standard",
+     "uom": "Nos",
+     "made_item": true,
+     "used_qty": "50",
+     "used_value": "1819200",
+     "used_rate": "36384",
+     "issue_rate": "36384",
+     "standard_qty": "50",
+     "standard_rate": "35760",
+     "standard_value": "1788000",
+     "price": "31200",
+     "shared_store": "0",
+     "usage": "0",
+     "abnormal_loss": "0",
+     "outside": "0",
+     "difference": "31200"
+    },
+    {
+     "item": "DRIVER-ASSEMBLY-STANDARD",
+     "item_name": "Driver Assembly Standard",
+     "uom": "Nos",
+     "made_item": true,
+     "used_qty": "50",
+     "used_value": "3768000",
+     "used_rate": "75360",
+     "issue_rate": "75360",
+     "standard_qty": "50",
+     "standard_rate": "75360",
+     "standard_value": "3768000",
+     "price": "0",
+     "shared_store": "0",
+     "usage": "0",
+     "abnormal_loss": "0",
+     "outside": "0",
+     "difference": "0"
+    },
+    {
+     "item": "RM-ALUMINUM-HOUSING",
+     "item_name": "Aluminum Luminaire Housing",
+     "uom": "Nos",
+     "made_item": false,
+     "used_qty": "52",
+     "used_value": "2262000",
+     "used_rate": "43500",
+     "issue_rate": "43500",
+     "standard_qty": "50",
+     "standard_rate": "42000",
+     "standard_value": "2100000",
+     "price": "78000",
+     "shared_store": "0",
+     "usage": "84000",
+     "abnormal_loss": "0",
+     "outside": "0",
+     "difference": "162000"
+    },
+    {
+     "item": "RM-ALUMINUM-HEAT-SINK",
+     "item_name": "Aluminum Heat Sink",
+     "uom": "Nos",
+     "made_item": false,
+     "used_qty": "50",
+     "used_value": "1900000",
+     "used_rate": "38000",
+     "issue_rate": "38000",
+     "standard_qty": "50",
+     "standard_rate": "38000",
+     "standard_value": "1900000",
+     "price": "0",
+     "shared_store": "0",
+     "usage": "0",
+     "abnormal_loss": "0",
+     "outside": "0",
+     "difference": "0"
+    },
+    {
+     "item": "RM-POLYCARBONATE-DIFFUSER",
+     "item_name": "Polycarbonate Diffuser",
+     "uom": "Nos",
+     "made_item": false,
+     "used_qty": "50",
+     "used_value": "575000",
+     "used_rate": "11500",
+     "issue_rate": "11500",
+     "standard_qty": "50",
+     "standard_rate": "12000",
+     "standard_value": "600000",
+     "price": "-25000",
+     "shared_store": "0",
+     "usage": "0",
+     "abnormal_loss": "0",
+     "outside": "0",
+     "difference": "-25000"
+    },
+    {
+     "item": "RM-SILICONE-WIRE",
+     "item_name": "Silicone Insulated Wire",
+     "uom": "Nos",
+     "made_item": false,
+     "used_qty": "50",
+     "used_value": "250000",
+     "used_rate": "5000",
+     "issue_rate": "5000",
+     "standard_qty": "50",
+     "standard_rate": "5000",
+     "standard_value": "250000",
+     "price": "0",
+     "shared_store": "0",
+     "usage": "0",
+     "abnormal_loss": "0",
+     "outside": "0",
+     "difference": "0"
+    },
+    {
+     "item": "RM-PACKAGING-CARTON",
+     "item_name": "LED Product Packaging Carton",
+     "uom": "Nos",
+     "made_item": false,
+     "used_qty": "50",
+     "used_value": "300000",
+     "used_rate": "6000",
+     "issue_rate": "6000",
+     "standard_qty": "50",
+     "standard_rate": "6000",
+     "standard_value": "300000",
+     "price": "0",
+     "shared_store": "0",
+     "usage": "0",
+     "abnormal_loss": "0",
+     "outside": "0",
+     "difference": "0"
+    }
+   ],
+   "operations": [
+    {
+     "item": "LED-DOWNLIGHT-9W",
+     "operation": "Final Assembly",
+     "workstation": "Final Assembly Bench",
+     "own": true,
+     "in_standard": true,
+     "standard_minutes": "25",
+     "standard_rate": "60000",
+     "standard_value": "25000",
+     "shares": {
+      "combined": "1",
+      "labour": "0",
+      "machine": "0",
+      "overhead": "0"
+     },
+     "timed": true,
+     "minutes": "30",
+     "rate_used": "60000",
+     "value": "30000",
+     "absorbed": "30000",
+     "all_minutes": "30",
+     "cards": [
+      "PO-JOB00015",
+      "PO-JOB00018"
+     ],
+     "time": "5000",
+     "rate": "0",
+     "timing": "0",
+     "not_timed": "0",
+     "outside": "0"
+    },
+    {
+     "item": "LED-DOWNLIGHT-9W",
+     "operation": "Electrical Testing",
+     "workstation": "Electrical Test Bench",
+     "own": true,
+     "in_standard": true,
+     "standard_minutes": "37.5",
+     "standard_rate": "72000",
+     "standard_value": "45000",
+     "shares": {
+      "combined": "1",
+      "labour": "0",
+      "machine": "0",
+      "overhead": "0"
+     },
+     "timed": true,
+     "minutes": "40",
+     "rate_used": "72000",
+     "value": "48000",
+     "absorbed": "48000",
+     "all_minutes": "40",
+     "cards": [
+      "PO-JOB00016",
+      "PO-JOB00019"
+     ],
+     "time": "3000",
+     "rate": "0",
+     "timing": "0",
+     "not_timed": "0",
+     "outside": "0"
+    },
+    {
+     "item": "LED-DOWNLIGHT-9W",
+     "operation": "Packaging",
+     "workstation": "Packaging Bench",
+     "own": true,
+     "in_standard": true,
+     "standard_minutes": "12.5",
+     "standard_rate": "42000",
+     "standard_value": "8750",
+     "shares": {
+      "combined": "1",
+      "labour": "0",
+      "machine": "0",
+      "overhead": "0"
+     },
+     "timed": true,
+     "minutes": "12.5",
+     "rate_used": "42000",
+     "value": "8750",
+     "absorbed": "8750",
+     "all_minutes": "12.5",
+     "cards": [
+      "PO-JOB00017",
+      "PO-JOB00020"
+     ],
+     "time": "0",
+     "rate": "0",
+     "timing": "0",
+     "not_timed": "0",
+     "outside": "0"
+    }
+   ],
+   "variances": {
+    "price": "84200",
+    "shared_store": "0",
+    "usage": "84000",
+    "abnormal_loss": "0",
+    "outside": "0",
+    "time": "8000",
+    "rate": "0",
+    "timing": "0",
+    "not_timed": "0",
+    "other": "0"
+   },
+   "standard": "10784750",
+   "standard_unit": "215695",
+   "difference": "176200",
+   "unexplained": "0",
+   "kinds": {
+    "labour": {
+     "standard": "0",
+     "recorded": "0",
+     "time": "0"
+    },
+    "machine": {
+     "standard": "0",
+     "recorded": "0",
+     "time": "0"
+    },
+    "overhead": {
+     "standard": "0",
+     "recorded": "0",
+     "time": "0"
+    },
+    "combined": {
+     "standard": "78750",
+     "recorded": "86750",
+     "time": "8000"
+    }
+   },
+   "abnormal_units": "0",
+   "allocation": null
+  },
+  "state": "Recorded, with gaps",
+  "documents": [
+   {
+    "doctype": "BOM",
+    "name": "BOM-LED-DOWNLIGHT-9W-001",
+    "proves": "standard",
+    "value": null
+   },
+   {
+    "doctype": "Work Order",
+    "name": "MFG-WO-2026-00006",
+    "proves": "quantity",
+    "value": null
+   },
+   {
+    "doctype": "Stock Entry",
+    "name": "MAT-STE-2026-00042",
+    "proves": "issued",
+    "date": "2026-12-20",
+    "qty": "50",
+    "value_in": "10874200",
+    "value_out": "10874200",
+    "added": "0"
+   },
+   {
+    "doctype": "Stock Entry",
+    "name": "MAT-STE-2026-00043",
+    "proves": "made",
+    "date": "2026-12-20",
+    "qty": "30",
+    "value_in": "6524370",
+    "value_out": "6472320",
+    "added": "52050"
+   },
+   {
+    "doctype": "Stock Entry",
+    "name": "MAT-STE-2026-00044",
+    "proves": "made",
+    "date": "2026-12-20",
+    "qty": "20",
+    "value_in": "4436580",
+    "value_out": "4401880",
+    "added": "34700"
+   },
+   {
+    "doctype": "Job Card",
+    "name": "PO-JOB00015",
+    "proves": "time",
+    "operation": "Final Assembly",
+    "qty": "30",
+    "minutes": "18",
+    "rate": "60000",
+    "value": "18000"
+   },
+   {
+    "doctype": "Job Card",
+    "name": "PO-JOB00018",
+    "proves": "time",
+    "operation": "Final Assembly",
+    "qty": "20",
+    "minutes": "12",
+    "rate": "60000",
+    "value": "12000"
+   },
+   {
+    "doctype": "Job Card",
+    "name": "PO-JOB00016",
+    "proves": "time",
+    "operation": "Electrical Testing",
+    "qty": "30",
+    "minutes": "24",
+    "rate": "72000",
+    "value": "28800"
+   },
+   {
+    "doctype": "Job Card",
+    "name": "PO-JOB00019",
+    "proves": "time",
+    "operation": "Electrical Testing",
+    "qty": "20",
+    "minutes": "16",
+    "rate": "72000",
+    "value": "19200"
+   },
+   {
+    "doctype": "Job Card",
+    "name": "PO-JOB00017",
+    "proves": "time",
+    "operation": "Packaging",
+    "qty": "30",
+    "minutes": "7.5",
+    "rate": "42000",
+    "value": "5250"
+   },
+   {
+    "doctype": "Job Card",
+    "name": "PO-JOB00020",
+    "proves": "time",
+    "operation": "Packaging",
+    "qty": "20",
+    "minutes": "5",
+    "rate": "42000",
+    "value": "3500"
+   }
+  ],
+  "prices": {
+   "RM-ALUMINUM-HOUSING": {
+    "ordered": {
+     "doctype": "Purchase Order",
+     "name": "PUR-ORD-2026-00053",
+     "rate": "43500",
+     "date": "2026-12-20"
+    },
+    "received": {
+     "doctype": "Purchase Receipt",
+     "name": "MAT-PRE-2026-00018",
+     "rate": "43500",
+     "date": "2026-12-20"
+    }
+   },
+   "RM-ALUMINUM-HEAT-SINK": {
+    "ordered": {
+     "doctype": "Purchase Order",
+     "name": "PUR-ORD-2026-00053",
+     "rate": "38000",
+     "date": "2026-12-20"
+    },
+    "received": {
+     "doctype": "Purchase Receipt",
+     "name": "MAT-PRE-2026-00018",
+     "rate": "38000",
+     "date": "2026-12-20"
+    }
+   },
+   "RM-POLYCARBONATE-DIFFUSER": {
+    "ordered": {
+     "doctype": "Purchase Order",
+     "name": "PUR-ORD-2026-00053",
+     "rate": "11500",
+     "date": "2026-12-20"
+    },
+    "received": {
+     "doctype": "Purchase Receipt",
+     "name": "MAT-PRE-2026-00018",
+     "rate": "11500",
+     "date": "2026-12-20"
+    }
+   },
+   "RM-SILICONE-WIRE": {
+    "ordered": {
+     "doctype": "Purchase Order",
+     "name": "PUR-ORD-2026-00053",
+     "rate": "5000",
+     "date": "2026-12-20"
+    },
+    "received": {
+     "doctype": "Purchase Receipt",
+     "name": "MAT-PRE-2026-00018",
+     "rate": "5000",
+     "date": "2026-12-20"
+    }
+   },
+   "RM-PACKAGING-CARTON": {
+    "ordered": {
+     "doctype": "Purchase Order",
+     "name": "PUR-ORD-2026-00053",
+     "rate": "6000",
+     "date": "2026-12-20"
+    },
+    "received": {
+     "doctype": "Purchase Receipt",
+     "name": "MAT-PRE-2026-00018",
+     "rate": "6000",
+     "date": "2026-12-20"
+    }
+   }
+  },
+  "makers": {
+   "DRIVER-ASSEMBLY-STANDARD": [
+    {
+     "work_order": "MFG-WO-2026-00005",
+     "entry": "MAT-STE-2026-00041",
+     "qty": "50",
+     "rate": "75360"
+    }
+   ],
+   "LED-MODULE-STANDARD": [
+    {
+     "work_order": "MFG-WO-2026-00004",
+     "entry": "MAT-STE-2026-00039",
+     "qty": "50",
+     "rate": "36384"
+    }
+   ]
+  }
+ }
+}

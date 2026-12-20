@@ -1,0 +1,27 @@
+PASS no output: no unit cost and no comparison 
+PASS no output: the whole issue is in process 
+PASS multi-level order: raw materials of all levels, no sub-assembly line 
+PASS multi-level order: the same standard for one lamp 
+PASS multi-level order: the parts add up to the difference 
+PASS multi-level order: difference is recorded value less standard 
+PASS multi-level order: nothing is unexplained 
+PASS multi-level order: three housings are still in the workshop 
+PASS a return leaves the product value and clears the workshop 
+PASS no Job Card time: declared missing, with the cost that ERPNext used 
+PASS no Job Card time: minutes are not shown as measured 
+PASS a Job Card that is not submitted is declared and not counted 
+PASS a waiting revaluation is declared 
+PASS after the revaluation the value follows the Stock Ledger 
+PASS after the revaluation only the price part moved 
+PASS after the revaluation: the parts add up to the difference 
+PASS after the revaluation: difference is recorded value less standard 
+PASS after the revaluation: nothing is unexplained 
+PASS after the revaluation nothing is waiting 
+PASS a cancelled receipt of goods leaves the output and is declared 
+PASS after the cancellation: the parts add up to the difference 
+PASS after the cancellation: difference is recorded value less standard 
+PASS after the cancellation: nothing is unexplained 
+PASS after the cancellation the work of 20 lamps is in process 
+{"phase": "boundaries", "passed": 24, "failed": 0}
+{"trial": "boundaries", "tables": 775, "changed_after_rollback": []}
+4.1 s

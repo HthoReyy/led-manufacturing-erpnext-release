@@ -85,6 +85,8 @@ def get_cost(work_order, baseline=None):
     start = order.actual_start_date or order.planned_start_date
     versions = service.approved(order.company, order.item)
     content, source = _standard(order.company, order.item, versions, order.bom, start, baseline or None)
+    if source["approved"] and not order.multi_level:
+        facts["inside"] = sources.work_inside(facts, [row["item"] for row in content["direct"] if row["bom"]])
     result = engine.evaluate(facts, content if source["approved"] else None)
     issues = result["issues"]
     if source["approved"]:
@@ -101,7 +103,7 @@ def get_cost(work_order, baseline=None):
     head["sales_order"] = order.sales_order if sources.may_read("Sales Order", order.sales_order) else None
     return show({"order": {**head, "multi_level": bool(order.multi_level)}, "read_at": now_datetime(), "currency": frappe.get_cached_value("Company", order.company, "default_currency"),
         "baseline": source, "baselines": _known(versions, order.bom, start), "standard": content, **result, "documents": _documents(facts),
-        "prices": sources.price_references(order.company, [i for i in items if i not in made]), "makers": sources.maker_references(order.company, made)})
+        "prices": sources.price_references(order.company, [i for i in items if i not in made]), "makers": {item: found["orders"] if found else None for item, found in facts.get("inside", {}).items()}})
 
 
 def _documents(facts):

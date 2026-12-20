@@ -87,7 +87,6 @@ For one unit,Cho một sản phẩm
 "{0}, price from {1}","{0}, giá từ {1}"
 rate stored in the BOM,giá lưu trong BOM
 sub-assembly: its own material and work,bán thành phẩm: gồm vật tư và công đoạn của nó
-"sub-assembly, last made by","bán thành phẩm, lệnh làm gần nhất"
 Hour rate,Đơn giá giờ
 {0} · inside sub-assembly {1},{0} · thuộc bán thành phẩm {1}
 This BOM has no operations.,BOM này không có công đoạn.
@@ -151,7 +150,7 @@ Not assigned to any finished unit,Chưa phân bổ cho thành phẩm nào
 Issued to the order,Đã xuất cho lệnh
 No material is left.,Không còn vật tư.
 Material price,Giá vật tư
-"The value at which stock was issued to this order, against the standard price.",Giá trị xuất kho cho lệnh so với giá định mức.
+"The value at which stock was issued to this order, against the standard price. For a sub-assembly this includes its own work.","Giá trị xuất kho cho lệnh so với giá định mức. Với bán thành phẩm, phần này gồm cả công đoạn làm ra nó."
 Shared production store,Kho sản xuất dùng chung
 Stock of other orders was consumed first. It is not a purchase price effect of this order.,Hàng của lệnh khác bị dùng trước. Đây không phải chênh lệch giá mua của lệnh này.
 Material quantity,Lượng tiêu hao
@@ -255,3 +254,22 @@ Fingerprint,Dấu kiểm nội dung
 Approve,Duyệt
 Approved,Đã duyệt
 "Recorded, with assumptions","Đã ghi nhận, có giả định"
+Not conclusive yet,Chưa kết luận
+Do not read this batch as cheaper or dearer than the standard yet. The reasons are in the list below.,Chưa thể kết luận đợt này rẻ hơn hay đắt hơn định mức. Lý do nằm trong danh sách bên dưới.
+"The same materials of {0} other Work Orders are or were in this production store. ERPNext does not say which pieces belong to which order, so the value still in production is an estimate.",Kho sản xuất này đang hoặc đã chứa cùng loại vật tư của {0} Work Order khác. ERPNext không cho biết món nào thuộc lệnh nào nên giá trị còn trong sản xuất chỉ là ước tính.
+"The stock ledger does not prove which Work Orders made the sub-assemblies, so the work inside them is not known.",Sổ kho không chứng minh được Work Order nào làm ra bán thành phẩm nên chưa biết phần công đoạn nằm trong chúng.
+"Material and work of all levels. {0} of the work belongs to sub-assemblies: in a batch it is inside the value of the sub-assembly, not in the work of the order.","Vật tư và công đoạn ở đây tính mọi cấp. Trong đó {0} là công đoạn làm bán thành phẩm: ở đợt sản xuất, khoản này nằm trong giá trị bán thành phẩm, không nằm ở công đoạn của lệnh."
+Material and sub-assemblies used,Vật tư và bán thành phẩm đã dùng
+"sub-assembly, made by","bán thành phẩm, làm từ lệnh"
+"sub-assembly, its Work Order is not known","bán thành phẩm, chưa rõ lệnh làm ra"
+For comparison: issued − used in the stock ledger,Để so sánh: đã xuất − đã dùng theo sổ kho
+It differs because stock of another order was used first. Neither figure is the final cost of the open units.,Khác nhau vì hàng của lệnh khác bị dùng trước. Cả hai số đều chưa phải giá thành cuối của sản phẩm đang làm.
+What this Work Order recorded,Work Order này đã ghi nhận gì
+Operation work of this order,Công đoạn của lệnh này
+Why it differs,Vì sao chênh lệch
+The same total through all levels,"Cùng tổng đó, nhìn qua mọi cấp"
+Purchased material of all levels,Vật tư mua của mọi cấp
+Work inside sub-assemblies,Công đoạn nằm trong bán thành phẩm
+Other or not explained,Khoản khác hoặc chưa giải thích được
+Work inside sub-assemblies is moved out of their stock value here. It is not added to the total.,"Ở bảng này, công đoạn làm bán thành phẩm được tách ra khỏi giá trị kho của chúng. Khoản này không cộng thêm vào tổng."
+"A new price on an extra quantity counts once, in the material price.","Phần giá mới trên lượng dùng thêm chỉ tính một lần, ở giá vật tư."

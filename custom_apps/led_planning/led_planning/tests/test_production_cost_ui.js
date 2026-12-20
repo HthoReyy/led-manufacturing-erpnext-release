@@ -75,11 +75,12 @@ const plain = {company: "Company", item: "FG", item_name: "Lamp", currency: "VND
 
 const order = (changes = {}) => ({order: {name: "WO-1", company: "Company", item: "FG", item_name: "Lamp", uom: "Nos", status: "In Process", qty: "10", produced: "4", process_loss: "0", bom: "BOM-FG"},
     read_at: "2026-12-20 10:00:00", currency: "VND", baseline, baselines: [{...baseline, same_bom: true}], standard, state: "Interim",
-    recorded: {good: "4", value: "900", unit: "225", material: "810", work: "90", other: "0", residual: "0", issued: "1800", returned: "0", separate_use: "0", work_recorded: "225"},
-    process: {units: "6", materials: [{item: "RM", uom: "Nos", issued: "10", returned: "0", used: "4", qty: "6", rate: "180", value: "1080"}], material_value: "1080", work_value: "135", unassigned_work: "0", separate_use: "0", value: "1215"},
+    conclusive: false, recorded: {good: "4", value: "900", unit: "225", material: "810", work: "90", other: "0", residual: "0", issued: "1800", returned: "0", separate_use: "0", work_recorded: "225"},
+    process: {units: "6", materials: [{item: "RM", uom: "Nos", issued: "10", returned: "0", used: "4", qty: "6", rate: "180", value: "1080"}], material_value: "1080", work_value: "135", unassigned_work: "0", separate_use: "0", value: "1215", ledger_value: "990"},
     operations: [{name: "r1", operation: "Assembly", workstation: "Bench", minutes: "11.25", cost: "225", completed: "10", output_cost: "90", waiting_cost: "135", absorbed: "90"}],
     issues: [{code: "open_order", level: "warning", planned: "10", good: "4"}, {code: "overhead_missing", level: "missing"}, {code: "cancelled", level: "info", count: 1}],
     comparison: {standard: "800", standard_unit: "200", difference: "100", unexplained: "0", abnormal_units: "0", allocation: null,
+        groups: {material: {standard: "720", recorded: "810", difference: "90"}, work: {standard: "80", recorded: "90", difference: "10"}, other: {standard: "0", recorded: "0", difference: "0"}}, levels: null,
         variances: {price: "20", shared_store: "0", usage: "70", abnormal_loss: "0", outside: "0", time: "10", rate: "0", timing: "0", not_timed: "0", other: "0"},
         kinds: {combined: {standard: "80", recorded: "90"}, labour: {standard: "0", recorded: "0"}, machine: {standard: "0", recorded: "0"}, overhead: {standard: "0", recorded: "0"}},
         materials: [{item: "RM", item_name: "Housing", uom: "Nos", used_qty: "4.4", used_value: "810", used_rate: "184.09", issue_rate: "184.09", standard_qty: "4", standard_rate: "180", standard_value: "720",
@@ -105,7 +106,9 @@ test("an order in progress keeps the cost of unfinished units apart", async () =
     assert.deepEqual(view.calls.map(call => [call.name, call.args.work_order, call.type]), [["get_cost", "WO-1", "GET"]]);
     assert.equal(view.tile("Good output / planned"), "4 / 10 Nos");
     assert.equal(view.tile("Recorded value of one good unit"), "225");
-    assert.equal(view.tile("Difference of one unit"), "+25");
+    assert.equal(view.tile("Difference of one unit"), "Not conclusive yet");
+    assert.match(view.text(), /Do not read this batch as cheaper or dearer than the standard yet/);
+    assert.match(view.text(), /issued − used in the stock ledger \| 990 \| Recorded/);
     assert.equal(view.tile("Still in production, estimate"), "1,215");
     assert.match(view.text(), /Interim/);
     assert.match(view.text(), /What is missing or assumed \(2\)/);
@@ -123,6 +126,27 @@ test("the differences name each reason and the part that is not explained", asyn
     assert.match(view.text(), /1 cancelled documents are ignored/);
     await view.click("STE-1");
     assert.deepEqual(view.navigation.at(-1), ["Form", "Stock Entry", "STE-1"]);
+});
+
+test("a finished batch shows its difference, and one basis for the summary and the reasons", async () => {
+    const done = order({conclusive: true, state: "Recorded, with gaps", makers: {RM: ["WO-7"]}});
+    done.comparison.levels = {material: {standard: "700", recorded: "785", difference: "85"}, inside: {standard: "20", recorded: "25", difference: "5"}, work: {standard: "80", recorded: "90", difference: "10"}};
+    const view = await desk({get_cost: done}, ["production-cost", "WO-1"]);
+    assert.equal(view.tile("Difference of one unit"), "+25");
+    assert.doesNotMatch(view.text(), /Do not read this batch/);
+    assert.match(view.text(), /sub-assembly, made by {2}\| WO-7/);
+    await view.click("Differences");
+    assert.match(view.text(), /Material and sub-assemblies used \| 720 \| 810 \| \+90 \| Operation work of this order \| 80 \| 90 \| \+10 \| Total \| 800 \| 900 \| \+100/);
+    assert.match(view.text(), /Purchased material of all levels \| 700 \| 785 \| \+85 \| Work inside sub-assemblies \| 20 \| 25 \| \+5 .* Total \| 800 \| 900 \| \+100/);
+});
+
+test("a sub-assembly without a proven origin shows no invented work or order", async () => {
+    const open = order({makers: {RM: null}});
+    open.comparison.levels = {material: {standard: "700", recorded: null, difference: null}, inside: {standard: "20", recorded: null, difference: null}, work: {standard: "80", recorded: "90", difference: "10"}};
+    const view = await desk({get_cost: open}, ["production-cost", "WO-1"]);
+    assert.match(view.text(), /sub-assembly, its Work Order is not known/);
+    await view.click("Differences");
+    assert.match(view.text(), /Work inside sub-assemblies \| 20 \| Not enough data \| Not enough data/);
 });
 
 test("missing figures are named, never shown as zero", async () => {

@@ -2,7 +2,7 @@
 
 **Nhánh**: `009-production-cost-explanation` · **Ngày**: 2026-12-20
 **Phạm vi**: chủ dự án duyệt ngày 2026-12-20, cho phép lập kế hoạch rồi triển khai ngay ([ủy quyền](owner-authorization.md)).
-**Nghiệm thu**: chưa. Chủ dự án quyết định sau khi xem bằng chứng.
+**Nghiệm thu**: 2026-12-20, chỉ cho trình diễn và nghiên cứu ([biên bản](acceptance-record.md)). Chưa cho vận hành.
 
 ## 1. Vấn đề và phạm vi
 
@@ -49,6 +49,11 @@ Planner không được cấp vì Feature 005 đã chốt Planner không nhận 
 | BR-13 | Thiếu dữ liệu thì hiện "chưa đủ dữ liệu". Không dùng 0 |
 | BR-14 | Đọc không khóa ghi, không tạo, sửa hay submit chứng từ nào |
 | BR-15 | Máy chủ từ chối toàn bộ câu trả lời khi người dùng không đọc được Company, Work Order, BOM, mọi kho, phiếu kho hoặc Job Card của lệnh. Chứng từ tham khảo không đọc được thì chỉ ẩn dòng đó |
+| BR-16 | Bảng tổng hợp và bảng nguyên nhân dùng **cùng một cách chia cấp**: theo BOM mà lệnh dùng. Lệnh một cấp có thêm bảng "nhìn qua mọi cấp", cùng tổng, tách công đoạn nằm trong bán thành phẩm ra khỏi vật tư. Khoản này chuyển chỗ, không cộng thêm |
+| BR-17 | Công đoạn nằm trong bán thành phẩm và tên lệnh làm ra nó chỉ hiện khi sổ kho chứng minh được. Không chứng minh được thì hiện "chưa đủ dữ liệu" |
+| BR-18 | Không nêu số chênh lệch tổng quan khi lệnh chưa hoàn tất, giá lệch trên 50%, kho dùng chung đã làm đổi giá, đang tính lại giá kho, thiếu giờ, lượng không khớp hoặc còn khoản chưa giải thích. Màn hình ghi "Chưa kết luận" |
+
+BR-16, BR-17, BR-18 và AC-12, AC-13 được làm rõ ở vòng kiểm định 2026-12-20, theo yêu cầu của chủ dự án ([hồ sơ](final-qualification.md)). Chúng không đổi công thức chênh lệch hay tổng.
 
 ## 5. Trạng thái của lô
 
@@ -75,11 +80,14 @@ Planner không được cấp vì Feature 005 đã chốt Planner không nhận 
 | AC-09 | Xem dashboard không làm đổi chứng từ, Bin, Stock Ledger hay sổ cái |
 | AC-10 | Mở từ Production Control và từ Work Order |
 | AC-11 | Thời gian mở được đo và ghi lại |
+| AC-12 | Chênh lệch từng nhóm ở bảng tổng hợp bằng tổng các nguyên nhân của nhóm đó; hai góc nhìn có cùng tổng định mức và tổng đã ghi |
+| AC-13 | Lô chưa đủ căn cứ không hiện số chênh lệch ở ô tổng quan |
 
 ## 7. Giới hạn
 
 - Không hỗ trợ lập định mức cho BOM có phụ phẩm, BOM theo dõi bán thành phẩm theo công đoạn, BOM tính công đoạn theo thành phẩm và vật tư không quản lý tồn. Hệ thống từ chối và nói lý do.
-- Phiếu Disassemble: hiện cảnh báo và không kết luận chênh lệch.
+- Phiếu Disassemble: hiện cảnh báo và không kết luận chênh lệch. Đã kiểm bằng chứng từ native rồi hoàn tác.
+- Truy công đoạn trong bán thành phẩm dừng ở 50 lần nhập trong một kho; quá mức đó thì báo chưa đủ dữ liệu.
 - Kho WIP dùng chung: giá trị hàng đang làm là ước tính theo giá đã xuất cho lệnh.
 - Không truy được vật lý phiếu nhận nào cấp hàng cho lệnh nào. Giá mua và giá nhập chỉ là tham khảo.
 - Đồng tiền là đồng tiền của Company.

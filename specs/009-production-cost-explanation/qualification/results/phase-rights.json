@@ -1,0 +1,385 @@
+{
+ "phase": "rights",
+ "site_time": "2026-12-20 23:08:20.203478",
+ "passed": 60,
+ "failed": 0,
+ "checks": [
+  {
+   "check": "planner: get_cost is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "planner: get_standard is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "planner: get_orders is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "purchasing: get_cost is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "purchasing: get_standard is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "purchasing: get_orders is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "warehouse: get_cost is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "warehouse: get_standard is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "warehouse: get_orders is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "shopfloor: get_cost is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "shopfloor: get_standard is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "shopfloor: get_orders is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "sales: get_cost is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "sales: get_standard is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "sales: get_orders is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "demand: get_cost is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "demand: get_standard is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "demand: get_orders is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "outsider: get_cost is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "outsider: get_standard is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "outsider: get_orders is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "limited: get_cost is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "limited: get_standard is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "limited: get_orders is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "master: get_cost is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "master: get_standard is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "master: get_orders is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "a visitor is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "manager: sees the cost",
+   "passed": true,
+   "detail": "219219"
+  },
+  {
+   "check": "manager: opens the page",
+   "passed": true
+  },
+  {
+   "check": "auditor: sees the cost",
+   "passed": true,
+   "detail": "219219"
+  },
+  {
+   "check": "auditor: opens the page",
+   "passed": true
+  },
+  {
+   "check": "planner: the page is closed",
+   "passed": true
+  },
+  {
+   "check": "warehouse: the page is closed",
+   "passed": true
+  },
+  {
+   "check": "shopfloor: the page is closed",
+   "passed": true
+  },
+  {
+   "check": "an unknown order looks like a forbidden one",
+   "passed": true,
+   "detail": "This production cost is not available to you."
+  },
+  {
+   "check": "a list instead of a name is refused",
+   "passed": true,
+   "detail": "This production cost is not available to you."
+  },
+  {
+   "check": "another Company is refused",
+   "passed": true,
+   "detail": "This production cost is not available to you."
+  },
+  {
+   "check": "a viewer limited to another warehouse gets no figure",
+   "passed": true,
+   "detail": "This production cost is not available to you."
+  },
+  {
+   "check": "a viewer limited to another order gets no figure",
+   "passed": true,
+   "detail": "This production cost is not available to you."
+  },
+  {
+   "check": "the same viewer sees it again without the limit",
+   "passed": true,
+   "detail": "10960950"
+  },
+  {
+   "check": "a hidden order price is left out, the cost stays",
+   "passed": true,
+   "detail": {
+    "RM-ALUMINUM-HOUSING": {},
+    "RM-ALUMINUM-HEAT-SINK": {},
+    "RM-POLYCARBONATE-DIFFUSER": {},
+    "RM-SILICONE-WIRE": {},
+    "RM-PACKAGING-CARTON": {}
+   }
+  },
+  {
+   "check": "planner: 8 other doors give no cost",
+   "passed": true,
+   "detail": []
+  },
+  {
+   "check": "purchasing: 8 other doors give no cost",
+   "passed": true,
+   "detail": []
+  },
+  {
+   "check": "warehouse: 8 other doors give no cost",
+   "passed": true,
+   "detail": []
+  },
+  {
+   "check": "shopfloor: 8 other doors give no cost",
+   "passed": true,
+   "detail": []
+  },
+  {
+   "check": "sales: 8 other doors give no cost",
+   "passed": true,
+   "detail": []
+  },
+  {
+   "check": "demand: 8 other doors give no cost",
+   "passed": true,
+   "detail": []
+  },
+  {
+   "check": "a refused role gets the same answer for a real, an unknown and a malformed order, without a figure or a name",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "check": "two roles together: Planner and Production Manager sees the cost by the second role",
+   "passed": true,
+   "detail": "219219"
+  },
+  {
+   "check": "the same user without that role is refused at the next request",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "an unreadable sub-assembly order hides its name and its work",
+   "passed": true,
+   "detail": {
+    "material": {
+     "standard": "10670000",
+     "recorded": null,
+     "difference": null
+    },
+    "inside": {
+     "standard": "36000",
+     "recorded": null,
+     "difference": null
+    },
+    "work": {
+     "standard": "78750",
+     "recorded": "86750",
+     "difference": "8000"
+    }
+   }
+  },
+  {
+   "check": "what the native forms show to roles that this page refuses",
+   "passed": true,
+   "detail": {
+    "planner": {
+     "Stock Entry value of the lamps": 6524370.0,
+     "BOM total cost": 215695.0
+    },
+    "warehouse": {
+     "Stock Entry value of the lamps": 6524370.0,
+     "BOM total cost": 215695.0
+    },
+    "shopfloor": {
+     "Stock Entry value of the lamps": 6524370.0,
+     "BOM total cost": 215695.0
+    }
+   }
+  },
+  {
+   "check": "native rights are listed as they are, and none of them opens the baseline to the four refused roles",
+   "passed": true,
+   "detail": {
+    "planner": [
+     "BOM",
+     "Work Order",
+     "Job Card",
+     "Stock Entry",
+     "Purchase Order",
+     "Purchase Receipt"
+    ],
+    "warehouse": [
+     "BOM",
+     "Work Order",
+     "Job Card",
+     "Stock Entry",
+     "Purchase Order",
+     "Purchase Receipt"
+    ],
+    "shopfloor": [
+     "BOM",
+     "Work Order",
+     "Job Card",
+     "Stock Entry"
+    ],
+    "purchasing": [
+     "BOM",
+     "Item Price",
+     "Purchase Order",
+     "Purchase Receipt"
+    ],
+    "auditor": [
+     "BOM",
+     "Work Order",
+     "Job Card",
+     "Stock Entry",
+     "Purchase Order",
+     "Purchase Receipt",
+     "LED Standard Cost Baseline"
+    ],
+    "manager": [
+     "BOM",
+     "Work Order",
+     "Job Card",
+     "Stock Entry",
+     "Purchase Order",
+     "Purchase Receipt",
+     "LED Standard Cost Baseline"
+    ]
+   }
+  },
+  {
+   "check": "the Planner cannot prepare a baseline",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "the Auditor cannot prepare a baseline",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "the person who prepared it cannot approve it",
+   "passed": true,
+   "detail": "Another person must approve the baseline that you prepared."
+  },
+  {
+   "check": "Master Data cannot approve",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "a draft cannot be used for a comparison",
+   "passed": true,
+   "detail": "This baseline is not approved for this product."
+  },
+  {
+   "check": "a draft can be discarded",
+   "passed": true,
+   "detail": "Discarded"
+  }
+ ]
+}

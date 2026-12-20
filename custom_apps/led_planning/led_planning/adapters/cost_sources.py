@@ -11,6 +11,7 @@ from led_planning.adapters.production_sources import _by, _children, require_com
 VIEWERS = ("System Manager", "Manufacturing Manager", "LED Production Manager", "LED Auditor")
 HIDDEN = "This production cost is not available to you."
 MAX_ENTRIES = 200
+MAX_RECEIPTS = 50
 
 
 def may_read(doctype, name):
@@ -123,7 +124,16 @@ def open_order(name):
     for op in operations:
         op.item = makers.get(op.bom) or order.item
     gone = sum(frappe.db.count(d, {"work_order": order.name, "docstatus": 2}) for d in ("Stock Entry", "Job Card"))
-    return {"order": order, "entries": entries, "cards": cards, "ledger": ledger, "operations": operations, "cancelled": gone, "repost": _reposts(ledger, ids)}
+    return {"order": order, "entries": entries, "cards": cards, "ledger": ledger, "operations": operations, "cancelled": gone, "repost": _reposts(ledger, ids),
+            "others": _others(order, ledger)}
+
+
+def _others(order, ledger):
+    """How many other Work Orders moved the same materials through the production store of this order."""
+    items = sorted({r.item for r in ledger if r.warehouse == order.wip_warehouse})
+    return frappe.db.sql("""SELECT COUNT(DISTINCT e.work_order) FROM `tabStock Ledger Entry` l JOIN `tabStock Entry` e ON e.name = l.voucher_no
+        WHERE l.voucher_type = 'Stock Entry' AND l.is_cancelled = 0 AND l.warehouse = %s AND l.item_code IN %s AND e.work_order != %s""",
+        (order.wip_warehouse, items, order.name))[0][0] if items else 0
 
 
 def _reposts(ledger, ids):
@@ -159,15 +169,67 @@ def price_references(company, items):
     return found
 
 
-def maker_references(company, items):
-    """The last orders that made each sub-assembly. Their material is inside the stock value of the sub-assembly."""
-    found = {}
+def work_inside(facts, items):
+    """{item: {unit, orders}}: the operation cost inside one unit of each sub-assembly that this order used.
+
+    An item is None when the stock ledger does not prove which Work Orders made it, or when the user may not read them.
+    """
+    found, used = {}, {r.detail for e in facts["entries"] if e.purpose in ("Manufacture", "Material Consumption for Manufacture") for r in e.rows if not r.is_finished}
     for item in items:
-        rows = frappe.db.sql("""SELECT e.work_order, e.name AS entry, s.actual_qty AS qty, s.stock_value_difference AS value FROM `tabStock Entry` e
-            JOIN `tabStock Entry Detail` d ON d.parent = e.name AND d.is_finished_item = 1 JOIN `tabStock Ledger Entry` s ON s.voucher_no = e.name
-             AND s.voucher_detail_no = d.name AND s.is_cancelled = 0 AND s.actual_qty > 0
-            WHERE e.docstatus = 1 AND e.purpose = 'Manufacture' AND e.company = %s AND d.item_code = %s ORDER BY e.posting_date DESC, e.posting_time DESC LIMIT 3""",
-            (company, item), as_dict=True)
-        found[item] = [{"work_order": r.work_order, "entry": r.entry, "qty": r.qty, "rate": flt(r.value) / flt(r.qty)} for r in rows
-                       if r.work_order and may_read("Work Order", r.work_order) and may_read("Stock Entry", r.entry)]
+        rows, orders = [r for r in facts["ledger"] if r.item == item and r.detail in used and flt(r.qty) < 0], set()
+        stores, unit = {r.warehouse for r in rows}, None
+        if len(stores) == 1:
+            first, until = frappe.db.sql("SELECT MIN(posting_datetime), MAX(posting_datetime) FROM `tabStock Ledger Entry` WHERE voucher_type = 'Stock Entry' AND voucher_no IN %s", (sorted({r.voucher for r in rows}),))[0]
+            unit = _unit_work(facts["order"].company, item, stores.pop(), first, until, -sum(flt(r.qty) for r in rows), orders)
+        found[item] = None if unit is None else {"unit": unit, "orders": sorted(orders)}
     return found
+
+
+def _unit_work(company, item, warehouse, first, until, taken, orders, path=()):
+    """Work in one unit that left this store between two times, following every receipt back to the Manufacture entry that made it."""
+    if (item, warehouse) in path or not may_read("Warehouse", warehouse):
+        return None
+    # Stock that came in before the store was last empty cannot be in this use.
+    empty = frappe.db.sql("""SELECT MAX(posting_datetime) FROM `tabStock Ledger Entry` WHERE item_code = %s AND warehouse = %s AND is_cancelled = 0
+        AND qty_after_transaction = 0 AND posting_datetime < %s""", (item, warehouse, first))[0][0]
+    receipts = frappe.get_all("Stock Ledger Entry", filters=[["item_code", "=", item], ["warehouse", "=", warehouse], ["is_cancelled", "=", 0], ["actual_qty", ">", 0],
+        ["posting_datetime", "<=", until], *([["posting_datetime", ">", empty]] if empty else [])], fields=["voucher_type", "voucher_no", "voucher_detail_no as detail", "actual_qty as qty", "posting_datetime as at"],
+        limit_page_length=MAX_RECEIPTS + 1)
+    layers = []
+    for row in receipts if len(receipts) <= MAX_RECEIPTS else []:
+        unit = _receipt_work(company, item, row, orders, (*path, (item, warehouse))) if row.voucher_type == "Stock Entry" else None
+        if unit is None:
+            return None
+        layers.append((flt(row.qty), unit))
+    if not layers:
+        return None
+    total = sum(qty for qty, _ in layers)
+    # Different costs in one store can be assigned only when everything that came in also went to this use.
+    if max(unit for _, unit in layers) - min(unit for _, unit in layers) > 1e-6 and abs(total - taken) > 1e-6:
+        return None
+    return sum(qty * unit for qty, unit in layers) / total
+
+
+def _receipt_work(company, item, row, orders, path):
+    entry = frappe.db.get_value("Stock Entry", row.voucher_no, ["purpose", "work_order"], as_dict=True)
+    lines = frappe.get_all("Stock Entry Detail", filters={"parent": row.voucher_no}, fields=["name", "item_code as item", "s_warehouse", "t_warehouse", "transfer_qty as qty",
+        "is_finished_item as finished"])
+    line = next((x for x in lines if x.name == row.detail), None)
+    if not line or not may_read("Stock Entry", row.voucher_no):
+        return None
+    if line.s_warehouse:
+        return _unit_work(company, item, line.s_warehouse, row.at, row.at, flt(line.qty), orders, path)
+    if entry.purpose != "Manufacture" or not line.finished or not may_read("Work Order", entry.work_order) or any(x.t_warehouse and x.name != line.name for x in lines):
+        return None
+    work = flt(frappe.db.sql("""SELECT SUM(base_amount) FROM `tabLanded Cost Taxes and Charges` WHERE parenttype = 'Stock Entry' AND parent = %s AND has_operating_cost = 1
+        AND IFNULL(has_corrective_cost, 0) = 0""", row.voucher_no)[0][0])
+    if not work and frappe.db.exists("Work Order Operation", {"parent": entry.work_order}):
+        return None  # ERPNext added no cost for work that was planned: unknown, not zero
+    orders.add(entry.work_order)
+    for used in lines:  # A sub-assembly inside this sub-assembly brings its own work.
+        if used.s_warehouse and frappe.db.exists("BOM", {"item": used.item, "company": company, "docstatus": 1}):
+            unit = _unit_work(company, used.item, used.s_warehouse, row.at, row.at, flt(used.qty), orders, path)
+            if unit is None:
+                return None
+            work += unit * flt(used.qty)
+    return work / flt(line.qty)

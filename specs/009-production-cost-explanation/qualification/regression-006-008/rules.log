@@ -1,0 +1,8 @@
+PASS 008-AC-01: demand, workload and unclear data are found 
+PASS 008-AC-01: 9 hours on a day of 8 
+PASS 008-AC-01: ordered and planned quantity 
+PASS 006: an order without a source warehouse needs review and cannot start 
+PASS 008-AC-12: reading changed no native record 
+PASS 008-AC-05: the workload problem closes after the native change 
+{"phase": "rules", "passed": 6, "failed": 0}
+0.8 s

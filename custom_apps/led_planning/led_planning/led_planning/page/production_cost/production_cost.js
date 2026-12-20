@@ -165,9 +165,10 @@ frappe.pages["production-cost"].on_page_load = function (wrapper) {
             ["Good output / planned", `${ui.qty(recorded.good)} / ${ui.qty(wo.qty, wo.uom)}`],
             ["Standard cost of one unit", comparison ? money(comparison.standard_unit) : data.baseline.approved ? money(data.standard.total) : missing()],
             ["Recorded value of one good unit", good ? money(recorded.unit) : missing()],
-            ["Difference of one unit", comparison ? signed(Number(recorded.unit) - Number(comparison.standard_unit)) : missing()],
+            ["Difference of one unit", !comparison ? missing() : data.conclusive ? signed(Number(recorded.unit) - Number(comparison.standard_unit)) : __("Not conclusive yet")],
             ["Recorded value of the good output", money(recorded.value)],
             ["Still in production, estimate", Number(process.units) || Number(process.value) ? money(process.value) : "0"]]);
+        if (comparison && !data.conclusive) ui.notice(body, __("Do not read this batch as cheaper or dearer than the standard yet. The reasons are in the list below."), true);
         const rows = data.issues.filter(issue => issue.level !== "info");
         if (!rows.length) return;
         const box = ui.node("details class='led-panel' open=''", body);
@@ -203,6 +204,8 @@ frappe.pages["production-cost"].on_page_load = function (wrapper) {
             assumed_overhead: () => __("The overhead rule is an assumption: {0}", [issue.note]),
             price_outlier: () => __("The stock value of {0} is more than 50% away from the standard price. Check the opening stock value before you draw a conclusion.", [names()]),
             shared_store: () => __("{0} was issued to this order at one value and consumed at another, because the production store is shared and ERPNext uses the oldest stock first. Effect: {1}.", [names(), signed(issue.value)]),
+            shared_process: () => __("The same materials of {0} other Work Orders are or were in this production store. ERPNext does not say which pieces belong to which order, so the value still in production is an estimate.", [issue.count]),
+            inside_unknown: () => __("The stock ledger does not prove which Work Orders made the sub-assemblies, so the work inside them is not known."),
             outside_material: () => __("{0} was used but is not in the standard.", [issue.item]),
             abnormal_loss: () => __("{0} units were lost above the normal rate.", [ui.qty(issue.qty)]),
             unexplained: () => __("{0} of the difference cannot be explained from the documents.", [signed(issue.value)]),
@@ -242,6 +245,8 @@ frappe.pages["production-cost"].on_page_load = function (wrapper) {
             [strong(__("Standard cost")), strong(money(std.total)), "100%", ""],
             [__("General overhead, outside the total"), std.overhead ? money(std.overhead.amount) : missing(), "–",
                 std.overhead ? __("{0} × {1}. {2}: {3}", [money(std.overhead.rate), __(std.overhead.basis), __(std.overhead.source), std.overhead.note]) : __("No document and no rule")]]);
+        const inside = std.operations.filter(op => !op.own).reduce((sum, op) => sum + Number(op.amount), 0);
+        if (inside) ui.node("p class='text-muted small'", panel, __("Material and work of all levels. {0} of the work belongs to sub-assemblies: in a batch it is inside the value of the sub-assembly, not in the work of the order.", [money(inside)]));
         ui.node("h4", panel, __("Materials of this BOM"));
         ui.table(panel, ["Material", "For one unit#", "Price#", "Amount#", "Source"], std.direct.map(row => [named(row.item, row.item_name), amount(row.qty, row.uom), money(row.rate), money(row.amount),
             cell => {
@@ -284,7 +289,7 @@ frappe.pages["production-cost"].on_page_load = function (wrapper) {
         const {recorded, process, comparison, order: wo} = data, good = Number(recorded.good);
         const each = value => good ? money(Number(value) / good) : missing();
         ui.node("h4", panel, good ? __("Value of the {0} good units in stock", [ui.qty(recorded.good, wo.uom)]) : __("No good unit is in stock yet"));
-        const rows = [[__("Material used"), money(recorded.material), each(recorded.material), nature("Recorded"), __("Stock Ledger of the Manufacture entries")],
+        const rows = [[__("Material and sub-assemblies used"), money(recorded.material), each(recorded.material), nature("Recorded"), __("Stock Ledger of the Manufacture entries")],
             [__("Operation work, estimated from recorded time"), money(recorded.work), each(recorded.work), nature("Estimated"), __("Job Card time × hour rate, as ERPNext added it")]];
         if (Number(recorded.other)) rows.push([__("Other costs on the entries"), money(recorded.other), each(recorded.other), nature("Recorded"), __("Additional costs and by-products")]);
         rows.push([__("Rounding or not explained"), signed(recorded.residual), "", "", ""],
@@ -306,7 +311,9 @@ frappe.pages["production-cost"].on_page_load = function (wrapper) {
             ui.table(panel, ["Material", "Used#", "Value used, per unit of material#", "Amount#", "Last order price#", "Last receipt value#"], comparison.materials.map(row => [
                 cell => {
                     named(row.item, row.item_name)(cell);
-                    (data.makers[row.item] || []).slice(0, 1).forEach(maker => { const line = ui.node("div class='small text-muted'", cell, __("sub-assembly, last made by") + " "); ui.record(line, "Work Order", maker.work_order); });
+                    if (!(row.item in data.makers)) return;
+                    const line = ui.node("div class='small text-muted'", cell, __(data.makers[row.item] ? "sub-assembly, made by" : "sub-assembly, its Work Order is not known") + " ");
+                    (data.makers[row.item] || []).forEach(name => ui.record(line, "Work Order", name));
                 },
                 amount(row.used_qty, row.uom), row.used_rate === null ? "–" : money(row.used_rate), money(row.used_value), reference(row.item, "ordered"), reference(row.item, "received")]));
             ui.node("p class='text-muted small'", panel, __("Order price and receipt value are references. Stock is shared, so ERPNext does not say which receipt this order used. A sub-assembly is one line: the material of its own Work Order is not added again."));
@@ -325,7 +332,9 @@ frappe.pages["production-cost"].on_page_load = function (wrapper) {
             [__("Operations done for unfinished units"), money(process.work_value), nature("Estimated"), __("Recorded time beyond the good output")],
             ...(Number(process.unassigned_work) ? [[__("Time without a completed quantity"), money(process.unassigned_work), nature("Estimated"), ""]] : []),
             ...(Number(process.separate_use) ? [[__("Material consumed by separate entries"), money(process.separate_use), nature("Recorded"), ""]] : []),
-            [strong(__("Not assigned to any finished unit")), strong(money(process.value)), nature("Estimated"), ""]]);
+            [strong(__("Not assigned to any finished unit")), strong(money(process.value)), nature("Estimated"), ""],
+            ...(Math.abs(Number(process.ledger_value) - Number(process.material_value)) < 0.005 ? [] : [[__("For comparison: issued − used in the stock ledger"), money(process.ledger_value), nature("Recorded"),
+                __("It differs because stock of another order was used first. Neither figure is the final cost of the open units.")]])]);
         ui.table(panel, ["Material", "Issued to the order#", "Returned#", "Used#", "Left#", "Value#"], process.materials.map(row => [row.item, amount(row.issued), amount(row.returned), amount(row.used), amount(row.qty, row.uom), money(row.value)]), "No material is left.");
     }
 
@@ -339,7 +348,7 @@ frappe.pages["production-cost"].on_page_load = function (wrapper) {
     // Differences -----------------------------------------------------------------
 
     const reasons = [
-        ["price", "Material price", "The value at which stock was issued to this order, against the standard price."],
+        ["price", "Material price", "The value at which stock was issued to this order, against the standard price. For a sub-assembly this includes its own work."],
         ["shared_store", "Shared production store", "Stock of other orders was consumed first. It is not a purchase price effect of this order."],
         ["usage", "Material quantity", "More or less material than the standard allows for the good output."],
         ["abnormal_loss", "Abnormal loss", "Material in units lost above the normal rate."],
@@ -356,8 +365,16 @@ frappe.pages["production-cost"].on_page_load = function (wrapper) {
             : __("No good unit is in stock yet, so there is nothing to compare."), true);
         const good = Number(data.recorded.good), total = Number(found.difference);
         const ranked = reasons.map(([key, label]) => [Number(found.variances[key]), __(label)]).filter(([value]) => Math.abs(value) >= 0.005).sort((x, y) => Math.abs(y[0]) - Math.abs(x[0]));
+        const compared = ([label, row]) => [label, money(row.standard), money(row.recorded), signed(row.difference)];
+        const total_row = [strong(__("Total")), strong(money(found.standard)), strong(money(data.recorded.value)), strong(signed(found.difference))];
+        const views = ["Cost", "Standard cost#", "Recorded or estimated#", "Difference from standard#"];
         ui.notice(panel, !ranked.length ? __("The recorded value equals the standard.") : __("For {0} good units the recorded value is {1} {2} the standard. The largest reason: {3} ({4}).",
             [ui.qty(data.recorded.good), money(Math.abs(total)), total < 0 ? __("below") : __("above"), ranked[0][1], signed(ranked[0][0])]));
+        ui.node("h4", panel, __("What this Work Order recorded"));
+        ui.table(panel, views, [[__("Material and sub-assemblies used"), found.groups.material], [__("Operation work of this order"), found.groups.work],
+            ...(Number(found.groups.other.recorded) ? [[__("Other costs and by-products"), found.groups.other]] : [])].map(compared)
+            .concat(Math.abs(Number(found.unexplained)) < 0.005 ? [] : [[__("Not explained"), "–", money(found.unexplained), signed(found.unexplained)]], [total_row]));
+        ui.node("h4", panel, __("Why it differs"));
         const each = value => money(Number(value) / good);
         ui.table(panel, ["Reason", "Good output#", "One good unit#", "Explanation"], [
             [strong(__("Standard for the good output")), strong(money(found.standard)), strong(money(found.standard_unit)), ""],
@@ -365,6 +382,14 @@ frappe.pages["production-cost"].on_page_load = function (wrapper) {
                 .map(([key, label, text]) => [__(label), signed(found.variances[key]), signed(Number(found.variances[key]) / good), __(text)]),
             [__("Not explained"), signed(found.unexplained), signed(Number(found.unexplained) / good), __("What the documents do not explain")],
             [strong(__("Recorded value of the good output")), strong(money(data.recorded.value)), strong(each(data.recorded.value)), ""]]);
+
+        if (found.levels) {
+            ui.node("h4", panel, __("The same total through all levels"));
+            const rest = Number(found.groups.other.recorded) + Number(found.unexplained);
+            ui.table(panel, views, [[__("Purchased material of all levels"), found.levels.material], [__("Work inside sub-assemblies"), found.levels.inside], [__("Operation work of this order"), found.levels.work]].map(compared)
+                .concat(Math.abs(rest) < 0.005 ? [] : [[__("Other or not explained"), "–", money(rest), signed(rest)]], [total_row]));
+            ui.node("p class='text-muted small'", panel, __("Work inside sub-assemblies is moved out of their stock value here. It is not added to the total."));
+        }
 
         ui.node("h4", panel, __("Share of allocated cost"));
         const parts = kinds.filter(([key]) => key !== "material" && (Number(found.kinds[key].standard) || Number(found.kinds[key].recorded)));
@@ -409,6 +434,7 @@ frappe.pages["production-cost"].on_page_load = function (wrapper) {
         const list = ui.node("ul", panel);
         ["Recorded: the value in the ERPNext stock ledger. Cancelled documents do not count.", "Estimated: recorded Job Card time × hour rate, or a remaining quantity × the value it was issued at.",
             "Material price = (value issued − standard price) × quantity used. Material quantity = (used − standard) × standard price.",
+            "A new price on an extra quantity counts once, in the material price.",
             "Operation time = (recorded − standard minutes) × standard rate. Only time for the good output is compared.",
             "Every reason plus the part that is not explained equals the whole difference.", "This page reads only. It changes no document, stock value or ledger."].forEach(text => ui.node("li", list, __(text)));
     }

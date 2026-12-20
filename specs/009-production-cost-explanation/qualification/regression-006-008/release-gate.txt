@@ -1,0 +1,2 @@
+conf False profile False
+refused: ReleaseUnavailable Operational release is unavailable; review the validated site configuration.

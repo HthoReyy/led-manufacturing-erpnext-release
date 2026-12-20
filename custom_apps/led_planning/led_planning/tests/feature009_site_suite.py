@@ -2,10 +2,12 @@
 
 It reuses the native helpers of the accepted Feature 006 suite on its own site. Every business document is
 created through the native ERPNext API by a user with the one role that owns the step.
-Usage: python -m led_planning.tests.feature009_site_suite PHASE
+Usage: python -m led_planning.tests.feature009_site_suite [trial] PHASE
+`trial` runs a phase in one database transaction that is always rolled back, so the site needs no restore.
 """
 import hashlib
 import json
+import os
 import secrets
 import sys
 import time
@@ -20,7 +22,7 @@ from led_planning.tests import feature006_site_phases as phases, feature006_site
 s.SITE, s.DATABASE = "led-f009-demo.localhost", "led_f009_demo_20261220"
 s.APP = s.BENCH / "feature009-implementation/custom_apps/led_planning"
 s.RUNTIME = s.BENCH / "verification/f009-runtime-20261220"
-s.SITES, s.EVIDENCE = s.RUNTIME / "sites", s.BENCH / "verification/f009-evidence-20261220"
+s.SITES, s.EVIDENCE = s.RUNTIME / "sites", s.BENCH / "verification" / os.environ.get("LED_F009_EVIDENCE", "f009-evidence-20261220")
 EXTRA = {"master": ["LED Master Data Manager"], "master2": ["LED Master Data Manager", "LED Production Manager"]}
 STORES, WIP, FG = "Costing Stores - LMD", "Costing WIP - LMD", "Costing Finished - LMD"
 ORDER_B = "MFG-WO-2026-00003"
@@ -229,12 +231,65 @@ def run(phase, *args):
     report.close()
 
 
+def fingerprints():
+    """The checksum of every table, seen by a connection of its own."""
+    import pymysql
+
+    cfg = frappe.conf
+    with pymysql.connect(host=cfg.db_host or "127.0.0.1", port=int(cfg.db_port or 3306), user=cfg.db_name, password=cfg.db_password, database=cfg.db_name) as db, db.cursor() as cursor:
+        cursor.execute("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'")
+        cursor.execute("CHECKSUM TABLE " + ", ".join(f"`{row[0]}`" for row in cursor.fetchall()))
+        return dict(cursor.fetchall())
+
+
+def trial(phase, *args):
+    """Run a phase that posts documents, keep every native rule, and leave no row behind.
+
+    A commit becomes a savepoint and a rollback returns to it, so the phase sees its own earlier steps.
+    Work that Frappe queues after a commit is dropped. The final rollback removes everything.
+    """
+    before, commit, rollback = fingerprints(), frappe.db.commit, frappe.db.rollback
+    callbacks = ("before_commit", "after_commit", "before_rollback", "after_rollback")
+
+    def keep(**_):
+        frappe.db.before_commit.run()
+        [getattr(frappe.db, name).reset() for name in callbacks]
+        frappe.db.savepoint("led_trial")
+        frappe.db.value_cache.clear()
+
+    def back(*, save_point=None, chain=False):
+        if save_point:
+            return rollback(save_point=save_point)
+        frappe.db.before_rollback.run()
+        rollback(save_point="led_trial")
+        [getattr(frappe.db, name).reset() for name in callbacks]
+        frappe.clear_cache()
+
+    rollback()
+    private = {name: (s.RUNTIME / name).read_bytes() for name in ("demo.json", "users.json")}
+    frappe.db.commit, frappe.db.rollback = keep, back
+    frappe.db.savepoint("led_trial")
+    try:
+        run(phase, *args)
+    finally:
+        frappe.db.commit, frappe.db.rollback = commit, rollback
+        rollback()
+        frappe.clear_cache()
+        for name, content in private.items():
+            (s.RUNTIME / name).write_bytes(content)
+        after = fingerprints()
+        changed = sorted(name for name in before.keys() | after.keys() if before.get(name) != after.get(name))
+        print(json.dumps({"trial": phase, "tables": len(after), "changed_after_rollback": changed}))
+        (s.EVIDENCE / f"trial-{phase}.json").write_text(json.dumps({"phase": phase, "tables": len(after), "changed_after_rollback": changed}) + "\n")
+        s.require(not changed, f"Tables changed: {changed}")
+
+
 def main():
     admit()
     s.connect()
     try:
         started = time.monotonic()
-        run(*sys.argv[1:])
+        (trial if sys.argv[1] == "trial" else run)(*sys.argv[2 if sys.argv[1] == "trial" else 1:])
         print(f"{time.monotonic() - started:.1f} s")
     finally:
         if getattr(frappe.local, "db", None):

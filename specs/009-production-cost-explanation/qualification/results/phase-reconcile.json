@@ -1,0 +1,570 @@
+{
+ "phase": "reconcile",
+ "site_time": "2026-12-20 23:08:14.179001",
+ "passed": 62,
+ "failed": 0,
+ "checks": [
+  {
+   "check": "B: state",
+   "passed": true,
+   "detail": "Interim"
+  },
+  {
+   "check": "B: value by hand",
+   "passed": true,
+   "detail": "727187.5"
+  },
+  {
+   "check": "B: good output equals the Work Order",
+   "passed": true,
+   "detail": "100"
+  },
+  {
+   "check": "B: value equals the Stock Ledger",
+   "passed": true,
+   "detail": [
+    "727187.5",
+    "727187.5"
+   ]
+  },
+  {
+   "check": "B: value equals the Manufacture entries",
+   "passed": true,
+   "detail": [
+    "727187.5",
+    "727187.5"
+   ]
+  },
+  {
+   "check": "B: material equals the entries and the ledger",
+   "passed": true,
+   "detail": "700000"
+  },
+  {
+   "check": "B: work equals the added cost of the entries",
+   "passed": true,
+   "detail": [
+    "27187.5",
+    "27187.5"
+   ]
+  },
+  {
+   "check": "B: the native postings of the order balance",
+   "passed": true,
+   "detail": "0.0"
+  },
+  {
+   "check": "B: recorded work equals Job Cards and the Work Order",
+   "passed": true,
+   "detail": [
+    "87000.0",
+    "87000.0",
+    "87000"
+   ]
+  },
+  {
+   "check": "B: work on output plus work in process is all recorded work",
+   "passed": true,
+   "detail": "59812.5"
+  },
+  {
+   "check": "B: issued material equals the ledger",
+   "passed": true,
+   "detail": [
+    "14080000.0",
+    "14080000"
+   ]
+  },
+  {
+   "check": "B: each of 7 materials equals the ledger",
+   "passed": true
+  },
+  {
+   "check": "B: the standard of one unit equals the native BOM cost",
+   "passed": true,
+   "detail": [
+    "215695.0",
+    "215695"
+   ]
+  },
+  {
+   "check": "B: the parts add up to the difference",
+   "passed": true,
+   "detail": [
+    "-20842312.5",
+    "-20842312.5"
+   ]
+  },
+  {
+   "check": "B: difference is recorded value less standard",
+   "passed": true,
+   "detail": "-20842312.5"
+  },
+  {
+   "check": "B: nothing is unexplained",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "check": "D: state",
+   "passed": true,
+   "detail": "Recorded, with gaps"
+  },
+  {
+   "check": "D: value by hand",
+   "passed": true,
+   "detail": "10960950"
+  },
+  {
+   "check": "D: good output equals the Work Order",
+   "passed": true,
+   "detail": "50"
+  },
+  {
+   "check": "D: value equals the Stock Ledger",
+   "passed": true,
+   "detail": [
+    "10960950.0",
+    "10960950"
+   ]
+  },
+  {
+   "check": "D: value equals the Manufacture entries",
+   "passed": true,
+   "detail": [
+    "10960950.0",
+    "10960950"
+   ]
+  },
+  {
+   "check": "D: material equals the entries and the ledger",
+   "passed": true,
+   "detail": "10874200"
+  },
+  {
+   "check": "D: work equals the added cost of the entries",
+   "passed": true,
+   "detail": [
+    "86750.0",
+    "86750"
+   ]
+  },
+  {
+   "check": "D: the native postings of the order balance",
+   "passed": true,
+   "detail": "0.0"
+  },
+  {
+   "check": "D: recorded work equals Job Cards and the Work Order",
+   "passed": true,
+   "detail": [
+    "86750.0",
+    "86750.0",
+    "86750"
+   ]
+  },
+  {
+   "check": "D: work on output plus work in process is all recorded work",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "check": "D: issued material equals the ledger",
+   "passed": true,
+   "detail": [
+    "10874200.0",
+    "10874200"
+   ]
+  },
+  {
+   "check": "D: each of 7 materials equals the ledger",
+   "passed": true
+  },
+  {
+   "check": "D: the standard of one unit equals the native BOM cost",
+   "passed": true,
+   "detail": [
+    "215695.0",
+    "215695"
+   ]
+  },
+  {
+   "check": "D: the parts add up to the difference",
+   "passed": true,
+   "detail": [
+    "176200",
+    "176200"
+   ]
+  },
+  {
+   "check": "D: difference is recorded value less standard",
+   "passed": true,
+   "detail": "176200"
+  },
+  {
+   "check": "D: nothing is unexplained",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "check": "B: units in process, and their work by hand",
+   "passed": true,
+   "detail": [
+    "220",
+    "59812.5"
+   ]
+  },
+  {
+   "check": "B: the whole issue is not charged to the first 100 lamps",
+   "passed": true
+  },
+  {
+   "check": "B: nominal prices, shared store, open order and late baseline are declared",
+   "passed": true,
+   "detail": [
+    "combined_rate",
+    "inside_unknown",
+    "later_baseline",
+    "open_order",
+    "overhead_missing",
+    "price_outlier",
+    "shared_process",
+    "shared_store"
+   ]
+  },
+  {
+   "check": "D: differences by hand",
+   "passed": true,
+   "detail": [
+    "84200",
+    "84000",
+    "8000",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "check": "D: nothing is left in process",
+   "passed": true,
+   "detail": [
+    "0",
+    "0"
+   ]
+  },
+  {
+   "check": "D: combined hour rate and missing overhead are declared as missing data",
+   "passed": true,
+   "detail": [
+    "combined_rate",
+    "overhead_missing"
+   ]
+  },
+  {
+   "check": "D: one basis, material: standard, recorded, difference by hand",
+   "passed": true,
+   "detail": [
+    "10706000",
+    "10874200",
+    "168200"
+   ]
+  },
+  {
+   "check": "D: one basis, work: standard, recorded, difference by hand",
+   "passed": true,
+   "detail": [
+    "78750",
+    "86750",
+    "8000"
+   ]
+  },
+  {
+   "check": "D: the summary equals the sum of its reasons",
+   "passed": true,
+   "detail": [
+    {
+     "material": {
+      "standard": "10706000",
+      "recorded": "10874200",
+      "difference": "168200"
+     },
+     "work": {
+      "standard": "78750",
+      "recorded": "86750",
+      "difference": "8000"
+     },
+     "other": {
+      "standard": "0",
+      "recorded": "0",
+      "difference": "0"
+     }
+    },
+    {
+     "price": "84200",
+     "shared_store": "0",
+     "usage": "84000",
+     "abnormal_loss": "0",
+     "outside": "0",
+     "time": "8000",
+     "rate": "0",
+     "timing": "0",
+     "not_timed": "0",
+     "other": "0"
+    }
+   ]
+  },
+  {
+   "check": "D: work inside sub-assemblies equals the Job Cards of the two orders that made them",
+   "passed": true,
+   "detail": [
+    {
+     "D_module": "19200.0",
+     "D_driver": "18000.0"
+    },
+    {
+     "standard": "36000",
+     "recorded": "37200",
+     "difference": "1200"
+    }
+   ]
+  },
+  {
+   "check": "D: its standard equals the native planned cost of those orders",
+   "passed": true,
+   "detail": [
+    {
+     "D_module": "18000.0",
+     "D_driver": "18000.0"
+    },
+    {
+     "standard": "36000",
+     "recorded": "37200",
+     "difference": "1200"
+    }
+   ]
+  },
+  {
+   "check": "D: purchased material of all levels equals the ledger of the three orders",
+   "passed": true,
+   "detail": [
+    "10837000.0",
+    {
+     "standard": "10670000",
+     "recorded": "10837000",
+     "difference": "167000"
+    }
+   ]
+  },
+  {
+   "check": "D: both views have the same standard total",
+   "passed": true,
+   "detail": "10784750"
+  },
+  {
+   "check": "D: both views have the same recorded total",
+   "passed": true,
+   "detail": "10960950"
+  },
+  {
+   "check": "D: the orders that made the sub-assemblies",
+   "passed": true,
+   "detail": {
+    "LED-MODULE-STANDARD": [
+     "MFG-WO-2026-00004"
+    ],
+    "DRIVER-ASSEMBLY-STANDARD": [
+     "MFG-WO-2026-00005"
+    ]
+   }
+  },
+  {
+   "check": "D: is conclusive",
+   "passed": true
+  },
+  {
+   "check": "B: opening stock proves no maker, so the work inside is missing and not zero",
+   "passed": true,
+   "detail": {
+    "material": {
+     "standard": "21340000",
+     "recorded": null,
+     "difference": null
+    },
+    "inside": {
+     "standard": "72000",
+     "recorded": null,
+     "difference": null
+    },
+    "work": {
+     "standard": "157500",
+     "recorded": "27187.5",
+     "difference": "-130312.5"
+    }
+   }
+  },
+  {
+   "check": "B: is not conclusive",
+   "passed": true
+  },
+  {
+   "check": "B: issued less used equals the ledger of the production store",
+   "passed": true,
+   "detail": [
+    "13380000.0",
+    "13380000"
+   ]
+  },
+  {
+   "check": "B: material in production by hand, 220 x (38,000 + 6 x 1,000)",
+   "passed": true,
+   "detail": "9680000"
+  },
+  {
+   "check": "B: the gap between the two figures is the shared store effect",
+   "passed": true
+  },
+  {
+   "check": "B: the whole production store is worth more than the part of this order, and is not assigned to it",
+   "passed": true,
+   "detail": "14220000.0"
+  },
+  {
+   "check": "LED-DOWNLIGHT-12W: order, baseline and BOM belong together",
+   "passed": true,
+   "detail": [
+    {
+     "item": "LED-DOWNLIGHT-12W",
+     "bom": "BOM-LED-DOWNLIGHT-12W-001",
+     "total_cost": 215695.0
+    },
+    {
+     "bom_no": "BOM-LED-DOWNLIGHT-12W-001",
+     "production_item": "LED-DOWNLIGHT-12W"
+    }
+   ]
+  },
+  {
+   "check": "LED-DOWNLIGHT-9W: order, baseline and BOM belong together",
+   "passed": true,
+   "detail": [
+    {
+     "item": "LED-DOWNLIGHT-9W",
+     "bom": "BOM-LED-DOWNLIGHT-9W-001",
+     "total_cost": 215695.0
+    },
+    {
+     "bom_no": "BOM-LED-DOWNLIGHT-9W-001",
+     "production_item": "LED-DOWNLIGHT-9W"
+    }
+   ]
+  },
+  {
+   "check": "9W and 12W: the native BOMs have the same lines and operations",
+   "passed": true,
+   "detail": [
+    [
+     "LED-MODULE-STANDARD",
+     1.0,
+     "Nos",
+     35760.0,
+     "BOM-LED-MODULE-STANDARD-001"
+    ],
+    [
+     "DRIVER-ASSEMBLY-STANDARD",
+     1.0,
+     "Nos",
+     75360.0,
+     "BOM-DRIVER-ASSEMBLY-STANDARD-001"
+    ],
+    [
+     "RM-ALUMINUM-HOUSING",
+     1.0,
+     "Nos",
+     42000.0,
+     ""
+    ],
+    [
+     "RM-ALUMINUM-HEAT-SINK",
+     1.0,
+     "Nos",
+     38000.0,
+     ""
+    ],
+    [
+     "RM-POLYCARBONATE-DIFFUSER",
+     1.0,
+     "Nos",
+     12000.0,
+     ""
+    ],
+    [
+     "RM-SILICONE-WIRE",
+     1.0,
+     "Nos",
+     5000.0,
+     ""
+    ],
+    [
+     "RM-PACKAGING-CARTON",
+     1.0,
+     "Nos",
+     6000.0,
+     ""
+    ]
+   ]
+  },
+  {
+   "check": "the baseline of another product is refused",
+   "passed": true,
+   "detail": "This baseline is not approved for this product."
+  },
+  {
+   "check": "D with the illustrative rule: overhead by hand, kept apart",
+   "passed": true,
+   "detail": [
+    "27500",
+    "25000",
+    "10960950"
+   ]
+  },
+  {
+   "check": "D with the illustrative rule: the split does not change the total",
+   "passed": true,
+   "detail": {
+    "labour": {
+     "standard": "47250",
+     "recorded": "52050",
+     "time": "4800"
+    },
+    "machine": {
+     "standard": "19687.5",
+     "recorded": "21687.5",
+     "time": "2000"
+    },
+    "overhead": {
+     "standard": "11812.5",
+     "recorded": "13012.5",
+     "time": "1200"
+    },
+    "combined": {
+     "standard": "0",
+     "recorded": "0",
+     "time": "0"
+    }
+   }
+  },
+  {
+   "check": "D with the illustrative rule: the assumption is declared",
+   "passed": true,
+   "detail": [
+    "assumed_overhead",
+    "assumed_split",
+    "later_baseline"
+   ]
+  },
+  {
+   "check": "A sub-assembly order has its own cost and a lamp order does not repeat its materials",
+   "passed": true,
+   "detail": "1819200"
+  }
+ ]
+}

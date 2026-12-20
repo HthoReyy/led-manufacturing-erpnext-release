@@ -1,10 +1,31 @@
 # Bằng chứng Feature 009
 
-**Ngày chạy**: 2026-12-20 (giờ Việt Nam 21:20–21:30) · **Nền**: Frappe 16.56.0, ERPNext 16.54.0, nhánh `009-production-cost-explanation` từ `229b0f7`
-**Site**: `led-f009-demo.localhost`, cơ sở dữ liệu riêng `led_f009_demo_20261220`, là bản sao trạng thái cuối hành trình 001–008. **Dữ liệu tổng hợp.**
-Kết quả thô: [results/](results/), [browser/browser-journey.json](browser/browser-journey.json).
+**Lượt mới nhất**: kiểm định cuối, 2026-12-20 23:08. Đọc [final-qualification.md](final-qualification.md) và [gói bằng chứng](qualification/README.md) trước.
 
-## 1. Kết quả
+**Lượt đầu**: 2026-12-20 (giờ Việt Nam 21:20–21:30) · **Nền**: Frappe 16.56.0, ERPNext 16.54.0, nhánh `009-production-cost-explanation` từ `229b0f7`
+**Site**: `led-f009-demo.localhost`, cơ sở dữ liệu riêng `led_f009_demo_20261220`, là bản sao trạng thái cuối hành trình 001–008. **Dữ liệu tổng hợp.**
+Kết quả thô của lượt đầu: [results/](results/), [browser/browser-journey.json](browser/browser-journey.json).
+
+## 0. Kiểm định cuối, trên mã đã sửa
+
+| Bộ kiểm | Đạt | Lỗi | Bỏ qua |
+|---|---|---|---|
+| Unit Python toàn app | 584 | 0 | 0 |
+| Unit giao diện toàn app | 72 | 0 | 0 |
+| Site 009: `reconcile` 62, `rights` 60, `history` 18, `boundaries` 24, `limits` 15, `reading` 10 | 189 | 0 | 0 |
+| Trình duyệt: 19 bước; theo kịch bản demo: 7 cảnh | 26 | 0 | 0 |
+| Site 006–008, 23:35 cùng ngày: `journey` 36, `rights` 30, `concurrency` 12, `boundaries` 16, `rules` 6 | 100 | 0 | 0 |
+
+```sh
+cd /workspace/development/lmd-bench/verification/f009-runtime-20261220/sites
+export PYTHONPATH=/workspace/development/lmd-bench/feature009-implementation/custom_apps/led_planning LED_F009_EVIDENCE=<thư mục mới trong verification>
+../../../env/bin/python -W ignore -m led_planning.tests.feature009_site_suite trial reconcile   # cũng vậy: rights, history, boundaries, limits
+../../../env/bin/python -W ignore -m led_planning.tests.feature009_site_suite reading
+```
+
+`trial` chạy cả pha trong một giao dịch, hoàn tác hết, rồi so checksum của mọi bảng. Không cần phục hồi site. Trình duyệt theo kịch bản: `browser/browser-replay.py --walk --output THƯ_MỤC`.
+
+## 1. Kết quả của lượt đầu
 
 | Bộ kiểm | Đạt | Lỗi | Bỏ qua |
 |---|---|---|---|
@@ -122,7 +143,6 @@ $snap restore base     # rồi install, baselines, batch; lưu ảnh "ready"
 
 - Chưa thử với dữ liệu lớn hoặc nhiều người mở cùng lúc.
 - Chưa có người thật diễn tập kịch bản demo.
-- Phiếu Disassemble, vật tư tiêu hao bằng phiếu riêng, phụ phẩm và vật tư thay thế: chỉ có unit, chưa có chứng từ thật trên site.
-- Hao hụt (process loss): chỉ có unit.
+- Vật tư tiêu hao bằng phiếu riêng, phụ phẩm và vật tư thay thế: chỉ có unit, chưa có chứng từ thật trên site. Hao hụt và Disassemble đã kiểm ở vòng cuối.
 - Hành trình đầy đủ 001–005 không chạy lại trên site 009, vì release của Feature 003 phải tắt ở đây.
 - Các form ERPNext khác dùng bản dịch mới: chưa rà từng form.

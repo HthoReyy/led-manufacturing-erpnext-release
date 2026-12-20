@@ -1,0 +1,18 @@
+PASS loss: the native order has 9 good units and 1 lost 
+PASS loss: its material by hand, apart from the normal quantity 
+PASS loss: it is declared 
+PASS loss: the parts add up to the difference 
+PASS loss: difference is recorded value less standard 
+PASS loss: nothing is unexplained 
+PASS disassembly: the batch compared before it 
+PASS disassembly: the page names it and gives no difference 
+PASS disassembly: the units by hand 
+PASS mixed modules: no order is named for them, the driver is traced 
+PASS mixed modules: the work inside is missing, and the total is still explained 
+PASS mixed modules: the parts add up to the difference 
+PASS mixed modules: difference is recorded value less standard 
+PASS mixed modules: nothing is unexplained 
+PASS an earlier batch keeps its figures 
+{"phase": "limits", "passed": 15, "failed": 0}
+{"trial": "limits", "tables": 775, "changed_after_rollback": []}
+2.5 s

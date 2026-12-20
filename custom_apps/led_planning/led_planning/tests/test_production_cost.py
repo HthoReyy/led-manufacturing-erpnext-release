@@ -290,6 +290,63 @@ class BatchTests(unittest.TestCase):
         self.assertIsNone(result["comparison"])
         self.assertIn("disassembled", codes(result))
 
+    def test_the_summary_and_the_reasons_use_one_basis(self):
+        """Regression: a standard of all levels was read next to a recorded value of one level (36,000 in batch D)."""
+        c = self.balanced(cost.evaluate(self.complete().facts(), STANDARD))
+        g, v = c["groups"], c["variances"]
+        self.assertEqual((g["material"]["standard"], g["material"]["recorded"]), (771600, 827000))
+        self.assertEqual((g["work"]["standard"], g["work"]["recorded"]), (5000, 8000))
+        self.assertEqual(g["material"]["difference"], v["price"] + v["shared_store"] + v["usage"] + v["abnormal_loss"])
+        self.assertEqual(g["work"]["difference"], v["time"] + v["rate"] + v["timing"] + v["not_timed"])
+        self.assertEqual(sum(x["difference"] for x in g.values()) + c["unexplained"], c["difference"])
+
+    def test_work_inside_a_sub_assembly_is_moved_and_not_added(self):
+        # The module holds 360 of work by the standard. The Work Orders that made these ten put 400 into each.
+        c = cost.evaluate(self.complete().facts(inside={"MODULE": {"unit": D(400), "orders": ["WO-M"]}}), STANDARD)["comparison"]
+        levels = c["levels"]
+        self.assertEqual({k: (x["standard"], x["recorded"]) for k, x in levels.items()},
+                         {"material": (768000, 823000), "inside": (3600, 4000), "work": (5000, 8000)})
+        for side, total in (("standard", c["standard"]), ("recorded", D(835000))):
+            self.assertEqual(sum(x[side] for x in levels.values()), total)
+        self.assertEqual(sum(x["difference"] for x in levels.values()), c["difference"])
+
+    def test_untraced_work_inside_a_sub_assembly_is_missing_not_zero(self):
+        for inside in ({}, {"MODULE": None}):
+            result = cost.evaluate(self.complete().facts(inside=inside), STANDARD)
+            levels = result["comparison"]["levels"]
+            self.assertEqual((levels["inside"]["standard"], levels["inside"]["recorded"], levels["material"]["recorded"]), (3600, None, None))
+            self.assertIn("inside_unknown", codes(result))
+
+    def test_an_order_without_sub_assemblies_has_no_second_view(self):
+        used = {"PCB": (10, 180000), "CHIP": (70, 168000), "HOUSING": (10, 420000)}
+        order = Order(10, "Completed", multi_level=1).move(**used).make(10, 768000, [], **used)
+        self.assertIsNone(cost.evaluate(order.facts(), STANDARD)["comparison"]["levels"])
+
+    def test_only_a_finished_batch_with_sound_values_is_conclusive(self):
+        self.assertTrue(cost.evaluate(self.complete().facts(), STANDARD)["conclusive"])
+        self.assertFalse(cost.evaluate(self.complete().facts(repost=1), STANDARD)["conclusive"])
+        self.assertFalse(cost.evaluate(self.complete().facts(), None)["conclusive"])
+        nominal = {"MODULE": (10, 10000), "HOUSING": (10, 10000), "CHIP": (10, 10000)}
+        for status in ("In Process", "Completed"):  # nominal opening stock stays a wrong basis after the order is finished
+            order = Order(20 if status == "In Process" else 10, status).move(**nominal).card(5, 10).make(10, 35000, [(5000, "o1")], **nominal)
+            self.assertFalse(cost.evaluate(order.facts(), STANDARD)["conclusive"])
+
+    def test_stock_in_a_shared_store_is_an_estimate_with_both_figures(self):
+        # 320 issued at 38, 100 used at 1 because another order's stock went first.
+        order = Order(320).move(HOUSING=(320, 12160)).card(160, 320).make(100, 50100, [(50000, "o1")], HOUSING=(100, 100))
+        result = cost.evaluate(order.facts(others=1), STANDARD)
+        self.assertEqual((result["process"]["material_value"], result["process"]["ledger_value"]), (220 * 38, 12060))
+        self.assertIn("shared_process", codes(result))
+        self.assertNotIn("shared_process", codes(cost.evaluate(self.complete().facts(others=1), STANDARD)))  # nothing is left
+        self.assertNotIn("shared_process", codes(cost.evaluate(order.facts(others=0), STANDARD)))
+
+    def test_products_differ_only_when_their_bom_differs(self):
+        same, more = deepcopy(LAMP), deepcopy(LAMP)
+        same.update(item="LAMP-12W", bom="BOM-LAMP-12W")
+        more["lines"][0]["child"]["lines"][1]["qty"] = 8
+        self.assertEqual(standard.build(same, 320)["total"], standard.build(LAMP, 50)["total"])
+        self.assertEqual(standard.build(more, 50)["total"] - standard.build(LAMP, 50)["total"], 2 * 2400)
+
 
 if __name__ == "__main__":
     unittest.main()

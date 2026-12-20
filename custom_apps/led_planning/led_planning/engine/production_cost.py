@@ -15,6 +15,8 @@ NO_OUTPUT, INTERIM, GAPS, ASSUMED, RECORDED = "No output yet", "Interim", "Recor
 VARIANCES = ("price", "shared_store", "usage", "abnormal_loss", "outside", "time", "rate", "timing", "not_timed", "other")
 KINDS = (*CATEGORIES, "combined")
 OUTLIER = Decimal("0.5")
+# With one of these the difference from the standard says nothing about a saving or an overrun yet.
+OPEN_QUESTIONS = {"open_order", "price_outlier", "shared_store", "repost", "quantity_differs", "time_missing", "time_without_output", "draft_time", "unexplained"}
 CENT = Decimal("0.01")
 
 
@@ -188,7 +190,10 @@ def evaluate(facts, standard=None):
     timed = [op for op in operations if op["minutes"]]
     process = {"units": open_units, "materials": waiting, "material_value": sum((w["value"] for w in waiting), ZERO),
                "work_value": sum((op["waiting_cost"] or ZERO for op in timed), ZERO),
-               "unassigned_work": sum((op["cost"] for op in timed if op["part"] is None), ZERO), "separate_use": ZERO if finished or carried else apart}
+               "unassigned_work": sum((op["cost"] for op in timed if op["part"] is None), ZERO), "separate_use": ZERO if finished or carried else apart,
+               "ledger_value": sum((v["issued"][1] - v["returned"][1] - v["made"][1] - v["apart"][1] for v in items.values() if v["issued"][0]), ZERO)}
+    if waiting and facts.get("others"):
+        issues.append({"code": "shared_process", "level": "warning", "count": facts["others"]})
     process["value"] = process["material_value"] + process["work_value"] + process["unassigned_work"] + process["separate_use"]
     recorded = {"good": good, "value": value, "unit": _div(value, good), "material": made + (apart if carried else ZERO), "work": absorbed,
                 "other": other + landed - secondary, "residual": native, "separate_use": ZERO if carried else apart,
@@ -196,17 +201,18 @@ def evaluate(facts, standard=None):
                 "work_recorded": sum((op["cost"] for op in operations), ZERO)}
     result = {"recorded": recorded, "process": process, "operations": operations, "issues": issues, "comparison": None}
     if standard and good and not undone:
-        result["comparison"] = compare(order, standard, items, operations, loose, recorded, good, loss, finished, carried, apart)
+        result["comparison"] = compare(order, standard, items, operations, loose, recorded, good, loss, finished, carried, apart, facts.get("inside") or {})
         issues += _standard_issues(standard, result["comparison"], tolerance)
     elif not standard:
         issues.append({"code": "no_baseline", "level": "missing"})
     missing = any(i["level"] == "missing" for i in issues)
     assumed = any(i["code"].startswith("assumed") for i in issues)
+    result["conclusive"] = bool(result["comparison"]) and not OPEN_QUESTIONS & {i["code"] for i in issues}
     result["state"] = NO_OUTPUT if not good else INTERIM if not finished else GAPS if missing else ASSUMED if assumed else RECORDED
     return result
 
 
-def compare(order, standard, items, operations, loose, recorded, good, loss, finished, carried, apart):
+def compare(order, standard, items, operations, loose, recorded, good, loss, finished, carried, apart, inside):
     lines = standard["exploded"] if order.get("multi_level") else standard["direct"]
     plan = [op for op in standard["operations"] if order.get("multi_level") or op["own"]]
     normal = number(standard.get("loss_pct")) / HUNDRED
@@ -222,9 +228,33 @@ def compare(order, standard, items, operations, loose, recorded, good, loss, fin
                     "recorded": sum(((s["value"] if s["timed"] else s["absorbed"]) or ZERO) * number(s["shares"][kind]) for s in steps),
                     "time": sum(s["time"] * number(s["shares"][kind]) for s in steps)} for kind in KINDS}
     explained = sum(total.values(), ZERO)
-    return {"materials": materials, "operations": steps, "variances": total, "standard": expected, "standard_unit": expected / good,
+    side = lambda planned, real: {"standard": planned, "recorded": real, "difference": None if real is None else real - planned}
+    groups = {"material": side(sum((m["standard_value"] or ZERO for m in materials), ZERO), sum((m["used_value"] for m in materials), ZERO)),
+              "work": side(sum((s["standard_value"] or ZERO for s in steps), ZERO), sum((s["absorbed"] for s in steps), ZERO) + loose), "other": side(ZERO, total["other"])}
+    return {"materials": materials, "operations": steps, "variances": total, "groups": groups,
+            "levels": _levels(standard, plan, materials, groups, good, inside, side), "standard": expected, "standard_unit": expected / good,
             "difference": recorded["value"] - expected, "unexplained": recorded["value"] - expected - explained, "kinds": kinds,
             "abnormal_units": abnormal, "allocation": _allocation(standard.get("overhead"), steps, good)}
+
+
+def _levels(standard, plan, materials, groups, good, inside, side):
+    """The same totals with the work inside sub-assemblies taken out of the material. It is moved, never added.
+
+    `inside` holds the work in one unit of a sub-assembly when the ledger proves which Work Orders made it.
+    """
+    made = [m for m in materials if m["made_item"]]
+    if not made:
+        return None
+    planned = sum((number(op["amount"]) for op in standard["operations"] if op not in plan), ZERO) * good
+    real = ZERO
+    for line in made:
+        found = inside.get(line["item"])
+        if line["used_qty"] and not found:
+            real = None
+            break
+        real += line["used_qty"] * number(found["unit"]) if found else ZERO
+    material = groups["material"]
+    return {"material": side(material["standard"] - planned, None if real is None else material["recorded"] - real), "inside": side(planned, real), "work": groups["work"]}
 
 
 def _allocation(rule, steps, good):
@@ -298,6 +328,8 @@ def _standard_issues(standard, comparison, tolerance):
     if abs(comparison["variances"]["shared_store"]) > tolerance:
         add("shared_store", "warning", value=comparison["variances"]["shared_store"],
             items=[m["item"] for m in comparison["materials"] if abs(m["shared_store"]) > tolerance])
+    if comparison["levels"] and comparison["levels"]["inside"]["recorded"] is None:
+        add("inside_unknown", "info")  # The total and its reasons are complete; only the second view is not.
     for line in comparison["materials"]:
         if line["standard_rate"] is None:
             add("outside_material", "warning", item=line["item"])

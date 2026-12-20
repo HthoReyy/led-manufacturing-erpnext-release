@@ -1,0 +1,18 @@
+PASS 007-AC-14: the reason 'Forecast' saves nothing 
+PASS 007-AC-14: the reason '' saves nothing 
+PASS 007-AC-14: the reason 'Other' saves nothing 
+PASS 007-AC-05: the running order keeps its place, with a reason 
+PASS 007: a plan of yesterday is not approved 
+PASS 006-AC-08: the approved priority is used 
+PASS 006-AC-11: a date filter does not change the other orders 
+PASS 007: a cancelled plan gives its priority back 
+PASS 008-AC-08: no number and no empty list 
+PASS 008-AC-08: the check is refused 
+PASS 008-AC-08: nothing was closed 
+PASS 008-AC-03: a purchase that nobody waits for is no problem 
+PASS 006-AC-09: ERPNext reserved 50 for the last order; the others do not get them 
+PASS 006-AC-16 (K1): reservation first, then the running order, then the others 
+PASS 006-AC-17 (K2): an earlier order that cannot start names what is missing 
+PASS 006-AC-01: the stock used by all orders does not exceed the native stock 
+{"phase": "boundaries", "passed": 16, "failed": 0}
+2.0 s

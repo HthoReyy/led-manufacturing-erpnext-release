@@ -85,11 +85,11 @@ def run(browser, steps):
     view, seconds = browser.done("get_cost")
     value = entry_value([r["name"] for r in view["documents"] if r["proves"] == "made"])
     assert abs(value - float(view["recorded"]["value"])) < .01
-    says("Tạm tính", "100 / 320 Nos", shown(view["recorded"]["unit"]), shown(value), "Work Order chưa hoàn tất: mới nhập 100 trên 320", "Chưa phân bổ cho thành phẩm nào",
+    says("Tạm tính", "Chưa kết luận", "Chưa thể kết luận đợt này rẻ hơn hay đắt hơn định mức", "chưa rõ lệnh làm ra", "đã xuất − đã dùng theo sổ kho", shown(view["process"]["ledger_value"]), "100 / 320 Nos", shown(view["recorded"]["unit"]), shown(value), "Work Order chưa hoàn tất: mới nhập 100 trên 320", "Chưa phân bổ cho thành phẩm nào",
          "Công đoạn – chi phí ước tính theo giờ thực", "Chưa đủ dữ liệu")
-    tall(2300)
+    tall(2650)
     step("Order B: batch", "b-batch", opened_seconds=opened, request_seconds=seconds, native_value=value)
-    walk("B", 2100)
+    walk("B", 2650)
 
     # The same view from the native Work Order
     browser.form("Work Order", d["B"])
@@ -117,9 +117,9 @@ def run(browser, steps):
     says(shown(view["recorded"]["unit"]), "Lệnh này không còn gì trong sản xuất.")
     tall(2000)
     step("Batch D: batch", "d-batch", request_seconds=seconds, native_value=value)
-    walk("D", 2100)
+    walk("D", 2450)
     browser.press("Chênh lệch")
-    says("giá trị đã ghi cao hơn định mức 176,200")
+    says("giá trị đã ghi cao hơn định mức 176,200", "Work Order này đã ghi nhận gì", "10,706,000", "+168,200", "78,750", "+8,000", "Cùng tổng đó, nhìn qua mọi cấp", "10,837,000", "37,200", "+1,200")
     browser.press("Nguồn số liệu")
     browser.press(d["D_made"][0])
     browser.wait(f"window.cur_frm?.docname === {json.dumps(d['D_made'][0])}", "Stock Entry opens")
@@ -187,8 +187,69 @@ def run(browser, steps):
     return d
 
 
+def walk(browser, steps):
+    """The scenes of demo-script.md in their order, with the time that the system needs. A person did not rehearse this."""
+    d, number, began = json.loads((RUNTIME / "demo.json").read_text()), 0, time.perf_counter()
+
+    def scene(name, *texts):
+        nonlocal number, began
+        for text in texts:
+            browser.wait(f"[...document.querySelectorAll('.page-container')].some(x => x.getClientRects().length && x.innerText.includes({json.dumps(text)}))", f"Not displayed: {text}", 30)
+        number += 1
+        spent = round(time.perf_counter() - began, 2)
+        errors = browser.evaluate("window.__errors || []")
+        assert not errors, errors
+        browser.evaluate("window.scrollTo(0, 0)")
+        time.sleep(.4)
+        picture = f"demo-{number:02d}.png"
+        browser.screenshot(picture)
+        steps.append({"scene": name, "system_seconds": spent, "shown": texts, "picture": picture})
+        print("OK", number, name, spent, flush=True)
+        began = time.perf_counter()
+
+    side = lambda label: f"[...document.querySelectorAll('.body-sidebar a, .standard-sidebar-item a')].filter({f006.VISIBLE}).find(a => a.innerText.trim() === {json.dumps(label)})"
+    browser.size(1440, 1000)
+    browser.sign_in("manager")
+    began = time.perf_counter()
+    browser.go("production-control")
+    scene("Production Control", d["B"])
+    browser.click(side("Giá thành sản xuất"), "Production Cost in the sidebar")
+    browser.wait("document.body.innerText.includes('Chọn thành phẩm để xem định mức')", "Production Cost page")
+    choose = lambda value: browser.evaluate(f"""(el => {{ el.focus(); el.value = {json.dumps(value)}; el.dispatchEvent(new Event('change', {{bubbles: true}})); el.blur(); return true; }})([...document.querySelectorAll('input[data-fieldname=work_order]')].find({f006.VISIBLE}))""")
+    choose(d["D"])
+    scene("Batch D: summary", "50 / 50 Nos", "215,695", "219,219", "+3,524")
+    browser.press("Định mức")
+    browser.size(1440, 1500)
+    scene("Batch D: where the standard comes from", "Một sản phẩm đáng ra tốn bao nhiêu", "720")
+    browser.press("Chênh lệch")
+    browser.size(1440, 1700)
+    scene("Batch D: the differences and the two views", "+84,200", "+84,000", "+168,200", "36,000", "37,200")
+    browser.press("Nguồn số liệu")
+    browser.size(1440, 1300)
+    scene("Batch D: the documents", d["D_made"][1])
+    browser.press(d["D_made"][1])
+    browser.wait(f"window.cur_frm?.docname === {json.dumps(d['D_made'][1])}", "Stock Entry opens")
+    time.sleep(1)
+    row = browser.evaluate("(r => [r.item_code, r.qty, r.basic_rate])(cur_frm.doc.items.find(i => i.item_code === 'RM-ALUMINUM-HOUSING'))")
+    assert row == ["RM-ALUMINUM-HOUSING", 22, 43500], row
+    # ERPNext tells a Production Manager that Stock Settings are closed. The presenter closes that message.
+    told = browser.evaluate("[...document.querySelectorAll('.modal.show')].map(x => x.innerText.trim()).join(' ')")
+    if told:
+        browser.click("document.querySelector('.modal.show .btn-modal-close, .modal.show [data-dismiss=modal]')", "Close the native message")
+        browser.wait("!document.querySelector('.modal.show')", "Message closed")
+    scene("Native Stock Entry: 22 housings for 20 lamps", "22")
+    steps[-1]["native_message"] = told
+    browser.go("production-control")
+    browser.press(f"Materials of {d['B']}")
+    browser.press("Giá thành sản xuất")
+    browser.size(1440, 2650)
+    scene("Order B: not conclusive", "100 / 320 Nos", "Chưa kết luận", "9,739,812.5", "13,380,000")
+    return d
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--walk", action="store_true", help="follow demo-script.md instead of the full check")
     parser.add_argument("--output", type=Path, required=True)
     options = parser.parse_args()
     f006.f005.base.OUTPUT = options.output / "screenshots"
@@ -211,7 +272,7 @@ def main():
                 browser = f006.Browser(socket)
                 browser.call("Page.enable")
                 try:
-                    outcome["identities"] = run(browser, steps)
+                    outcome["identities"] = (walk if options.walk else run)(browser, steps)
                     outcome["result"] = "passed"
                 except Exception as error:
                     outcome.update({"result": "failed", "error": f"{type(error).__name__}: {error}"[:900]})
@@ -224,7 +285,7 @@ def main():
                     os.killpg(process.pid, signal.SIGTERM)
                 process.wait(timeout=8)
             outcome["steps"] = steps
-            (options.output / "browser-journey.json").write_text(json.dumps(outcome, indent=2, ensure_ascii=False, default=str) + "\n")
+            (options.output / ("demo-walkthrough.json" if options.walk else "browser-journey.json")).write_text(json.dumps(outcome, indent=2, ensure_ascii=False, default=str) + "\n")
     print(outcome["result"], outcome.get("error", ""), json.dumps(outcome.get("console_errors", "")), outcome.get("page", "")[:1500])
     if outcome["result"] != "passed":
         raise SystemExit(1)
