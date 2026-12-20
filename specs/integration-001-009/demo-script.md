@@ -38,6 +38,7 @@ Kế hoạch phát hành phải lập trong ngày, nên dựng lại đúng ngà
 
 ```bash
 site="python scripts/integrated_isolated/provision.py"; phase="python -m led_planning.tests.integrated_009_site"
+$site start                        # Redis riêng của site; đã tắt sau lượt kiểm thử
 $site restore masters              # đã migrate, chưa có lệnh sản xuất
 $phase base                        # dự báo, đơn hàng, tồn đầu kỳ, lệnh C, báo giá theo ngày hôm nay
 $site save opening-NGAY            # tên mới cho mỗi ngày

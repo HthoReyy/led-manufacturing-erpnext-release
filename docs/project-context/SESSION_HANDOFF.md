@@ -12,8 +12,8 @@ It records state; it grants no permission.
 | Worktree | `/workspace/development/lmd-bench/feature009-implementation` |
 | Branch | `integration/001-009`, from the accepted `a7052da` of `009-production-cost-explanation` |
 | Stage | Features 001 to 009 run together on one isolated site. **Waiting for the owner**: acceptance of the journey and the gates below |
-| Git | The branch is prepared for a pull request into `main`. `main` is unchanged. Never reset, clean, stash or amend an accepted commit |
-| Isolated site | `led-int009-demo.localhost`, runtime `../verification/int009-runtime-20261221`, redis 16510, web 18510 |
+| Git | Pushed. [Pull request 1](https://github.com/HthoReyy/led-manufacturing-erpnext-release/pull/1) into `main` is open and not merged. `main` is unchanged. Never reset, clean, stash or amend an accepted commit |
+| Isolated site | `led-int009-demo.localhost`, runtime `../verification/int009-runtime-20261221`, redis 16510, web 18510; both are stopped, `provision.py start` starts the Redis |
 | Feature 003 release | Off on every site, and must stay off |
 
 `led-f009-demo.localhost` (accepted Feature 009 demo) and `led-f006-demo.localhost` are evidence of earlier stages and were not changed.

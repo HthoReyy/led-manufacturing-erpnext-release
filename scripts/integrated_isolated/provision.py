@@ -1,6 +1,7 @@
 """Create the one isolated site for the journey of Features 001-009, or save and restore its database.
 
 Usage: provision.py check | create            (creates nothing when one precondition fails)
+       provision.py start                     (starts the Redis of this site; stop it with the pid in redis.pid)
        provision.py assets                    (copies the Desk files again, after a change of the stylesheet)
        provision.py save NAME | restore NAME  (database, demo.json and users.json of this site only)
 
@@ -50,6 +51,12 @@ def assets():
     (target / "assets.json").write_text(json.dumps({**table, name: f"/assets/led_planning/{built}"}, indent=2))
 
 
+def start():
+    """Start the Redis of this site again, for example after a restart of the container. It listens on the loopback address only."""
+    subprocess.run([str(p.REDIS), "--bind", "127.0.0.1", "--port", str(p.REDIS_PORT), "--save", "", "--appendonly", "no", "--daemonize", "yes",
+                    "--pidfile", str(p.RUNTIME / "redis.pid"), "--logfile", str(p.RUNTIME / "logs/redis.log")], check=True)
+
+
 def create(source):
     result = p.create(source)
     assets()
@@ -78,8 +85,8 @@ def keep(action, name):
 
 def main():
     action = sys.argv[1]
-    if action == "assets":
-        return assets()
+    if action in ("assets", "start"):
+        return {"assets": assets, "start": start}[action]()
     if action in ("save", "restore"):
         return keep(action, sys.argv[2])
     assert action in ("check", "create"), __doc__
