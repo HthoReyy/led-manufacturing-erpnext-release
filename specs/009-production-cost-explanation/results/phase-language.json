@@ -1,0 +1,12 @@
+{
+ "phase": "language",
+ "site_time": "2026-12-20 21:21:09.238478",
+ "passed": 1,
+ "failed": 0,
+ "checks": [
+  {
+   "check": "the demonstration accounts use Vietnamese",
+   "passed": true
+  }
+ ]
+}

@@ -8,6 +8,8 @@
         Draft: "gray", "Pending Approval": "orange", Approved: "green", Rejected: "red", Superseded: "gray", Cancelled: "gray",
         New: "blue", "In Progress": "orange", Resolved: "green",
         Updated: "green", Started: "green", Closed: "gray", "Not changed": "orange", "Changed differently": "red", "No date to apply": "gray",
+        Interim: "orange", "No output yet": "gray", "Recorded, with gaps": "orange", "Recorded, with assumptions": "orange", "Recorded plus estimates": "green",
+        Recorded: "green", Estimated: "blue", Allocated: "blue", Assumption: "orange", "Not enough data": "red", Note: "gray", Discarded: "gray",
     };
     const states = {Shortage: "Short", "Awaiting Receipt": "Waiting for delivery", Ready: "Ready"};
 

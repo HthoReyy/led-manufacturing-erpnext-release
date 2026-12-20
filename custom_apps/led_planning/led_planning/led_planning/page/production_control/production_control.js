@@ -13,6 +13,7 @@ frappe.pages["production-control"].on_page_load = function (wrapper) {
     const display = value => value == null || value === "" ? unavailable() : String(value);
     const planner = frappe.user.has_role("LED Production Planner");
     const decides = planner || frappe.user.has_role("LED Production Manager");
+    const seesCost = ["System Manager", "Manufacturing Manager", "LED Production Manager"].some(role => frappe.user.has_role(role));
     const hasComparison = frappe.session.user === "Administrator" || [
         "System Manager", "Manufacturing Manager", "Manufacturing User", "LED Production Planner", "LED Production Manager",
     ].some(role => frappe.user.has_role(role));
@@ -216,6 +217,7 @@ frappe.pages["production-control"].on_page_load = function (wrapper) {
         const links = $("<div class='led-toolbar'>").appendTo(host);
         if (row.production_plan) ui.record(links, "Production Plan", row.production_plan);
         row.job_cards.forEach(card => { ui.record(links, "Job Card", card.name); $("<span class='small text-muted'>").text(`${card.operation} ${ui.qty(card.completed)}/${ui.qty(card.qty)}`).appendTo(links); });
+        if (seesCost && row.status !== "Draft") ui.button(links, "Production Cost", () => frappe.set_route("production-cost", row.name));
         ui.table(host, ["Material", "Needed#", "In production#", "Can use now#", "Short#", "Comes from"], [...row.materials].sort((x, y) => Number(y.short_now) - Number(x.short_now)).map(line => [
             cell => { $("<div>").text(line.item).appendTo(cell); $("<div class='small text-muted'>").text(line.warehouse || __("No warehouse")).appendTo(cell); },
             ui.qty(line.required, line.uom), ui.qty(line.in_wip), ui.qty(line.from_stock), ui.qty(line.short_now), cell => supply(cell, line)]));

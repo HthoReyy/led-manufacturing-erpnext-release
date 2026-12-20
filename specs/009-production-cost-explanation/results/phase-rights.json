@@ -1,0 +1,249 @@
+{
+ "phase": "rights",
+ "site_time": "2026-12-20 21:20:49.266059",
+ "passed": 48,
+ "failed": 0,
+ "checks": [
+  {
+   "check": "planner: get_cost is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "planner: get_standard is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "planner: get_orders is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "purchasing: get_cost is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "purchasing: get_standard is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "purchasing: get_orders is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "warehouse: get_cost is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "warehouse: get_standard is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "warehouse: get_orders is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "shopfloor: get_cost is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "shopfloor: get_standard is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "shopfloor: get_orders is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "sales: get_cost is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "sales: get_standard is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "sales: get_orders is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "demand: get_cost is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "demand: get_standard is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "demand: get_orders is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "outsider: get_cost is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "outsider: get_standard is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "outsider: get_orders is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "limited: get_cost is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "limited: get_standard is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "limited: get_orders is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "master: get_cost is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "master: get_standard is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "master: get_orders is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "a visitor is refused",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "manager: sees the cost",
+   "passed": true,
+   "detail": "219219"
+  },
+  {
+   "check": "manager: opens the page",
+   "passed": true
+  },
+  {
+   "check": "auditor: sees the cost",
+   "passed": true,
+   "detail": "219219"
+  },
+  {
+   "check": "auditor: opens the page",
+   "passed": true
+  },
+  {
+   "check": "planner: the page is closed",
+   "passed": true
+  },
+  {
+   "check": "warehouse: the page is closed",
+   "passed": true
+  },
+  {
+   "check": "shopfloor: the page is closed",
+   "passed": true
+  },
+  {
+   "check": "an unknown order looks like a forbidden one",
+   "passed": true,
+   "detail": "This production cost is not available to you."
+  },
+  {
+   "check": "a list instead of a name is refused",
+   "passed": true,
+   "detail": "This production cost is not available to you."
+  },
+  {
+   "check": "another Company is refused",
+   "passed": true,
+   "detail": "This production cost is not available to you."
+  },
+  {
+   "check": "a viewer limited to another warehouse gets no figure",
+   "passed": true,
+   "detail": "This production cost is not available to you."
+  },
+  {
+   "check": "a viewer limited to another order gets no figure",
+   "passed": true,
+   "detail": "This production cost is not available to you."
+  },
+  {
+   "check": "the same viewer sees it again without the limit",
+   "passed": true,
+   "detail": "10960950"
+  },
+  {
+   "check": "a hidden order price is left out, the cost stays",
+   "passed": true,
+   "detail": {
+    "RM-ALUMINUM-HOUSING": {},
+    "RM-ALUMINUM-HEAT-SINK": {},
+    "RM-POLYCARBONATE-DIFFUSER": {},
+    "RM-SILICONE-WIRE": {},
+    "RM-PACKAGING-CARTON": {}
+   }
+  },
+  {
+   "check": "the Planner cannot prepare a baseline",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "the Auditor cannot prepare a baseline",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "the person who prepared it cannot approve it",
+   "passed": true,
+   "detail": "Another person must approve the baseline that you prepared."
+  },
+  {
+   "check": "Master Data cannot approve",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "a draft cannot be used for a comparison",
+   "passed": true,
+   "detail": "This baseline is not approved for this product."
+  },
+  {
+   "check": "a draft can be discarded",
+   "passed": true,
+   "detail": "Discarded"
+  }
+ ]
+}

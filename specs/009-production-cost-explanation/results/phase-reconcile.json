@@ -1,0 +1,310 @@
+{
+ "phase": "reconcile",
+ "site_time": "2026-12-20 21:20:48.440168",
+ "passed": 42,
+ "failed": 0,
+ "checks": [
+  {
+   "check": "B: state",
+   "passed": true,
+   "detail": "Interim"
+  },
+  {
+   "check": "B: value by hand",
+   "passed": true,
+   "detail": "727187.5"
+  },
+  {
+   "check": "B: good output equals the Work Order",
+   "passed": true,
+   "detail": "100"
+  },
+  {
+   "check": "B: value equals the Stock Ledger",
+   "passed": true,
+   "detail": [
+    "727187.5",
+    "727187.5"
+   ]
+  },
+  {
+   "check": "B: value equals the Manufacture entries",
+   "passed": true,
+   "detail": [
+    "727187.5",
+    "727187.5"
+   ]
+  },
+  {
+   "check": "B: material equals the entries and the ledger",
+   "passed": true,
+   "detail": "700000"
+  },
+  {
+   "check": "B: work equals the added cost of the entries",
+   "passed": true,
+   "detail": [
+    "27187.5",
+    "27187.5"
+   ]
+  },
+  {
+   "check": "B: the native postings of the order balance",
+   "passed": true,
+   "detail": "0.0"
+  },
+  {
+   "check": "B: recorded work equals Job Cards and the Work Order",
+   "passed": true,
+   "detail": [
+    "87000.0",
+    "87000.0",
+    "87000"
+   ]
+  },
+  {
+   "check": "B: work on output plus work in process is all recorded work",
+   "passed": true,
+   "detail": "59812.5"
+  },
+  {
+   "check": "B: issued material equals the ledger",
+   "passed": true,
+   "detail": [
+    "14080000.0",
+    "14080000"
+   ]
+  },
+  {
+   "check": "B: each of 7 materials equals the ledger",
+   "passed": true
+  },
+  {
+   "check": "B: the standard of one unit equals the native BOM cost",
+   "passed": true,
+   "detail": [
+    "215695.0",
+    "215695"
+   ]
+  },
+  {
+   "check": "B: the parts add up to the difference",
+   "passed": true,
+   "detail": [
+    "-20842312.5",
+    "-20842312.5"
+   ]
+  },
+  {
+   "check": "B: difference is recorded value less standard",
+   "passed": true,
+   "detail": "-20842312.5"
+  },
+  {
+   "check": "B: nothing is unexplained",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "check": "D: state",
+   "passed": true,
+   "detail": "Recorded, with gaps"
+  },
+  {
+   "check": "D: value by hand",
+   "passed": true,
+   "detail": "10960950"
+  },
+  {
+   "check": "D: good output equals the Work Order",
+   "passed": true,
+   "detail": "50"
+  },
+  {
+   "check": "D: value equals the Stock Ledger",
+   "passed": true,
+   "detail": [
+    "10960950.0",
+    "10960950"
+   ]
+  },
+  {
+   "check": "D: value equals the Manufacture entries",
+   "passed": true,
+   "detail": [
+    "10960950.0",
+    "10960950"
+   ]
+  },
+  {
+   "check": "D: material equals the entries and the ledger",
+   "passed": true,
+   "detail": "10874200"
+  },
+  {
+   "check": "D: work equals the added cost of the entries",
+   "passed": true,
+   "detail": [
+    "86750.0",
+    "86750"
+   ]
+  },
+  {
+   "check": "D: the native postings of the order balance",
+   "passed": true,
+   "detail": "0.0"
+  },
+  {
+   "check": "D: recorded work equals Job Cards and the Work Order",
+   "passed": true,
+   "detail": [
+    "86750.0",
+    "86750.0",
+    "86750"
+   ]
+  },
+  {
+   "check": "D: work on output plus work in process is all recorded work",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "check": "D: issued material equals the ledger",
+   "passed": true,
+   "detail": [
+    "10874200.0",
+    "10874200"
+   ]
+  },
+  {
+   "check": "D: each of 7 materials equals the ledger",
+   "passed": true
+  },
+  {
+   "check": "D: the standard of one unit equals the native BOM cost",
+   "passed": true,
+   "detail": [
+    "215695.0",
+    "215695"
+   ]
+  },
+  {
+   "check": "D: the parts add up to the difference",
+   "passed": true,
+   "detail": [
+    "176200",
+    "176200"
+   ]
+  },
+  {
+   "check": "D: difference is recorded value less standard",
+   "passed": true,
+   "detail": "176200"
+  },
+  {
+   "check": "D: nothing is unexplained",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "check": "B: units in process, and their work by hand",
+   "passed": true,
+   "detail": [
+    "220",
+    "59812.5"
+   ]
+  },
+  {
+   "check": "B: the whole issue is not charged to the first 100 lamps",
+   "passed": true
+  },
+  {
+   "check": "B: nominal prices, shared store, open order and late baseline are declared",
+   "passed": true,
+   "detail": [
+    "combined_rate",
+    "later_baseline",
+    "open_order",
+    "overhead_missing",
+    "price_outlier",
+    "shared_store"
+   ]
+  },
+  {
+   "check": "D: differences by hand",
+   "passed": true,
+   "detail": [
+    "84200",
+    "84000",
+    "8000",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "check": "D: nothing is left in process",
+   "passed": true,
+   "detail": [
+    "0",
+    "0"
+   ]
+  },
+  {
+   "check": "D: combined hour rate and missing overhead are declared as missing data",
+   "passed": true,
+   "detail": [
+    "combined_rate",
+    "overhead_missing"
+   ]
+  },
+  {
+   "check": "D with the illustrative rule: overhead by hand, kept apart",
+   "passed": true,
+   "detail": [
+    "27500",
+    "25000",
+    "10960950"
+   ]
+  },
+  {
+   "check": "D with the illustrative rule: the split does not change the total",
+   "passed": true,
+   "detail": {
+    "labour": {
+     "standard": "47250",
+     "recorded": "52050",
+     "time": "4800"
+    },
+    "machine": {
+     "standard": "19687.5",
+     "recorded": "21687.5",
+     "time": "2000"
+    },
+    "overhead": {
+     "standard": "11812.5",
+     "recorded": "13012.5",
+     "time": "1200"
+    },
+    "combined": {
+     "standard": "0",
+     "recorded": "0",
+     "time": "0"
+    }
+   }
+  },
+  {
+   "check": "D with the illustrative rule: the assumption is declared",
+   "passed": true,
+   "detail": [
+    "assumed_overhead",
+    "assumed_split",
+    "later_baseline"
+   ]
+  },
+  {
+   "check": "A sub-assembly order has its own cost and a lamp order does not repeat its materials",
+   "passed": true,
+   "detail": "1819200"
+  }
+ ]
+}

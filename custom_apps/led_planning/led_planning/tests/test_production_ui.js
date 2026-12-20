@@ -295,3 +295,15 @@ test("an order without a traceable purchase says so, and Shop Floor is not offer
     await floor.click("Materials of WO-B");
     assert.equal(floor.button("Planning Origin"), undefined);
 });
+
+test("only a cost viewer gets the production cost link of an order", async () => {
+    const page = await desk([MANAGER], operations).page();
+    await page.click("Materials of WO-B");
+    await page.click("Production Cost");
+    assert.deepEqual(page.navigation.at(-1), ["production-cost", "WO-B"]);
+    for (const role of [PLANNER, FLOOR]) {
+        const other = await desk([role], operations).page();
+        await other.click("Materials of WO-B");
+        assert.equal(other.button("Production Cost"), undefined, role);
+    }
+});

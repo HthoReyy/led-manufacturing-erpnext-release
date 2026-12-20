@@ -1,0 +1,22 @@
+{
+  "doctype": "Page",
+  "name": "production-cost",
+  "page_name": "production-cost",
+  "module": "LED Planning",
+  "title": "Production Cost",
+  "standard": "Yes",
+  "roles": [
+    {
+      "role": "System Manager"
+    },
+    {
+      "role": "Manufacturing Manager"
+    },
+    {
+      "role": "LED Production Manager"
+    },
+    {
+      "role": "LED Auditor"
+    }
+  ]
+}

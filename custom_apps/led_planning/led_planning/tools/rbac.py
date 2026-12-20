@@ -51,6 +51,7 @@ NAVIGATION = (
     ("Page", "mts-inventory-planning", "page/mts_inventory_planning/mts_inventory_planning.json"),
     ("Page", "production-control", "page/production_control/production_control.json"),
     ("Page", "procurement-payment-planning", "page/procurement_payment_planning/procurement_payment_planning.json"),
+    ("Page", "production-cost", "page/production_cost/production_cost.json"),
     ("Workspace", "LED Planning", "workspace/led_planning/led_planning.json"),
 )
 METADATA = Path(__file__).resolve().parents[1] / "led_planning"
@@ -81,6 +82,11 @@ def production_rows():
     """Read-only grants of the replanning and exception records. Their services do every write."""
     return {**{("LED Production Replan", ROLES[c], 0, 0): {"read"} for c in ("PP", "PM", "AU")},
             **{("LED Production Exception", ROLES[c], 0, 0): {"read"} for c in ("PP", "PM", "PO", "WH", "SF", "AU")}}
+
+
+def cost_rows():
+    """Read-only grants of the analytical standard cost. Its service does every write."""
+    return {("LED Standard Cost Baseline", ROLES[c], 0, 0): {"read"} for c in ("MD", "PM", "AU")}
 
 
 def _key(row):
@@ -256,7 +262,8 @@ def verify():
         procurement = {key: flags for key, flags in rows.items() if not key[2]}
         procurement.update({key: flags for key, flags in matrix(PROCUREMENT_TEXT).items() if key in actual})
     production = {key: flags for key, flags in production_rows().items() if frappe.db.exists("DocType", key[0])}
-    expected_effective = {**desired, **evaluation, **control, **procurement, **production}
+    cost = {key: flags for key, flags in cost_rows().items() if frappe.db.exists("DocType", key[0])}
+    expected_effective = {**desired, **evaluation, **control, **procurement, **production, **cost}
     if len(effective) != len(expected_effective) or {_key(row): _grants(row) for row in effective} != expected_effective:
         frappe.throw("Effective LED DocPerm differs from the approved matrix/control read grants; review native and custom grants")
     for doctype, name, expected, _ in _navigation_specs():
@@ -264,7 +271,7 @@ def verify():
             frappe.throw(f"{doctype} {name} Role grants differ from the release")
     return {"roles": len(ROLES), "permission_rows": len(desired), "navigation_records": len(NAVIGATION),
             "operational_control_read_rows": len(control), "forecast_evaluation_rows": len(evaluation),
-            "procurement_rows": len(procurement), "production_rows": len(production)}
+            "procurement_rows": len(procurement), "production_rows": len(production), "cost_rows": len(cost)}
 
 
 def apply_procurement():

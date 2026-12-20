@@ -1,5 +1,13 @@
 # Verified current state — 2026-12-20 UTC
 
+## Feature 009, production cost explanation — built and verified 2026-12-20, awaiting owner acceptance
+
+- Worktree `feature009-implementation`, branch `009-production-cost-explanation` from `229b0f7`. Committed locally, not pushed or merged. Site `led-f009-demo.localhost`.
+- A read-only page explains the standard cost, the recorded cost of a Work Order, each difference and what is missing. It is analysis: no stock value, ledger or native document changes.
+- It shows recorded value plus estimates, not a complete actual cost. ERPNext holds one combined hour rate and no overhead, storage or payroll documents.
+- Read [evidence](../../specs/009-production-cost-explanation/evidence.md) first, then the [council report](../../specs/009-production-cost-explanation/report-vi.md)
+  and the [demo script](../../specs/009-production-cost-explanation/demo-script.md).
+
 ## Integrated journey 001 to 008 — built and verified 2026-12-20, awaiting owner acceptance
 
 - One uninterrupted journey on `led-f006-demo.localhost`: approved forecast, material plan, purchase proposal and decision, Feature 003 release,

@@ -6,7 +6,7 @@ app_email = ""
 app_license = "MIT"
 required_apps = ["erpnext"]
 app_include_css = ["led_planning.bundle.css"]
-doctype_js = {"Production Plan": "public/js/production_plan.js"}
+doctype_js = {"Production Plan": "public/js/production_plan.js", "Work Order": "public/js/work_order.js"}
 
 # Bootstrap navigation roles and the service-only import role before DocPerm sync.
 before_install = "led_planning.patches.feature01.bootstrap_roles"
@@ -61,3 +61,6 @@ for _event in ("before_insert", "before_validate"):
 for _doctype, _module in (("LED Production Replan", "production_replan"), ("LED Production Exception", "production_exceptions")):
     has_permission[_doctype] = f"led_planning.services.{_module}.has_permission"
     permission_query_conditions[_doctype] = f"led_planning.services.{_module}.query_conditions"
+
+# The analytical standard cost: written only by its service, read within Company and BOM scope.
+has_permission["LED Standard Cost Baseline"] = "led_planning.services.cost_baseline.has_permission"
