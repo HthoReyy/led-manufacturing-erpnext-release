@@ -124,8 +124,8 @@ const samples=JSON.parse(fs.readFileSync(0,'utf8'));
    set_value(value){values[df.fieldname]=value;df.change?.();}
  });
  const page={main:{},set_primary_action(){}};
- const context={__:s=>s,$:s=>new Element(s),frappe:{pages:{'production-control':{}},
-   session:{user:'Administrator'},ui:{make_app_page:()=>page,form:{make_control:createControl}},
+ const context={window:{},__:s=>s,$:s=>new Element(s),frappe:{pages:{'production-control':{}},
+   session:{user:'Administrator'},user:{has_role:()=>false},require:()=>Promise.resolve(),get_route:()=>['production-control'],ui:{make_app_page:()=>page,form:{make_control:createControl}},
    defaults:{get_default:()=> 'C'},datetime:{get_today:()=> '2026-11-17'},
    utils:{escape_html:s=>String(s)},call:({method})=>Promise.resolve({
      message:method.endsWith('compare_capacity')?payload:null

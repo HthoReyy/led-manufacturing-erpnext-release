@@ -23,7 +23,7 @@ def _due_order(job):
     return (_due(job) or date.max, job['name'])
 
 
-def compare(jobs, start_date, daily_hours, priority=None, split_order=None, split_qty=None, committed=None, ready_dates=None):
+def compare(jobs, start_date, daily_hours, priority=None, split_order=None, split_qty=None, committed=None, ready_dates=None, sequence=None):
     start = date.fromisoformat(str(start_date)); capacity = _number(daily_hours)
     if not capacity or not jobs or len(jobs) > 100:
         raise ValueError('Positive capacity and 1–100 Work Orders are required')
@@ -44,6 +44,10 @@ def compare(jobs, start_date, daily_hours, priority=None, split_order=None, spli
     order = sorted(normalized, key=_due_order)
     if priority:
         order.sort(key=lambda j:(j['name'] != priority, *_due_order(j)))
+    if sequence is not None:  # An explicit order of work; without it the result is unchanged.
+        if sorted(sequence) != sorted(names) or priority or split_order:
+            raise ValueError('The sequence must list every Work Order once')
+        order.sort(key=lambda j: list(sequence).index(j['name']))
     queue = []
     for job in order:
         part = _number(split_qty) if job['name'] == split_order else job['qty']

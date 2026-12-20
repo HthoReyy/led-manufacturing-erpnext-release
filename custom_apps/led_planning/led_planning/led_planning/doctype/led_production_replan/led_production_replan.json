@@ -1,0 +1,290 @@
+{
+ "doctype": "DocType",
+ "name": "LED Production Replan",
+ "module": "LED Planning",
+ "autoname": "LED-RP-.#####",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "workstation",
+  "state",
+  "planning_date",
+  "column_1",
+  "reason_type",
+  "reason",
+  "decision_section",
+  "submitted_by",
+  "submitted_at",
+  "column_2",
+  "decided_by",
+  "decided_at",
+  "decision_reason",
+  "closed_at",
+  "effect_section",
+  "orders_moved",
+  "late_orders_before",
+  "late_days_before",
+  "short_lines_before",
+  "unscheduled_before",
+  "column_3",
+  "late_orders_after",
+  "late_days_after",
+  "short_lines_after",
+  "unscheduled_after",
+  "evidence_section",
+  "source_digest",
+  "sequence_json",
+  "result_json",
+  "source_json",
+  "history_json"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "workstation",
+   "fieldtype": "Link",
+   "label": "Workstation",
+   "options": "Workstation",
+   "reqd": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nPending Approval\nApproved\nRejected\nSuperseded\nCancelled",
+   "default": "Draft",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "planning_date",
+   "fieldtype": "Date",
+   "label": "Planning date",
+   "reqd": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_1",
+   "fieldtype": "Column Break",
+   "label": " "
+  },
+  {
+   "fieldname": "reason_type",
+   "fieldtype": "Select",
+   "label": "Reason for replanning",
+   "options": "Demand\nSupply\nProgress\nPriority",
+   "reqd": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Explanation",
+   "reqd": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "decision_section",
+   "fieldtype": "Section Break",
+   "label": "Decision"
+  },
+  {
+   "fieldname": "submitted_by",
+   "fieldtype": "Link",
+   "label": "Submitted by",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "submitted_at",
+   "fieldtype": "Datetime",
+   "label": "Submitted at",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_2",
+   "fieldtype": "Column Break",
+   "label": " "
+  },
+  {
+   "fieldname": "decided_by",
+   "fieldtype": "Link",
+   "label": "Decided by",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "decided_at",
+   "fieldtype": "Datetime",
+   "label": "Decided at",
+   "read_only": 1
+  },
+  {
+   "fieldname": "decision_reason",
+   "fieldtype": "Small Text",
+   "label": "Decision note",
+   "read_only": 1
+  },
+  {
+   "fieldname": "closed_at",
+   "fieldtype": "Datetime",
+   "label": "Closed at",
+   "read_only": 1
+  },
+  {
+   "fieldname": "effect_section",
+   "fieldtype": "Section Break",
+   "label": "Expected effect"
+  },
+  {
+   "fieldname": "orders_moved",
+   "fieldtype": "Int",
+   "label": "Work Orders that change place",
+   "read_only": 1
+  },
+  {
+   "fieldname": "late_orders_before",
+   "fieldtype": "Int",
+   "label": "Late orders now",
+   "read_only": 1
+  },
+  {
+   "fieldname": "late_days_before",
+   "fieldtype": "Int",
+   "label": "Late days now",
+   "read_only": 1
+  },
+  {
+   "fieldname": "short_lines_before",
+   "fieldtype": "Int",
+   "label": "Short materials now",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unscheduled_before",
+   "fieldtype": "Int",
+   "label": "Orders without a date now",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_3",
+   "fieldtype": "Column Break",
+   "label": " "
+  },
+  {
+   "fieldname": "late_orders_after",
+   "fieldtype": "Int",
+   "label": "Late orders in the plan",
+   "read_only": 1
+  },
+  {
+   "fieldname": "late_days_after",
+   "fieldtype": "Int",
+   "label": "Late days in the plan",
+   "read_only": 1
+  },
+  {
+   "fieldname": "short_lines_after",
+   "fieldtype": "Int",
+   "label": "Short materials in the plan",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unscheduled_after",
+   "fieldtype": "Int",
+   "label": "Orders without a date in the plan",
+   "read_only": 1
+  },
+  {
+   "fieldname": "evidence_section",
+   "fieldtype": "Section Break",
+   "label": "Evidence",
+   "hidden": 1
+  },
+  {
+   "fieldname": "source_digest",
+   "fieldtype": "Data",
+   "label": "Source fingerprint",
+   "read_only": 1,
+   "hidden": 1,
+   "print_hide": 1,
+   "report_hide": 1
+  },
+  {
+   "fieldname": "sequence_json",
+   "fieldtype": "Long Text",
+   "label": "Sequence",
+   "read_only": 1,
+   "hidden": 1,
+   "print_hide": 1,
+   "report_hide": 1
+  },
+  {
+   "fieldname": "result_json",
+   "fieldtype": "Long Text",
+   "label": "Comparison",
+   "read_only": 1,
+   "hidden": 1,
+   "print_hide": 1,
+   "report_hide": 1
+  },
+  {
+   "fieldname": "source_json",
+   "fieldtype": "Long Text",
+   "label": "Source facts",
+   "read_only": 1,
+   "hidden": 1,
+   "print_hide": 1,
+   "report_hide": 1
+  },
+  {
+   "fieldname": "history_json",
+   "fieldtype": "Long Text",
+   "label": "History",
+   "read_only": 1,
+   "hidden": 1,
+   "print_hide": 1,
+   "report_hide": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "LED Production Planner",
+   "permlevel": 0,
+   "read": 1
+  },
+  {
+   "role": "LED Production Manager",
+   "permlevel": 0,
+   "read": 1
+  },
+  {
+   "role": "LED Auditor",
+   "permlevel": 0,
+   "read": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "title_field": "workstation",
+ "track_changes": 1,
+ "allow_rename": 0,
+ "in_create": 1,
+ "editable_grid": 0,
+ "description": "Decision on the order of Work Orders that have not started. It changes no native document."
+}

@@ -1,5 +1,19 @@
 ## Current carried limitations — 2026-12-19
 
+- **Features 006 to 008, accepted for demonstration and research only (2026-12-20):** times were measured with three open Work Orders;
+  script steps 4, 11 and 12 were verified by API as the role, not by hand on the forms; demo data must be rebuilt for the demo date;
+  the older "Claims requiring attention" tile takes 33 to 44 s on the loaded Feature 005 data.
+- **Features 006 to 008, stock:** the allocation is an analysis. Another user can still issue the stock. Demand of a Production Plan
+  without a Work Order does not compete for material.
+- **Features 006 to 008, dates:** one workstation with capacity 1 and equal hours each calendar day. Other operations keep the day offset
+  of the native plan. The result is a daily order of work, not an optimal machine schedule. ERPNext does not move Job Cards when a
+  Work Order date changes; the page says so.
+- **Features 006 to 008, problems:** there is no background scan. The closing time is the time of the check. A problem that appears and
+  disappears between two checks is not recorded.
+- **Features 006 to 008, chain:** no continuous link from a forecast to the finished-goods Work Orders. A changed forecast is sent to MM or MTS Planning.
+- **Feature 003 native drivers:** `tests/feature003_native.py` records the answer of `production_control`, and `tests/feature003_replay.py` reads
+  its former `summary` keys. Feature 006 changed that answer. Recorded evidence stays readable; a new Feature 003 native run would need that assertion updated.
+
 - **Feature 005 approval and native writers:** an approval first calculates without source locks.
   It then holds all rows of the planning source tables, recalculates from committed data, saves and
   releases them (`services/decision_guard.py`). The held part took 6.7 to 9.1 seconds on 26,000 rows.

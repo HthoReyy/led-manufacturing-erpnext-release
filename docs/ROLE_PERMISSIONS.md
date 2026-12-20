@@ -161,6 +161,18 @@ Claim và Allocation có quyền đọc cho một số Role. Các thao tác ghi 
 
 `--verify` chỉ đọc và giữ **roles=10, permission_rows=120, navigation_records=3** cho baseline. Trường **forecast_evaluation_rows=3** ghi riêng ba hàng Feature 01 khi DocType đó đã cài. Với schema Feature 003 đã cài, trường **operational_control_read_rows=3** ghi riêng ba quyền Read bổ sung; không đổi lịch sử 120 hàng. Khi cả hai DocType có mặt, verifier kiểm tra chính xác tổng 126 hàng Role LED tương ứng, gồm 120 baseline + 3 Evaluation có trước + 3 release control mới. Đây là điều kiện kiểm tra cấu hình, không phải xác nhận Feature 003 đã được nghiệm thu hoặc profile được bật. Có thể dùng `--master-data-only` cho foundation native riêng. Foundation hiện giữ Fiscal Year 2026 của bộ demo. P02 và P03 tiếp tục là bước master data demo, không phải điều kiện tiên quyết của RBAC. P01 xử lý cùng transaction cho quyền và metadata, giữ quyền của Role ngoài ma trận, và bỏ qua hàng không đổi khi chạy lại. Gán Role cho user theo quy trình quản trị sau verify.
 
+### Bổ sung Features 006–008 (nghiệm thu cho trình diễn và nghiên cứu, chưa cho vận hành)
+
+Không cấp thêm quyền native. Hai DocType mới chỉ có quyền Đọc; mọi thay đổi đi qua service.
+
+| | Đọc | Thao tác qua service |
+|---|---|---|
+| Production Control | Planner, Production Manager, Shop Floor (như trước) | – |
+| LED Production Replan | Planner, Auditor; Production Manager trừ bản Nháp | Planner lập, gửi, rút. Production Manager khác người lập duyệt, từ chối, hủy |
+| LED Production Exception | Planner, Production Manager, Auditor: cả bảy loại. Purchasing: PO trễ. Warehouse: thiếu vật tư, lệnh trễ, PO trễ, cần kiểm tra. Shop Floor: như Warehouse trừ PO trễ | Vai trò phụ trách hoặc Production Manager nhận việc, ghi chú. Planner, Production Manager kiểm tra lại. Không ai đóng tay |
+
+`rbac.verify()` đếm riêng các hàng mới ở trường **production_rows=9** khi hai DocType đã cài.
+
 ## 9. Nguồn và kết quả kiểm thử
 
 - [P01 Master Data](../scripts/led_manufacturing_p01.py) và [ma trận RBAC](../custom_apps/led_planning/led_planning/tools/rbac.py).

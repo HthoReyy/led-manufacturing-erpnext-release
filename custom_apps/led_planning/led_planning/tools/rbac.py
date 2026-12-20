@@ -77,6 +77,12 @@ def procurement_rows():
     return read
 
 
+def production_rows():
+    """Read-only grants of the replanning and exception records. Their services do every write."""
+    return {**{("LED Production Replan", ROLES[c], 0, 0): {"read"} for c in ("PP", "PM", "AU")},
+            **{("LED Production Exception", ROLES[c], 0, 0): {"read"} for c in ("PP", "PM", "PO", "WH", "SF", "AU")}}
+
+
 def _key(row):
     return row.parent, row.role, int(row.permlevel or 0), int(row.if_owner or 0)
 
@@ -249,7 +255,8 @@ def verify():
             frappe.throw("Price access to procurement proposals differs from the approved grants")
         procurement = {key: flags for key, flags in rows.items() if not key[2]}
         procurement.update({key: flags for key, flags in matrix(PROCUREMENT_TEXT).items() if key in actual})
-    expected_effective = {**desired, **evaluation, **control, **procurement}
+    production = {key: flags for key, flags in production_rows().items() if frappe.db.exists("DocType", key[0])}
+    expected_effective = {**desired, **evaluation, **control, **procurement, **production}
     if len(effective) != len(expected_effective) or {_key(row): _grants(row) for row in effective} != expected_effective:
         frappe.throw("Effective LED DocPerm differs from the approved matrix/control read grants; review native and custom grants")
     for doctype, name, expected, _ in _navigation_specs():
@@ -257,7 +264,7 @@ def verify():
             frappe.throw(f"{doctype} {name} Role grants differ from the release")
     return {"roles": len(ROLES), "permission_rows": len(desired), "navigation_records": len(NAVIGATION),
             "operational_control_read_rows": len(control), "forecast_evaluation_rows": len(evaluation),
-            "procurement_rows": len(procurement)}
+            "procurement_rows": len(procurement), "production_rows": len(production)}
 
 
 def apply_procurement():

@@ -1,38 +1,83 @@
 frappe.pages["production-control"].on_page_load = function (wrapper) {
     const page = frappe.ui.make_app_page({parent: wrapper, title: __("Production Control"), single_column: true});
+    const assets = frappe.require(["led_planning_ui", "led_production_ui", "led_production_replan"].map(name => `/assets/led_planning/js/${name}.js`));
     const root = $("<div class='led-planning-ui led-experience'>").appendTo(page.main);
-    const fields = $("<div class='led-fields'>").appendTo(root);
-    const notices = $("<p class='led-notice' aria-live='polite'>").appendTo(root);
-    const operational = $("<section>").appendTo(root);
-    const capacity = $("<section>").appendTo(root);
+    const orders = $("<div>").appendTo(root);
+    const plans = $("<div aria-live='polite'>").appendTo(root);
+    const fields = $("<div class='led-fields'>").appendTo(orders);
+    const notices = $("<p class='led-notice' aria-live='polite'>").appendTo(orders);
+    const operational = $("<section>").appendTo(orders);
+    const capacity = $("<section>").appendTo(orders);
     const esc = value => frappe.utils.escape_html(String(value ?? ""));
     const unavailable = () => __("Unavailable");
     const display = value => value == null || value === "" ? unavailable() : String(value);
+    const planner = frappe.user.has_role("LED Production Planner");
+    const decides = planner || frappe.user.has_role("LED Production Manager");
     const hasComparison = frappe.session.user === "Administrator" || [
         "System Manager", "Manufacturing Manager", "Manufacturing User", "LED Production Planner", "LED Production Manager",
     ].some(role => frappe.user.has_role(role));
+    // The five questions of the page. Each one is a filter over the same result.
+    const questions = [
+        ["can_start", "Can run now", row => row.can_start_now],
+        ["waiting", "Waiting for delivery", row => row.material_state === "Awaiting Receipt"],
+        ["short", "Short of material", row => ["Awaiting Receipt", "Shortage"].includes(row.material_state)],
+        ["late", "Late or at risk", row => ["Late", "At Risk"].includes(row.schedule_state)],
+        ["review", "Needs review", row => row.material_state === "Needs Review"],
+    ];
 
     let revision = 0;
     let initialized = false;
-    let workOrderView = "exceptions";
+    let filter = "";
+    let selected = "";
+    let ui, replan;
     const company = control(fields, "company", "Company", "Link", {options: "Company", reqd: 1, change: refresh});
     const from = control(fields, "from_date", "From date", "Date", {change: refresh});
     const to = control(fields, "to_date", "To date", "Date", {change: refresh});
     const status = control(fields, "status", "Work Order status", "Select",
-        {options: "\nDraft\nNot Started\nIn Process\nStock Reserved\nCompleted\nStopped", change: refresh});
+        {options: "\nDraft\nNot Started\nIn Process\nStock Reserved\nStock Partially Reserved\nStopped", change: refresh});
     const invalidateComparison = hasComparison ? addComparison() : () => {};
 
-    page.set_primary_action(__("Refresh"), load);
+    page.set_primary_action(__("Refresh"), () => open());
     $(wrapper).off(".ledProductionControl")
-        .on("hide.ledProductionControl", () => { revision++; invalidateComparison(); })
-        .on("show.ledProductionControl", refresh);
+        .on("hide.ledProductionControl", () => { revision++; replan?.leave(); invalidateComparison(); })
+        .on("show.ledProductionControl", () => { if (initialized) open(); });
     const preferredCompany = frappe.defaults.get_default("company");
-    Promise.resolve(preferredCompany ? company.set_value(preferredCompany) : null)
+    Promise.all([assets, preferredCompany ? company.set_value(preferredCompany) : null])
         .catch(() => {})
         .then(() => {
+            ui = window.ledProductionUI;
+            if (!ui) {
+                notices.text(__("The page controls could not load. Refresh Desk to retry."));
+                return;
+            }
+            replan = window.ledProductionReplan(plans, {company: () => company.get_value(), back: () => frappe.set_route("production-control")});
             initialized = true;
-            load();
+            open();
         });
+
+    /** production-control / replan [plan] | order NAME | day DATE | show FILTER */
+    async function open() {
+        const [, view, value] = frappe.get_route();
+        const planning = view === "replan" && decides;
+        orders.toggle(!planning);
+        plans.toggle(planning);
+        if (planning) {
+            revision++;
+            if (value) replan.show(value);
+            else if (company.get_value()) replan.open();
+            else plans.empty().append($("<p class='led-notice'>").text(__("Select a Company in Production Control first.")));
+            return;
+        }
+        replan.leave();
+        selected = view === "order" ? value : "";
+        filter = view === "show" && questions.some(([key]) => key === value) ? value : view === "order" ? "" : filter;
+        if (view === "day") {
+            initialized = false;  // Two date changes are one request.
+            await Promise.all([from.set_value(value), to.set_value(value)]).catch(() => {});
+            initialized = true;
+        }
+        load();
+    }
 
     function control(parent, fieldname, label, fieldtype, properties = {}) {
         return frappe.ui.form.make_control({parent: $("<div>").appendTo(parent), render_input: true,
@@ -76,7 +121,8 @@ frappe.pages["production-control"].on_page_load = function (wrapper) {
                     notices.text(__("Work orders are unavailable for this scope."));
                     return;
                 }
-                notices.text(data.as_of_date ? __("Operational snapshot · {0}", [data.as_of_date]) : "");
+                notices.text(__("Analysis in order of precedence: running orders, approved priority, then earlier planned end. No stock is reserved in ERPNext. Read at {0}.",
+                    [ui.time(data.read_at)]));
                 renderOperations(data);
             })
             .catch(() => {
@@ -91,11 +137,7 @@ frappe.pages["production-control"].on_page_load = function (wrapper) {
                     $("<p class='text-muted'>").text(__("Workstation capacity is unavailable for this scope.")).appendTo(capacity);
                     return;
                 }
-                paged(capacity, data.rows, ["Date", "Workstation", "Planned hours", "Actual hours", "Available hours", "Utilization", "State"],
-                    row => [row.date, row.workstation === "Unassigned" ? __(row.workstation) : entity("Workstation", row.workstation),
-                        row.planned_hours, row.actual_hours, row.available_hours,
-                        row.utilization_pct == null ? null : row.utilization_pct + "%", row.state && __(row.state)],
-                    "No scheduled job cards for this period.");
+                renderCapacity(data.rows);
             })
             .catch(() => {
                 if (active === revision) capacity.empty().append(
@@ -104,67 +146,93 @@ frappe.pages["production-control"].on_page_load = function (wrapper) {
             });
     }
 
-    function renderOperations(data) {
-        const summary = $("<div class='led-scope-summary'>").appendTo(operational);
-        const dash = data.dashboard || {};
-        for (const [label, count] of [["Active", dash.total_active_work_orders], ["Ready", dash.ready],
-            ["Waiting", dash.waiting], ["WIP", dash.with_wip]]) {
-            $("<span>").text(__("{0} · {1}", [__(label), display(count)])).appendTo(summary);
-        }
-
-        $("<h4>").text(__("Work Order readiness")).appendTo(operational);
-        const filters = $("<div class='led-toolbar'>").appendTo(operational);
-        $("<label for='led-work-order-readiness-view'>").text(__("Show")).appendTo(filters);
-        const select = $("<select id='led-work-order-readiness-view' class='form-control input-sm'>").appendTo(filters);
-        [["exceptions", "Exceptions"], ["all", "All Work Orders"]].forEach(([value, label]) => {
-            $("<option>").val(value).text(__(label)).appendTo(select);
-        });
-        select.val(workOrderView);
-        const host = $("<div>").appendTo(operational);
-        const order = ["Needs Review", "Unsupported / Needs Review", "At Risk", "Waiting for Material", "Partially Ready", "Ready"];
-        const orders = [...data.work_orders].sort((left, right) => rank(left.material_readiness) - rank(right.material_readiness));
-
-        function rank(state) {
-            const index = order.indexOf(state);
-            return index < 0 ? order.length : index;
-        }
-
-        function renderRows() {
-            workOrderView = select.val();
-            const all = workOrderView === "all";
-            const rows = all ? orders : orders.filter(row => row.material_readiness !== "Ready");
-            paged(host.empty(), rows, ["Work Order", "Item", "Order status", "Planned end", "Remaining", "Stock UOM", "Readiness", "WIP", "Details"],
-                row => [entity("Work Order", row.name), row.production_item, row.status && __(row.status),
-                    row.planned_end_date, row.remaining_qty, row.stock_uom,
-                    $("<span class='led-status'>").toggleClass("led-warning", row.material_readiness !== "Ready")
-                        .text(row.material_readiness ? __(row.material_readiness) : unavailable()),
-                    row.has_wip ? __("Yes") : __("No"), workOrderDetail(row)],
-                all ? "No work orders match this scope." : "No work order exceptions. Select All Work Orders to see the full result.");
-        }
-
-        select.on("change", renderRows);
-        renderRows();
+    function renderCapacity(rows) {
+        const moved = rows.some(row => row.job_cards.some(card => card.card_date));
+        ui.table(capacity, ["Date", "Workstation", "Planned hours#", "Recorded hours#", "Available hours#", "Utilization#", "State", "Job Cards"],
+            rows.map(row => [row.date === "Unscheduled" ? __("No date") : ui.day(row.date), row.workstation === "Unassigned" ? __(row.workstation) : cell => ui.record(cell, "Workstation", row.workstation),
+                row.planned_hours, row.actual_hours, row.available_hours, row.utilization_pct == null ? null : row.utilization_pct + "%",
+                cell => $("<span class='led-status'>").toggleClass("led-warning", row.state !== "Scheduled").text(__(row.state)).appendTo(cell),
+                cell => row.job_cards.forEach(card => {
+                    const line = $("<div>").appendTo(cell);
+                    ui.record(line, "Job Card", card.name);
+                    if (card.card_date) $("<span class='small text-muted'>").text(" " + __("card shows {0}", [ui.day(card.card_date)])).appendTo(line);
+                })]), "No scheduled job cards for this period.");
+        if (moved) ui.notice(capacity, __("Orders that have not started use the dates of the Work Order. ERPNext does not move their Job Cards."));
     }
 
-    function workOrderDetail(workOrder) {
-        const details = $("<details>");
-        $("<summary>").text(__("Materials and records")).appendTo(details);
-        details.one("toggle", () => {
-            if (workOrder.needs_review_reason) {
-                $("<p class='led-notice led-warning'>").text(workOrder.needs_review_reason).appendTo(details);
-            }
-            if (workOrder.readable_production_plan) {
-                entity("Production Plan", workOrder.readable_production_plan).appendTo(details);
-            }
-            for (const card of workOrder.job_cards || []) entity("Job Card", card.name).appendTo(details);
-            paged($("<div>").appendTo(details), workOrder.materials || [],
-                ["Item", "Stock UOM", "Required", "Available", "Transferred", "Consumed", "WIP", "Shortage"],
-                material => [material.item, material.stock_uom, material.required_qty, material.free_qty,
-                    material.transferred_qty, material.consumed_qty, material.wip_held_qty, material.shortage_qty],
-                "No material quantities in this result.");
-            $("<p class='text-muted small'>").text(__("Transferred material stays with its Work Order.")).appendTo(details);
+    function renderOperations(data) {
+        const question = questions.find(([key]) => key === filter);
+        const rows = data.work_orders.filter(row => selected ? row.name === selected : !question || question[2](row));
+        operational.empty();
+        ui.tiles(operational, questions.map(([key, label, test]) => [label, data.work_orders.filter(test).length, () => {
+            filter = filter === key ? "" : key;
+            selected = "";
+            renderOperations(data);
+        }, filter === key && !selected]));
+        const bar = $("<div class='led-toolbar'>").appendTo(operational);
+        $("<h4 class='m-0'>").text(selected ? __("Work Order {0}", [selected]) : question ? __(question[1]) : __("All open Work Orders")).appendTo(bar);
+        if (selected || question) ui.button(bar, "Show All", () => { filter = ""; selected = ""; renderOperations(data); });
+        if (planner) ui.button(bar, "Plan Again", () => frappe.set_route("production-control", "replan"), true);
+        else if (decides) ui.button(bar, "Review Plans", () => frappe.set_route("production-control", "replan"), true);
+        if (data.priority_plan && decides) {
+            $("<span class='text-muted'>").text(__("Approved priority:")).appendTo(bar);
+            $("<button type='button' class='btn btn-link btn-sm p-0'>").text(data.priority_plan)
+                .on("click", () => frappe.set_route("production-control", "replan", data.priority_plan)).appendTo(bar);
+        }
+        const detail = $("<div>");
+        ui.table(operational, ["Work Order", "Materials", "Can it run?", "Schedule", "Completed#", "Materials ready", "Planned end", "Customer date", "Details"], rows.map(row => [
+            cell => { ui.record(cell, "Work Order", row.name); $("<div class='small text-muted'>").text(`${row.item} · ${__(row.status)}`).appendTo(cell); },
+            cell => { ui.chip(cell, row.material_state); missing(cell, row); },
+            cell => running(cell, row),
+            cell => ui.chip(cell, row.schedule_state),
+            `${ui.qty(row.produced)} / ${ui.qty(row.qty, row.uom)}`,
+            row.material_state === "Ready" ? __("Now") : ui.day(row.ready_date),
+            ui.day(row.planned_end),
+            cell => { $("<div>").text(ui.day(row.customer_date)).appendTo(cell); if (row.sales_order) ui.record(cell, "Sales Order", row.sales_order); },
+            cell => ui.button(cell, "Materials", () => renderMaterials(detail, row)).attr("aria-label", __("Materials of {0}", [row.name])),
+        ]), selected ? "This Work Order is closed or not available to you." : "No Work Order matches this view.");
+        detail.appendTo(operational);
+        if (selected && rows.length) renderMaterials(detail, rows[0]);
+    }
+
+    function missing(cell, row) {
+        if (row.reason) $("<div class='small'>").text(__(row.reason)).appendTo(cell);
+        row.missing.forEach(part => $("<div class='small'>").text(__("Missing {0} of {1}", [ui.qty(part.qty, part.uom), part.item])
+            + (part.no_date ? " · " + __("no delivery date") : "")).appendTo(cell));
+    }
+
+    function running(cell, row) {
+        const part = Number(row.can_make_now) > 0;
+        $("<strong class='text-nowrap'>").text(row.can_start_now ? (row.started ? __("Yes, continue") : __("Yes, all of it"))
+            : row.material_state === "Needs Review" ? __("Check the data first") : part ? __("Only part of it") : __("Not now")).appendTo(cell);
+        if (row.material_state !== "Needs Review") $("<div class='small text-muted text-nowrap'>")
+            .text(__("{0} of {1}", [ui.qty(row.can_make_now), ui.qty(row.remaining, row.uom)])).appendTo(cell);
+    }
+
+    function renderMaterials(parent, row) {
+        parent.empty();
+        const host = $("<section class='led-panel'>").appendTo(parent);
+        $("<h3>").text(__("Materials of {0}", [row.name])).appendTo(host);
+        const links = $("<div class='led-toolbar'>").appendTo(host);
+        if (row.production_plan) ui.record(links, "Production Plan", row.production_plan);
+        row.job_cards.forEach(card => { ui.record(links, "Job Card", card.name); $("<span class='small text-muted'>").text(`${card.operation} ${ui.qty(card.completed)}/${ui.qty(card.qty)}`).appendTo(links); });
+        ui.table(host, ["Material", "Needed#", "In production#", "Can use now#", "Short#", "Comes from"], [...row.materials].sort((x, y) => Number(y.short_now) - Number(x.short_now)).map(line => [
+            cell => { $("<div>").text(line.item).appendTo(cell); $("<div class='small text-muted'>").text(line.warehouse || __("No warehouse")).appendTo(cell); },
+            ui.qty(line.required, line.uom), ui.qty(line.in_wip), ui.qty(line.from_stock), ui.qty(line.short_now), cell => supply(cell, line)]));
+        $("<p class='text-muted small'>").text(__("“Can use now” follows the order of precedence. It is not a reservation.")).appendTo(host);
+        if (!selected) host[0]?.scrollIntoView?.({behavior: "smooth", block: "nearest"});
+    }
+
+    function supply(cell, line) {
+        const say = text => $("<div class='small'>").text(text).appendTo(cell);
+        say(__("Stock {0}", [ui.qty(line.stock, line.uom)]));
+        if (Number(line.reserved)) say(__("Reserved in ERPNext for this order: {0}", [ui.qty(line.reserved)]));
+        line.held_earlier.forEach(row => say(__("{0} goes first to {1}", [ui.qty(row.qty), row.name || __("another order")])));
+        for (const [rows, label] of [[line.incoming, "{0} expected {1}"], [line.overdue, "{0} was due {1}; not counted"]]) rows.forEach(row => {
+            const text = say(__(label, [ui.qty(row.qty), ui.day(row.date)]) + " ");
+            if (row.name) ui.record(text, row.doctype, row.name);
         });
-        return details;
+        if (Number(line.uncovered)) say(__("{0} has no delivery date", [ui.qty(line.uncovered)]));
     }
 
     function paged(parent, rows, headings, values, empty) {
@@ -207,7 +275,7 @@ frappe.pages["production-control"].on_page_load = function (wrapper) {
     }
 
     function addComparison() {
-        const details = $("<details class='led-panel'>").appendTo(root);
+        const details = $("<details class='led-panel'>").appendTo(orders);
         $("<summary>").text(__("Capacity comparison · hypothetical")).appendTo(details);
         $("<p class='text-muted'>").text(__("Compare two Draft or Not Started Work Orders at one workstation. The result is a read-only proposal.")).appendTo(details);
         const grid = $("<div class='led-fields'>").appendTo(details);

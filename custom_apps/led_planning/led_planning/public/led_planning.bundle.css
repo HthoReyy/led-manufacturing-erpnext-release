@@ -379,3 +379,20 @@
         grid-column: 1 / -1;
     }
 }
+
+.led-kpi-action {
+    cursor: pointer;
+    text-align: start;
+    width: 100%;
+}
+
+.led-kpi-action:hover,
+.led-kpi-action[aria-pressed="true"] {
+    border-color: var(--primary-color);
+}
+
+.led-experience .led-table .btn,
+.led-experience .led-table .indicator-pill {
+    text-align: start;
+    white-space: nowrap;
+}

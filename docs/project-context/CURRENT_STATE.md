@@ -1,5 +1,13 @@
 # Verified current state — 2026-12-20 UTC
 
+## Features 006 to 008 — accepted 2026-12-20 for demonstration and research
+
+- Worktree `feature006-008-implementation`, branch `006-production-execution-journey`, committed locally, not pushed or merged. Site `led-f006-demo.localhost`.
+- [Acceptance record](../../specs/integration-006-008/acceptance-record.md). Not for daily operation.
+- Production readiness and progress (006), Plan Again with approval (007), production problems (008).
+- Results, times and unrun checks: [evidence](../../specs/integration-006-008/evidence.md).
+- Feature 005 is now committed locally as `b9fa3e2`; the statements below that nothing is committed describe the time before that commit.
+
 ## Feature 005 — accepted 2026-12-20 for demonstration and research
 
 - **Accepted by the owner on 2026-12-20**, for demonstration and research only

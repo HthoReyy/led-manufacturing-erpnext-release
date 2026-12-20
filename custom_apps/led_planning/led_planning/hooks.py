@@ -55,3 +55,8 @@ extend_doctype_class = {"File": [_supplier_rule + "SupplierRuleEvidenceFile"]}
 doc_events["File"] = {"validate": _supplier_rule + "validate_evidence_file"}
 for _event in ("before_insert", "before_validate"):
     doc_events["DocShare"][_event] = [_access + "prohibit_share", _supplier_rule + "prohibit_evidence_share"]
+
+# Production decisions: both records are written only by their service and change no native document.
+for _doctype, _module in (("LED Production Replan", "production_replan"), ("LED Production Exception", "production_exceptions")):
+    has_permission[_doctype] = f"led_planning.services.{_module}.has_permission"
+    permission_query_conditions[_doctype] = f"led_planning.services.{_module}.query_conditions"

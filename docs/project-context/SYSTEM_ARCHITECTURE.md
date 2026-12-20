@@ -129,6 +129,18 @@ flowchart LR
 - The projection is calculated on request from set-based reads and is not stored. It never starts an MRP calculation. Above its limits it asks for a narrower scope.
 - Installing or changing this code changes the application digest, so any Feature 003 release profile must be qualified again.
 
+### Production readiness, replanning and problems (Features 006 to 008, accepted for demonstration and research)
+
+1. `production_sources.snapshot(company)` reads all open Work Orders of a Company with their native movements, stock,
+   reservations, receipts and the one Approved replan. `production_readiness.evaluate` gives each stock unit to one order:
+   native reservation first, then running orders, approved priority, planned end, name. The result is an analysis. It reserves nothing.
+2. Filters and rights narrow what is shown after the calculation, so a hidden order still keeps its material.
+3. `production_replan` compares the current order of work with a proposal for orders that have not started at one workstation.
+   An approval holds the native sources with `decision_guard.protect`, compares their fingerprints and commits. One plan per
+   Company is effective. It changes no native document: the Manager edits the Work Order dates, and `follow_up` only reads them.
+4. `production_exceptions` derives seven kinds of problems from the same snapshot. A record holds the person, notes and history.
+   Only `check_now` closes a record, and only after every source was read.
+
 ## Permission and transaction boundaries
 
 `hooks.py` registers source-aware list/form hooks for dataset/evidence/evaluation/

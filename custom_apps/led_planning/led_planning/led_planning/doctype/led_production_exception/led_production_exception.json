@@ -1,0 +1,199 @@
+{
+ "doctype": "DocType",
+ "name": "LED Production Exception",
+ "module": "LED Planning",
+ "autoname": "LED-EX-.#####",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "rule",
+  "source_doctype",
+  "source_name",
+  "column_1",
+  "state",
+  "assigned_to",
+  "times_opened",
+  "time_section",
+  "first_seen",
+  "last_checked",
+  "column_2",
+  "closed_at",
+  "evidence_section",
+  "exception_key",
+  "source_row",
+  "history_json"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "rule",
+   "fieldtype": "Select",
+   "label": "Problem",
+   "options": "Material shortage\nLate order\nLate purchase\nOverload\nDemand differs from plan\nApproved plan not carried out\nData needs review",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "source_doctype",
+   "fieldtype": "Link",
+   "label": "Source type",
+   "options": "DocType",
+   "reqd": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "source_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Source",
+   "options": "source_doctype",
+   "reqd": 1,
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_1",
+   "fieldtype": "Column Break",
+   "label": " "
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "New\nIn Progress\nResolved",
+   "default": "New",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "assigned_to",
+   "fieldtype": "Link",
+   "label": "Taken by",
+   "options": "User",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "times_opened",
+   "fieldtype": "Int",
+   "label": "Times opened",
+   "default": "1",
+   "read_only": 1
+  },
+  {
+   "fieldname": "time_section",
+   "fieldtype": "Section Break",
+   "label": "Checks"
+  },
+  {
+   "fieldname": "first_seen",
+   "fieldtype": "Datetime",
+   "label": "First seen",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_checked",
+   "fieldtype": "Datetime",
+   "label": "Last checked",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_2",
+   "fieldtype": "Column Break",
+   "label": " "
+  },
+  {
+   "fieldname": "closed_at",
+   "fieldtype": "Datetime",
+   "label": "Resolved at",
+   "read_only": 1
+  },
+  {
+   "fieldname": "evidence_section",
+   "fieldtype": "Section Break",
+   "label": "Evidence",
+   "hidden": 1
+  },
+  {
+   "fieldname": "exception_key",
+   "fieldtype": "Data",
+   "label": "Key",
+   "reqd": 1,
+   "unique": 1,
+   "read_only": 1,
+   "hidden": 1,
+   "print_hide": 1,
+   "report_hide": 1
+  },
+  {
+   "fieldname": "source_row",
+   "fieldtype": "Data",
+   "label": "Source row",
+   "read_only": 1,
+   "hidden": 1,
+   "print_hide": 1,
+   "report_hide": 1
+  },
+  {
+   "fieldname": "history_json",
+   "fieldtype": "Long Text",
+   "label": "History",
+   "read_only": 1,
+   "hidden": 1,
+   "print_hide": 1,
+   "report_hide": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "LED Production Planner",
+   "permlevel": 0,
+   "read": 1
+  },
+  {
+   "role": "LED Production Manager",
+   "permlevel": 0,
+   "read": 1
+  },
+  {
+   "role": "LED Purchasing Officer",
+   "permlevel": 0,
+   "read": 1
+  },
+  {
+   "role": "LED Warehouse Officer",
+   "permlevel": 0,
+   "read": 1
+  },
+  {
+   "role": "LED Shop Floor Operator",
+   "permlevel": 0,
+   "read": 1
+  },
+  {
+   "role": "LED Auditor",
+   "permlevel": 0,
+   "read": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "title_field": "source_name",
+ "track_changes": 1,
+ "allow_rename": 0,
+ "in_create": 1,
+ "editable_grid": 0,
+ "description": "Who works on a problem found in native documents. Only the source documents can close it."
+}

@@ -110,6 +110,7 @@
         runSelect.prop("disabled", true);
         const runNote = $("<div class='led-scope-summary' aria-live='polite'>").appendTo(filters);
 
+        const problems = window.ledProductionExceptions($("<div>").appendTo(root));
         const grid = $("<div class='led-dashboard-grid'>").appendTo(root);
         const current = panel(grid, "Current Work");
         const currentTotals = $("<div class='led-dashboard-totals'>").appendTo(current);
@@ -213,6 +214,8 @@
             runIntent = "";
             if (previousCompany !== name) {
                 previousCompany = name;
+                if (name) problems.load(name);
+                else problems.clear();
                 // Clear the native selector before reading dependent fields.
                 updating = true;
                 Promise.resolve(warehouses.set_value([])).finally(() => {
@@ -611,7 +614,10 @@
             else openQueue(1);
         });
         runSelect.on("change", () => refresh(runSelect.val()));
-        page.set_primary_action(__("Refresh"), () => refresh());
+        page.set_primary_action(__("Refresh"), () => {
+            if (company.get_value()) problems.load(company.get_value(), {fresh: true});
+            refresh();
+        });
 
         return {
             async show() {
@@ -628,7 +634,10 @@
                 } finally {
                     if (lifecycle === lifecycleRevision) updating = false;
                 }
-                if (active && lifecycle === lifecycleRevision) refresh();
+                if (active && lifecycle === lifecycleRevision) {
+                    if (company.get_value()) problems.load(company.get_value());
+                    refresh();
+                }
             },
             hide() {
                 active = false;
@@ -640,9 +649,9 @@
     }
 
     frappe.pages[route].on_page_load = function (wrapper) {
-        frappe.require("/assets/led_planning/js/led_planning_ui.js").then(() => {
+        frappe.require(["led_planning_ui", "led_production_ui", "led_production_exceptions"].map(name => `/assets/led_planning/js/${name}.js`)).then(() => {
             if (wrapper.ledDashboard) return;
-            if (!window.ledPlanningUI) {
+            if (!window.ledPlanningUI || !window.ledProductionExceptions) {
                 const errorPage = frappe.ui.make_app_page({parent: wrapper, title: __("Planning Dashboard"), single_column: true});
                 note(errorPage.main, "The dashboard controls could not load. Refresh Desk to retry.", true);
                 return;
