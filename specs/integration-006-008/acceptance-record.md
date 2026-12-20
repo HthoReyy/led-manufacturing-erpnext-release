@@ -53,3 +53,7 @@ Giữ thứ tự cũ thì lệnh B trễ **6 ngày** (xong T+10), không phải 
 
 - Vận hành hằng ngày, triển khai, push, merge.
 - [Checklist duyệt thiết kế 006–008](reviewer-checklist.md), 32 mục checklist Feature 005 và các BPMN chưa duyệt: **giữ nguyên, chưa đánh dấu**.
+
+## Commit
+
+`fc1db6cc8655ecb958335b870ec792f29c29a36f` trên nhánh `006-production-execution-journey`, cha là checkpoint 005 `b9fa3e2`. Danh mục và mã băm: [commit-006-008.sha256](commit-006-008.sha256). Trước commit đã quét 91 tệp: không có mật khẩu, khóa, cấu hình site hoặc `users.json`. Biên bản này và hồ sơ bàn giao được cập nhật mã băm ở một commit kế tiếp.

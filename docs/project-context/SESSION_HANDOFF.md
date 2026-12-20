@@ -12,7 +12,8 @@ It records state; it grants no permission.
 | Worktree | `/workspace/development/lmd-bench/feature006-008-implementation` |
 | Branch / base | `006-production-execution-journey` from `b9fa3e2` (local Feature 005 checkpoint, 79 files, not pushed) |
 | Feature / stage | 006, 007, 008: **accepted on 2026-12-20 for demonstration and research**; not for daily operation |
-| Git | Committed locally on this branch (hash below). Not pushed, not merged. Never reset, clean or stash |
+| Commit | `fc1db6cc8655ecb958335b870ec792f29c29a36f` (Features 006 to 008, 91 files, hashes in `specs/integration-006-008/commit-006-008.sha256`). This handoff is one later commit |
+| Git | Local only. Not pushed, not merged. Never reset, clean or stash |
 | Isolated site | `led-f006-demo.localhost`, runtime `../verification/f006-runtime-20261221`, redis 16506, web 18506 |
 | Release on that site | Disabled. Keep it so |
 
