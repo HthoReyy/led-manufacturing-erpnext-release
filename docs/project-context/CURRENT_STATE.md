@@ -1,6 +1,40 @@
-# Verified current state — 2026-12-19 UTC
+# Verified current state — 2026-12-20 UTC
 
-## Accepted Feature 004 checkpoint — start here
+## Feature 005 — accepted 2026-12-20 for demonstration and research
+
+- **Accepted by the owner on 2026-12-20**, for demonstration and research only
+  ([acceptance record](../../specs/005-procurement-cash-flow-planning/acceptance-record.md)).
+  Commit, push, merge, deployment and Feature 006 are not authorized.
+- Checkout: `/workspace/development/lmd-bench/feature005-specification`, branch
+  `005-procurement-cash-flow-planning`, created from `486ae41c6d47b2ecf2e16b684d536b9a1144ba43`.
+  Active feature: `specs/005-procurement-cash-flow-planning`. Nothing is committed.
+- **Business specification approved** on 2026-12-19 with clarifications, now included
+  ([approval](../../specs/005-procurement-cash-flow-planning/business-approval.md)).
+- **Technical design approved** on 2026-12-19 with conditions; complete implementation authorized
+  ([approval](../../specs/005-procurement-cash-flow-planning/technical-approval.md)). It covers
+  this worktree and one new isolated site only. Commit, push, merge, deployment, production
+  grants and release on any other site stay unauthorized.
+- **Reviewed implementation.** The two engines, proposal service, native readers, endpoints, page,
+  DocTypes, RBAC and site suite are covered by the [verification report](../../specs/005-procurement-cash-flow-planning/verification.md).
+- **Isolated site**: `led-f005-test.localhost`, runtime
+  `/workspace/development/lmd-bench/verification/f005-runtime-20261219`, migrated, release off.
+  Run: `python -m led_planning.tests.feature005_site_suite <seed|a|b|c> --report FILE` from its
+  `sites` folder with `PYTHONPATH` set to this application.
+- **AC-52 corrected and requalified** (2026-12-20 UTC). An approval is decided and saved while the
+  planning sources are held, so changed data is refused before anything is saved. The planner confirms
+  the forecast when several Approved versions cover the demand. The genuine Feature 003 profile was
+  qualified and used on the isolated site, then release was disabled again. Read the
+  [acceptance report](../../specs/005-procurement-cash-flow-planning/acceptance-report-vi.md) and the
+  [final qualification](../../specs/005-procurement-cash-flow-planning/final-qualification.md) first.
+- **Evidence:** 52 of 52 criteria are verified by tests. Any change to application source needs a new qualification (phase `b`).
+- Suitable for demonstration on synthetic data. Not ready for daily operation: an approval takes
+  174 to 291 seconds and a hand-over up to 395 seconds, growing with the stored documents.
+- Each approval makes users in every Company wait about 7 to 9 seconds when they save stock, order or
+  planning data.
+- The 32 design-review items are unchecked. The owner reviews them separately.
+- Proposal approval is not operational release. No unlinked Purchase Order path is allowed.
+
+## Accepted Feature 004 checkpoint
 
 The owner **accepted Feature 004 on 2026-12-19** within the demonstration and research
 scope ([acceptance record](../../specs/004-intelligent-forecast-planning/acceptance-record.md)).
@@ -12,7 +46,7 @@ scope ([acceptance record](../../specs/004-intelligent-forecast-planning/accepta
   from the branch tip after it.
 - Not pushed, not merged, not deployed; operational release stays disabled. `main`
   does not contain Feature 004, and the main Bench does not run it.
-- Next: wait for the owner's next task. Feature 005 is not started or authorized.
+- At acceptance, Feature 005 was not started. Its current state is in the section above.
 
 The sections below record the state **at handover, before acceptance**. Their HEAD,
 file counts and "uncommitted" or "open" statements are history.

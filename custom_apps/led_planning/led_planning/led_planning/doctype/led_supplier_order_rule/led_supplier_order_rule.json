@@ -1,0 +1,176 @@
+{
+  "doctype": "DocType",
+  "name": "LED Supplier Order Rule",
+  "module": "LED Planning",
+  "autoname": "LED-SOR-.#####",
+  "engine": "InnoDB",
+  "field_order": [
+    "company",
+    "supplier",
+    "item_code",
+    "uom",
+    "column_1",
+    "minimum_qty",
+    "packing_multiple",
+    "evidence_section",
+    "evidence_type",
+    "evidence_reference",
+    "attachment",
+    "column_2",
+    "valid_from",
+    "valid_upto",
+    "disabled",
+    "recorded_by",
+    "recorded_at"
+  ],
+  "fields": [
+    {
+      "fieldname": "company",
+      "fieldtype": "Link",
+      "label": "Company",
+      "options": "Company",
+      "reqd": 1,
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "set_only_once": 1
+    },
+    {
+      "fieldname": "supplier",
+      "fieldtype": "Link",
+      "label": "Supplier",
+      "options": "Supplier",
+      "reqd": 1,
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "set_only_once": 1
+    },
+    {
+      "fieldname": "item_code",
+      "fieldtype": "Link",
+      "label": "Item",
+      "options": "Item",
+      "reqd": 1,
+      "in_list_view": 1,
+      "in_standard_filter": 1,
+      "set_only_once": 1,
+      "search_index": 1
+    },
+    {
+      "fieldname": "uom",
+      "fieldtype": "Link",
+      "label": "UOM",
+      "options": "UOM",
+      "reqd": 1,
+      "set_only_once": 1
+    },
+    {
+      "fieldname": "column_1",
+      "fieldtype": "Column Break",
+      "label": " "
+    },
+    {
+      "fieldname": "minimum_qty",
+      "fieldtype": "Float",
+      "label": "Minimum per order",
+      "non_negative": 1,
+      "in_list_view": 1,
+      "set_only_once": 1,
+      "description": "Leave at zero when the supplier has not confirmed a minimum."
+    },
+    {
+      "fieldname": "packing_multiple",
+      "fieldtype": "Float",
+      "label": "Packing multiple per delivery",
+      "non_negative": 1,
+      "set_only_once": 1,
+      "description": "Leave at zero when packing is not confirmed."
+    },
+    {
+      "fieldname": "evidence_section",
+      "fieldtype": "Section Break",
+      "label": "Evidence"
+    },
+    {
+      "fieldname": "evidence_type",
+      "fieldtype": "Select",
+      "label": "Evidence",
+      "options": "Supplier email\nContract\nCatalogue\nQuotation note\nOther",
+      "reqd": 1,
+      "set_only_once": 1
+    },
+    {
+      "fieldname": "evidence_reference",
+      "fieldtype": "Small Text",
+      "label": "Reference",
+      "reqd": 1,
+      "set_only_once": 1
+    },
+    {
+      "fieldname": "attachment",
+      "fieldtype": "Attach",
+      "label": "Private attachment",
+      "set_only_once": 1
+    },
+    {
+      "fieldname": "column_2",
+      "fieldtype": "Column Break",
+      "label": " "
+    },
+    {
+      "fieldname": "valid_from",
+      "fieldtype": "Date",
+      "label": "Valid from",
+      "reqd": 1,
+      "default": "Today",
+      "in_list_view": 1,
+      "set_only_once": 1
+    },
+    {
+      "fieldname": "valid_upto",
+      "fieldtype": "Date",
+      "label": "Valid to"
+    },
+    {
+      "fieldname": "disabled",
+      "fieldtype": "Check",
+      "label": "Disabled",
+      "default": "0"
+    },
+    {
+      "fieldname": "recorded_by",
+      "fieldtype": "Link",
+      "label": "Recorded by",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "recorded_at",
+      "fieldtype": "Datetime",
+      "label": "Recorded at",
+      "read_only": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "LED Purchasing Officer",
+      "read": 1,
+      "create": 1,
+      "write": 1
+    },
+    {
+      "role": "LED Production Manager",
+      "read": 1
+    },
+    {
+      "role": "LED Auditor",
+      "read": 1
+    }
+  ],
+  "title_field": "supplier",
+  "allow_import": 0,
+  "allow_rename": 0,
+  "sort_field": "creation",
+  "sort_order": "DESC",
+  "track_changes": 1,
+  "description": "Supplier minimum and packing confirmed for one Company."
+}

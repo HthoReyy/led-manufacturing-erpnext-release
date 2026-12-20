@@ -5,17 +5,18 @@ shared, agent-independent authority: its coding-agent duties also apply to Claud
 Owner approval controls scope, business/design gates, acceptance and deployment.
 This handover authorizes documentation and tool transition only.
 
-Start with [handover and source index](docs/project-context/HANDOVER.md), then
-[current state](docs/project-context/CURRENT_STATE.md). Feature 004 was accepted on
+Start with the [session handoff](docs/project-context/SESSION_HANDOFF.md) for work in
+progress and the next action, then the [handover and source index](docs/project-context/HANDOVER.md)
+and [current state](docs/project-context/CURRENT_STATE.md). Feature 004 was accepted on
 2026-12-19 for demonstration and research and is committed locally; Feature 003 is technically accepted
-with deployment/operational enablement restricted. Wait for the owner's next task.
-Do not start Feature 005 or optimize deferred performance issues.
+with deployment/operational enablement restricted. Feature 005 was accepted on 2026-12-20 for
+demonstration and research only and is not committed. Do not start Feature 006 or optimize deferred performance issues.
 
 Before any work, verify root, branch, HEAD and status. Resolve the active feature
 using `.specify/scripts/bash/common.sh:get_feature_paths`,
 `SPECIFY_FEATURE_DIRECTORY` or local `.specify/feature.json`; a branch name alone
 is insufficient. Use `SPECIFY_FEATURE_NO_PERSIST=1` for inspection. Expected local
-feature is `specs/004-intelligent-forecast-planning`; reverify it every session.
+feature is `specs/005-procurement-cash-flow-planning`; reverify it every session.
 Read its spec, plan, tasks, approvals, contracts, completion report and acceptance
 records. Do not regenerate approved artifacts to switch agents.
 

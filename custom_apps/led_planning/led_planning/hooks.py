@@ -43,3 +43,15 @@ doc_events["Sales Order"] = {"before_insert": _access + "marker_guard", "before_
 # Operational authority is service-owned and complete source scoped.
 has_permission["LED Operational Release"] = "led_planning.services.release_control.has_permission"
 permission_query_conditions["LED Operational Release"] = "led_planning.services.release_control.query_conditions"
+
+# Purchasing decisions are service-owned; supplier conditions belong to one Company.
+_procurement = "led_planning.services.procurement_proposal."
+has_permission["LED Procurement Proposal"] = _procurement + "has_permission"
+permission_query_conditions["LED Procurement Proposal"] = _procurement + "query_conditions"
+_supplier_rule = "led_planning.led_planning.doctype.led_supplier_order_rule.led_supplier_order_rule."
+has_permission["LED Supplier Order Rule"] = _supplier_rule + "has_permission"
+has_permission["File"] = _supplier_rule + "evidence_file_permission"
+extend_doctype_class = {"File": [_supplier_rule + "SupplierRuleEvidenceFile"]}
+doc_events["File"] = {"validate": _supplier_rule + "validate_evidence_file"}
+for _event in ("before_insert", "before_validate"):
+    doc_events["DocShare"][_event] = [_access + "prohibit_share", _supplier_rule + "prohibit_evidence_share"]

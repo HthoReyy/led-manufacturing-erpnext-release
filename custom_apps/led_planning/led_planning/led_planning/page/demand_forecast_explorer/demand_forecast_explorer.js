@@ -490,6 +490,8 @@ frappe.pages['demand-forecast-explorer'].on_page_load = async function (wrapper)
         const save = button(actions, saved ? 'View MRP Run' : 'Save Material Plan').toggle(Boolean(saved || plan.can_save));
         const review = button(actions, 'Review Purchase Recommendations').toggle(Boolean(saved));
         const create = button(actions, 'Create Purchase Request', 'btn btn-primary btn-sm').toggle(Boolean(access?.can_create));
+        button(actions, 'Plan Suppliers & Payments').toggle(Boolean(saved))
+            .on('click', () => frappe.set_route('procurement-payment-planning', saved));
         const note = $('<span class="text-muted">').appendTo(actions);
         function updateActions() {
             count.text(__('{0} selected', [selected.size]));

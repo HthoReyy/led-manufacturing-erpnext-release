@@ -3,6 +3,9 @@
 
 !/.gitignore
 !/README.md
+!/INTEGRATED/
+/INTEGRATED/*
+!/INTEGRATED/04_INTEGRATED_PROCUREMENT_PAYMENT_PLANNING.bpmn
 !/custom_apps/
 !/scripts/
 !/docs/

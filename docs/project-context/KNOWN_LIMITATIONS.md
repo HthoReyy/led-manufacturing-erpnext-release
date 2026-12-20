@@ -1,5 +1,29 @@
 ## Current carried limitations — 2026-12-19
 
+- **Feature 005 approval and native writers:** an approval first calculates without source locks.
+  It then holds all rows of the planning source tables, recalculates from committed data, saves and
+  releases them (`services/decision_guard.py`). The held part took 6.7 to 9.1 seconds on 26,000 rows.
+  Saving stock, orders and planning data waits during that time in **every Company**. If other users
+  keep saving for more than 15 seconds, the approval is refused and can be repeated. Above 20,000 rows
+  in one table or 100,000 in total, approvals are refused, as in Feature 003. Refresh, hand-over and
+  submission record a check at a point in time; only an approval is protected.
+- **Feature 005 evidence gaps:** no runtime record for the native minimum check over several PO rows (V3)
+  or for an empty quotation lead time (V11); S9 case a only site-free; application rollback not rehearsed.
+  A Planner who reads Purchase Orders can see a price there that the proposal hides.
+- **Feature 005 approval time:** each requirement check runs the full accepted planning
+  calculation. Measured 100 to 395 seconds on the test data, growing with the stored purchase
+  documents (842,000 SQL statements in a 100-second sample). Nearly all of
+  it is existing Feature 001–004 source reading. A web or proxy timeout below that can end the
+  browser request while the server completes it; repeating the action is safe. The list of
+  recent plans on the same page checks source access plan by plan: 36 seconds for 29 stored
+  plans. Opening a plan by its link avoids it.
+- **Overlapping approved forecasts:** Approved versions may coexist. The planner must confirm the
+  version at hand-over, and it is kept in the history. The accepted Feature 004 page still offers the
+  newest Approved version first when a material plan is calculated; this is unchanged, which is why
+  Feature 005 asks again.
+- **Closed linked Purchase Order:** the accepted planning lineage refuses a Purchase Order that
+  was closed after a Feature 003 request, even when it was fully received. Its requirement rows
+  stay blocked until the order is reopened with the native action.
 - **Deferred Feature 003 performance:** broad complete source fencing across 76
   regular tables plus Singles can block unrelated writers and other Companies.
   Historical acquisition limits do not bound total request/lock-hold duration.

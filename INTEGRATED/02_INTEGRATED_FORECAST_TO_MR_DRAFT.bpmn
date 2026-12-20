@@ -30,6 +30,10 @@
       <bpmn:text>From Date sau ngày nghiệp vụ, To Date trong 366 ngày từ mốc lịch sử. Mỗi phiên bản dùng một phương pháp. Evaluation chỉ được gắn khi khớp toàn bộ Item, cấu hình và độ trễ.</bpmn:text>
     </bpmn:textAnnotation>
     <bpmn:association id="Association_Integrated_Detail_7" associationDirection="None" sourceRef="I_SelectForecast" targetRef="Annotation_Integrated_Detail_7" />
+    <bpmn:textAnnotation id="Annotation_Integrated_Detail_8">
+      <bpmn:text>Tùy chọn cho vật tư mua: lập và duyệt đề xuất mua theo quy trình 04 trước bước này. Duyệt đề xuất không thay cho xét duyệt ở I06 và không tạo Material Request.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Integrated_Detail_8" associationDirection="None" sourceRef="I_CreateCmd" targetRef="Annotation_Integrated_Detail_8" />
   </bpmn:collaboration>
   <bpmn:process id="Process_Integrated_Detail" name="Quy trình tích hợp — Từ dự báo đến Material Request nháp" isExecutable="false">
     <bpmn:laneSet id="LaneSet_Integrated_Detail">
@@ -874,6 +878,13 @@
       <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Detail_3" bpmnElement="Annotation_Integrated_Detail_3" bioc:stroke="#000000" bioc:fill="#ffffff">
         <dc:Bounds x="4520" y="350" width="261" height="72" />
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Detail_8" bpmnElement="Annotation_Integrated_Detail_8" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="5230" y="285" width="330" height="86" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Association_Integrated_Detail_8" bpmnElement="Association_Integrated_Detail_8" bioc:stroke="#000000">
+        <di:waypoint x="5156" y="340" />
+        <di:waypoint x="5230" y="328" />
+      </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

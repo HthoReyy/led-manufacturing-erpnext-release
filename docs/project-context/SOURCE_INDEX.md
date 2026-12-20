@@ -60,6 +60,8 @@ accepted Feature 01/02 specifications govern their own historical releases.
 - Approved INTEGRATED: `INTEGRATED/01_INTEGRATED_OVERVIEW.bpmn`,
   `INTEGRATED/02_INTEGRATED_FORECAST_TO_MR_DRAFT.bpmn`,
   `INTEGRATED/03_INTEGRATED_TO_NATIVE_REFERENCE_ONLY.bpmn`.
+- Proposed with Feature 005, not yet separately approved (the feature was accepted on 2026-12-20):
+  `INTEGRATED/04_INTEGRATED_PROCUREMENT_PAYMENT_PLANNING.bpmn`, and one note each in 02 and 03.
 - Existing business docs: `README.md`, `docs/MM_PP_PLANNING.md`,
   `docs/ROLE_PERMISSIONS.md`, `custom_apps/led_planning/docs/P0-06-native-baseline.md`.
 - Existing master bootstrap: `scripts/led_manufacturing_p01.py`, `p02.py`, `p03.py`

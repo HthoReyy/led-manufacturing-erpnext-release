@@ -40,24 +40,41 @@ LED Replenishment Claim|PP:R PM:R PO:R AU:R
 LED MTS Allocation|PP:R PM:R AU:R
 LED Production Scenario|PP:RCW PM:RCW SF:R AU:R
 """
+# Approved separately from the accepted 120-row matrix, for authorized sites only.
+PROCUREMENT_TEXT = """
+Item Price|PO:R
+Payment Terms Template|PO:R
+"""
+PROCUREMENT_NATIVE = (("Purchase Order", "Accounts Manager"),)
 NAVIGATION = (
     ("Page", "demand-forecast-explorer", "page/demand_forecast_explorer/demand_forecast_explorer.json"),
     ("Page", "mts-inventory-planning", "page/mts_inventory_planning/mts_inventory_planning.json"),
     ("Page", "production-control", "page/production_control/production_control.json"),
+    ("Page", "procurement-payment-planning", "page/procurement_payment_planning/procurement_payment_planning.json"),
     ("Workspace", "LED Planning", "workspace/led_planning/led_planning.json"),
 )
 METADATA = Path(__file__).resolve().parents[1] / "led_planning"
 PERM_FIELDS = ["parent", "role", "permlevel", "if_owner", *rights]
 
 
-def matrix():
+def matrix(text=MATRIX_TEXT):
     rows = {}
-    for line in MATRIX_TEXT.strip().splitlines():
+    for line in text.strip().splitlines():
         doctype, assignments = line.split("|")
         for assignment in assignments.split():
             code, flags = assignment.split(":")
             rows[doctype, ROLES[code], 0, 0] = {CODES[flag] for flag in flags}
     return rows
+
+
+def procurement_rows():
+    """Exact LED grants of the procurement feature that live in DocType metadata."""
+    read = {("LED Procurement Proposal", role, 0, 0): {"read", "report"}
+            for role in (ROLES["PP"], ROLES["PO"], ROLES["PM"], ROLES["AU"])}
+    read.update({("LED Procurement Proposal", role, 1, 0): {"read"} for role in (ROLES["PO"], ROLES["PM"], ROLES["AU"])})
+    read.update({("LED Supplier Order Rule", role, 0, 0): {"read"} for role in (ROLES["PM"], ROLES["AU"])})
+    read["LED Supplier Order Rule", ROLES["PO"], 0, 0] = {"read", "create", "write"}
+    return read
 
 
 def _key(row):
@@ -84,7 +101,7 @@ def _custom_rows():
     rows = frappe.get_all("Custom DocPerm", filters={"role": ["in", list(ROLES.values())]},
                           fields=["name", *PERM_FIELDS])
     result = {_key(row): row for row in rows}
-    if len(result) != len(rows) or result.keys() - matrix().keys():
+    if len(result) != len(rows) or result.keys() - matrix().keys() - matrix(PROCUREMENT_TEXT).keys():
         frappe.throw("Unexpected or duplicate LED Custom DocPerm rows; review the existing site permissions")
     return result
 
@@ -220,11 +237,48 @@ def verify():
             ("LED Forecast Evaluation", "LED Production Planner", 0, 0): {"read"},
             ("LED Forecast Evaluation", "LED Production Manager", 0, 0): {"read"},
         }
-    expected_effective = {**desired, **evaluation, **control}
+    # Feature 005: metadata grants follow the DocTypes; the two native reads are
+    # optional until an authorized site applies them.
+    procurement = {}
+    if frappe.db.exists("DocType", "LED Procurement Proposal"):
+        # Frappe's role resolution lists level 0 only; price access is level 1.
+        rows = procurement_rows()
+        prices = {key: flags for key, flags in rows.items() if key[2]}
+        found = {_key(row): _grants(row) for row in frappe.get_meta("LED Procurement Proposal").permissions if row.permlevel}
+        if found != prices:
+            frappe.throw("Price access to procurement proposals differs from the approved grants")
+        procurement = {key: flags for key, flags in rows.items() if not key[2]}
+        procurement.update({key: flags for key, flags in matrix(PROCUREMENT_TEXT).items() if key in actual})
+    expected_effective = {**desired, **evaluation, **control, **procurement}
     if len(effective) != len(expected_effective) or {_key(row): _grants(row) for row in effective} != expected_effective:
         frappe.throw("Effective LED DocPerm differs from the approved matrix/control read grants; review native and custom grants")
     for doctype, name, expected, _ in _navigation_specs():
         if _navigation_roles(doctype, name) != expected:
             frappe.throw(f"{doctype} {name} Role grants differ from the release")
     return {"roles": len(ROLES), "permission_rows": len(desired), "navigation_records": len(NAVIGATION),
-            "operational_control_read_rows": len(control), "forecast_evaluation_rows": len(evaluation)}
+            "operational_control_read_rows": len(control), "forecast_evaluation_rows": len(evaluation),
+            "procurement_rows": len(procurement)}
+
+
+def apply_procurement():
+    """Add the approved Feature 005 native reads. Never called by migration.
+
+    The caller owns the transaction and must be authorized for this site.
+    """
+    _admin_preflight()
+    _custom_rows()
+    changed = 0
+    grants = [(doctype, role) for doctype, role, _, _ in matrix(PROCUREMENT_TEXT)] + list(PROCUREMENT_NATIVE)
+    for doctype, role in grants:
+        before = _native_effective_permissions(doctype)
+        if not frappe.db.exists("Custom DocPerm", {"parent": doctype, "role": role, "permlevel": 0, "if_owner": 0}):
+            row = frappe.get_doc("Custom DocPerm", add_permission(doctype, role, 0, "read"))
+            # Frappe also switches on default rights such as export; only Read is approved.
+            for flag in _grants(row) - {"read"}:
+                update_permission_property(doctype, role, 0, flag, 0, validate=False)
+            changed += 1
+        after = _native_effective_permissions(doctype)
+        added = [row for row in after if row not in before]
+        if [row for row in before if row not in after] or any(row[0][1] != role or row[1] != ["read"] for row in added):
+            frappe.throw(f"Procurement grant changed an unmanaged permission on {doctype}; rollback required")
+    return {"procurement_grants_added": changed, **verify()}

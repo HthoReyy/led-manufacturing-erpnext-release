@@ -6,6 +6,10 @@
       <bpmn:text>P0-06 xác minh luồng Purchase Order → Purchase Receipt trên bộ chứng từ chuẩn riêng. Bộ kiểm thử đó dùng Material Request khác phiếu do MRP tạo.</bpmn:text>
     </bpmn:textAnnotation>
     <bpmn:association id="Association_Integrated_Handoff_3" associationDirection="None" sourceRef="IH_PEnd" targetRef="Annotation_Integrated_Handoff_3" />
+    <bpmn:textAnnotation id="Annotation_Integrated_Handoff_4">
+      <bpmn:text>Đề xuất mua đã duyệt (quy trình 04) là căn cứ chọn nhà cung cấp, ngày và lượng. Người mua tự lập chứng từ trên ERPNext; hệ thống chỉ đọc lại PO, phiếu nhập, hóa đơn và phiếu chi. Lượng dư do MOQ hoặc đóng gói chỉ để tham khảo, không đưa vào dòng PO liên kết với Material Request (liên kết sẽ thành Needs Review).</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Integrated_Handoff_4" associationDirection="None" sourceRef="IH_RFQ" targetRef="Annotation_Integrated_Handoff_4" />
   </bpmn:collaboration>
   <bpmn:process id="Process_Integrated_Handoff" name="Tham chiếu — Bàn giao Material Request sang ERPNext chuẩn" isExecutable="false">
     <bpmn:laneSet id="LaneSet_Integrated_Handoff">
@@ -253,6 +257,14 @@
       <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Handoff_3" bpmnElement="Annotation_Integrated_Handoff_3" bioc:stroke="#000000" bioc:fill="#ffffff">
         <dc:Bounds x="1620" y="272" width="210" height="86" />
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Handoff_4" bpmnElement="Annotation_Integrated_Handoff_4" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1200" y="246" width="380" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Association_Integrated_Handoff_4" bpmnElement="Association_Integrated_Handoff_4" bioc:stroke="#000000">
+        <di:waypoint x="990" y="270" />
+        <di:waypoint x="990" y="256" />
+        <di:waypoint x="1200" y="256" />
+      </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>

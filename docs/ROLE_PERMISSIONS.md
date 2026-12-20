@@ -23,7 +23,7 @@ Ma trận dưới đây là cấu hình ở permlevel 0 cho từng **Role LED đ
 | LED Auditor | Đọc chứng từ nghiệp vụ và bằng chứng planning trong phạm vi được phép. | LED Planning Workspace. Không ghi hoặc phê duyệt. Không có SLE Read trong ma trận. |
 | LED System Administrator | Role để phân công quản trị ở cấp dự án. | Có mặt trong danh sách Role của Workspace và hai Page. Không có DocPerm hoặc quyền API quản trị riêng trong ma trận. E2E chưa gán Role này cho user. |
 
-Các nhóm Sales, Buying, Stock và Manufacturing ở trên mô tả phạm vi nghiệp vụ theo DocType đã cấp. P01 không ép mở toàn bộ Workspace native hoặc bỏ Module Profile và thiết lập Desk của từng user. Workspace **LED Planning** có chín Role LED, trừ Sales Officer. Page **MTS Inventory Planning** liệt kê Planner và LED System Administrator. Page **Production Control** liệt kê Planner, Production Manager, Shop Floor và LED System Administrator. Các Role ERPNext/Frappe tiêu chuẩn vốn có trong metadata vẫn được giữ. Vai trò LED System Administrator không tương đương tài khoản `Administrator` hoặc Role `System Manager`.
+Các nhóm Sales, Buying, Stock và Manufacturing ở trên mô tả phạm vi nghiệp vụ theo DocType đã cấp. P01 không ép mở toàn bộ Workspace native hoặc bỏ Module Profile và thiết lập Desk của từng user. Workspace **LED Planning** có chín Role LED, trừ Sales Officer. Page **Procurement & Payment Planning** (Feature 005) mở cho Planner, Purchasing Officer, Production Manager, Auditor, Accounts User và Accounts Manager. Page **MTS Inventory Planning** liệt kê Planner và LED System Administrator. Page **Production Control** liệt kê Planner, Production Manager, Shop Floor và LED System Administrator. Các Role ERPNext/Frappe tiêu chuẩn vốn có trong metadata vẫn được giữ. Vai trò LED System Administrator không tương đương tài khoản `Administrator` hoặc Role `System Manager`.
 
 ## 3. Ma trận chi tiết
 
@@ -92,6 +92,25 @@ Ma trận P01 **120 hàng** ở trên giữ nguyên như lịch sử đã chấp
 Backend còn kiểm tra Company, active run, run lịch sử và các MR trong manifest mà người đọc được phép truy cập. Thiếu quyền một nguồn bảo vệ dẫn tới từ chối đọc control, không trả JSON, số đếm hay link ẩn. Bản ghi authority chỉ được service ghi với private intent và release context; REST/save trực tiếp không cấp authority. Quyền Read control không cấp quyền activation, review hoặc tạo MR.
 
 Feature 01 đã có ba hàng metadata trên `LED Forecast Evaluation`, nằm ngoài ma trận P01: **LED Demand Planner** có Read/Create, **LED Production Planner** có Read và **LED Production Manager** có Read. Feature 003 giữ nguyên các quyền này và thống kê riêng; chúng không phải ba quyền release control mới. Quyền của các Role chuẩn Manufacturing Manager/System Manager tiếp tục theo metadata và không nằm trong số hàng Role LED.
+
+### Phần bổ sung Feature 005 — đề xuất mua và lịch tiền
+
+Ma trận 120 hàng giữ nguyên. Các quyền sau nằm trong nhóm riêng của `tools/rbac.py`, được `apply_procurement` áp dụng và `verify` đếm là **procurement_rows=9**. Hiện chỉ mới áp dụng trên site kiểm thử cô lập.
+
+| DocType | Role | Quyền |
+|---|---|---|
+| LED Procurement Proposal, cấp 0 (nhu cầu, ngày, lượng, nhà cung cấp) | Planner, Purchasing Officer, Production Manager, Auditor | Read |
+| LED Procurement Proposal, cấp 1 (giá, số tiền, lý do) | Purchasing Officer, Production Manager, Auditor | Read |
+| LED Supplier Order Rule, trong Company của user | Purchasing Officer | Read, Create, Write |
+| LED Supplier Order Rule, trong Company của user | Production Manager, Auditor | Read |
+| Item Price, Payment Terms Template | Purchasing Officer | Read |
+| Purchase Order | **Accounts Manager (Role native)** | Read |
+
+- Không Role nào có Create, Write hoặc Delete trên đề xuất. Mọi thay đổi đi qua service.
+- Planner không nhận giá từ đề xuất. Accounts User và Accounts Manager không mở được đề xuất, chỉ thấy số tiền dự kiến trên lịch tiền.
+- Người bàn giao, sửa hoặc gửi một bản đề xuất không được tự duyệt, kể cả khi có nhiều Role.
+- Loại tiền mà user không có quyền đọc chứng từ gốc được ghi là không có quyền và tổng bị ẩn, không hiển thị bằng 0.
+- Accounts Manager chỉ có quyền Read đối với Purchase Order. Quyền này không kèm Export, Create hay Submit. Để lập Payment Entry cho PO, user vẫn cần quyền đọc các chứng từ liên quan theo ERPNext. Trên site cô lập, Role này đứng riêng không đọc được Item, nên phiếu chi được lập bởi user có cả Accounts User và Accounts Manager.
 
 ## 4. Ai thực hiện từng bước
 

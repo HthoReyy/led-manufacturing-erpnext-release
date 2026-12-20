@@ -8,7 +8,7 @@
   "public": 1,
   "is_hidden": 0,
   "icon": "manufacturing",
-  "content": "[{\"id\":\"dashboard\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Planning Dashboard\",\"col\":4}},{\"id\":\"forecasting\",\"type\":\"header\",\"data\":{\"text\":\"Forecasting\",\"col\":12}},{\"id\":\"forecast-evaluation\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Forecast Evaluation\",\"col\":4}},{\"id\":\"generate-forecast\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Generate Forecast\",\"col\":4}},{\"id\":\"fcversion\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Forecast Versions\",\"col\":4}},{\"id\":\"planning\",\"type\":\"header\",\"data\":{\"text\":\"Planning\",\"col\":12}},{\"id\":\"fcexplorer\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"MM Planning\",\"col\":4}},{\"id\":\"mtsplan\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"MTS Planning\",\"col\":4}},{\"id\":\"control0001\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Production Control\",\"col\":4}},{\"id\":\"ledrun0001\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"MRP Runs\",\"col\":4}},{\"id\":\"follow-up\",\"type\":\"header\",\"data\":{\"text\":\"Follow-up\",\"col\":12}},{\"id\":\"claimmonitor\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Replenishment Claims\",\"col\":4}},{\"id\":\"material-requests\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Material Requests\",\"col\":4}}]",
+  "content": "[{\"id\":\"dashboard\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Planning Dashboard\",\"col\":4}},{\"id\":\"forecasting\",\"type\":\"header\",\"data\":{\"text\":\"Forecasting\",\"col\":12}},{\"id\":\"forecast-evaluation\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Forecast Evaluation\",\"col\":4}},{\"id\":\"generate-forecast\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Generate Forecast\",\"col\":4}},{\"id\":\"fcversion\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Forecast Versions\",\"col\":4}},{\"id\":\"planning\",\"type\":\"header\",\"data\":{\"text\":\"Planning\",\"col\":12}},{\"id\":\"fcexplorer\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"MM Planning\",\"col\":4}},{\"id\":\"mtsplan\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"MTS Planning\",\"col\":4}},{\"id\":\"control0001\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Production Control\",\"col\":4}},{\"id\":\"procurement01\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Procurement & Payments\",\"col\":4}},{\"id\":\"ledrun0001\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"MRP Runs\",\"col\":4}},{\"id\":\"follow-up\",\"type\":\"header\",\"data\":{\"text\":\"Follow-up\",\"col\":12}},{\"id\":\"claimmonitor\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Replenishment Claims\",\"col\":4}},{\"id\":\"material-requests\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Material Requests\",\"col\":4}}]",
   "shortcuts": [
     {
       "label": "Planning Dashboard",
@@ -45,6 +45,11 @@
       "label": "Production Control",
       "type": "Page",
       "link_to": "production-control"
+    },
+    {
+      "label": "Procurement & Payments",
+      "type": "Page",
+      "link_to": "procurement-payment-planning"
     },
     {
       "label": "MRP Runs",
@@ -106,6 +111,6 @@
       "role": "LED System Administrator"
     }
   ],
-  "modified": "2026-12-05 00:00:00.000000",
+  "modified": "2026-12-19 12:00:00.000000",
   "type": "Workspace"
 }

@@ -33,6 +33,10 @@ owner approval. There is no fixed numerical cap on separately approved capabilit
 
 ## Session initialization and context loading
 
+Work in progress: read [`docs/project-context/SESSION_HANDOFF.md`](docs/project-context/SESSION_HANDOFF.md)
+first when resuming or taking over from another agent, and update it after each milestone. It
+records state and the next action; it does not grant permission.
+
 1. Confirm repository root, branch, HEAD, working tree, Bench, site, and installed app versions
    for the task. Preserve existing local changes.
 2. Read `.specify/memory/constitution.md`, this file, and

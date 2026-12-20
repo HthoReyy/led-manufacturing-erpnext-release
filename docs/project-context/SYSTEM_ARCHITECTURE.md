@@ -107,6 +107,28 @@ firm supply and request coverage. MTS calculates finished-goods protection/reord
 needs and transfers supported demand to a persisted MRP run. Both use the native
 snapshot and timed multi-level MRP; neither submits native transactions.
 
+### Procurement proposals and payment projection (Feature 005, accepted for demonstration and research)
+
+```mermaid
+flowchart LR
+    R[LED MRP Run] -->|planner hands over| S[procurement_proposal service]
+    Q[Item Price, quotation,<br/>order rule] -->|officer rights| S
+    S --> P[(LED Procurement Proposal)]
+    P -->|approved decision| H[People use the existing<br/>Feature 003 release]
+    H --> N[Native MR, PO, receipt,<br/>invoice, payment]
+    N -->|read only| L[Linkage and stages]
+    P --> L
+    P --> M[payment_projection engine]
+    N -->|read only, by category right| M
+```
+
+- `engine/procurement.py` and `engine/payment_projection.py` are pure and use Decimal.
+- A proposal is written only inside `services/procurement_proposal.py`. Direct insert, edit, share, import and delete are refused.
+- Approval takes one lock per Company, warehouse and Item and calculates without source locks. `services/decision_guard.py` then holds the rows of the Feature 003 source tables for seconds, and the service recalculates from committed data, decides and saves. Commit or rollback releases everything. It reuses the Feature 003 table list, limits and read-only reader, changes no Feature 003 file, reads no release profile and cannot release anything.
+- Each unit of a requirement is in one stage: not requested, requested, on order or received.
+- The projection is calculated on request from set-based reads and is not stored. It never starts an MRP calculation. Above its limits it asks for a narrower scope.
+- Installing or changing this code changes the application digest, so any Feature 003 release profile must be qualified again.
+
 ## Permission and transaction boundaries
 
 `hooks.py` registers source-aware list/form hooks for dataset/evidence/evaluation/

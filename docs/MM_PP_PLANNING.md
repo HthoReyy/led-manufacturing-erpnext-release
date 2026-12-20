@@ -32,6 +32,30 @@ Nguồn thay đổi yêu cầu tính lại và duyệt lại. Thiếu quyền ng
 
 Preview chỉ tính toán. Khi lưu, máy chủ kiểm tra digest của snapshot để phát hiện thay đổi. Manufacturing recommendations trong run Forecast Material Planning phục vụ phân rã và truy vết BOM. Backend giới hạn review và phát hành của loại run này ở Purchase. ERPNext xử lý việc submit, đặt hàng và nhận hàng.
 
+## Đề xuất mua và lịch tiền mua hàng (Feature 005)
+
+*Trạng thái: đã triển khai trong mã nguồn và kiểm thử trên site cô lập, đã nghiệm thu ngày 2026-12-20 cho trình diễn và nghiên cứu. Chưa đủ điều kiện vận hành hằng ngày, chưa đưa lên site đang dùng.*
+
+Từ một material plan đã lưu, chọn **Plan Suppliers & Payments**, hoặc mở **Procurement & Payments** trên Workspace **LED Planning**. Trang có ba phần. Mỗi người chỉ thấy phần thuộc quyền của mình.
+
+1. **Purchase Requirements.** Planner chọn vật tư, có thể giới hạn khoảng ngày cần hàng, rồi bàn giao cho mua hàng. Hệ thống tính lại MRP trước khi lập đề xuất. Kế hoạch phải được tính trong ngày. Nếu có nhiều Forecast Version đã duyệt cùng bao phủ nhu cầu, Planner phải xác nhận phiên bản dùng cho lần mua này. Hệ thống không tự chọn phiên bản mới nhất.
+2. **Supplier Comparison.** Purchasing Officer nhập nhà cung cấp, ngày đặt và có thể chia nhiều đợt giao. Hệ thống tính lượng đặt theo lượng tối thiểu và bội số đóng gói, phần thiếu theo từng ngày, chi phí hàng và gợi ý. Gợi ý là phương án hợp lệ, kịp ngày cần và có chi phí hàng thấp nhất. Production Manager duyệt hoặc từ chối.
+3. **Payment Projection.** Tiền mua hàng dự kiến theo tuần, tách riêng: dự kiến đã kiểm tra hôm nay, dự kiến cần kiểm tra lại, dự kiến chỉ tư vấn, đã cam kết, phải trả, đã trả và chưa xác định.
+
+Những điểm cần nhớ:
+
+- Duyệt đề xuất **không** tạo Material Request, Purchase Order, Claim, bản ghi phát hành hay bút toán. Phát hành vẫn theo Feature 003 ở trên.
+- Phương án có lượng dư chỉ mang tính tư vấn, vì quy tắc phát hành yêu cầu đúng lượng đã duyệt.
+- Trước khi duyệt, hệ thống tính lại nhu cầu và kiểm tra lại giá, hiệu lực và trạng thái nhà cung cấp. Có thay đổi thì không duyệt được. Mỗi lần bàn giao, kiểm tra lại hoặc duyệt có thể mất vài phút. Nếu trình duyệt ngắt kết nối, hãy mở lại đề xuất để xem kết quả; thực hiện lại thao tác không tạo bản ghi thứ hai.
+- Khi một Forecast Version mới hơn, trùng kỳ và cùng thành phẩm được duyệt, đề xuất cũ chuyển sang **Changed** và không còn tính vào phần dự kiến. Planner lập material plan mới rồi bàn giao lại; người duyệt chọn rõ đề xuất cũ cần thay thế. Chứng từ ERPNext đã có không bị hủy.
+- Trước khi lưu quyết định, hệ thống giữ toàn bộ nguồn hoạch định (tồn kho, đơn bán, chứng từ mua, forecast, giá) trong vài giây, đọc lại dữ liệu mới nhất rồi mới lưu. Nguồn đã đổi thì từ chối và không lưu gì. Trong vài giây đó, người khác lưu chứng từ sẽ phải chờ, ở mọi Company. Thay đổi sau khi duyệt được lần kiểm tra kế tiếp báo lại.
+- Nếu gặp thông báo **Other users are saving stock, orders or planning data**, chưa có gì được duyệt. Hãy duyệt lại sau ít phút.
+- Khi ngày hoạch định đổi, lượng làm tròn có thể đổi nhẹ và đề xuất cần được kiểm tra lại.
+- Mở lịch tiền không tính lại MRP. Trang đọc PO, hóa đơn và phiếu chi tại thời điểm mở. Vượt giới hạn 1.000 PO mở, 5.000 dòng PO hoặc 2.000 hóa đơn thì trang yêu cầu thu hẹp phạm vi, không hiển thị tổng thiếu.
+- Lịch tiền là tiền mua hàng dự kiến, không phải số dư ngân hàng.
+
+Quy trình chi tiết: [04_INTEGRATED_PROCUREMENT_PAYMENT_PLANNING.bpmn](../INTEGRATED/04_INTEGRATED_PROCUREMENT_PAYMENT_PLANNING.bpmn).
+
 ## Phạm vi nhu cầu và nguồn cung
 
 - MM kiểm tra Company, trạng thái Approved, forecast origin, coverage theo ngày và BOM của mỗi thành phẩm. MM bỏ các target đã qua. Nhu cầu từ Planning Date đến To Date tham gia MRP, kèm số dư Sales Order mở đến To Date. From Date giới hạn kết quả hiển thị theo ngày nhu cầu gốc. Ngày cần vật tư có thể sớm hơn do lead time của các cấp BOM.
@@ -56,7 +80,7 @@ MTS hiển thị riêng **Inventory Decisions**, **Replenishment Schedule** và 
 | LED Demand Planner | Forecast Version và Demand Forecast theo quyền đọc. |
 | LED Production Planner | Tính MM/MTS trong phạm vi nguồn đọc được, lưu MRP Run, phát hành Purchase Draft đã được duyệt khi có quyền Create Material Request. |
 | LED Production Manager | Tính nháp MM, xem và review các recommendation theo quyền ghi run. |
-| Purchasing Officer | Xử lý Material Request, PO và các bước mua hàng theo quyền native hiện hành. |
+| Purchasing Officer | Xử lý Material Request, PO và các bước mua hàng theo quyền native hiện hành. So sánh nhà cung cấp và gửi duyệt đề xuất mua. Không mở MRP Run. |
 | System Manager | Các thao tác quản trị và hoạch định trong phạm vi quyền nguồn. |
 
 Đọc tổng hợp yêu cầu quyền truy cập đầy đủ đến phạm vi đã chọn. Một người dùng có User Permission hạn chế cần chọn quy trình hỗ trợ phù hợp với quyền hiện có. Phạm vi stock/supply là các kho đã chọn, có gộp tồn theo Item. Purchase Warehouse là kho nhận, chưa mô phỏng chi phí hay đường vận chuyển giữa kho.

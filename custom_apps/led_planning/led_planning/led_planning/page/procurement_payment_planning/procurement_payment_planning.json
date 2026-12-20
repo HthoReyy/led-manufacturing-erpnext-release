@@ -1,0 +1,29 @@
+{
+  "doctype": "Page",
+  "name": "procurement-payment-planning",
+  "page_name": "procurement-payment-planning",
+  "module": "LED Planning",
+  "title": "Procurement & Payment Planning",
+  "standard": "Yes",
+  "roles": [
+    {
+      "role": "LED Production Planner"
+    },
+    {
+      "role": "LED Purchasing Officer"
+    },
+    {
+      "role": "LED Production Manager"
+    },
+    {
+      "role": "LED Auditor"
+    },
+    {
+      "role": "Accounts User"
+    },
+    {
+      "role": "Accounts Manager"
+    }
+  ],
+  "modified": "2026-12-19 12:00:00.000000"
+}

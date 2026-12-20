@@ -1,0 +1,605 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" id="Definitions_Integrated_Procurement" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_Integrated_Procurement">
+    <bpmn:participant id="Participant_Integrated_Procurement" name="LED Enterprise — Quy trình tích hợp — Đề xuất mua và lịch tiền mua hàng" processRef="Process_Integrated_Procurement" />
+    <bpmn:textAnnotation id="Annotation_Integrated_Procurement_1">
+      <bpmn:text>Nhà cung cấp, giá và lead time lấy từ Item Price hoặc Supplier Quotation. Lượng tối thiểu và bội số đóng gói lấy từ quy tắc đã ghi nhận theo Company.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Integrated_Procurement_1" associationDirection="None" sourceRef="PP_Alt" targetRef="Annotation_Integrated_Procurement_1" />
+    <bpmn:textAnnotation id="Annotation_Integrated_Procurement_2">
+      <bpmn:text>Đề xuất đã duyệt chưa phải đơn hàng. Phát hành vẫn theo Feature 003 và người có thẩm quyền; không có đường tạo chứng từ khác.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Integrated_Procurement_2" associationDirection="None" sourceRef="PP_Approved" targetRef="Annotation_Integrated_Procurement_2" />
+    <bpmn:textAnnotation id="Annotation_Integrated_Procurement_3">
+      <bpmn:text>Mỗi khoản chỉ nằm ở một loại. Dự kiến chia thành đã kiểm tra hôm nay, cần kiểm tra lại và chỉ tư vấn. Đây là tiền mua hàng dự kiến, không phải số dư ngân hàng.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Integrated_Procurement_3" associationDirection="None" sourceRef="PP_PayView" targetRef="Annotation_Integrated_Procurement_3" />
+    <bpmn:textAnnotation id="Annotation_Integrated_Procurement_4">
+      <bpmn:text>Khớp quy tắc phát hành không có nghĩa là đủ hàng. Khả năng giao đủ và lượng còn thiếu là câu trả lời riêng; người có thẩm quyền xét lại ở quy trình 02.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Integrated_Procurement_4" associationDirection="None" sourceRef="PP_GwRelease" targetRef="Annotation_Integrated_Procurement_4" />
+    <bpmn:textAnnotation id="Annotation_Integrated_Procurement_5">
+      <bpmn:text>Chỉ P07a và P08 giữ dữ liệu nguồn. Người dùng ở mọi Company phải chờ khi lưu chứng từ kho, đơn hàng hoặc kế hoạch (đo 7 đến 9 giây trên dữ liệu kiểm thử). Thay đổi phát hiện ngay ở P07 cũng bị từ chối.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Integrated_Procurement_5" associationDirection="None" sourceRef="PP_Hold" targetRef="Annotation_Integrated_Procurement_5" />
+    <bpmn:textAnnotation id="Annotation_Integrated_Procurement_6">
+      <bpmn:text>Vòng đời: người gửi rút về Nháp; người lập hủy bản Nháp; Production Manager hủy bản đã duyệt; duyệt bản mới thì bản bị thay là Superseded; Planner hoặc Purchasing Officer lập bản sửa đổi mới từ Approved hoặc Rejected. Không thao tác nào sửa chứng từ ERPNext.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Integrated_Procurement_6" associationDirection="None" sourceRef="PP_Approved" targetRef="Annotation_Integrated_Procurement_6" />
+    <bpmn:textAnnotation id="Annotation_Integrated_Procurement_7">
+      <bpmn:text>Theo dõi thực hiện: mở đề xuất đã duyệt để xem liên kết None, Partial, Full hoặc Needs Review, đọc từ chứng từ ERPNext. Lập chứng từ theo quy trình 03.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Integrated_Procurement_7" associationDirection="None" sourceRef="PP_Approved" targetRef="Annotation_Integrated_Procurement_7" />
+    <bpmn:textAnnotation id="Annotation_Integrated_Procurement_8">
+      <bpmn:text>Purchasing Officer, Production Manager và LED Auditor cũng xem được số Dự kiến. Các loại khác theo quyền đọc chứng từ.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Integrated_Procurement_8" associationDirection="None" sourceRef="PP_PayView" targetRef="Annotation_Integrated_Procurement_8" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Integrated_Procurement" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Integrated_Procurement">
+      <bpmn:lane id="Lane_Integrated_Procurement_PL" name="LED Production Planner">
+        <bpmn:flowNodeRef>PP_Start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_HandOver</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_GwForecast</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_Confirm</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Integrated_Procurement_PO" name="LED Purchasing Officer">
+        <bpmn:flowNodeRef>PP_Alt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_Submit</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Integrated_Procurement_PM" name="LED Production Manager">
+        <bpmn:flowNodeRef>PP_Decide</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_GwDecide</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_Rejected</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_Release</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Integrated_Procurement_SY" name="led_planning (system)">
+        <bpmn:flowNodeRef>PP_Draft</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_Calc</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_Recheck</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_SubmitCheck</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_GwSubmit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_NotSubmitted</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_Hold</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_Busy</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_GwFresh</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_Stale</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_Approved</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_GwRelease</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_Advisory</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_PayCalc</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Integrated_Procurement_AC" name="Accounts User / Accounts Manager">
+        <bpmn:flowNodeRef>PP_PayStart</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_PayOpen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_PayView</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>PP_PayEnd</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="PP_Start" name="Đã lưu kế hoạch vật tư">
+      <bpmn:documentation>F005 | Tham chiếu PP_Start | LED MRP Run loại Forecast Material Planning đã lưu. Không bắt buộc tính trong ngày: hệ thống tính lại và so sánh khi bàn giao. Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:outgoing>Flow_Integrated_Procurement_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="PP_HandOver" name="P01: Chọn vật tư và bàn giao cho mua hàng">
+      <bpmn:documentation>F005 | Tham chiếu PP_HandOver | Mỗi vật tư là một đề xuất. Có thể giới hạn khoảng ngày cần hàng. Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Procurement_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="PP_Draft" name="P02: Gộp nhu cầu, tính lại để kiểm tra và lập nháp">
+      <bpmn:documentation>F005 | Tham chiếu PP_Draft | Phép tính lại chỉ để kiểm tra nhu cầu trong run còn đúng; nhu cầu đã đổi thì không lập đề xuất. Bàn giao lặp lại trả về bản nháp đã có. Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_20</bpmn:incoming>
+      <bpmn:incoming>Flow_Integrated_Procurement_22</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Procurement_03</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="PP_Alt" name="P03: Nhập nhà cung cấp, ngày đặt và chia đợt">
+      <bpmn:documentation>F005 | Tham chiếu PP_Alt | Thiếu giá thì lập RFQ và Supplier Quotation trên ERPNext. Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Procurement_04</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="PP_Calc" name="P04: Tính lượng đặt, thiếu hàng, chi phí và gợi ý">
+      <bpmn:documentation>F005 | Tham chiếu PP_Calc | Loại nhà cung cấp không hợp lệ hoặc không kịp, rồi chọn chi phí hàng thấp nhất. Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Procurement_05</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="PP_Submit" name="P05: Chọn phương án, nêu lý do và gửi duyệt">
+      <bpmn:documentation>F005 | Tham chiếu PP_Submit | Cần lý do khi khác gợi ý, giao trễ hoặc có lượng dư. Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Procurement_06</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="PP_Decide" name="P06: Xem thiếu hàng, chi phí và quyết định">
+      <bpmn:documentation>F005 | Tham chiếu PP_Decide | Người bàn giao, sửa hoặc gửi đề xuất không được tự duyệt. Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_24</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Procurement_07</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="PP_GwDecide" name="Quyết định?" gatewayDirection="Diverging">
+      <bpmn:documentation>F005 | Tham chiếu PP_GwDecide | Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Procurement_08</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Integrated_Procurement_09</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="PP_Rejected" name="Đã từ chối">
+      <bpmn:documentation>F005 | Tham chiếu PP_Rejected | Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_08</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="PP_Recheck" name="P07: Tính lại nhu cầu, chưa giữ dữ liệu nguồn">
+      <bpmn:documentation>F005 | Tham chiếu PP_Recheck | Chỉ một người duyệt được xử lý cùng lúc cho cùng Company, kho và vật tư. Phép tính dài này chỉ có tính tạm thời. Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_09</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Procurement_10</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="PP_GwFresh" name="Kết quả kiểm tra?" gatewayDirection="Diverging">
+      <bpmn:documentation>F005 | Tham chiếu PP_GwFresh | Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_26</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Procurement_11</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Integrated_Procurement_12</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Integrated_Procurement_27</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="PP_Stale" name="Cần kiểm tra lại, chưa duyệt">
+      <bpmn:documentation>F005 | Tham chiếu PP_Stale | Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="PP_Approved" name="P08: Ghi quyết định đã duyệt">
+      <bpmn:documentation>F005 | Tham chiếu PP_Approved | Không tạo Material Request, Purchase Order, Claim hay bút toán. Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Procurement_13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="PP_GwRelease" name="Phương án khớp quy tắc phát hành và phát hành đang bật?" gatewayDirection="Diverging">
+      <bpmn:documentation>F005 | Tham chiếu PP_GwRelease | Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Procurement_14</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Integrated_Procurement_15</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="PP_Advisory" name="Chỉ hỗ trợ quyết định, không phát hành">
+      <bpmn:documentation>F005 | Tham chiếu PP_Advisory | Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_14</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="PP_Release" name="Chuyển sang xét phát hành theo quy trình 02">
+      <bpmn:documentation>F005 | Tham chiếu PP_Release | Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_15</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="PP_PayStart" name="Cần xem tiền mua hàng dự kiến">
+      <bpmn:documentation>F005 | Tham chiếu PP_PayStart | Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:outgoing>Flow_Integrated_Procurement_16</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="PP_PayOpen" name="P09: Chọn Company và kỳ thanh toán">
+      <bpmn:documentation>F005 | Tham chiếu PP_PayOpen | Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Procurement_17</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="PP_PayCalc" name="P10: Đọc đề xuất đã duyệt, PO, hóa đơn và phiếu chi">
+      <bpmn:documentation>F005 | Tham chiếu PP_PayCalc | Chỉ đọc. Không tính lại MRP khi mở trang. Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_17</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Procurement_18</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="PP_PayView" name="P11: Xem dự kiến, cam kết, phải trả và đã trả">
+      <bpmn:documentation>F005 | Tham chiếu PP_PayView | Loại không có quyền đọc hiển thị là không có quyền, không hiển thị bằng 0. Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Procurement_19</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="PP_PayEnd" name="Đã xem lịch tiền">
+      <bpmn:documentation>F005 | Tham chiếu PP_PayEnd | Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_19</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="PP_GwForecast" name="Nhiều forecast đã duyệt cùng phủ nhu cầu?" gatewayDirection="Diverging">
+      <bpmn:documentation>F005 | Tham chiếu PP_GwForecast | Hệ thống không tự chọn bản mới nhất (FR-003). Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Procurement_20</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Integrated_Procurement_21</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="PP_Confirm" name="P01a: Xác nhận dùng forecast của kế hoạch">
+      <bpmn:documentation>F005 | Tham chiếu PP_Confirm | Planner xác nhận đích danh phiên bản; chưa xác nhận thì không bàn giao. Muốn dùng bản khác thì tính kế hoạch từ bản đó. Lựa chọn được lưu trong lịch sử. Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_21</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Procurement_22</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="PP_SubmitCheck" name="P05a: Kiểm tra khi gửi duyệt">
+      <bpmn:documentation>F005 | Tham chiếu PP_SubmitCheck | Forecast còn dùng được; Planner đã kiểm tra nhu cầu trong ngày; giá, nhà cung cấp, ngày không đổi; phương án hợp lệ; có lý do khi cần. Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_06</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Procurement_23</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="PP_GwSubmit" name="Được gửi duyệt?" gatewayDirection="Diverging">
+      <bpmn:documentation>F005 | Tham chiếu PP_GwSubmit | Từ chối thì không lưu thay đổi trạng thái. Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_23</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Procurement_24</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Integrated_Procurement_25</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="PP_NotSubmitted" name="Chưa gửi, đề xuất vẫn là Nháp">
+      <bpmn:documentation>F005 | Tham chiếu PP_NotSubmitted | Sửa phương án hoặc đề nghị Planner kiểm tra lại nhu cầu. Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_25</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="PP_Hold" name="P07a: Giữ dữ liệu nguồn, kiểm tra lại lần cuối">
+      <bpmn:documentation>F005 | Tham chiếu PP_Hold | Đọc lại quyền, trạng thái và mọi nguồn từ dữ liệu đã lưu mới nhất. Giữ đến khi lưu xong quyết định. Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_Integrated_Procurement_26</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="PP_Busy" name="Hệ thống bận, chưa duyệt">
+      <bpmn:documentation>F005 | Tham chiếu PP_Busy | Chờ quá 15 giây vì người khác đang quyết định hoặc đang lưu dữ liệu. Không lưu gì; thử lại được. Nguồn: specs/005-procurement-cash-flow-planning/spec.md. Feature 005 nghiệm thu cho trình diễn và nghiên cứu (2026-12-20), chưa triển khai.</bpmn:documentation>
+      <bpmn:incoming>Flow_Integrated_Procurement_27</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_01" sourceRef="PP_Start" targetRef="PP_HandOver" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_02" sourceRef="PP_HandOver" targetRef="PP_GwForecast" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_03" sourceRef="PP_Draft" targetRef="PP_Alt" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_04" sourceRef="PP_Alt" targetRef="PP_Calc" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_05" sourceRef="PP_Calc" targetRef="PP_Submit" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_06" sourceRef="PP_Submit" targetRef="PP_SubmitCheck" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_07" sourceRef="PP_Decide" targetRef="PP_GwDecide" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_08" name="Từ chối" sourceRef="PP_GwDecide" targetRef="PP_Rejected" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_09" name="Duyệt" sourceRef="PP_GwDecide" targetRef="PP_Recheck" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_10" sourceRef="PP_Recheck" targetRef="PP_Hold" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_11" name="Đã đổi" sourceRef="PP_GwFresh" targetRef="PP_Stale" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_12" name="Còn đúng" sourceRef="PP_GwFresh" targetRef="PP_Approved" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_13" sourceRef="PP_Approved" targetRef="PP_GwRelease" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_14" name="Không" sourceRef="PP_GwRelease" targetRef="PP_Advisory" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_15" name="Có" sourceRef="PP_GwRelease" targetRef="PP_Release" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_16" sourceRef="PP_PayStart" targetRef="PP_PayOpen" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_17" sourceRef="PP_PayOpen" targetRef="PP_PayCalc" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_18" sourceRef="PP_PayCalc" targetRef="PP_PayView" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_19" sourceRef="PP_PayView" targetRef="PP_PayEnd" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_20" name="Không" sourceRef="PP_GwForecast" targetRef="PP_Draft" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_21" name="Có" sourceRef="PP_GwForecast" targetRef="PP_Confirm" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_22" sourceRef="PP_Confirm" targetRef="PP_Draft" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_23" sourceRef="PP_SubmitCheck" targetRef="PP_GwSubmit" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_24" name="Đạt" sourceRef="PP_GwSubmit" targetRef="PP_Decide" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_25" name="Không đạt" sourceRef="PP_GwSubmit" targetRef="PP_NotSubmitted" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_26" sourceRef="PP_Hold" targetRef="PP_GwFresh" />
+    <bpmn:sequenceFlow id="Flow_Integrated_Procurement_27" name="Bận quá 15 giây" sourceRef="PP_GwFresh" targetRef="PP_Busy" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Integrated_Procurement">
+    <bpmndi:BPMNPlane id="Plane_Integrated_Procurement" bpmnElement="Collaboration_Integrated_Procurement">
+      <bpmndi:BPMNShape id="Shape_Participant_Integrated_Procurement" bpmnElement="Participant_Integrated_Procurement" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="154" y="100" width="3586" height="1100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Integrated_Procurement_PL" bpmnElement="Lane_Integrated_Procurement_PL" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="184" y="100" width="3556" height="230" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Integrated_Procurement_PO" bpmnElement="Lane_Integrated_Procurement_PO" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="184" y="330" width="3556" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Integrated_Procurement_PM" bpmnElement="Lane_Integrated_Procurement_PM" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="184" y="530" width="3556" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Integrated_Procurement_SY" bpmnElement="Lane_Integrated_Procurement_SY" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="184" y="730" width="3556" height="270" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_Integrated_Procurement_AC" bpmnElement="Lane_Integrated_Procurement_AC" isHorizontal="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="184" y="1000" width="3556" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_Start" bpmnElement="PP_Start" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="250" y="222" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="203" y="263" width="130" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_HandOver" bpmnElement="PP_HandOver" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="330" y="198" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_GwForecast" bpmnElement="PP_GwForecast" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="560" y="216" width="48" height="48" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="505" y="178" width="160" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_Confirm" bpmnElement="PP_Confirm" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="660" y="198" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_Draft" bpmnElement="PP_Draft" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="860" y="808" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_Alt" bpmnElement="PP_Alt" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1090" y="408" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_Calc" bpmnElement="PP_Calc" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1300" y="808" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_Submit" bpmnElement="PP_Submit" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1510" y="408" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_SubmitCheck" bpmnElement="PP_SubmitCheck" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1700" y="808" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_GwSubmit" bpmnElement="PP_GwSubmit" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1920" y="826" width="48" height="48" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1835" y="785" width="100" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_NotSubmitted" bpmnElement="PP_NotSubmitted" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1926" y="932" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1970" y="937" width="170" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_Decide" bpmnElement="PP_Decide" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2030" y="598" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_GwDecide" bpmnElement="PP_GwDecide" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2250" y="616" width="48" height="48" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2209" y="596" width="130" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_Rejected" bpmnElement="PP_Rejected" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2390" y="622" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2343" y="663" width="130" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_Recheck" bpmnElement="PP_Recheck" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2340" y="808" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_Hold" bpmnElement="PP_Hold" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2560" y="808" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_GwFresh" bpmnElement="PP_GwFresh" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2790" y="826" width="48" height="48" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2733" y="879" width="76" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_Stale" bpmnElement="PP_Stale" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2796" y="932" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2838" y="937" width="110" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_Busy" bpmnElement="PP_Busy" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2872" y="738" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2832" y="780" width="100" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_Approved" bpmnElement="PP_Approved" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2990" y="808" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_GwRelease" bpmnElement="PP_GwRelease" isMarkerVisible="true" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="3240" y="826" width="48" height="48" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3270" y="878" width="180" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_Advisory" bpmnElement="PP_Advisory" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="3530" y="832" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3483" y="872" width="130" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_Release" bpmnElement="PP_Release" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="3246" y="622" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3289" y="627" width="190" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_PayStart" bpmnElement="PP_PayStart" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="250" y="1082" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="203" y="1122" width="130" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_PayOpen" bpmnElement="PP_PayOpen" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="330" y="1058" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_PayCalc" bpmnElement="PP_PayCalc" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="330" y="808" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_PayView" bpmnElement="PP_PayView" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="750" y="1058" width="170" height="84" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PP_PayEnd" bpmnElement="PP_PayEnd" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1010" y="1082" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="963" y="1122" width="130" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Procurement_1" bpmnElement="Annotation_Integrated_Procurement_1" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1010" y="338" width="330" height="56" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Procurement_2" bpmnElement="Annotation_Integrated_Procurement_2" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="3060" y="552" width="300" height="66" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Procurement_3" bpmnElement="Annotation_Integrated_Procurement_3" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="1110" y="1018" width="420" height="45" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Procurement_4" bpmnElement="Annotation_Integrated_Procurement_4" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="3400" y="736" width="310" height="82" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Procurement_5" bpmnElement="Annotation_Integrated_Procurement_5" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2450" y="540" width="370" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Procurement_6" bpmnElement="Annotation_Integrated_Procurement_6" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2640" y="345" width="400" height="76" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Procurement_7" bpmnElement="Annotation_Integrated_Procurement_7" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="2960" y="918" width="380" height="62" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Annotation_Integrated_Procurement_8" bpmnElement="Annotation_Integrated_Procurement_8" bioc:stroke="#000000" bioc:fill="#ffffff">
+        <dc:Bounds x="860" y="1150" width="420" height="42" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_01" bpmnElement="Flow_Integrated_Procurement_01" bioc:stroke="#000000">
+        <di:waypoint x="286" y="240" />
+        <di:waypoint x="330" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_02" bpmnElement="Flow_Integrated_Procurement_02" bioc:stroke="#000000">
+        <di:waypoint x="500" y="240" />
+        <di:waypoint x="560" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_20" bpmnElement="Flow_Integrated_Procurement_20" bioc:stroke="#000000">
+        <di:waypoint x="584" y="264" />
+        <di:waypoint x="584" y="850" />
+        <di:waypoint x="860" y="850" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="590" y="300" width="50" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_21" bpmnElement="Flow_Integrated_Procurement_21" bioc:stroke="#000000">
+        <di:waypoint x="608" y="240" />
+        <di:waypoint x="660" y="240" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="612" y="222" width="30" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_22" bpmnElement="Flow_Integrated_Procurement_22" bioc:stroke="#000000">
+        <di:waypoint x="830" y="240" />
+        <di:waypoint x="945" y="240" />
+        <di:waypoint x="945" y="808" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_03" bpmnElement="Flow_Integrated_Procurement_03" bioc:stroke="#000000">
+        <di:waypoint x="1030" y="850" />
+        <di:waypoint x="1060" y="850" />
+        <di:waypoint x="1060" y="450" />
+        <di:waypoint x="1090" y="450" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_04" bpmnElement="Flow_Integrated_Procurement_04" bioc:stroke="#000000">
+        <di:waypoint x="1260" y="450" />
+        <di:waypoint x="1280" y="450" />
+        <di:waypoint x="1280" y="850" />
+        <di:waypoint x="1300" y="850" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_05" bpmnElement="Flow_Integrated_Procurement_05" bioc:stroke="#000000">
+        <di:waypoint x="1470" y="850" />
+        <di:waypoint x="1490" y="850" />
+        <di:waypoint x="1490" y="450" />
+        <di:waypoint x="1510" y="450" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_06" bpmnElement="Flow_Integrated_Procurement_06" bioc:stroke="#000000">
+        <di:waypoint x="1680" y="450" />
+        <di:waypoint x="1690" y="450" />
+        <di:waypoint x="1690" y="850" />
+        <di:waypoint x="1700" y="850" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_23" bpmnElement="Flow_Integrated_Procurement_23" bioc:stroke="#000000">
+        <di:waypoint x="1870" y="850" />
+        <di:waypoint x="1920" y="850" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_24" bpmnElement="Flow_Integrated_Procurement_24" bioc:stroke="#000000">
+        <di:waypoint x="1944" y="826" />
+        <di:waypoint x="1944" y="640" />
+        <di:waypoint x="2030" y="640" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1952" y="700" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_25" bpmnElement="Flow_Integrated_Procurement_25" bioc:stroke="#000000">
+        <di:waypoint x="1944" y="874" />
+        <di:waypoint x="1944" y="932" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1952" y="893" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_07" bpmnElement="Flow_Integrated_Procurement_07" bioc:stroke="#000000">
+        <di:waypoint x="2200" y="640" />
+        <di:waypoint x="2250" y="640" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_08" bpmnElement="Flow_Integrated_Procurement_08" bioc:stroke="#000000">
+        <di:waypoint x="2298" y="640" />
+        <di:waypoint x="2390" y="640" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2306" y="620" width="60" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_09" bpmnElement="Flow_Integrated_Procurement_09" bioc:stroke="#000000">
+        <di:waypoint x="2274" y="664" />
+        <di:waypoint x="2274" y="850" />
+        <di:waypoint x="2340" y="850" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2282" y="672" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_10" bpmnElement="Flow_Integrated_Procurement_10" bioc:stroke="#000000">
+        <di:waypoint x="2510" y="850" />
+        <di:waypoint x="2560" y="850" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_26" bpmnElement="Flow_Integrated_Procurement_26" bioc:stroke="#000000">
+        <di:waypoint x="2730" y="850" />
+        <di:waypoint x="2790" y="850" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_11" bpmnElement="Flow_Integrated_Procurement_11" bioc:stroke="#000000">
+        <di:waypoint x="2814" y="874" />
+        <di:waypoint x="2814" y="932" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2822" y="893" width="50" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_27" bpmnElement="Flow_Integrated_Procurement_27" bioc:stroke="#000000">
+        <di:waypoint x="2814" y="826" />
+        <di:waypoint x="2814" y="774" />
+        <di:waypoint x="2872" y="774" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2720" y="757" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_12" bpmnElement="Flow_Integrated_Procurement_12" bioc:stroke="#000000">
+        <di:waypoint x="2838" y="850" />
+        <di:waypoint x="2990" y="850" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2870" y="830" width="70" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_13" bpmnElement="Flow_Integrated_Procurement_13" bioc:stroke="#000000">
+        <di:waypoint x="3160" y="850" />
+        <di:waypoint x="3240" y="850" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_14" bpmnElement="Flow_Integrated_Procurement_14" bioc:stroke="#000000">
+        <di:waypoint x="3288" y="850" />
+        <di:waypoint x="3530" y="850" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3296" y="830" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_15" bpmnElement="Flow_Integrated_Procurement_15" bioc:stroke="#000000">
+        <di:waypoint x="3264" y="826" />
+        <di:waypoint x="3264" y="658" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3272" y="790" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_16" bpmnElement="Flow_Integrated_Procurement_16" bioc:stroke="#000000">
+        <di:waypoint x="286" y="1100" />
+        <di:waypoint x="330" y="1100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_17" bpmnElement="Flow_Integrated_Procurement_17" bioc:stroke="#000000">
+        <di:waypoint x="415" y="1058" />
+        <di:waypoint x="415" y="892" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_18" bpmnElement="Flow_Integrated_Procurement_18" bioc:stroke="#000000">
+        <di:waypoint x="480" y="892" />
+        <di:waypoint x="480" y="975" />
+        <di:waypoint x="835" y="975" />
+        <di:waypoint x="835" y="1058" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Integrated_Procurement_19" bpmnElement="Flow_Integrated_Procurement_19" bioc:stroke="#000000">
+        <di:waypoint x="920" y="1100" />
+        <di:waypoint x="1010" y="1100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Association_Integrated_Procurement_1" bpmnElement="Association_Integrated_Procurement_1" bioc:stroke="#000000">
+        <di:waypoint x="1175" y="408" />
+        <di:waypoint x="1175" y="394" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Association_Integrated_Procurement_2" bpmnElement="Association_Integrated_Procurement_2" bioc:stroke="#000000">
+        <di:waypoint x="3120" y="808" />
+        <di:waypoint x="3120" y="618" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Association_Integrated_Procurement_3" bpmnElement="Association_Integrated_Procurement_3" bioc:stroke="#000000">
+        <di:waypoint x="905" y="1058" />
+        <di:waypoint x="1110" y="1030" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Association_Integrated_Procurement_4" bpmnElement="Association_Integrated_Procurement_4" bioc:stroke="#000000">
+        <di:waypoint x="3276" y="838" />
+        <di:waypoint x="3400" y="800" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Association_Integrated_Procurement_5" bpmnElement="Association_Integrated_Procurement_5" bioc:stroke="#000000">
+        <di:waypoint x="2645" y="808" />
+        <di:waypoint x="2645" y="630" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Association_Integrated_Procurement_6" bpmnElement="Association_Integrated_Procurement_6" bioc:stroke="#000000">
+        <di:waypoint x="3010" y="808" />
+        <di:waypoint x="2950" y="421" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Association_Integrated_Procurement_7" bpmnElement="Association_Integrated_Procurement_7" bioc:stroke="#000000">
+        <di:waypoint x="3075" y="892" />
+        <di:waypoint x="3075" y="918" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Association_Integrated_Procurement_8" bpmnElement="Association_Integrated_Procurement_8" bioc:stroke="#000000">
+        <di:waypoint x="880" y="1142" />
+        <di:waypoint x="900" y="1150" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
