@@ -11,6 +11,7 @@ It records state; it grants no permission.
 |---|---|
 | Worktree | `/workspace/development/lmd-bench/feature006-008-implementation` |
 | Branch | `006-production-execution-journey`. Accepted: `fc1db6c` (Features 006 to 008) on `b9fa3e2` (Feature 005) |
+| Integrated commit | `bad4af09168042d3b688cef63e45ddcdbecb052a` (91 files, hashes in `specs/integration-001-008/commit-001-008.sha256`). This handoff is one later commit |
 | Stage | Features 006 to 008 accepted for demonstration and research. **Integrated journey 001 to 008 built and verified, waiting at the owner's acceptance gate** |
 | Git | Local only. Not pushed, not merged. Never reset, clean or stash |
 | Isolated site | `led-f006-demo.localhost`, runtime `../verification/f006-runtime-20261221`, redis 16506, web 18506 |
