@@ -1,0 +1,59 @@
+"""Draft Purchase Orders and Work Orders from an approved plan. People review and submit them in ERPNext."""
+import frappe
+from frappe import _
+from frappe.utils import flt, get_datetime, getdate
+
+
+def _locked(name):
+    """The approved plan, held so that two clicks cannot create the same document twice."""
+    frappe.db.get_value("LED Plan", name, "name", for_update=True)
+    plan = frappe.get_doc("LED Plan", name)
+    plan.check_permission("read")
+    if plan.docstatus != 1:
+        frappe.throw(_("Approve the plan first."))
+    return plan
+
+
+def create_purchase_orders(name):
+    """One draft per supplier and order date, for the rows without a live Purchase Order."""
+    plan = _locked(name)
+    groups = {}
+    for row in plan.materials:
+        if not row.supplier or not flt(row.order_qty) or (row.purchase_order and frappe.db.get_value("Purchase Order", row.purchase_order, "docstatus") in (0, 1)):
+            continue
+        groups.setdefault((str(row.order_date), row.supplier), []).append(row)
+    created = []
+    for (order_date, supplier), rows in sorted(groups.items()):
+        order = frappe.new_doc("Purchase Order")
+        order.update({"company": plan.company, "supplier": supplier, "transaction_date": order_date, "schedule_date": min(r.receipt_date for r in rows),
+                      "set_warehouse": plan.material_warehouse, "ignore_pricing_rule": 1})
+        lines = [order.append("items", {"item_code": r.item_code, "qty": r.order_qty, "uom": r.uom, "conversion_factor": 1, "rate": r.rate,
+                                        "schedule_date": r.receipt_date, "warehouse": plan.material_warehouse}) for r in rows]
+        order.set_missing_values()
+        for line, row in zip(lines, rows):
+            line.rate = line.price_list_rate = flt(row.rate)
+        order.insert()
+        for line, row in zip(lines, rows):
+            row.db_set({"purchase_order": order.name, "purchase_order_item": line.name}, update_modified=False)
+        created.append(order.name)
+    return created
+
+
+def create_work_orders(name, until=None):
+    """One draft per lot, up to a production start date when given."""
+    plan = _locked(name)
+    boms = {row.item_code: row.bom_no for row in plan.items}
+    created = []
+    for lot in plan.lots:
+        if (until and getdate(lot.start_date) > getdate(until)) or (lot.work_order and frappe.db.get_value("Work Order", lot.work_order, "docstatus") in (0, 1)):
+            continue
+        order = frappe.new_doc("Work Order")
+        order.update({"company": plan.company, "production_item": lot.item_code, "bom_no": boms[lot.item_code], "qty": lot.qty, "use_multi_level_bom": 1,
+            "skip_transfer": 1, "source_warehouse": plan.material_warehouse, "wip_warehouse": plan.wip_warehouse, "fg_warehouse": plan.fg_warehouse,
+            "planned_start_date": get_datetime(f"{lot.start_date} 08:00:00"), "planned_end_date": get_datetime(f"{lot.expected_finish or lot.end_date} 17:00:00"),
+            "expected_delivery_date": lot.sale_date, "description": f"{plan.plan_name} · {lot.lot}"})
+        order.set_work_order_operations()
+        order.insert()
+        lot.db_set("work_order", order.name, update_modified=False)
+        created.append(order.name)
+    return created

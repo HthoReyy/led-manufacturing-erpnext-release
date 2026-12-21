@@ -1,0 +1,189 @@
+{
+ "actions": [],
+ "creation": "2026-12-21 08:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "plan",
+  "kind",
+  "workstation",
+  "status",
+  "cb1",
+  "from_date",
+  "to_date",
+  "hours",
+  "loss",
+  "sb1",
+  "response",
+  "overtime_hours",
+  "cb2",
+  "late_lots",
+  "extra_cost",
+  "note"
+ ],
+ "fields": [
+  {
+   "fieldname": "plan",
+   "fieldtype": "Link",
+   "label": "Plan",
+   "options": "LED Plan",
+   "reqd": 1,
+   "in_list_view": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "kind",
+   "fieldtype": "Select",
+   "label": "Event",
+   "options": "Breakdown\nMaintenance\nStaff shortage\nOvertime",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "workstation",
+   "fieldtype": "Link",
+   "label": "Machine",
+   "options": "Workstation",
+   "in_list_view": 1,
+   "description": "Empty means every machine."
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nCancelled",
+   "default": "Active",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "hours",
+   "fieldtype": "Float",
+   "label": "Overtime Hours per Day",
+   "depends_on": "eval:doc.kind=='Overtime'"
+  },
+  {
+   "fieldname": "loss",
+   "fieldtype": "Percent",
+   "label": "Capacity Lost",
+   "depends_on": "eval:doc.kind=='Staff shortage'"
+  },
+  {
+   "fieldname": "sb1",
+   "fieldtype": "Section Break",
+   "label": "Response"
+  },
+  {
+   "fieldname": "response",
+   "fieldtype": "Select",
+   "label": "Response",
+   "options": "none\nalternate\novertime\nboth",
+   "default": "none",
+   "reqd": 1
+  },
+  {
+   "fieldname": "overtime_hours",
+   "fieldtype": "Float",
+   "label": "Overtime Hours per Day",
+   "depends_on": "eval:['overtime','both'].includes(doc.response)"
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "late_lots",
+   "fieldtype": "Int",
+   "label": "Late Lots",
+   "read_only": 1
+  },
+  {
+   "fieldname": "extra_cost",
+   "fieldtype": "Currency",
+   "label": "Extra Cost",
+   "read_only": 1
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Note"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-21 08:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "LED Planning",
+ "name": "LED Production Event",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "LED Production Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "LED Production Planner",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Manufacturing User",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Manufacturing Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:LED-EVENT-{#####}",
+ "naming_rule": "Expression",
+ "track_changes": 1
+}

@@ -1,106 +1,63 @@
-# LED Manufacturing — ERPNext v16
+# Hoạch định sản xuất đèn LED trên ERPNext v16
 
-Repository mã nguồn phục vụ khóa luận tốt nghiệp về quản lý và lập kế hoạch sản xuất đèn LED trên ERPNext v16.
+Mã nguồn khóa luận tốt nghiệp. App `led_planning` giúp doanh nghiệp lập kế hoạch cho một kỳ bán sắp tới, ví dụ đầu tháng 1 lập kế hoạch
+cho tháng 4 đến tháng 6, và trả lời năm câu hỏi:
 
-Dự án kết hợp các chức năng sản xuất tiêu chuẩn của ERPNext với ứng dụng tùy chỉnh `led_planning`.
+| Bước | Câu hỏi |
+|---|---|
+| 1. Dự báo bán | Mỗi ngày bán bao nhiêu, cả kỳ bán bao nhiêu? |
+| 2. Sản lượng | Cần sản xuất bao nhiêu, ngày nào làm bao nhiêu? |
+| 3. Vật tư và nhà cung cấp | Mua gì, bao nhiêu, của ai, đặt ngày nào? |
+| 4. Điều hành sản xuất | Máy hỏng, bảo trì hay thiếu người thì hàng có trễ không, nên đổi máy hay tăng ca? |
+| 5. Giá thành lô | Lô này tốn bao nhiêu so với chuẩn, chênh lệch do đâu? |
 
-Đề cương khóa luận là tài liệu tham chiếu và cam kết học thuật lịch sử, không phải giới hạn cố định
-cho phát triển sản phẩm. Mỗi tính năng mở rộng phải có giá trị đo lường được, phạm vi khả thi và
-phê duyệt riêng của chủ dự án; định hướng này không tự cấp quyền triển khai hay thay đổi quy trình.
+![Trang Tổng quan](docs/images/1-overview.png)
 
-## Phạm vi chức năng
+Sales Order chỉ dùng làm lịch sử cho dự báo. App không xử lý bán hàng, giao hàng và chăm sóc khách hàng.
 
-- Quản lý master data: Item, Warehouse, Workstation, Routing và BOM nhiều cấp.
-- Lập kế hoạch nguyên vật liệu (MRP).
-- Dự báo nhu cầu và đối chiếu dự báo theo nhiều khoảng thời gian.
-- Lập kế hoạch bổ sung tồn kho Make-to-Stock (MTS).
-- Production Control và các chức năng phân tích, mô phỏng.
-- Kiểm thử và đánh giá thuật toán bằng dữ liệu tổng hợp.
+## Dự báo
 
-`led_planning` là custom app duy nhất trong dự án.
+- **PPC-WLS** là phương pháp chính, làm theo bài báo của nhóm: bốn mô hình LightGBM cho khối 1, 7, 14 và 28 ngày, sau đó điều hòa để
+  các mức thời gian khớp nhau mà không lệch quá mức lượng nhu cầu trong thời gian bảo vệ.
+- **Seasonal Naive** là phương pháp so sánh.
 
+Mỗi kế hoạch cho thấy sai số của cả hai trên 84 ngày gần nhất đã biết, kể cả khi PPC-WLS kém hơn.
 
-## Cấu trúc repository
+## Chạy bản demo
 
-- `custom_apps/led_planning/`: Mã nguồn Frappe custom app.
-- `led_planning/engine/`: Các thuật toán lập kế hoạch và mô phỏng.
-- `led_planning/adapters/`: Tích hợp với ERPNext.
-- `led_planning/tools/`: Công cụ nghiên cứu, kiểm tra và phân tích.
-- `led_planning/tests/`: Automated tests.
-- `led_planning/research_data/`: Research fixtures, frozen manifests và historical source snapshots.
-- `scripts/`: Bootstrap master data P01, P02 và P03. P01 cũng triển khai RBAC cho cả hai quy trình.
-- [`docs/ROLE_PERMISSIONS.md`](docs/ROLE_PERMISSIONS.md): Ma trận quyền, phân tách nhiệm vụ và hướng dẫn kiểm tra.
-
-DocType, Workspace, Sidebar và các metadata liên quan nằm trong custom app.
-
-## Yêu cầu môi trường
-
-Ứng dụng được phát triển trên Frappe Framework v16 và ERPNext v16.
-
-Repository này là source overlay cho một môi trường Bench có sẵn. Clone repository không tự động cài đặt Frappe, ERPNext, MariaDB, Redis hoặc tạo ERPNext site.
-
-Python environment phải có các dependencies của Frappe/ERPNext và custom app.
-
-## Master-data bootstrap
-
-Thư mục `scripts/` chứa các script khởi tạo dữ liệu phục vụ quy trình sản xuất LED:
-
-- P01: Company, UOM, cấu hình nền tảng và RBAC P0-01 đến P0-06.
-- P02: Warehouse, Item và dữ liệu kinh doanh liên quan.
-- P03: Workstation, Operation, Routing và BOM.
-
-Xem [quy trình phối hợp MM và PP](docs/MM_PP_PLANNING.md) để sử dụng Demand & Material Planning và MTS Inventory Planning sau triển khai.
-
-Trên Bench đích, đăng ký và cài app từ `custom_apps/led_planning` của release này. Vào thư mục Bench và thay `SITE` và `LED_RELEASE` bằng site và đường dẫn checkout thực tế. Với site đã cài app nhưng đang nâng phiên bản, cập nhật checkout app và chạy migrate trước P01.
+Cần có Bench với Frappe v16, ERPNext v16, MariaDB, và các thư viện `lightgbm`, `numpy`, `scipy`.
 
 ```sh
-bench --site "$SITE" install-app led_planning  # chỉ lần cài đầu, sau khi ERPNext đã cài
-bench --site "$SITE" migrate
-./env/bin/python "$LED_RELEASE/scripts/led_manufacturing_p01.py" --bench "$PWD" --site "$SITE"
-./env/bin/python "$LED_RELEASE/scripts/led_manufacturing_p01.py" --bench "$PWD" --site "$SITE" --verify
+PY=/workspace/development/lmd-bench/env/bin/python
+$PY scripts/demo_site.py create      # lần đầu: tạo site riêng và nạp dữ liệu
+$PY scripts/demo_site.py start       # mở http://led-plan-demo.localhost:18511
+$PY scripts/demo_site.py save demo       # lưu dữ liệu demo
+$PY scripts/demo_site.py restore demo    # trả dữ liệu demo về như lúc lưu
+$PY scripts/demo_site.py stop
 ```
 
-P01 mặc định chạy cả foundation và RBAC. Dùng `--rbac-only` nếu chỉ đồng bộ quyền trên site đang có master data. `--verify` chỉ đọc và phải trả về **10 Role, 120 hàng Custom DocPerm, 3 Page/Workspace**. P01 giữ quyền của Role khác, không tạo hoặc gán user. Với site đang sử dụng, kiểm tra site đích và sao lưu trước khi migrate hoặc áp quyền. Xem [hướng dẫn deploy và verify](docs/ROLE_PERMISSIONS.md#8-triển-khai-và-verify) cho thứ tự đầy đủ.
+Dữ liệu demo tính theo ngày nạp. Nếu trình bày vào một ngày khác, nạp lại (dưới một phút):
+
+```sh
+$PY scripts/demo_site.py restore history && $PY scripts/demo_site.py seed && $PY scripts/demo_site.py save demo
+```
+
+Tài khoản: `kehoach@led.example` (lập kế hoạch), `quanly@led.example` (duyệt, điều hành), `muahang@led.example` (mua hàng).
+Mật khẩu nằm trong tệp `users.json` của thư mục runtime, ngoài Git.
+
+Cài vào một site khác: `bench --site TÊN_SITE install-app led_planning`. Bản này thay toàn bộ DocType cũ, chưa thử nâng cấp trên site đang có dữ liệu của bản cũ.
 
 ## Kiểm thử
 
-Các bài kiểm thử nghiên cứu không posting có thể chạy từ repository root bằng Python environment của Bench.
+```sh
+(cd custom_apps/led_planning && $PY -m unittest led_planning.tests.test_engine)   # thuật toán, không cần site
+$PY scripts/demo_site.py test                                                     # trên site demo, tự hoàn tác
+```
 
-Thiết lập `PYTHONPATH` trỏ đến `custom_apps/led_planning`.
+## Tài liệu
 
-Các module kiểm thử nghiên cứu chính:
+- [Hướng dẫn sử dụng](docs/HUONG_DAN_SU_DUNG.md) và [sơ đồ quy trình BPMN](docs/QUY_TRINH_KE_HOACH_QUY.bpmn)
+- [Đặc tả](specs/010-quarterly-production-planning/spec.md), [thiết kế](specs/010-quarterly-production-planning/plan.md) và [bằng chứng kiểm tra](specs/010-quarterly-production-planning/evidence.md)
+- [Lưu trữ](archive/README.md): sản phẩm và thí nghiệm cũ
 
-- `led_planning.tests.test_exp01_integrated`
-- `led_planning.tests.test_exp02_confirmation`
-- `led_planning.tests.test_exp03_stock_flow`
-- `led_planning.tests.test_mts_simulation`
-
-Các integration tests có thể cần ERPNext site và phải được đánh giá riêng trước khi thực thi.
-
-Release có test RBAC, MTS, Integrated và Native Baseline. Các test E2E có fixture hiện tại nhắm đến bench/site thử nghiệm chuyên dụng. Tái tạo quyền trên site sạch chỉ cần P01 và `--verify`, không cần chạy seed giao dịch E2E.
-
-## Dữ liệu và kết quả nghiên cứu
-
-`research_data/` chứa dữ liệu tổng hợp, kết quả thực nghiệm EXP-01/02/03 và source snapshots lịch sử.
-
-Frozen manifests và historical source snapshots được bảo toàn nhằm xác minh tính toàn vẹn của kết quả nghiên cứu.
-
-Source hiện hành có thể khác với source tại thời điểm thực nghiệm.
-
-Các kết quả mô phỏng không phải bằng chứng về hiệu quả kinh tế đã được xác nhận tại doanh nghiệp thực tế.
-
-## Giới hạn
-
-Hệ thống phục vụ phát triển, học tập, nghiên cứu và demo khóa luận.
-
-Repository chưa được xác nhận sẵn sàng cho môi trường production.
-
-Các tính năng mô phỏng không thay thế giao dịch tồn kho thực tế. Việc triển khai vận hành cần đánh giá riêng về bảo mật, phân quyền, hạ tầng và quy trình nghiệp vụ.
-
-## Coding-agent handover
-
-See [the handover index](docs/project-context/HANDOVER.md) for the verified local
-Feature 004 state, architecture, source navigation, preservation and Claude Code
-setup. Read [CLAUDE.md](CLAUDE.md) with shared [AGENTS.md](AGENTS.md) before work.
-Feature 004 was accepted on 2026-12-19 for demonstration and research and is committed
-locally; it is not deployed or released.
+Mọi giá, thời gian, nhà cung cấp và nhu cầu trong bản demo là số liệu tổng hợp.

@@ -1,0 +1,171 @@
+{
+ "actions": [],
+ "creation": "2026-12-21 08:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "item_code",
+  "item_name",
+  "opening_stock",
+  "opening_entered",
+  "opening_source",
+  "safety_stock",
+  "forecast_qty",
+  "daily_average",
+  "production_qty",
+  "closing_stock",
+  "cb1",
+  "bom_no",
+  "wape_ppc",
+  "wape_naive",
+  "fallback_blocks",
+  "std_material",
+  "std_operation",
+  "std_total",
+  "standard_detail"
+ ],
+ "fields": [
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Product",
+   "options": "Item",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "label": "Product Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "opening_stock",
+   "fieldtype": "Float",
+   "label": "Opening Stock",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "opening_entered",
+   "fieldtype": "Check",
+   "label": "Entered by Hand",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "Keep this opening stock when the plan is calculated again."
+  },
+  {
+   "fieldname": "opening_source",
+   "fieldtype": "Data",
+   "label": "Opening Stock From",
+   "read_only": 1
+  },
+  {
+   "fieldname": "safety_stock",
+   "fieldtype": "Float",
+   "label": "Safety Stock",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "forecast_qty",
+   "fieldtype": "Float",
+   "label": "Expected Sales",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "daily_average",
+   "fieldtype": "Float",
+   "label": "Average per Day",
+   "read_only": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "production_qty",
+   "fieldtype": "Float",
+   "label": "To Produce",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "closing_stock",
+   "fieldtype": "Float",
+   "label": "Closing Stock",
+   "read_only": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "bom_no",
+   "fieldtype": "Link",
+   "label": "BOM",
+   "options": "BOM",
+   "read_only": 1
+  },
+  {
+   "fieldname": "wape_ppc",
+   "fieldtype": "Percent",
+   "label": "Error of PPC-WLS",
+   "read_only": 1
+  },
+  {
+   "fieldname": "wape_naive",
+   "fieldtype": "Percent",
+   "label": "Error of Seasonal Naive",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fallback_blocks",
+   "fieldtype": "Int",
+   "label": "Blocks on Daily Forecast",
+   "read_only": 1
+  },
+  {
+   "fieldname": "std_material",
+   "fieldtype": "Currency",
+   "label": "Standard Material Cost",
+   "read_only": 1
+  },
+  {
+   "fieldname": "std_operation",
+   "fieldtype": "Currency",
+   "label": "Standard Operation Cost",
+   "read_only": 1
+  },
+  {
+   "fieldname": "std_total",
+   "fieldtype": "Currency",
+   "label": "Standard Unit Cost",
+   "read_only": 1
+  },
+  {
+   "fieldname": "standard_detail",
+   "fieldtype": "Code",
+   "label": "Standard Detail",
+   "options": "JSON",
+   "read_only": 1,
+   "hidden": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-21 08:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "LED Planning",
+ "name": "LED Plan Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1
+}

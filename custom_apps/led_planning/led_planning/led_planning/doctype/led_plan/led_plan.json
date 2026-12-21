@@ -1,0 +1,400 @@
+{
+ "actions": [],
+ "creation": "2026-12-21 08:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "tab_plan",
+  "open_planner",
+  "plan_name",
+  "company",
+  "forecast_method",
+  "cb1",
+  "plan_date",
+  "from_date",
+  "to_date",
+  "closed",
+  "sb_result",
+  "total_forecast",
+  "total_production",
+  "history_until",
+  "cb2",
+  "purchase_amount",
+  "standard_cost",
+  "calculated_on",
+  "sb_items",
+  "items",
+  "tab_rules",
+  "safety_days",
+  "final_inspection_days",
+  "incoming_inspection_days",
+  "overtime_premium",
+  "cb3",
+  "purchase_cycle",
+  "min_on_time",
+  "sb_wh",
+  "material_warehouse",
+  "cb4",
+  "wip_warehouse",
+  "cb5",
+  "fg_warehouse",
+  "tab_detail",
+  "lots",
+  "materials",
+  "days",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "tab_plan",
+   "fieldtype": "Tab Break",
+   "label": "Plan"
+  },
+  {
+   "fieldname": "open_planner",
+   "fieldtype": "HTML"
+  },
+  {
+   "fieldname": "plan_name",
+   "fieldtype": "Data",
+   "label": "Plan Name",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "For example Q2 2027"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "remember_last_selected_value": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "forecast_method",
+   "fieldtype": "Select",
+   "label": "Forecast Method",
+   "options": "PPC-WLS\nSeasonal Naive",
+   "default": "PPC-WLS",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "plan_date",
+   "fieldtype": "Date",
+   "label": "Planning Date",
+   "default": "Today",
+   "reqd": 1,
+   "description": "Only sales before this day are used."
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "Sales From",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "Sales To",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "closed",
+   "fieldtype": "Check",
+   "label": "Closed",
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "description": "A closed plan no longer reserves stock or machines."
+  },
+  {
+   "fieldname": "sb_result",
+   "fieldtype": "Section Break",
+   "label": "Result"
+  },
+  {
+   "fieldname": "total_forecast",
+   "fieldtype": "Float",
+   "label": "Expected Sales",
+   "read_only": 1,
+   "no_copy": 1,
+   "precision": "0",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "total_production",
+   "fieldtype": "Float",
+   "label": "To Produce",
+   "read_only": 1,
+   "no_copy": 1,
+   "precision": "0",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "history_until",
+   "fieldtype": "Date",
+   "label": "Sales History Until",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "purchase_amount",
+   "fieldtype": "Currency",
+   "label": "Purchase Amount",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "standard_cost",
+   "fieldtype": "Currency",
+   "label": "Standard Production Cost",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "calculated_on",
+   "fieldtype": "Datetime",
+   "label": "Calculated On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "sb_items",
+   "fieldtype": "Section Break",
+   "label": "Products"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Products",
+   "options": "LED Plan Item",
+   "description": "Leave empty to plan every product with sales and a BOM."
+  },
+  {
+   "fieldname": "tab_rules",
+   "fieldtype": "Tab Break",
+   "label": "Settings"
+  },
+  {
+   "fieldname": "safety_days",
+   "fieldtype": "Int",
+   "label": "Safety Stock (Days of Sales)",
+   "default": "3",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "final_inspection_days",
+   "fieldtype": "Int",
+   "label": "Final Inspection (Days)",
+   "default": "2",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "incoming_inspection_days",
+   "fieldtype": "Int",
+   "label": "Incoming Inspection (Days)",
+   "default": "2",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "overtime_premium",
+   "fieldtype": "Percent",
+   "label": "Overtime Premium",
+   "default": "50",
+   "description": "Added to the hourly rate of the machine."
+  },
+  {
+   "fieldname": "cb3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "purchase_cycle",
+   "fieldtype": "Select",
+   "label": "Delivery Cycle",
+   "options": "Monthly\nWeekly",
+   "default": "Monthly",
+   "reqd": 1
+  },
+  {
+   "fieldname": "min_on_time",
+   "fieldtype": "Percent",
+   "label": "Minimum On-time Delivery",
+   "default": "90",
+   "description": "Suppliers below this rate are chosen only when nobody else is in time."
+  },
+  {
+   "fieldname": "sb_wh",
+   "fieldtype": "Section Break",
+   "label": "Warehouses"
+  },
+  {
+   "fieldname": "material_warehouse",
+   "fieldtype": "Link",
+   "label": "Material Warehouse",
+   "options": "Warehouse",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "wip_warehouse",
+   "fieldtype": "Link",
+   "label": "Work in Progress Warehouse",
+   "options": "Warehouse",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "fg_warehouse",
+   "fieldtype": "Link",
+   "label": "Finished Goods Warehouse",
+   "options": "Warehouse",
+   "reqd": 1
+  },
+  {
+   "fieldname": "tab_detail",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "lots",
+   "fieldtype": "Table",
+   "label": "Production Lots",
+   "options": "LED Plan Lot",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "materials",
+   "fieldtype": "Table",
+   "label": "Materials",
+   "options": "LED Plan Material",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "days",
+   "fieldtype": "Table",
+   "label": "Daily Plan",
+   "options": "LED Plan Day",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "LED Plan",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-21 08:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "LED Planning",
+ "name": "LED Plan",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "LED Production Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "LED Production Planner",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "amend": 1
+  },
+  {
+   "role": "Purchase User",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Purchase Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Manufacturing User",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Manufacturing Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:LED-PLAN-{YYYY}-{###}",
+ "naming_rule": "Expression",
+ "is_submittable": 1,
+ "title_field": "plan_name",
+ "search_fields": "plan_name,from_date,to_date",
+ "show_title_field_in_link": 1,
+ "track_changes": 1
+}

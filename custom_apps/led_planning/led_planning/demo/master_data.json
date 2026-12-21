@@ -1,0 +1,51 @@
+{
+ "company": "LED Manufacturing Demo", "abbr": "LMD", "currency": "VND", "country": "Vietnam",
+ "note": "Every price, time and supplier below is made up for the demonstration.",
+ "products": [
+  ["LED-DOWNLIGHT-9W", "LED Downlight 9W", 390000, 60],
+  ["LED-DOWNLIGHT-12W", "LED Downlight 12W", 450000, 50],
+  ["LED-INDUSTRIAL-CUSTOM", "LED Industrial Custom Luminaire", 890000, 15]
+ ],
+ "assemblies": [["LED-MODULE-STANDARD", "LED Module Standard"], ["LED-MODULE-INDUSTRIAL", "LED Module Industrial"], ["DRIVER-ASSEMBLY-STANDARD", "Driver Assembly Standard"]],
+ "materials": [
+  ["RM-LED-PCB-ALUMINUM", "Aluminum LED PCB", 18000, 50, "electronic"],
+  ["RM-LED-CHIP-3030", "LED Chip 3030", 2400, 500, "electronic"],
+  ["RM-LED-CHIP-5050", "LED Chip 5050", 3800, 100, "electronic"],
+  ["RM-DRIVER-PCB", "Driver Printed Circuit Board", 35000, 50, "electronic"],
+  ["RM-DRIVER-IC-ACDC", "AC DC Driver IC", 28000, 50, "electronic"],
+  ["RM-WIRE-CONNECTOR", "Wire Connector", 3500, 100, "electronic"],
+  ["RM-ALUMINUM-HOUSING", "Aluminum Luminaire Housing", 42000, 20, "mechanical"],
+  ["RM-ALUMINUM-HEAT-SINK", "Aluminum Heat Sink", 38000, 20, "mechanical"],
+  ["RM-SILICONE-WIRE", "Silicone Insulated Wire", 5000, 100, "mechanical"],
+  ["RM-POLYCARBONATE-DIFFUSER", "Polycarbonate Diffuser", 12000, 50, "mechanical"],
+  ["RM-PACKAGING-CARTON", "LED Product Packaging Carton", 6000, 50, "mechanical"],
+  ["RM-THERMAL-PASTE", "Thermal Paste", 3000, 100, "mechanical"]
+ ],
+ "suppliers": [
+  ["Viet LED Components", "electronic", 9, 95, [1.00, 0.97, 1.00, 1.02, 0.98, 1.00]],
+  ["Hanoi Electronic Parts", "electronic", 4, 98, [1.03, 1.05, 0.99, 0.99, 1.06, 1.04]],
+  ["Pearl Opto Import", "electronic", 35, 80, [0.90, 0.88, 0.90, 0.92, 0.89, 0.91]],
+  ["Saigon Industrial Materials", "mechanical", 7, 93, [1.00, 1.01, 0.98, 1.00, 1.02, 1.00]],
+  ["Binh Duong Metal Works", "mechanical", 14, 91, [0.97, 0.98, 1.03, 1.02, 0.99, 1.01]],
+  ["Dong Nai Express Supply", "mechanical", 3, 99, [1.09, 1.10, 1.05, 1.08, 1.06, 1.05]]
+ ],
+ "machines": [
+  ["LED Module Assembly", "LED Module Bench", 48000], ["Driver Assembly", "Driver Assembly Bench", 48000], ["Final Assembly", "Final Assembly Bench", 60000],
+  ["Electrical Testing", "Electrical Test Bench", 72000], ["Packaging", "Packaging Bench", 42000]
+ ],
+ "boms": [
+  ["LED-MODULE-STANDARD", {"RM-LED-PCB-ALUMINUM": 1, "RM-LED-CHIP-3030": 6, "RM-THERMAL-PASTE": 1}, [["LED Module Assembly", 1, 10]]],
+  ["LED-MODULE-INDUSTRIAL", {"RM-LED-PCB-ALUMINUM": 1, "RM-LED-CHIP-5050": 6, "RM-THERMAL-PASTE": 1}, [["LED Module Assembly", 2, 16]]],
+  ["DRIVER-ASSEMBLY-STANDARD", {"RM-DRIVER-PCB": 1, "RM-DRIVER-IC-ACDC": 1, "RM-WIRE-CONNECTOR": 2, "RM-SILICONE-WIRE": 1}, [["Driver Assembly", 1, 10]]],
+  ["LED-DOWNLIGHT-9W", {"LED-MODULE-STANDARD": 1, "DRIVER-ASSEMBLY-STANDARD": 1, "RM-ALUMINUM-HOUSING": 1, "RM-ALUMINUM-HEAT-SINK": 1, "RM-POLYCARBONATE-DIFFUSER": 1, "RM-SILICONE-WIRE": 1, "RM-PACKAGING-CARTON": 1},
+   [["Final Assembly", 1, 19], ["Electrical Testing", 1, 14], ["Packaging", 1, 6]]],
+  ["LED-DOWNLIGHT-12W", {"LED-MODULE-STANDARD": 1, "DRIVER-ASSEMBLY-STANDARD": 1, "RM-ALUMINUM-HOUSING": 1, "RM-ALUMINUM-HEAT-SINK": 1, "RM-POLYCARBONATE-DIFFUSER": 1, "RM-SILICONE-WIRE": 1, "RM-PACKAGING-CARTON": 1},
+   [["Final Assembly", 2, 18], ["Electrical Testing", 2, 14], ["Packaging", 1, 6]]],
+  ["LED-INDUSTRIAL-CUSTOM", {"LED-MODULE-INDUSTRIAL": 1, "DRIVER-ASSEMBLY-STANDARD": 1, "RM-ALUMINUM-HOUSING": 1, "RM-ALUMINUM-HEAT-SINK": 2, "RM-POLYCARBONATE-DIFFUSER": 1, "RM-SILICONE-WIRE": 2, "RM-PACKAGING-CARTON": 1},
+   [["Final Assembly", 2, 32], ["Electrical Testing", 2, 24], ["Packaging", 1, 10]]]
+ ],
+ "holidays": {"2026-01-01": "Tết Dương lịch", "2026-02-16": "Tết Nguyên đán", "2026-02-17": "Tết Nguyên đán", "2026-02-18": "Tết Nguyên đán", "2026-02-19": "Tết Nguyên đán", "2026-02-20": "Tết Nguyên đán",
+  "2026-04-30": "Ngày Giải phóng miền Nam", "2026-05-01": "Quốc tế Lao động", "2026-09-02": "Quốc khánh", "2026-09-03": "Quốc khánh",
+  "2027-01-01": "Tết Dương lịch", "2027-02-05": "Tết Nguyên đán", "2027-02-06": "Tết Nguyên đán", "2027-02-08": "Tết Nguyên đán", "2027-02-09": "Tết Nguyên đán", "2027-02-10": "Tết Nguyên đán",
+  "2027-04-16": "Giỗ Tổ Hùng Vương", "2027-04-30": "Ngày Giải phóng miền Nam", "2027-05-01": "Quốc tế Lao động", "2027-09-02": "Quốc khánh", "2027-09-03": "Quốc khánh"}
+}

@@ -1,175 +1,192 @@
-"""Leakage-safe baseline daily forecasting and forecast-to-MRP conversion.
+"""Daily demand forecast by Seasonal Naive or PPC-WLS. No Frappe dependency.
 
-This is intentionally not PPC-WLS or a reproduction of an unavailable paper.
+PPC-WLS follows sections 3.3 and 3.4 of the paper: four pooled LightGBM Poisson models are trained
+independently on 1, 7, 14 and 28 day blocks, twelve later origins give the error variance of each
+node, and the constrained projection joins the 35 forecasts into one daily path.
+
+Time order, so that no step sees its own future:
+
+    training | 12 calibration origins | 84 validation days | origin | forecast
+
+Adaptation: there are three series instead of 200, so training origins advance by one day, not
+seven. M5-only predictors (store, state, SNAP, events) do not exist here. The delta is fixed at 0.05;
+the selective policy of section 3.6 needs large demand groups and is not implemented.
 """
-from collections import defaultdict
-from datetime import date, timedelta
-from decimal import Decimal
-from math import sqrt
-from led_planning.engine.reconciliation import aggregate
-from led_planning.engine.explosion import PlanningError, number
+from datetime import timedelta
+
+import numpy as np
+
+from led_planning.engine.reconciliation import HORIZON, S, ppc_wls, protection_scale, variance_weights
+
+METHODS = ("PPC-WLS", "Seasonal Naive")
+# Block size: (lags, rolling windows), both counted in blocks of that size.
+LEVELS = {
+    1: ((1, 7, 14, 28, 56), (7, 14, 28, 56)),
+    7: ((1, 2, 4, 8, 13), (4, 8, 13)),
+    14: ((1, 2, 4, 6), (2, 4, 6)),
+    28: ((1, 2, 3, 6), (2, 3, 6)),
+}
+PARAMS = {
+    "objective": "poisson", "learning_rate": 0.04, "num_leaves": 31, "min_data_in_leaf": 60, "bagging_fraction": 0.85,
+    "bagging_freq": 1, "feature_fraction": 0.85, "lambda_l1": 0.1, "lambda_l2": 1.0, "seed": 20261221,
+    "deterministic": True, "force_row_wise": True, "num_threads": 2, "verbosity": -1,
+}
+TREES, TRAINING_DAYS, STOPPING_DAYS, RECENT = 500, 730, 84, 52
+CALIBRATION, SPACING, VALIDATION = 12, 7, 84
+REVIEW_DAYS, LEAD_DAYS, DELTA = 7, 7, 0.05
+PROTECTION = REVIEW_DAYS + LEAD_DAYS
+HELD_OUT = HORIZON + (CALIBRATION - 1) * SPACING + VALIDATION
+MIN_HISTORY = HELD_OUT + 6 * 28 + STOPPING_DAYS + 180
 
 
-def _d(v): return Decimal(str(v or 0))
+class ForecastError(ValueError):
+    pass
 
 
-def validate_daily(rows):
-    grouped = defaultdict(dict)
-    for r in rows:
-        item, day = r["item_code"], date.fromisoformat(r["demand_date"])
-        if day in grouped[item]: raise ValueError(f"duplicate daily observation: {item} {day}")
-        grouped[item][day] = _d(r["quantity"])
-    for item, series in grouped.items():
-        days = sorted(series)
-        if not days or len(days) != (days[-1] - days[0]).days + 1: raise ValueError(f"missing daily observation: {item}")
-    return grouped
+def seasonal_naive(series, horizon):
+    """Repeat the last seven observed days."""
+    if len(series) < 7:
+        raise ForecastError("Seasonal Naive needs at least 7 days of history.")
+    return np.resize(np.asarray(series, float)[-7:], horizon)
 
 
-def seasonal_naive(history, origin, horizon=28):
-    if len(history) < 7: raise ValueError("seasonal naive requires at least 7 observations")
-    last_week = [origin - timedelta(days=6 - i) for i in range(7)]
-    if any(day not in history for day in last_week):
-        raise ValueError("seasonal naive requires the seven most recent calendar days")
-    return [(origin + timedelta(days=h), history[last_week[(h - 1) % 7]]) for h in range(1, horizon + 1)]
+def _features(blocks, item, size, start):
+    """Predictors of the block that follows `blocks`. `start` is the first day of that block."""
+    lags, windows = LEVELS[size]
+    recent = blocks[-RECENT:]
+    positive = np.flatnonzero(recent > 0)
+    row = [item, *(blocks[-lag] for lag in lags)]
+    for window in windows:
+        part = blocks[-window:]
+        row += [part.mean(), part.std(), part.max(), (part == 0).mean()]
+    row += [len(recent) - positive[-1] if positive.size else len(recent) + 1, recent.mean(),
+            recent[positive].mean() if positive.size else 0.0]
+    middle = start + timedelta(days=size // 2)
+    for value, period in ((start.weekday(), 7), (middle.day, 31), (middle.timetuple().tm_yday, 365.25)):
+        row += [np.sin(2 * np.pi * value / period), np.cos(2 * np.pi * value / period)]
+    return row
 
 
-def weekday_mean(history, origin, horizon=28, window_days=56):
-    if len(history) < 7: raise ValueError("weekday mean requires at least 7 observations")
-    values = defaultdict(list); start = origin - timedelta(days=window_days - 1)
-    for d, q in history.items():
-        if start <= d <= origin: values[d.weekday()].append(q)
-    return [(origin + timedelta(days=h), sum(values[(origin + timedelta(days=h)).weekday()], Decimal(0)) / len(values[(origin + timedelta(days=h)).weekday()])) for h in range(1, horizon + 1)]
+def _blocks(series, size):
+    """Consecutive block totals that end at the last day of the series."""
+    series = np.asarray(series, float)
+    count = min(len(series) // size, max(RECENT, *LEVELS[size][0], *LEVELS[size][1]))
+    return series[len(series) - count * size:].reshape(count, size).sum(axis=1)
 
 
-def forecast(rows, origin, horizon=28, method="weekday_mean"):
-    origin_date = date.fromisoformat(origin) if isinstance(origin, str) else origin
-    series = validate_daily(rows); model = weekday_mean if method == "weekday_mean" else seasonal_naive if method == "seasonal_naive" else None
-    if not model: raise ValueError("supported methods: seasonal_naive, weekday_mean")
-    output = []
-    for item, values in sorted(series.items()):
-        history = {d: q for d, q in values.items() if d <= origin_date}
-        for due, qty in model(history, origin_date, horizon):
-            output.append({"item_code": item, "forecast_origin": origin_date.isoformat(), "forecast_date": due.isoformat(), "forecast_qty": str(qty), "method": method, "horizon": horizon})
-    return output
+def train(history, first_day):
+    """Four independent models. `history` maps an item to daily quantities from first_day on."""
+    import lightgbm
+
+    models = {}
+    for size, (lags, windows) in LEVELS.items():
+        needed = max(*lags, *windows) * size
+        rows, targets, ends = [], [], []
+        for index, series in enumerate(history.values()):
+            for origin in range(max(needed, len(series) - TRAINING_DAYS), len(series) - size + 1):
+                rows.append(_features(_blocks(series[:origin], size), index, size, first_day + timedelta(days=origin)))
+                targets.append(series[origin:origin + size].sum())
+                ends.append(origin + size)
+        if not rows:
+            raise ForecastError("PPC-WLS needs a longer history.")
+        rows, targets, ends = np.array(rows), np.array(targets), np.array(ends)
+        late = ends > ends.max() - STOPPING_DAYS
+        # A block that overlaps the stopping period would show it to the training rows.
+        early = ends <= ends.max() - STOPPING_DAYS - size + 1
+        data = lightgbm.Dataset(rows[early], targets[early], categorical_feature=[0], free_raw_data=False)
+        models[size] = lightgbm.train(PARAMS, data, TREES, valid_sets=[data.create_valid(rows[late], targets[late])],
+                                      callbacks=[lightgbm.early_stopping(50, verbose=False)])
+    return models
 
 
-def _independent_block_forecast(history, origin, block_size, count, window_blocks=8):
-    """Native-block mean, independently trained from the daily path model."""
-    blocks = []
-    for k in range(window_blocks):
-        end = origin - timedelta(days=k * block_size)
-        start = end - timedelta(days=block_size - 1)
-        vals = [history.get(start + timedelta(days=i), Decimal(0)) for i in range(block_size)]
-        if all((start + timedelta(days=i)) in history for i in range(block_size)): blocks.append(sum(vals, Decimal(0)))
-    if not blocks: raise ValueError("insufficient native-block history")
-    # Coarse models predict their native targets directly, rather than summing
-    # the daily forecast, deliberately creating a reconciliation problem.
-    value = sum(blocks, Decimal(0)) / len(blocks)
-    return [value for _ in range(count)]
+def base_forecasts(models, history, first_day):
+    """35 node forecasts per item, each level predicted recursively by its own model."""
+    levels = {}
+    for size, model in models.items():
+        blocks = [_blocks(series, size) for series in history.values()]
+        day = first_day + timedelta(days=len(next(iter(history.values()))))
+        for _ in range(HORIZON // size):
+            values = model.predict(np.array([_features(b, i, size, day) for i, b in enumerate(blocks)]), num_threads=1)
+            blocks = [np.append(b, max(0.0, v)) for b, v in zip(blocks, values)]
+            day += timedelta(days=size)
+        levels[size] = [b[-(HORIZON // size):] for b in blocks]
+    return {item: np.concatenate([levels[size][i] for size in (28, 14, 7, 1)]) for i, item in enumerate(history)}
 
 
-def multi_resolution_forecast(rows, origin, daily_method="weekday_mean"):
-    """Independent 1+2+4+28=35 node forecasts for each item/origin."""
-    origin_date = date.fromisoformat(origin) if isinstance(origin, str) else origin
-    series = validate_daily(rows); daily_rows = forecast(rows, origin_date, 28, daily_method)
-    result = {}
-    for item, values in sorted(series.items()):
-        history = {d: q for d, q in values.items() if d <= origin_date}
-        daily = [float(_d(r["forecast_qty"])) for r in daily_rows if r["item_code"] == item]
-        weekly = _independent_block_forecast(history, origin_date, 7, 4)
-        biweekly = _independent_block_forecast(history, origin_date, 14, 2)
-        total = _independent_block_forecast(history, origin_date, 28, 1)
-        result[item] = {"daily_baseline": daily, "y_hat": [float(total[0])] + [float(x) for x in biweekly] + [float(x) for x in weekly] + daily,
-                        "dates": [r["forecast_date"] for r in daily_rows if r["item_code"] == item]}
-    return result
+def _until(history, day):
+    return {item: series[:day] for item, series in history.items()}
 
 
-def calibration_error_vectors(rows, origins, daily_method="weekday_mean"):
-    """Node forecast errors by item using calibration origins with known future."""
-    series = validate_daily(rows); errors = defaultdict(list)
-    for origin in origins:
-        origin_date = date.fromisoformat(origin) if isinstance(origin, str) else origin
-        for item, payload in multi_resolution_forecast(rows, origin_date, daily_method).items():
-            actual = [float(series[item].get(origin_date + timedelta(days=h), 0)) for h in range(1, 29)]
-            errors[item].append([payload["y_hat"][i] - aggregate(actual)[i] for i in range(35)])
-    return errors
+def _calibrate(models, history, first_day, end):
+    """Node variances and the demand scale from twelve origins whose outcome is known at `end`."""
+    errors, actuals = {i: [] for i in history}, {i: [] for i in history}
+    for step in range(CALIBRATION):
+        origin = end - HORIZON - step * SPACING
+        for item, y_hat in base_forecasts(models, _until(history, origin), first_day).items():
+            actual = history[item][origin:origin + HORIZON]
+            errors[item].append(y_hat - S @ actual)
+            actuals[item].append(actual)
+    return {item: (variance_weights(errors[item]), protection_scale(actuals[item], PROTECTION)) for item in history}
 
 
-def reconciled_forecast(rows, origin, method="wls", delta=0.05):
-    """OLS/WLS/PPC-WLS forecast using only calibration origins before origin."""
-    from led_planning.engine.reconciliation import variance_weights, reconcile, ppc_wls, protection_scale
-    origin_date = date.fromisoformat(origin) if isinstance(origin, str) else origin
-    calibration = [origin_date - timedelta(days=d) for d in (84, 56, 28)]
-    multi = multi_resolution_forecast(rows, origin_date); errors = calibration_error_vectors(rows, calibration)
-    series = validate_daily(rows); result = []
-    for item, payload in multi.items():
-        weights = variance_weights(errors[item])
-        if method == "ols": path = reconcile(payload["y_hat"])["daily"]
-        elif method == "wls": path = reconcile(payload["y_hat"], weights)["daily"]
-        elif method == "ppc_wls":
-            actual_paths = [[float(series[item].get(c + timedelta(days=h), 0)) for h in range(1, 29)] for c in calibration]
-            path = ppc_wls(payload["y_hat"], weights, payload["daily_baseline"], delta=delta, calibration_scale=protection_scale(actual_paths))["daily"]
-        else: raise ValueError("supported reconciled methods: ols, wls, ppc_wls")
-        for due, qty in zip(payload["dates"], path): result.append({"item_code": item, "forecast_origin": origin_date.isoformat(), "forecast_date": due, "forecast_qty": str(qty), "method": method, "horizon": 28})
-    return result
+def _project(models, calibration, history, first_day, horizon):
+    """Reconciled daily path. Beyond 28 days each block continues from the previous one."""
+    working, notes = dict(history), {item: {"fallback_blocks": 0, "bound_blocks": 0} for item in history}
+    done = 0
+    while done < horizon:
+        for item, y_hat in base_forecasts(models, working, first_day).items():
+            variance, scale = calibration[item]
+            result = ppc_wls(y_hat, variance, y_hat[-HORIZON:], DELTA, PROTECTION, scale)
+            notes[item]["fallback_blocks"] += result["fallback"]
+            notes[item]["bound_blocks"] += result["active_bound"] != "none"
+            working[item] = np.append(working[item], result["daily"])
+        done += HORIZON
+    return {item: series[len(history[item]):][:horizon] for item, series in working.items()}, notes
 
 
-def reconcile_temporal(rows):
-    """Coherent weekly/14-day/28-day sums of immutable daily baseline."""
-    output = {"daily": rows, "weekly": [], "days_14": [], "days_28": []}; grouped = defaultdict(list)
-    for r in rows: grouped[(r["item_code"], r["forecast_origin"])].append(r)
-    for (item, origin), values in grouped.items():
-        values.sort(key=lambda x: x["forecast_date"])
-        for size, name in ((7, "weekly"), (14, "days_14"), (28, "days_28")):
-            for idx in range(0, len(values), size):
-                part = values[idx:idx + size]
-                if len(part) == size: output[name].append({"item_code": item, "forecast_origin": origin, "period_start": part[0]["forecast_date"], "period_end": part[-1]["forecast_date"], "forecast_qty": str(sum((_d(x["forecast_qty"]) for x in part), Decimal(0)))})
-    return output
+def wape(forecast, actual):
+    total = float(np.sum(actual))
+    return float(np.abs(np.asarray(forecast) - actual).sum() / total) if total else None
 
 
-def evaluate(rows, origins, horizon=28, method="seasonal_naive"):
-    series = validate_daily(rows); errors = []
-    for origin in origins:
-        origin = date.fromisoformat(origin) if isinstance(origin, str) else origin
-        for p in forecast(rows, origin, horizon, method):
-            actual = series[p["item_code"]].get(date.fromisoformat(p["forecast_date"]))
-            if actual is not None: errors.append((_d(p["forecast_qty"]), actual))
-    absolute = sum((abs(p-a) for p,a in errors), Decimal(0)); actual_total = sum((a for p,a in errors), Decimal(0))
-    return {"method": method, "observations": len(errors), "mae": str(absolute / len(errors)) if errors else None, "rmse": str(sqrt(float(sum(((p-a)*(p-a) for p,a in errors), Decimal(0)) / len(errors)))) if errors else None, "wape": str(absolute / actual_total) if actual_total else None}
+def run(history, first_day, horizon, method="PPC-WLS"):
+    """Forecast `horizon` days after the last observation, with the error of both methods.
 
-
-def to_mrp_demands(daily_rows, version, confirmed=None, rounding="ceil"):
-    """Daily forecast residuals as dated explicit MRP demand, never posting data."""
-    if rounding != "ceil":
-        raise PlanningError("Only ceil forecast rounding is supported")
-    if not isinstance(daily_rows, list) or (confirmed is not None and not isinstance(confirmed, list)):
-        raise PlanningError("Forecast and confirmed demands must be arrays")
-    confirmed_by = defaultdict(Decimal)
-    confirmed_ids = set()
-    for row in confirmed or []:
-        if not isinstance(row, dict) or not isinstance(row.get("item"), str) or not row.get("item") or not row.get("date") or "qty" not in row:
-            raise PlanningError("Confirmed demand needs item, date and quantity")
-        try:
-            if date.fromisoformat(str(row["date"])).isoformat() != str(row["date"]): raise ValueError()
-        except ValueError:
-            raise PlanningError("Confirmed demand date must be ISO YYYY-MM-DD") from None
-        if row.get("id"):
-            if not isinstance(row["id"], str): raise PlanningError("Confirmed demand ID must be text")
-            if row["id"] in confirmed_ids: raise PlanningError("Confirmed demand IDs must be unique")
-            confirmed_ids.add(row["id"])
-        confirmed_by[(row["item"], str(row["date"]))] += number(row["qty"], "confirmed quantity")
-    demands, seen = [], set()
-    for r in daily_rows:
-        if not isinstance(r, dict) or not isinstance(r.get("item_code"), str) or not r.get("item_code") or not r.get("forecast_date") or "forecast_qty" not in r:
-            raise PlanningError("Forecast row needs item, date and quantity")
-        try:
-            if date.fromisoformat(str(r["forecast_date"])).isoformat() != str(r["forecast_date"]): raise ValueError()
-        except ValueError:
-            raise PlanningError("Forecast date must be ISO YYYY-MM-DD") from None
-        key = (r["item_code"], str(r["forecast_date"]))
-        if key in seen: raise PlanningError("Duplicate forecast item/date")
-        seen.add(key)
-        quantity = max(Decimal(0), number(r["forecast_qty"], "forecast quantity") - confirmed_by[key])
-        if rounding == "ceil": quantity = quantity.to_integral_value(rounding="ROUND_CEILING")
-        if quantity: demands.append({"id": f"Forecast:{version}:{r['item_code']}:{r['forecast_date']}", "item": r["item_code"], "qty": str(quantity), "date": r["forecast_date"], "priority": 0, "forecast_version": version, "unrounded_forecast_qty": r["forecast_qty"]})
-    return demands
+    history: {item: daily quantities}, all of the same length, starting on first_day.
+    The error is WAPE over the three 28-day blocks of the 84 validation days.
+    """
+    if method not in METHODS:
+        raise ForecastError("Choose PPC-WLS or Seasonal Naive.")
+    history = {item: np.asarray(series, float) for item, series in sorted(history.items())}
+    lengths = {len(series) for series in history.values()}
+    if not history or len(lengths) != 1 or horizon < 1:
+        raise ForecastError("Every product needs demand history for the same days.")
+    if any((~np.isfinite(s)).any() or (s < 0).any() for s in history.values()):
+        raise ForecastError("Demand history must be finite and not negative.")
+    length = lengths.pop()
+    if method == "PPC-WLS" and length < MIN_HISTORY:
+        raise ForecastError(f"PPC-WLS needs {MIN_HISTORY} days of history. Use Seasonal Naive.")
+    models = calibration = None
+    if length >= MIN_HISTORY:
+        models = train(_until(history, length - HELD_OUT), first_day)
+        calibration = _calibrate(models, history, first_day, length - VALIDATION)
+    errors = {item: {"Seasonal Naive": None, "PPC-WLS": None} for item in history}
+    if length >= VALIDATION + 7:
+        predicted = {name: {item: [] for item in history} for name in METHODS}
+        for start in range(length - VALIDATION, length, HORIZON):
+            past = _until(history, start)
+            for item, series in past.items():
+                predicted["Seasonal Naive"][item].append(seasonal_naive(series, HORIZON))
+            if models:
+                for item, path in _project(models, calibration, past, first_day, HORIZON)[0].items():
+                    predicted["PPC-WLS"][item].append(path)
+        for name, paths in predicted.items():
+            for item, parts in paths.items():
+                if parts:
+                    errors[item][name] = wape(np.concatenate(parts), history[item][length - VALIDATION:])
+    notes = {}
+    if method == "PPC-WLS":
+        daily, notes = _project(models, calibration, history, first_day, horizon)
+    else:
+        daily = {item: seasonal_naive(series, horizon) for item, series in history.items()}
+    return {"daily": daily, "wape": errors, "notes": notes}

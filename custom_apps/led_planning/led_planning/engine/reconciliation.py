@@ -1,172 +1,74 @@
-"""35-node temporal OLS/WLS/PPC-WLS reconciliation from the provided paper.
+"""Temporal reconciliation of 35 forecasts into one daily path: WLS and PPC-WLS.
 
-Pure Python keeps the thesis app reproducible in the supplied Bench. PPC uses a
-projected-gradient solver for the stated convex diagonal-WLS quadratic; it is an
-adaptation, not the paper's original LightGBM training implementation.
+Van, Dang and Tran, "Decision-Aware Temporal Forecast Reconciliation for Inventory
+Replenishment", section 3.4. Nodes in order: one 28-day total, two 14-day, four 7-day,
+28 daily values.
 """
-from statistics import median
-from math import isfinite
+import numpy as np
+from scipy.optimize import nnls
 
 HORIZON = 28
+S = np.vstack([np.kron(np.eye(HORIZON // size), np.ones(size)) for size in (28, 14, 7, 1)])
+NODES = len(S)
 
 
-def summing_matrix():
-    """Rows: 28-day total, 2 biweekly, 4 weekly, 28 daily = 35 × 28."""
-    rows = [[1.0] * 28]
-    rows += [[1.0 if 14 * j <= i < 14 * (j + 1) else 0.0 for i in range(28)] for j in range(2)]
-    rows += [[1.0 if 7 * j <= i < 7 * (j + 1) else 0.0 for i in range(28)] for j in range(4)]
-    rows += [[1.0 if i == j else 0.0 for i in range(28)] for j in range(28)]
-    return rows
+def variance_weights(errors, floor=1e-4):
+    """Error variance of every node over the calibration origins, with a positive floor."""
+    errors = np.asarray(errors, float)
+    if errors.ndim != 2 or errors.shape[0] < 2 or errors.shape[1] != NODES or not np.isfinite(errors).all():
+        raise ValueError("At least two finite calibration errors of 35 nodes are required")
+    variance = errors.var(axis=0, ddof=1)
+    positive = variance[variance > 0]
+    return np.maximum(variance, max(floor, np.median(positive) * 1e-3 if positive.size else 0))
 
 
-S = summing_matrix()
+def protection_scale(actual_paths, protection):
+    """Demand scale from calibration data only. It replaces a baseline volume near zero."""
+    totals = np.asarray(actual_paths, float)[:, :protection].sum(axis=1)
+    return max(1.0, float(np.median(totals[totals > 0])) if (totals > 0).any() else 1.0)
 
 
-def aggregate(daily):
-    if len(daily) != HORIZON: raise ValueError("daily path must have 28 values")
-    return [sum(row[i] * float(daily[i]) for i in range(HORIZON)) for row in S]
+def ppc_wls(y_hat, variance, baseline, delta=0.05, protection=14, scale=1.0):
+    """Minimise (Sb - y)' W^-1 (Sb - y), b >= 0, with the first P days within (1 +- delta) of the baseline.
 
-
-def _solve(a, b):
-    """Gaussian elimination with a small diagonal ridge for stable normal equations."""
-    n = len(b); x = [list(row) + [float(b[i])] for i, row in enumerate(a)]
-    for i in range(n):
-        pivot = max(range(i, n), key=lambda r: abs(x[r][i]))
-        if abs(x[pivot][i]) < 1e-10: raise ValueError("singular reconciliation normal equation")
-        x[i], x[pivot] = x[pivot], x[i]
-        scale = x[i][i]; x[i] = [v / scale for v in x[i]]
-        for r in range(n):
-            if r != i:
-                factor = x[r][i]
-                if factor: x[r] = [x[r][c] - factor * x[i][c] for c in range(n + 1)]
-    return [x[i][-1] for i in range(n)]
-
-
-def _normal(y_hat, variances):
-    if len(y_hat) != 35 or len(variances) != 35: raise ValueError("35 node forecasts and variances required")
-    if any(not isfinite(float(v)) for v in y_hat) or any(not isfinite(float(v)) or float(v) <= 0 for v in variances):
-        raise ValueError("forecasts must be finite and variances positive and finite")
-    a = [[0.0] * 28 for _ in range(28)]; b = [0.0] * 28
-    for r, row in enumerate(S):
-        weight = 1.0 / max(float(variances[r]), 1e-8)
-        for i in range(28):
-            b[i] += weight * row[i] * float(y_hat[r])
-            for j in range(28): a[i][j] += weight * row[i] * row[j]
-    for i in range(28): a[i][i] += 1e-10
-    return a, b
-
-
-def reconcile(y_hat, variances=None, nonnegative=True):
-    """OLS when variances omitted, diagonal WLS otherwise; returns coherent path."""
-    variances = [1.0] * 35 if variances is None else variances
-    a, b = _normal(y_hat, variances); daily = _solve(a, b)
-    if nonnegative: daily = [max(0.0, x) for x in daily]
-    return {"daily": daily, "nodes": aggregate(daily), "method": "OLS" if all(float(x) == 1.0 for x in variances) else "WLS"}
-
-
-def variance_weights(calibration_errors, floor=1e-4):
-    """Sample variance by node, with a positive relative and absolute floor."""
-    if len(calibration_errors) < 2: raise ValueError("at least two calibration errors required")
-    if any(len(e) != 35 for e in calibration_errors): raise ValueError("each calibration error vector must have 35 nodes")
-    if not isfinite(float(floor)) or float(floor) <= 0 or any(not isfinite(float(v)) for row in calibration_errors for v in row):
-        raise ValueError("calibration errors and positive variance floor must be finite")
-    n = len(calibration_errors)
-    variances = []
-    for r in range(35):
-        values = [float(e[r]) for e in calibration_errors]
-        mean = sum(values) / n
-        variances.append(sum((value - mean) ** 2 for value in values) / (n - 1))
-    positives = [value for value in variances if value > 0]
-    effective_floor = max(float(floor), median(positives) * 1e-3 if positives else 0.0)
-    return [max(effective_floor, value) for value in variances]
-
-
-def protection_scale(calibration_actual_daily, protection=14, floor=1.0):
-    """Calibration-only nonzero scale for intermittent near-zero baseline bands."""
-    if not calibration_actual_daily: return floor
-    totals = [sum(max(0.0, float(x)) for x in path[:protection]) for path in calibration_actual_daily]
-    positive = [x for x in totals if x > 0]
-    return max(floor, median(positive) if positive else floor)
-
-
-def _project(daily, lower, upper, protection):
-    """Euclidean projection onto b>=0 and a bounded prefix sum.
-
-    If clipping violates either prefix bound, project the *original* prefix
-    onto the corresponding nonnegative simplex. Clipping before a lower-bound
-    projection loses the ordering of negative coordinates and is not the
-    Euclidean projection.
+    The problem is convex. When the nonnegative optimum breaks one bound, that bound is active and
+    its multiplier is found by bisection, because the protected volume falls as the multiplier grows.
+    An invalid solution returns the daily baseline and says so.
     """
-    raw = [float(x) for x in daily]
-    b = [max(0.0, x) for x in raw]
-    current = sum(b[:protection])
-    if current > upper or current < lower:
-        target = upper if current > upper else lower
-        if target <= 0:
-            b[:protection] = [0.0] * protection
-            return b
-        # Find theta such that sum(max(raw_i-theta, 0)) == target.
-        prefix = raw[:protection]
-        ordered = sorted(prefix, reverse=True)
-        running = 0.0
-        theta = 0.0
-        for index, value in enumerate(ordered, 1):
-            running += value
-            candidate = (running - target) / index
-            following = ordered[index] if index < len(ordered) else None
-            if following is None or candidate >= following:
-                theta = candidate
-                break
-        b[:protection] = [max(0.0, value - theta) for value in prefix]
-    return b
+    y_hat, variance, baseline = (np.asarray(v, float) for v in (y_hat, variance, baseline))
+    if y_hat.shape != (NODES,) or variance.shape != (NODES,) or baseline.shape != (HORIZON,) or not 1 <= protection <= HORIZON:
+        raise ValueError("Expected 35 node forecasts, 35 variances and a 28-day baseline")
+    baseline = np.maximum(baseline, 0)
+    volume = float(baseline[:protection].sum())
+    lower, upper = ((1 - delta) * volume, (1 + delta) * volume) if volume > 1e-8 else (0.0, delta * scale)
+    weighted = S.T / variance
+    root = np.linalg.cholesky(weighted @ S)
+    target = weighted @ y_hat
+    prefix = (np.arange(HORIZON) < protection).astype(float)
 
+    def solve(multiplier):
+        return nnls(root.T, np.linalg.solve(root, target - multiplier * prefix))[0]
 
-def weighted_objective(daily, y_hat, variances):
-    """Unscaled diagonal-WLS reconciliation objective, for audit/validation."""
-    nodes = aggregate(daily)
-    return sum((nodes[i] - float(y_hat[i])) ** 2 / max(float(variances[i]), 1e-8) for i in range(35))
-
-
-def ppc_wls(y_hat, variances, daily_baseline, delta=0.05, review_days=7, lead_days=7, calibration_scale=1.0, max_iter=4000, tolerance=1e-8):
-    """Constrained WLS: b≥0 and PPC band over P=R+L; fallback is baseline."""
-    if delta not in (0, 0.025, 0.05, 0.10): raise ValueError("delta must be one of 0, .025, .05, .10")
-    p = review_days + lead_days
-    if len(daily_baseline) != 28 or p < 1 or p > 28: raise ValueError("invalid baseline or protection period")
-    if any(not isfinite(float(x)) for x in daily_baseline) or not isfinite(float(calibration_scale)):
-        raise ValueError("baseline and calibration scale must be finite")
-    base = sum(max(0.0, float(x)) for x in daily_baseline[:p])
-    scale = max(float(calibration_scale), 1e-8)
-    protected = base if base > 1e-8 else scale
-    # With zero baseline the reference uses the calibration scale only for
-    # the upper band; it does not force artificial positive demand.
-    lower, upper = ((1 - delta) * base, (1 + delta) * base) if base > 1e-8 else (0.0, delta * scale)
-    a, rhs = _normal(y_hat, variances)
-    # Conservative Lipschitz bound for grad 2(A b-rhs): twice max row-sum.
-    step = 1.0 / max(1e-8, 2 * max(sum(abs(v) for v in row) for row in a))
     try:
-        start = reconcile(y_hat, variances)["daily"]
-        b = _project(start, lower, upper, p)
-        converged = False
-        iterations = 0
-        for iterations in range(1, max_iter + 1):
-            grad = [2 * (sum(a[i][j] * b[j] for j in range(28)) - rhs[i]) for i in range(28)]
-            nxt = _project([b[i] - step * grad[i] for i in range(28)], lower, upper, p)
-            if max(abs(nxt[i] - b[i]) for i in range(28)) < tolerance:
-                b = nxt; converged = True; break
-            b = nxt
-        if not converged:
-            raise ValueError("PPC optimizer did not converge within the configured iteration limit")
-        if min(b) < -1e-7 or not lower - 1e-6 <= sum(b[:p]) <= upper + 1e-6:
-            raise ValueError("PPC optimizer infeasible")
-        return {"daily": b, "nodes": aggregate(b), "method": "PPC-WLS", "fallback": False,
-                "solver_status": "optimal_within_tolerance", "iterations": iterations,
-                "objective": weighted_objective(b, y_hat, variances), "protection_period": p,
-                "base_protection": base, "effective_protection": protected, "lower": lower,
-                "upper": upper, "protection_sum": sum(b[:p])}
-    except (ArithmeticError, ValueError):
-        b = [max(0.0, float(x)) for x in daily_baseline]
-        return {"daily": b, "nodes": aggregate(b), "method": "PPC-WLS", "fallback": True,
-                "solver_status": "fallback_daily_baseline", "iterations": 0,
-                "objective": weighted_objective(b, y_hat, variances), "protection_period": p,
-                "base_protection": base, "effective_protection": protected, "lower": lower,
-                "upper": upper, "protection_sum": sum(b[:p])}
+        path, active = solve(0.0), "none"
+        total = path @ prefix
+        if not lower <= total <= upper:
+            bound, sign, active = (upper, 1.0, "upper") if total > upper else (lower, -1.0, "lower")
+            step = float(np.abs(target).max()) or 1.0
+            while sign * (solve(sign * step) @ prefix - bound) > 0:
+                step *= 2
+                if step > 1e18:
+                    raise ValueError("The bound cannot be reached")
+            low, high = 0.0, step
+            for _ in range(200):
+                middle = (low + high) / 2
+                low, high = (middle, high) if sign * (solve(sign * middle) @ prefix - bound) > 0 else (low, middle)
+            path = solve(sign * high)
+        total, slack = path @ prefix, 1e-6 * max(1.0, upper)
+        if not np.isfinite(path).all() or not lower - slack <= total <= upper + slack:
+            raise ValueError("The solution is outside its bounds")
+        fallback = False
+    except (ValueError, RuntimeError, np.linalg.LinAlgError):
+        path, active, fallback = baseline, "none", True
+    return {"daily": path, "fallback": fallback, "active_bound": active, "lower": lower, "upper": upper,
+            "protected": float(path[:protection].sum()), "baseline": volume}

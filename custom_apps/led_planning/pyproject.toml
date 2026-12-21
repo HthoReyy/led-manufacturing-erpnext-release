@@ -4,12 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "led_planning"
-version = "0.1.0"
-description = "Auditable LED manufacturing planning"
+version = "1.0.0"
+description = "Quarterly production planning for LED manufacturing"
 requires-python = ">=3.14"
+dependencies = ["lightgbm>=4.6", "numpy>=2.2", "scipy>=1.15"]
 
 [tool.setuptools.packages.find]
 where = ["."]
 
 [tool.setuptools.package-data]
-led_planning = ["modules.txt", "patches.txt", "**/*.json", "**/*.js", "**/*.csv", "**/*.sha256", "research_data/frozen_sources/engine/*.py", "research_data/frozen_sources/tools/*.py"]
+led_planning = ["modules.txt", "patches.txt", "**/*.json", "**/*.js", "**/*.css", "**/*.csv"]

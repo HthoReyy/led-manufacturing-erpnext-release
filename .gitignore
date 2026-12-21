@@ -3,30 +3,10 @@
 
 !/.gitignore
 !/README.md
-!/INTEGRATED/
-/INTEGRATED/*
-!/INTEGRATED/04_INTEGRATED_PROCUREMENT_PAYMENT_PLANNING.bpmn
+!/archive/
 !/custom_apps/
 !/scripts/
 !/docs/
-
-/docs/*
-!/docs/ROLE_PERMISSIONS.md
-!/docs/MM_PP_PLANNING.md
-!/docs/project-context/
-/docs/project-context/*
-!/docs/project-context/*.md
-
-# Master-data bootstrap scripts
-/scripts/*
-!/scripts/led_manufacturing_p01.py
-!/scripts/led_manufacturing_p02.py
-!/scripts/led_manufacturing_p02_manifest.json
-!/scripts/led_manufacturing_p03.py
-!/scripts/led_manufacturing_p03_manifest.json
-!/scripts/standardize_manufacturing.py
-!/scripts/led_rbac_p0_uat.py
-!/scripts/led_rbac_p0_mts_probe.py
 
 # Generated files and local environment
 **/__pycache__/
@@ -69,5 +49,3 @@
 !/.claude/skills/speckit-*/
 /.claude/skills/speckit-*/*
 !/.claude/skills/speckit-*/SKILL.md
-!/scripts/verify_handover.py
-!/led-handover.code-workspace

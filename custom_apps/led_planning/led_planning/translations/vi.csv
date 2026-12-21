@@ -1,275 +1,394 @@
-Production Cost,Giá thành sản xuất
-Cost Baselines,Định mức giá thành
-LED Standard Cost Baseline,Định mức giá thành
-Standard cost,Định mức
-Production batch,Đợt sản xuất
-Differences,Chênh lệch
-Data sources,Nguồn số liệu
-Cost baseline,Bản định mức
-The page controls could not load. Refresh Desk to retry.,Không tải được thành phần của trang. Hãy tải lại Desk.
-"Select a product to see its standard cost, or a Work Order to see what a batch has cost.","Chọn thành phẩm để xem định mức, hoặc chọn Work Order để xem chi phí của đợt sản xuất."
-Loading…,Đang tải…
-This cost could not be loaded. Check your access and try again.,Không tải được số liệu giá thành. Hãy kiểm tra quyền rồi thử lại.
-This production cost is not available to you.,Bạn không có quyền xem giá thành này.
-Only a submitted Work Order has a production cost.,Chỉ Work Order đã submit mới có giá thành.
-Orders that track semi-finished goods by operation are not supported yet.,Chưa hỗ trợ Work Order theo dõi bán thành phẩm theo từng công đoạn.
-This product has no default BOM.,Sản phẩm này chưa có BOM mặc định.
-No approved baseline,Chưa có bản định mức được duyệt
-no approved baseline.,chưa có bản định mức được duyệt.
-from {0},từ {0}
-with assumptions,có giả định
-other BOM,BOM khác
-Not enough data,Chưa đủ dữ liệu
-{0} min,{0} phút
-min,phút
-Not available to you,Bạn không có quyền xem
-{0} · amounts in {1} per {2} · calculated at {3},{0} · số tiền theo {1} trên một {2} · tính lúc {3}
-Amounts in {0} · quantities in {1} · calculated at {2},Số tiền theo {0} · số lượng theo {1} · tính lúc {2}
-Standard cost of one unit,Định mức một sản phẩm
-Operation work,Công đoạn
-Operation step,Công đoạn
-Lot size,Quy mô lô
-No approved baseline. These figures are calculated from the BOM of today and are not compared with any batch.,Chưa có bản định mức được duyệt. Số dưới đây tính từ BOM hôm nay và không dùng để so sánh với đợt nào.
-Good output / planned,Đạt đã nhập / kế hoạch
-Recorded value of one good unit,Giá trị đã ghi một sản phẩm đạt
-Difference of one unit,Chênh lệch một sản phẩm
-Recorded value of the good output,Giá trị đã ghi của lượng đạt
-"Still in production, estimate","Còn trong sản xuất, ước tính"
-What is missing or assumed ({0}),Dữ liệu còn thiếu hoặc là giả định ({0})
-The Work Order is not finished: {0} of {1} are in stock. The cost can still change.,Work Order chưa hoàn tất: mới nhập {0} trên {1}. Giá thành còn thay đổi.
-No recorded time for {0}. ERPNext used the planned cost {1} instead.,{0} không có giờ ghi nhận. ERPNext đã dùng chi phí kế hoạch {1}.
-"No recorded time for {0}. ERPNext added no cost for it, so the recorded value is too low.",{0} không có giờ ghi nhận. ERPNext không cộng chi phí nào cho công đoạn này nên giá trị đã ghi bị thấp.
-"{0} has recorded time but no completed quantity, so its cost cannot be assigned to units.",{0} có giờ nhưng không có số lượng hoàn thành nên chưa phân bổ được chi phí cho sản phẩm.
-{0}: {1} of the recorded time is not in the value of the finished goods.,{0}: {1} chi phí theo giờ đã ghi chưa nằm trong giá trị thành phẩm.
-{0} has {1} on a Job Card that is not submitted. It is not counted.,{0} có {1} trên Job Card chưa submit. Phần này chưa được tính.
-{0} of the operating cost is a planned amount without an operation.,"{0} chi phí vận hành là số kế hoạch, không gắn với công đoạn nào."
-Corrective Job Cards cost {0}. ERPNext keeps this outside the finished goods.,Job Card sửa lỗi tốn {0}. ERPNext để khoản này ngoài giá trị thành phẩm.
-{0} units were disassembled. This page does not compare such a batch.,Đã tháo rời {0} sản phẩm. Trang này không so sánh đợt như vậy.
-Material worth {0} was consumed by a separate entry and is not in the value of the finished goods.,"Vật tư trị giá {0} tiêu hao bằng phiếu riêng, chưa nằm trong giá trị thành phẩm."
-{0} of {1} were issued but neither used nor returned.,Còn {0} {1} đã xuất cho lệnh nhưng chưa dùng và chưa trả.
-ERPNext still has {0} stock revaluations waiting. Recorded values can change.,ERPNext còn {0} lần tính lại giá trị kho đang chờ. Số đã ghi có thể đổi.
-The Work Order shows {0} produced but the stock ledger shows {1}.,Work Order ghi đã sản xuất {0} nhưng sổ kho ghi {1}.
-"No approved cost baseline exists for this product, so differences are not calculated.",Sản phẩm chưa có bản định mức được duyệt nên không tính chênh lệch.
-ERPNext holds one hour rate for labour and utilities. Direct labour and machine depreciation cannot be separated.,ERPNext chỉ có một đơn giá giờ gộp cho nhân công và tiện ích. Không tách được nhân công trực tiếp và khấu hao máy.
-The division of the hour rate is an assumption: {0},Tỷ lệ tách đơn giá giờ là giả định: {0}
-No document or rule covers general production overhead. It is not included.,Chưa có chứng từ hay quy tắc nào cho chi phí sản xuất chung. Khoản này chưa được tính.
-The overhead rule is an assumption: {0},Quy tắc chi phí sản xuất chung là giả định: {0}
-The stock value of {0} is more than 50% away from the standard price. Check the opening stock value before you draw a conclusion.,Giá trị tồn kho của {0} lệch hơn 50% so với giá định mức. Hãy kiểm tra giá tồn đầu kỳ trước khi kết luận.
-"{0} was issued to this order at one value and consumed at another, because the production store is shared and ERPNext uses the oldest stock first. Effect: {1}.","{0} được xuất cho lệnh ở một giá nhưng tiêu hao ở giá khác, vì kho sản xuất dùng chung và ERPNext dùng hàng nhập trước. Ảnh hưởng: {1}."
-{0} was used but is not in the standard.,{0} đã dùng nhưng không có trong định mức.
-{0} units were lost above the normal rate.,Hao hụt {0} sản phẩm vượt tỷ lệ cho phép.
-{0} of the difference cannot be explained from the documents.,Còn {0} chênh lệch chưa giải thích được từ chứng từ.
-The selected baseline uses another BOM than this order ({0}).,Bản định mức đang chọn dùng BOM khác với lệnh này ({0}).
-"The baseline starts on {0}, after this order started on {1}.","Bản định mức có hiệu lực từ {0}, sau ngày lệnh bắt đầu {1}."
-{0} cancelled documents are ignored.,Bỏ qua {0} chứng từ đã hủy.
-The BOM still holds {1} for {0}; its own BOM gives {2}. The baseline uses its own BOM.,BOM đang giữ giá {1} cho {0}; BOM riêng của nó cho {2}. Định mức dùng BOM riêng.
-The price list showed {2} for {0} when the baseline was prepared; the BOM holds {1}.,"Khi lập định mức, bảng giá ghi {2} cho {0}; BOM giữ giá {1}."
-{0} has no price in the BOM.,{0} chưa có giá trong BOM.
-{0} has no time or no hour rate in the BOM.,{0} chưa có thời gian hoặc đơn giá giờ trong BOM.
-"Labour and utilities, not separated","Nhân công và tiện ích, chưa tách"
-Direct labour,Nhân công trực tiếp
-Machine time and depreciation,Giờ máy và khấu hao phân bổ
-Overhead inside the hour rate,Chi phí chung nằm trong đơn giá giờ
-What one unit should cost,Một sản phẩm đáng ra tốn bao nhiêu
-Cost,Khoản chi phí
-One unit,Một sản phẩm
-Part of the total,Tỷ trọng
-Where it comes from,Lấy từ đâu
-"BOM quantity × BOM price, all levels","Lượng trong BOM × giá trong BOM, mọi cấp"
-BOM time × hour rate of the workstation,Thời gian trong BOM × đơn giá giờ của trạm
-"Direct labour, machine depreciation","Nhân công trực tiếp, khấu hao máy"
-ERPNext holds one combined rate,ERPNext chỉ có một đơn giá gộp
-"General overhead, outside the total","Chi phí sản xuất chung, ngoài tổng"
-{0} × {1}. {2}: {3},{0} × {1}. {2}: {3}
-No document and no rule,Chưa có chứng từ và quy tắc
-Materials of this BOM,Vật tư của BOM này
-For one unit,Cho một sản phẩm
-"{0}, price from {1}","{0}, giá từ {1}"
-rate stored in the BOM,giá lưu trong BOM
-sub-assembly: its own material and work,bán thành phẩm: gồm vật tư và công đoạn của nó
-Hour rate,Đơn giá giờ
-{0} · inside sub-assembly {1},{0} · thuộc bán thành phẩm {1}
-This BOM has no operations.,BOM này không có công đoạn.
-Raw material of all levels,Nguyên vật liệu của mọi cấp
-"version {0}, valid from {1}, lot size {2}, prepared by {3}, approved by {4}","phiên bản {0}, hiệu lực từ {1}, quy mô lô {2}, người lập {3}, người duyệt {4}"
-Planned start,Dự kiến bắt đầu
-Explain Cost,Xem giá thành
-Explain the cost of {0},Xem giá thành của {0}
-No submitted Work Order of this product is available to you.,Không có Work Order đã submit nào của sản phẩm này mà bạn được xem.
-Work Orders could not be loaded.,Không tải được danh sách Work Order.
-Value of the {0} good units in stock,Giá trị của {0} đạt đã nhập kho
-No good unit is in stock yet,Chưa nhập kho sản phẩm đạt nào
-Material used,Vật tư tiêu hao
-"Operation work, estimated from recorded time",Công đoạn – chi phí ước tính theo giờ thực
-Stock Ledger of the Manufacture entries,Sổ kho của các phiếu Manufacture
-"Job Card time × hour rate, as ERPNext added it","Giờ Job Card × đơn giá giờ, theo số ERPNext đã cộng"
-Other costs on the entries,Chi phí khác trên phiếu kho
-Additional costs and by-products,Chi phí bổ sung và phụ phẩm
-Rounding or not explained,Làm tròn hoặc chưa giải thích được
-Value of finished goods,Giá trị thành phẩm
-Stock Ledger of the finished product,Sổ kho của thành phẩm
-Good output,Lượng đạt
-One good unit,Một sản phẩm đạt
-Kind of figure,Loại số liệu
-Not in this value,Không nằm trong giá trị này
-Explanation,Giải thích
-General production overhead,Chi phí sản xuất chung
-Allocated by the rule of the baseline. ERPNext has not posted it.,Phân bổ theo quy tắc của bản định mức. ERPNext chưa hạch toán khoản này.
-Storage after production,Lưu kho sau sản xuất
-Not a cost of making the product. It needs warehouse cost records.,Không phải chi phí làm ra sản phẩm. Cần chứng từ chi phí kho.
-Selling cost,Chi phí bán hàng
-Not a cost of making the product.,Không phải chi phí làm ra sản phẩm.
-Abnormal loss,Hao hụt bất thường
-None recorded,Chưa ghi nhận
-Process loss on the Work Order: {0},Hao hụt ghi trên Work Order: {0}
-Material used for the good output,Vật tư dùng cho lượng đạt
-"Value used, per unit of material","Giá trị dùng, trên một đơn vị vật tư"
-Last order price,Giá đặt mua gần nhất
-Last receipt value,Giá trị nhập kho gần nhất
-"Order price and receipt value are references. Stock is shared, so ERPNext does not say which receipt this order used. A sub-assembly is one line: the material of its own Work Order is not added again.",Giá đặt mua và giá trị nhập kho chỉ để tham khảo. Kho dùng chung nên ERPNext không cho biết lệnh này dùng hàng của phiếu nhập nào. Bán thành phẩm là một dòng: vật tư trong Work Order của nó không được cộng lần nữa.
-Operations of this order,Công đoạn của lệnh này
-Time recorded,Giờ đã ghi
-Units completed,Số đã hoàn thành
-Cost of the time,Chi phí của giờ
-For the good output,Cho lượng đạt
-Still in production,Còn trong sản xuất
-Added by ERPNext,ERPNext đã cộng
-This order has no operations.,Lệnh này không có công đoạn.
-This is an estimate from recorded time and a fixed hour rate. It is not payroll or depreciation.,Đây là chi phí ước tính theo giờ thực và đơn giá giờ cố định. Đây không phải bảng lương hay chứng từ khấu hao.
-Nothing of this order is left in production.,Lệnh này không còn gì trong sản xuất.
-What,Nội dung
-Units not finished,Sản phẩm chưa xong
-Planned − good output − loss,Kế hoạch − đạt − hao hụt
-Material issued and not used,"Vật tư đã xuất, chưa dùng"
-Remaining quantity at the value it was issued,Lượng còn lại × giá đã xuất cho lệnh
-Operations done for unfinished units,Công đoạn đã làm cho sản phẩm chưa xong
-Recorded time beyond the good output,Phần giờ ngoài lượng đạt
-Time without a completed quantity,Giờ chưa có số lượng hoàn thành
-Material consumed by separate entries,Vật tư tiêu hao bằng phiếu riêng
-Not assigned to any finished unit,Chưa phân bổ cho thành phẩm nào
-Issued to the order,Đã xuất cho lệnh
-No material is left.,Không còn vật tư.
+Open Planner,Mở bảng kế hoạch
+LED Planner,Kế hoạch sản xuất LED
+Plan,Kế hoạch
+Loading plan…,Đang tải kế hoạch…
+Show More,Xem thêm
+Product,Sản phẩm
+Plan the next quarter,Lập kế hoạch cho quý tới
+"The plan answers how much you will sell each day, what to make, what to buy and from whom, and what a lot costs.","Kế hoạch cho biết mỗi ngày bán bao nhiêu, cần sản xuất gì, mua gì của ai và mỗi lô tốn bao nhiêu."
+New Plan,Kế hoạch mới
+Open Plan Document,Mở chứng từ kế hoạch
+Approve Plan,Duyệt kế hoạch
+"Approve {0}? The numbers are then fixed, and draft orders can be created.","Duyệt {0}? Sau khi duyệt, số liệu được chốt và có thể tạo đơn nháp."
+Approving…,Đang duyệt…
+The plan is approved.,Đã duyệt kế hoạch.
+Calculate Again,Tính lại
+Calculating the plan…,Đang tính kế hoạch…
+The plan is up to date.,Kế hoạch đã được tính lại.
+Planning steps,Các bước kế hoạch
+This plan has no result yet. Choose Calculate Again.,Kế hoạch chưa có kết quả. Hãy chọn Tính lại.
+Plan Name,Tên kế hoạch
+Company,Công ty
+Forecast Method,Phương pháp dự báo
+Planning Date,Ngày lập kế hoạch
+Only sales before this day are used.,Chỉ dùng số bán trước ngày này.
+Sales From,Bán từ ngày
+Sales To,Bán đến ngày
+Warehouses,Kho
+Material Warehouse,Kho nguyên vật liệu
+Work in Progress Warehouse,Kho bán thành phẩm đang làm
+Finished Goods Warehouse,Kho thành phẩm
+Create and Calculate,Tạo và tính
+Expected sales,Dự kiến bán
+{0} per day for {1} days,{0} mỗi ngày trong {1} ngày
+To produce,Cần sản xuất
+{0} lots,{0} lô
+Materials to buy,Nguyên vật liệu cần mua
+{0} suppliers,{0} nhà cung cấp
+Standard production cost,Chi phí sản xuất chuẩn
+{0} per unit,{0} mỗi sản phẩm
+Timeline,Các mốc thời gian
+Materials arrive and are inspected before production. Lots are finished and inspected before their sales week.,Vật tư về và được kiểm tra trước khi sản xuất. Mỗi lô làm xong và kiểm tra xong trước tuần bán.
+Nothing to do,Không có việc
+Order materials,Đặt mua vật tư
+Receive and inspect,Nhận và kiểm tra
+Produce,Sản xuất
+Sell,Bán
+{0} material deliveries arrive after they are needed.,{0} đợt giao vật tư về sau ngày cần.
+{0} materials have no supplier price.,{0} vật tư chưa có giá nhà cung cấp.
+{0} lots should start on or before the planning date. Plan earlier or reduce inspection days.,{0} lô phải bắt đầu đúng hoặc trước ngày lập kế hoạch. Hãy lập sớm hơn hoặc giảm số ngày kiểm tra.
+{0}: the PPC-WLS optimisation failed for {1} blocks and the daily forecast was used.,{0}: PPC-WLS không tối ưu được {1} khối ngày nên đã dùng dự báo ngày.
+Needs attention,Cần chú ý
+Every material and lot fits the plan.,Mọi vật tư và lô đều kịp kế hoạch.
+Show,Xem
+Products,Các sản phẩm
+Sales per day,Bán mỗi ngày
+Sales in the period,Bán cả kỳ
+Opening stock,Tồn đầu kỳ
+Safety stock,Tồn an toàn
+Unit standard cost,Giá thành chuẩn mỗi sản phẩm
+average of the period,trung bình cả kỳ
+Error of PPC-WLS,Sai số của PPC-WLS
+on the last 84 known days,WAPE trên 84 ngày gần nhất đã biết
+Error of Seasonal Naive,Sai số của Seasonal Naive
+Daily sales,Số bán từng ngày
+History comes from Sales Orders until {0}. Forecast method: {1}.,Lịch sử lấy từ Đơn bán hàng đến {0}. Phương pháp dự báo: {1}.
+Ordered,Đã đặt
+Forecast,Dự báo
+units,sản phẩm
+The chart leaves out the days between the last order and the start of the period.,Biểu đồ bỏ qua các ngày nằm giữa đơn cuối và đầu kỳ bán.
+On the last 84 known days {0} was closer for this product.,"Trong 84 ngày gần nhất đã biết, {0} sát thực tế hơn với sản phẩm này."
+"Orders for this product are irregular, so single days are uncertain. Use the weekly or period total.",Sản phẩm này được đặt không đều nên số từng ngày kém chắc chắn. Nên dùng tổng tuần hoặc tổng kỳ.
+Forecast by day,Dự báo từng ngày
+Date,Ngày
+How much to produce,Cần sản xuất bao nhiêu
+"Expected sales plus safety stock, less opening stock.","Dự kiến bán cộng tồn an toàn, trừ tồn đầu kỳ."
+Change Opening Stock,Sửa tồn đầu kỳ
+Opening Stock,Tồn đầu kỳ
+Leave empty to use the calculated stock.,Để trống để dùng số hệ thống tính.
+Save,Lưu
+To produce each day,Sản xuất mỗi ngày
+"Working days only, up to the last production day.","Chỉ tính ngày làm việc, đến ngày sản xuất cuối cùng."
+Projected stock,Tồn kho dự kiến
+"After each day of sales, if sales and production follow the plan.","Sau mỗi ngày bán, nếu bán và sản xuất đúng kế hoạch."
+Production lots,Lô sản xuất
+One lot per product and sales week.,Mỗi sản phẩm có một lô cho mỗi tuần bán.
+Create {0} Draft Work Orders,Tạo {0} Lệnh sản xuất nháp
+Creating Work Orders…,Đang tạo Lệnh sản xuất…
+{0} draft Work Orders were created.,Đã tạo {0} Lệnh sản xuất nháp.
+Lot,Lô
+Quantity,Số lượng
+Production,Sản xuất
+For sale from,Bán từ
+Work Order,Lệnh sản xuất
+The stock covers all sales. Nothing to produce.,Tồn kho đủ bán. Không cần sản xuất.
+Suppliers,Nhà cung cấp
+The lowest amount among suppliers that deliver in time and are on time at least {0}% of the time.,Chọn nơi có tổng tiền thấp nhất trong các nhà cung cấp giao kịp và có tỷ lệ đúng hẹn từ {0}% trở lên.
+Create Draft Purchase Orders,Tạo Đơn mua hàng nháp
+Creating Purchase Orders…,Đang tạo Đơn mua hàng…
+{0} draft Purchase Orders were created.,Đã tạo {0} Đơn mua hàng nháp.
+Orders can be created after approval.,Có thể tạo đơn sau khi duyệt.
+Supplier,Nhà cung cấp
+Deliveries,Số đợt giao
+Amount,Thành tiền
+Delivery,Giao hàng
+{0} late,{0} đợt trễ
+In time,Kịp
+Nothing to buy.,Không cần mua gì.
+Materials,Nguyên vật liệu
+Each row is one delivery. Materials arrive {0} days before production for inspection.,Mỗi dòng là một đợt giao. Vật tư về trước ngày sản xuất {0} ngày để kiểm tra.
+Material,Nguyên vật liệu
+Needed by,Cần trước
+Total need,Tổng nhu cầu
+From stock,Lấy từ tồn
+Order quantity,Số lượng đặt
+Chosen by hand,Người dùng chọn
+In stock,Đủ tồn kho
+Price,Đơn giá
+Order Date,Ngày đặt
+Receipt Date,Ngày nhận
+{0} days late,Trễ {0} ngày
+Compare,So sánh
+Suppliers of {0},Nhà cung cấp {0}
+Need {0} by {1}.,Cần {0} trước ngày {1}.
+Chosen,Đang chọn
+Lead time,Thời gian giao
+{0} days,{0} ngày
+On time,Đúng hẹn
+Assessment,Đánh giá
+Choose,Chọn
+Saving…,Đang lưu…
+The supplier was changed.,Đã đổi nhà cung cấp.
+No supplier has a valid price for this material.,Chưa nhà cung cấp nào có giá còn hiệu lực cho vật tư này.
+Lowest amount in time,Rẻ nhất mà kịp hạn
+In time and reliable,Kịp và đáng tin cậy
+"In time, but often late",Kịp nhưng hay giao trễ
+Late,Trễ
+No supplier,Chưa có nhà cung cấp
+Reading Work Orders and machine hours…,Đang đọc Lệnh sản xuất và giờ máy…
+Lots finished,Lô đã xong
+{0} units made,đã làm {0} sản phẩm
+Lots later than planned,Lô trễ so với kế hoạch
+up to {0} days,nhiều nhất {0} ngày
+on schedule,đúng tiến độ
+stock runs out from {0},hết hàng từ {0}
+stock is enough,đủ hàng bán
+Extra cost of overtime,Chi phí thêm do tăng ca
+{0} hours,{0} giờ
+Recorded events,Sự cố đã ghi
+Event,Sự cố
+Machine,Máy
+Every machine,Mọi máy
+Days,Số ngày
+Response,Phương án
+Extra cost,Chi phí thêm
+Note,Ghi chú
+Remove,Gỡ
+Remove this event? The expected finish of the lots is calculated again.,Gỡ sự cố này? Ngày xong dự kiến của các lô sẽ được tính lại.
+Calculating…,Đang tính…
+No event is recorded. Production follows the plan.,Chưa ghi sự cố nào. Sản xuất theo kế hoạch.
+Machine load by week,Tải máy theo tuần
+Used share of regular hours for all approved plans. 100% means no hours are free.,Tỷ lệ giờ làm việc thường đã dùng cho mọi kế hoạch đã duyệt. 100% là không còn giờ trống.
+No open work.,Không còn việc đang mở.
+Lots,Các lô
+Made,Đã làm
+Planned finish,Ngày xong theo kế hoạch
+Expected finish,Ngày xong dự kiến
+Status,Trạng thái
+Finished,Đã xong
+"{0} days late, still in time for sale","Trễ {0} ngày, vẫn kịp bán"
+On schedule,Đúng tiến độ
+What if a machine stops?,Nếu máy dừng thì sao?
+Enter an event to compare four responses. Nothing is saved until you apply one.,Nhập một sự cố để so sánh bốn phương án. Chưa có gì được lưu cho đến khi bạn áp dụng.
+From,Từ ngày
+Number of Days,Số ngày
+Capacity Lost (%),Công suất mất (%)
+Hours per Day,Số giờ mỗi ngày
+Overtime Available (Hours per Day),Tăng ca tối đa (giờ mỗi ngày)
+Compare Responses,So sánh phương án
+Simulating…,Đang mô phỏng…
+Find the Best Maintenance Dates,Tìm ngày bảo trì tốt nhất
+Best first days to stop {0} for {1} days,Các ngày nên bắt đầu dừng {0} trong {1} ngày
+To,Đến ngày
+Late lots,Lô trễ
+Longest delay,Trễ lâu nhất
+Use These Dates,Dùng ngày này
+The dates are in the form. Compare the responses next.,Đã điền ngày vào biểu mẫu. Tiếp theo hãy so sánh phương án.
+Recommended,Khuyên dùng
+Stock runs out,Hết hàng
+{0} units short,thiếu {0} sản phẩm
+No,Không
+Overtime,Tăng ca
+Apply,Áp dụng
+Record this event with the response “{0}”? Expected finish dates and draft Work Orders are updated.,Ghi sự cố này với phương án “{0}”? Ngày xong dự kiến và Lệnh sản xuất nháp sẽ được cập nhật.
+The response was applied.,Đã áp dụng phương án.
+Without a response these lots finish late:,"Nếu không xử lý, các lô sau xong trễ:"
+This event does not delay any lot.,Sự cố này không làm trễ lô nào.
+Delay,Trễ
+Sales,Bán hàng
+Still in time,Vẫn kịp
+Reading costs…,Đang đọc chi phí…
+Lots with recorded cost,Lô đã có chi phí thực tế
+the others show the expected cost,các lô còn lại hiển thị chi phí dự kiến
+Recorded cost,Chi phí thực tế
+standard {0},chuẩn {0}
+Difference from standard,Chênh lệch so với chuẩn
+Lots 5% or more above standard,Lô vượt chuẩn từ 5%
+Why the recorded cost differs,Vì sao chi phí thực tế khác chuẩn
+Cause,Nguyên nhân
+Difference,Chênh lệch
+Cost of each lot,Giá thành từng lô
+"The standard was fixed when the plan was calculated. Recorded cost comes from Work Orders, Job Cards and stock entries.","Giá chuẩn được chốt khi tính kế hoạch. Chi phí thực tế lấy từ Lệnh sản xuất, Thẻ công việc và phiếu kho."
+Standard per unit,Chuẩn mỗi sản phẩm
+Cost per unit,Chi phí mỗi sản phẩm
+Main cause,Nguyên nhân chính
+Source,Nguồn số liệu
+Recorded,Thực tế
+Recorded so far,Thực tế đến nay
+Expected,Dự kiến
+Details,Chi tiết
+Cost of lot {0},Giá thành lô {0}
+Standard,Chuẩn
+Standard quantity,Lượng chuẩn
+Standard price,Giá chuẩn
+Due to price,Do giá
+Due to quantity,Do lượng dùng
+Open Work Order {0},Mở Lệnh sản xuất {0}
+Overview,Tổng quan
+1. Sales Forecast,1. Dự báo bán
+2. Production,2. Sản lượng
+3. Materials and Suppliers,3. Vật tư và nhà cung cấp
+4. Production Control,4. Điều hành sản xuất
+5. Lot Cost,5. Giá thành lô
+Do nothing,Không xử lý
+Use the other machine,Dùng máy khác
+Work overtime,Tăng ca
+Other machine and overtime,Máy khác và tăng ca
 Material price,Giá vật tư
-"The value at which stock was issued to this order, against the standard price. For a sub-assembly this includes its own work.","Giá trị xuất kho cho lệnh so với giá định mức. Với bán thành phẩm, phần này gồm cả công đoạn làm ra nó."
-Shared production store,Kho sản xuất dùng chung
-Stock of other orders was consumed first. It is not a purchase price effect of this order.,Hàng của lệnh khác bị dùng trước. Đây không phải chênh lệch giá mua của lệnh này.
-Material quantity,Lượng tiêu hao
-More or less material than the standard allows for the good output.,Dùng nhiều hoặc ít vật tư hơn định mức cho lượng đạt.
-Material in units lost above the normal rate.,Vật tư trong sản phẩm hỏng vượt tỷ lệ cho phép.
-Not in the standard,Ngoài định mức
-Material or operations that the baseline does not hold.,Vật tư hoặc công đoạn không có trong bản định mức.
-Operation time,Thời gian công đoạn
-More or less recorded time than the standard allows.,Giờ ghi nhận nhiều hoặc ít hơn định mức.
-A different hour rate on the Job Cards.,Đơn giá giờ trên Job Card khác định mức.
-Time of other units,Giờ của sản phẩm khác
-Time that ERPNext added to these units earlier or later than their share.,Phần giờ ERPNext cộng cho số này sớm hoặc muộn hơn phần của chúng.
-Operations without recorded time,Công đoạn không có giờ
-"ERPNext used a planned cost, or nothing.",ERPNext dùng chi phí kế hoạch hoặc không cộng gì.
-Other costs and by-products,Chi phí khác và phụ phẩm
-"Additional costs on the entries, less by-products.","Chi phí bổ sung trên phiếu kho, trừ phụ phẩm."
-There is nothing to compare: {0},Không có gì để so sánh: {0}
-"No good unit is in stock yet, so there is nothing to compare.",Chưa nhập kho sản phẩm đạt nào nên chưa so sánh được.
-The recorded value equals the standard.,Giá trị đã ghi bằng định mức.
-For {0} good units the recorded value is {1} {2} the standard. The largest reason: {3} ({4}).,"Với {0} sản phẩm đạt, giá trị đã ghi {2} định mức {1}. Nguyên nhân lớn nhất: {3} ({4})."
-below,thấp hơn
-above,cao hơn
-Standard for the good output,Định mức cho lượng đạt
-Not explained,Chưa giải thích được
-What the documents do not explain,Phần chứng từ không giải thích được
-Share of allocated cost,Phần chi phí công đoạn và phân bổ
-Recorded or estimated,Đã ghi hoặc ước tính
-Difference from standard,Chênh lệch
-Material by material,Theo từng vật tư
-Standard quantity,Lượng định mức
-Standard price,Giá định mức
-Issued at,Giá xuất
-Used at,Giá tiêu hao
-Shared store,Kho dùng chung
-Operation by operation,Theo từng công đoạn
-Standard time,Giờ định mức
-Time for the good output,Giờ cho lượng đạt
-Standard rate,Đơn giá định mức
-Rate used,Đơn giá đã dùng
-Added by ERPNext − standard,ERPNext đã cộng − định mức
-ERPNext stores no reason for a longer time or a higher quantity. Ask the people who own the documents on the Data sources tab.,ERPNext không lưu lý do giờ dài hơn hay dùng nhiều vật tư hơn. Hãy hỏi người phụ trách chứng từ trong mục Nguồn số liệu.
-"Quantity, price and time of the standard","Lượng, giá và thời gian của định mức"
-Planned and produced quantity,Sản lượng kế hoạch và đã nhập
-Material issued to production,Vật tư xuất cho sản xuất
-Material returned from production,Vật tư trả từ sản xuất
-Material used and finished goods received,Vật tư tiêu hao và thành phẩm nhập kho
-Disassembly,Tháo rời
-Other stock movement,Biến động kho khác
-"Operation time, not submitted","Thời gian công đoạn, chưa submit"
-"in {0}, out {1}, operations and other {2}","vào {0}, ra {1}, công đoạn và khác {2}"
-{0} × {1} per hour = {2},{0} × {1} mỗi giờ = {2}
-The standard used for this comparison,Định mức dùng để so sánh
-What it proves,Chứng minh điều gì
-How the figures are calculated,Cách tính các số
-Recorded: the value in the ERPNext stock ledger. Cancelled documents do not count.,Đã ghi nhận: giá trị trong sổ kho ERPNext. Chứng từ đã hủy không tính.
-"Estimated: recorded Job Card time × hour rate, or a remaining quantity × the value it was issued at.","Ước tính: giờ Job Card × đơn giá giờ, hoặc lượng còn lại × giá đã xuất."
-Material price = (value issued − standard price) × quantity used. Material quantity = (used − standard) × standard price.,Giá vật tư = (giá xuất − giá định mức) × lượng dùng. Lượng tiêu hao = (lượng dùng − lượng định mức) × giá định mức.
-Operation time = (recorded − standard minutes) × standard rate. Only time for the good output is compared.,Thời gian công đoạn = (phút đã ghi − phút định mức) × đơn giá định mức. Chỉ so sánh phần giờ của lượng đạt.
-Every reason plus the part that is not explained equals the whole difference.,Tổng các nguyên nhân cộng phần chưa giải thích được bằng toàn bộ chênh lệch.
-"This page reads only. It changes no document, stock value or ledger.","Trang này chỉ đọc. Không đổi chứng từ, giá trị kho hay sổ sách."
-Recorded,Đã ghi nhận
-Estimated,Ước tính
-Assumption,Giả định
-Interim,Tạm tính
-No output yet,Chưa có thành phẩm
-"Recorded, with gaps","Đã ghi nhận, còn thiếu dữ liệu"
-Recorded plus estimates,Đã ghi nhận + ước tính
-Decision note,Ghi chú quyết định
-Approve this baseline? It cannot be changed afterwards.,Duyệt bản định mức này? Sau khi duyệt không sửa được.
-Discard this draft?,Hủy bản nháp này?
-For analysis only. It does not change the valuation of stock in ERPNext.,Chỉ dùng để phân tích. Không đổi cách định giá tồn kho của ERPNext.
-Division of the hour rate,Cách tách đơn giá giờ
-Native cost component,Thành phần chi phí trong ERPNext
-Overhead,Chi phí chung
-Not divided. The rate stays one combined figure.,Không tách. Đơn giá giữ nguyên một khoản gộp.
-No rule. The cost page shows “Not enough data”.,Chưa có quy tắc. Trang giá thành hiện “Chưa đủ dữ liệu”.
-BOM versions: {0},Phiên bản BOM: {0}
-Prepare Baseline,Lập định mức
-Prepare a baseline from {0},Lập định mức từ {0}
-Leave empty for the default BOM,Để trống nếu dùng BOM mặc định
-Valid from,Hiệu lực từ
-Optional. Leave empty when no source divides the rate.,Không bắt buộc. Để trống nếu chưa có nguồn cho tỷ lệ tách.
-Name the document or explain the assumption,Ghi tên chứng từ hoặc giải thích giả định
-Optional. ERPNext does not post this amount.,Không bắt buộc. ERPNext không hạch toán khoản này.
-Basis,Căn cứ phân bổ
-Per operation hour,mỗi giờ công đoạn
-Per good unit,mỗi sản phẩm đạt
-Save as Draft,Lưu bản nháp
-Product name,Tên sản phẩm
-Cost of one unit,Chi phí một sản phẩm
-Total standard cost,Tổng định mức
-"Extra overhead, outside the total","Chi phí chung bổ sung, ngoài tổng"
-Contains an assumption,Có giả định
-Decision,Quyết định
-Prepared by,Người lập
-Prepared at,Lập lúc
-Approved by,Người duyệt
-Approved at,Duyệt lúc
-Stored content,Nội dung lưu
-Fingerprint,Dấu kiểm nội dung
-Approve,Duyệt
+Material quantity,Lượng vật tư
+Labour and machine time,Giờ công và giờ máy
+Q{0} {1},Quý {0}/{1}
+This product is not in the plan.,Sản phẩm này không có trong kế hoạch.
+Refresh the page. The plan was calculated again.,Hãy tải lại trang. Kế hoạch đã được tính lại.
+Approve the plan first.,Hãy duyệt kế hoạch trước.
+BOM {0} contains itself.,Định mức {0} tự chứa chính nó.
+An approved plan does not change. Cancel it and make an amended plan.,Kế hoạch đã duyệt không thay đổi. Hãy hủy và lập bản sửa đổi.
+No product has both Sales Orders in the last year and a default BOM.,Không sản phẩm nào vừa có Đơn bán hàng trong năm qua vừa có định mức mặc định.
+No Sales Order before the planning date for: {0},Chưa có Đơn bán hàng trước ngày lập kế hoạch cho: {0}
+{0} has no active default BOM.,{0} chưa có định mức mặc định đang dùng.
+Closing stock of {0},Tồn cuối kỳ của {0}
+Stock on hand,Tồn kho hiện có
+Entered,Người dùng nhập
+The BOM of {0} needs operations with a machine and a time.,Định mức của {0} cần có công đoạn kèm máy và thời gian.
+Choose the kind of event.,Hãy chọn loại sự cố.
+Enter the first and last day of the event.,Hãy nhập ngày đầu và ngày cuối của sự cố.
+Choose the machine that stops.,Hãy chọn máy bị dừng.
+Enter the lost capacity between 1 and 100 percent.,Hãy nhập công suất mất từ 1 đến 100 phần trăm.
+Enter 1 to 12 overtime hours per day.,Hãy nhập từ 1 đến 12 giờ tăng ca mỗi ngày.
+Choose a response.,Hãy chọn một phương án.
+Choose a machine of this plan and 1 to 60 days.,Hãy chọn một máy của kế hoạch này và số ngày từ 1 đến 60.
+Each product appears once in a plan.,Mỗi sản phẩm chỉ có một dòng trong kế hoạch.
+The warehouse {0} belongs to another company.,Kho {0} thuộc công ty khác.
+The sales period starts after the planning date.,Kỳ bán phải bắt đầu sau ngày lập kế hoạch.
+The sales period has 1 to 366 days.,Kỳ bán phải dài từ 1 đến 366 ngày.
+The sales period ends more than 18 months after the planning date.,Kỳ bán kết thúc quá 18 tháng sau ngày lập kế hoạch.
+Calculate the plan before approval.,Hãy tính kế hoạch trước khi duyệt.
+Plan {0} is already approved for these days. Close or cancel it first.,Kế hoạch {0} đã được duyệt cho các ngày này. Hãy đóng hoặc hủy kế hoạch đó trước.
+No supplier for: {0},Chưa có nhà cung cấp cho: {0}
+Cancel the submitted {0} first: {1},Hãy hủy {0} đã gửi trước: {1}
+LED Plan,Kế hoạch LED
+LED Plan Day,Ngày trong kế hoạch LED
+LED Plan Item,Sản phẩm trong kế hoạch LED
+LED Plan Lot,Lô trong kế hoạch LED
+LED Plan Material,Vật tư trong kế hoạch LED
+LED Production Event,Sự cố sản xuất LED
+Expected Sales,Dự kiến bán
+To Produce,Cần sản xuất
+Projected Stock,Tồn kho dự kiến
+Breakdown,Hỏng máy
+Maintenance,Bảo trì
+Staff shortage,Thiếu nhân công
+Empty means every machine.,Để trống là mọi máy.
+Active,Đang áp dụng
+Cancelled,Đã hủy
+Overtime Hours per Day,Giờ tăng ca mỗi ngày
+Capacity Lost,Công suất mất
+none,Không xử lý
+alternate,Dùng máy khác
+overtime,Tăng ca
+both,Máy khác và tăng ca
+Late Lots,Lô trễ
+Extra Cost,Chi phí thêm
+Product Name,Tên sản phẩm
+Entered by Hand,Nhập tay
+Keep this opening stock when the plan is calculated again.,Giữ tồn đầu kỳ này khi tính lại kế hoạch.
+Opening Stock From,Nguồn tồn đầu kỳ
+Safety Stock,Tồn an toàn
+Average per Day,Trung bình mỗi ngày
+Closing Stock,Tồn cuối kỳ
+BOM,Định mức (BOM)
+Blocks on Daily Forecast,Số khối dùng dự báo ngày
+Standard Material Cost,Chi phí vật tư chuẩn
+Standard Operation Cost,Chi phí công đoạn chuẩn
+Standard Unit Cost,Giá thành chuẩn mỗi sản phẩm
+Standard Detail,Chi tiết giá chuẩn
+For example Q2 2027,Ví dụ Quý 2/2027
+PPC-WLS,PPC-WLS
+Seasonal Naive,Seasonal Naive
+Closed,Đã đóng
+Draft,Nháp
 Approved,Đã duyệt
-"Recorded, with assumptions","Đã ghi nhận, có giả định"
-Not conclusive yet,Chưa kết luận
-Do not read this batch as cheaper or dearer than the standard yet. The reasons are in the list below.,Chưa thể kết luận đợt này rẻ hơn hay đắt hơn định mức. Lý do nằm trong danh sách bên dưới.
-"The same materials of {0} other Work Orders are or were in this production store. ERPNext does not say which pieces belong to which order, so the value still in production is an estimate.",Kho sản xuất này đang hoặc đã chứa cùng loại vật tư của {0} Work Order khác. ERPNext không cho biết món nào thuộc lệnh nào nên giá trị còn trong sản xuất chỉ là ước tính.
-"The stock ledger does not prove which Work Orders made the sub-assemblies, so the work inside them is not known.",Sổ kho không chứng minh được Work Order nào làm ra bán thành phẩm nên chưa biết phần công đoạn nằm trong chúng.
-"Material and work of all levels. {0} of the work belongs to sub-assemblies: in a batch it is inside the value of the sub-assembly, not in the work of the order.","Vật tư và công đoạn ở đây tính mọi cấp. Trong đó {0} là công đoạn làm bán thành phẩm: ở đợt sản xuất, khoản này nằm trong giá trị bán thành phẩm, không nằm ở công đoạn của lệnh."
-Material and sub-assemblies used,Vật tư và bán thành phẩm đã dùng
-"sub-assembly, made by","bán thành phẩm, làm từ lệnh"
-"sub-assembly, its Work Order is not known","bán thành phẩm, chưa rõ lệnh làm ra"
-For comparison: issued − used in the stock ledger,Để so sánh: đã xuất − đã dùng theo sổ kho
-It differs because stock of another order was used first. Neither figure is the final cost of the open units.,Khác nhau vì hàng của lệnh khác bị dùng trước. Cả hai số đều chưa phải giá thành cuối của sản phẩm đang làm.
-What this Work Order recorded,Work Order này đã ghi nhận gì
-Operation work of this order,Công đoạn của lệnh này
-Why it differs,Vì sao chênh lệch
-The same total through all levels,"Cùng tổng đó, nhìn qua mọi cấp"
-Purchased material of all levels,Vật tư mua của mọi cấp
-Work inside sub-assemblies,Công đoạn nằm trong bán thành phẩm
-Other or not explained,Khoản khác hoặc chưa giải thích được
-Work inside sub-assemblies is moved out of their stock value here. It is not added to the total.,"Ở bảng này, công đoạn làm bán thành phẩm được tách ra khỏi giá trị kho của chúng. Khoản này không cộng thêm vào tổng."
-"A new price on an extra quantity counts once, in the material price.","Phần giá mới trên lượng dùng thêm chỉ tính một lần, ở giá vật tư."
+Deleted,Đã xóa
+A closed plan no longer reserves stock or machines.,Kế hoạch đã đóng không còn giữ tồn kho hay máy.
+Result,Kết quả
+Sales History Until,Lịch sử bán đến ngày
+Purchase Amount,Tổng tiền mua
+Standard Production Cost,Chi phí sản xuất chuẩn
+Calculated On,Thời điểm tính
+Leave empty to plan every product with sales and a BOM.,Để trống để lập cho mọi sản phẩm có bán và có định mức.
+Settings,Thiết lập
+Safety Stock (Days of Sales),Tồn an toàn (số ngày bán)
+Final Inspection (Days),Kiểm tra cuối (ngày)
+Incoming Inspection (Days),Kiểm tra đầu vào (ngày)
+Overtime Premium,Phụ trội tăng ca
+Added to the hourly rate of the machine.,Cộng thêm vào đơn giá giờ máy.
+Delivery Cycle,Chu kỳ giao hàng
+Monthly,Hàng tháng
+Weekly,Hàng tuần
+Minimum On-time Delivery,Tỷ lệ đúng hẹn tối thiểu
+Suppliers below this rate are chosen only when nobody else is in time.,Nhà cung cấp dưới mức này chỉ được chọn khi không ai khác kịp.
+Production Lots,Các lô sản xuất
+Daily Plan,Kế hoạch từng ngày
+Amended From,Sửa đổi từ
+For Sale From,Bán từ
+Production Start,Bắt đầu sản xuất
+Production End,Kết thúc sản xuất
+Expected Finish,Ngày xong dự kiến
+Material Name,Tên vật tư
+UOM,Đơn vị tính
+Needed By,Cần trước
+Total Need,Tổng nhu cầu
+From Stock,Lấy từ tồn
+To Buy,Cần mua
+Chosen by Hand,Người dùng chọn
+Order Quantity,Số lượng đặt
+Standard Price,Giá chuẩn
+Days Late,Số ngày trễ
+Reason,Lý do
+Purchase Order,Đơn mua hàng
+Purchase Order Item,Dòng Đơn mua hàng
+LED Planning,Kế hoạch LED
+Item Price,Bảng giá
+Workstation,Máy
+ERPNext Documents,Chứng từ ERPNext
+On-time Delivery,Tỷ lệ giao đúng hẹn
+LED Production Planner,Nhân viên kế hoạch LED
+LED Production Manager,Quản lý sản xuất LED
+No working day was found in the 60 days before a sales week. Check the holiday list.,Không có ngày làm việc nào trong 60 ngày trước một tuần bán. Hãy kiểm tra lịch nghỉ.
+Seasonal Naive needs at least 7 days of history.,Seasonal Naive cần ít nhất 7 ngày lịch sử.
+PPC-WLS needs a longer history.,PPC-WLS cần lịch sử dài hơn.
+PPC-WLS needs 621 days of history. Use Seasonal Naive.,PPC-WLS cần 621 ngày lịch sử. Hãy dùng Seasonal Naive.
+Choose PPC-WLS or Seasonal Naive.,Hãy chọn PPC-WLS hoặc Seasonal Naive.
+Every product needs demand history for the same days.,Mọi sản phẩm cần có lịch sử nhu cầu cho cùng các ngày.
+Demand history must be finite and not negative.,Lịch sử nhu cầu phải là số hữu hạn và không âm.
+Share of past deliveries that arrived on time. LED Plan compares suppliers with it.,Tỷ lệ các lần giao đúng hẹn trước đây. Kế hoạch LED dùng số này để so sánh nhà cung cấp.
+Calculate the plan first.,Hãy tính kế hoạch trước.
+A production manager can apply a response.,Quản lý sản xuất là người áp dụng phương án.
+A response can be applied after the plan is approved.,Có thể áp dụng phương án sau khi kế hoạch được duyệt.
+Checking machine hours…,Đang kiểm tra giờ máy…
+"{0} lots finish later than planned with regular hours, up to {1} days. Compare the other machine and overtime.","{0} lô xong trễ so với kế hoạch nếu chỉ làm giờ thường, nhiều nhất {1} ngày. Hãy so sánh phương án dùng máy khác và tăng ca."
+Sun,CN
+Mon,T2
+Tue,T3
+Wed,T4
+Thu,T5
+Fri,T6
+Sat,T7
+{0} deliveries from {1} suppliers,{0} đợt giao từ {1} nhà cung cấp
+Already ordered,Đã đặt mua
+submitted Purchase Orders,các Đơn mua hàng đã gửi
+Next order,Lần đặt tiếp theo
+{0} to order on this day,Cần đặt {0} vào ngày này
+Everything is ordered.,Đã đặt đủ.
+Total of each material,Tổng cho từng vật tư
+For the whole period. Order quantities follow the packing unit.,Cho cả kỳ. Số lượng đặt làm tròn theo quy cách đóng gói.
+Planning Home,Trang chính
+Planning Board,Bảng kế hoạch
+All Plans,Danh sách kế hoạch
+Production Events,Sự cố sản xuất
+Planned deliveries,Các đợt giao
+Lots that miss their sales week,Lô lỡ tuần bán
+"{0} days late, misses its sales week","Trễ {0} ngày, lỡ tuần bán"
+Miss their sales week,Lô lỡ tuần bán
+Misses its sales week,Lỡ tuần bán
+"Recommended: the fewest lots that miss their sales week, then the shortest delay, then the lowest cost.","Khuyên dùng theo thứ tự: ít lô lỡ tuần bán nhất, trễ ngắn nhất, chi phí thấp nhất."

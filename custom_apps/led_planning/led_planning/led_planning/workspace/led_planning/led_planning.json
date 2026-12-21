@@ -1,127 +1,95 @@
 {
-  "doctype": "Workspace",
-  "name": "LED Planning",
-  "label": "LED Planning",
-  "title": "LED Planning",
-  "module": "LED Planning",
-  "app": "led_planning",
-  "public": 1,
-  "is_hidden": 0,
-  "icon": "manufacturing",
-  "content": "[{\"id\":\"dashboard\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Planning Dashboard\",\"col\":4}},{\"id\":\"forecasting\",\"type\":\"header\",\"data\":{\"text\":\"Forecasting\",\"col\":12}},{\"id\":\"forecast-evaluation\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Forecast Evaluation\",\"col\":4}},{\"id\":\"generate-forecast\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Generate Forecast\",\"col\":4}},{\"id\":\"fcversion\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Forecast Versions\",\"col\":4}},{\"id\":\"planning\",\"type\":\"header\",\"data\":{\"text\":\"Planning\",\"col\":12}},{\"id\":\"fcexplorer\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"MM Planning\",\"col\":4}},{\"id\":\"mtsplan\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"MTS Planning\",\"col\":4}},{\"id\":\"control0001\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Production Control\",\"col\":4}},{\"id\":\"cost0001\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Production Cost\",\"col\":4}},{\"id\":\"cost0002\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Cost Baselines\",\"col\":4}},{\"id\":\"procurement01\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Procurement & Payments\",\"col\":4}},{\"id\":\"ledrun0001\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"MRP Runs\",\"col\":4}},{\"id\":\"follow-up\",\"type\":\"header\",\"data\":{\"text\":\"Follow-up\",\"col\":12}},{\"id\":\"claimmonitor\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Replenishment Claims\",\"col\":4}},{\"id\":\"material-requests\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Material Requests\",\"col\":4}}]",
-  "shortcuts": [
-    {
-      "label": "Planning Dashboard",
-      "type": "Page",
-      "link_to": "planning-dashboard"
-    },
-    {
-      "label": "Forecast Evaluation",
-      "type": "Page",
-      "link_to": "forecast-evaluation"
-    },
-    {
-      "label": "Generate Forecast",
-      "type": "Page",
-      "link_to": "generate-forecast"
-    },
-    {
-      "label": "Forecast Versions",
-      "type": "DocType",
-      "link_to": "LED Forecast Version",
-      "doc_view": "List"
-    },
-    {
-      "label": "MM Planning",
-      "type": "Page",
-      "link_to": "demand-forecast-explorer"
-    },
-    {
-      "label": "MTS Planning",
-      "type": "Page",
-      "link_to": "mts-inventory-planning"
-    },
-    {
-      "label": "Production Control",
-      "type": "Page",
-      "link_to": "production-control"
-    },
-    {
-      "label": "Production Cost",
-      "type": "Page",
-      "link_to": "production-cost"
-    },
-    {
-      "label": "Cost Baselines",
-      "type": "DocType",
-      "link_to": "LED Standard Cost Baseline",
-      "doc_view": "List"
-    },
-    {
-      "label": "Procurement & Payments",
-      "type": "Page",
-      "link_to": "procurement-payment-planning"
-    },
-    {
-      "label": "MRP Runs",
-      "type": "DocType",
-      "link_to": "LED MRP Run",
-      "doc_view": "List"
-    },
-    {
-      "label": "Replenishment Claims",
-      "type": "DocType",
-      "link_to": "LED Replenishment Claim",
-      "doc_view": "List"
-    },
-    {
-      "label": "Material Requests",
-      "type": "DocType",
-      "link_to": "Material Request",
-      "doc_view": "List"
-    }
-  ],
-  "links": [],
-  "charts": [],
-  "number_cards": [],
-  "roles": [
-    {
-      "role": "System Manager"
-    },
-    {
-      "role": "Manufacturing Manager"
-    },
-    {
-      "role": "Manufacturing User"
-    },
-    {
-      "role": "LED Demand Planner"
-    },
-    {
-      "role": "LED Production Planner"
-    },
-    {
-      "role": "LED Production Manager"
-    },
-    {
-      "role": "LED Purchasing Officer"
-    },
-    {
-      "role": "LED Warehouse Officer"
-    },
-    {
-      "role": "LED Shop Floor Operator"
-    },
-    {
-      "role": "LED Master Data Manager"
-    },
-    {
-      "role": "LED Auditor"
-    },
-    {
-      "role": "LED System Administrator"
-    }
-  ],
-  "modified": "2026-12-20 21:20:00.000000",
-  "type": "Workspace"
+ "doctype": "Workspace",
+ "name": "LED Planning",
+ "label": "LED Planning",
+ "title": "LED Planning",
+ "module": "LED Planning",
+ "app": "led_planning",
+ "public": 1,
+ "is_hidden": 0,
+ "icon": "manufacturing",
+ "content": "[{\"id\": \"h1\", \"type\": \"header\", \"data\": {\"text\": \"Planning\", \"col\": 12}}, {\"id\": \"s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Planning Board\", \"col\": 4}}, {\"id\": \"s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"All Plans\", \"col\": 4}}, {\"id\": \"s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Production Events\", \"col\": 4}}, {\"id\": \"h2\", \"type\": \"header\", \"data\": {\"text\": \"ERPNext Documents\", \"col\": 12}}, {\"id\": \"n0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Purchase Order\", \"col\": 4}}, {\"id\": \"n1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Work Order\", \"col\": 4}}, {\"id\": \"n2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Supplier\", \"col\": 4}}, {\"id\": \"n3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Item Price\", \"col\": 4}}, {\"id\": \"n4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"BOM\", \"col\": 4}}, {\"id\": \"n5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Workstation\", \"col\": 4}}]",
+ "shortcuts": [
+  {
+   "label": "Planning Board",
+   "type": "Page",
+   "link_to": "led-planner"
+  },
+  {
+   "label": "All Plans",
+   "type": "DocType",
+   "link_to": "LED Plan",
+   "doc_view": "List"
+  },
+  {
+   "label": "Production Events",
+   "type": "DocType",
+   "link_to": "LED Production Event",
+   "doc_view": "List"
+  },
+  {
+   "label": "Purchase Order",
+   "type": "DocType",
+   "link_to": "Purchase Order",
+   "doc_view": "List"
+  },
+  {
+   "label": "Work Order",
+   "type": "DocType",
+   "link_to": "Work Order",
+   "doc_view": "List"
+  },
+  {
+   "label": "Supplier",
+   "type": "DocType",
+   "link_to": "Supplier",
+   "doc_view": "List"
+  },
+  {
+   "label": "Item Price",
+   "type": "DocType",
+   "link_to": "Item Price",
+   "doc_view": "List"
+  },
+  {
+   "label": "BOM",
+   "type": "DocType",
+   "link_to": "BOM",
+   "doc_view": "List"
+  },
+  {
+   "label": "Workstation",
+   "type": "DocType",
+   "link_to": "Workstation",
+   "doc_view": "List"
+  }
+ ],
+ "links": [],
+ "charts": [],
+ "number_cards": [],
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "LED Production Planner"
+  },
+  {
+   "role": "LED Production Manager"
+  },
+  {
+   "role": "Purchase User"
+  },
+  {
+   "role": "Purchase Manager"
+  },
+  {
+   "role": "Manufacturing User"
+  },
+  {
+   "role": "Manufacturing Manager"
+  }
+ ],
+ "modified": "2026-12-21 11:00:00.000000",
+ "type": "Workspace"
 }

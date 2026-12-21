@@ -1,0 +1,38 @@
+{
+ "creation": "2026-12-21 08:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2026-12-21 07:57:31.000000",
+ "modified_by": "Administrator",
+ "module": "LED Planning",
+ "name": "led-planner",
+ "owner": "Administrator",
+ "page_name": "led-planner",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "LED Production Planner"
+  },
+  {
+   "role": "LED Production Manager"
+  },
+  {
+   "role": "Purchase User"
+  },
+  {
+   "role": "Purchase Manager"
+  },
+  {
+   "role": "Manufacturing User"
+  },
+  {
+   "role": "Manufacturing Manager"
+  }
+ ],
+ "standard": "Yes",
+ "system_page": 0,
+ "title": "LED Planner"
+}
