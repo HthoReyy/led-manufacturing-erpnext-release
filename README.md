@@ -30,11 +30,13 @@ Cần có Bench với Frappe v16, ERPNext v16, MariaDB, và các thư viện `li
 ```sh
 PY=/workspace/development/lmd-bench/env/bin/python
 $PY scripts/demo_site.py create      # lần đầu: tạo site riêng và nạp dữ liệu
-$PY scripts/demo_site.py start       # mở http://led-plan-demo.localhost:18511
+$PY scripts/demo_site.py start       # mở http://localhost:18511
 $PY scripts/demo_site.py save demo       # lưu dữ liệu demo
 $PY scripts/demo_site.py restore demo    # trả dữ liệu demo về như lúc lưu
 $PY scripts/demo_site.py stop
 ```
+
+Nếu Bench chạy trong dev container của VS Code, phải chuyển cổng ra máy trước khi mở trình duyệt: tab **Ports** → **Forward a Port** → `18511`. VS Code không tự chuyển cổng này.
 
 Dữ liệu demo tính theo ngày nạp. Nếu trình bày vào một ngày khác, nạp lại (dưới một phút):
 

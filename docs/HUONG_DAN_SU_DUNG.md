@@ -1,6 +1,8 @@
 # Hướng dẫn sử dụng
 
-Mở `http://led-plan-demo.localhost:18511`, đăng nhập rồi chọn **Bảng kế hoạch** ở menu trái. Kế hoạch đang xem được chọn ở ô trên cùng.
+Mở `http://localhost:18511`, đăng nhập rồi chọn **Bảng kế hoạch** ở menu trái. Kế hoạch đang xem được chọn ở ô trên cùng.
+
+Nếu trình duyệt báo không kết nối được: trong VS Code mở tab **Ports**, bấm **Forward a Port**, nhập `18511`, rồi mở lại địa chỉ trên.
 
 ## Ai làm gì
 
