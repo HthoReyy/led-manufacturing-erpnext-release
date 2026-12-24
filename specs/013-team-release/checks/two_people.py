@@ -21,14 +21,15 @@ PEOPLE = {"Purchase Order": ("quanly@led.example", "muahang@led.example", "creat
 
 def sign_in(user):
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
-    opener.open(f"{URL}/api/method/login", urllib.parse.urlencode({"usr": user, "pwd": sys.argv[2] if PASSWORDS is None else PASSWORDS[user]}).encode()).read()
-    page = opener.open(f"{URL}/app").read().decode()
+    opener.addheaders = [("Accept", "application/json")]
+    opener.open(f"{URL}/api/method/login", urllib.parse.urlencode({"usr": user, "pwd": sys.argv[2] if PASSWORDS is None else PASSWORDS[user]}).encode(), timeout=30).read()
+    page = opener.open(f"{URL}/app", timeout=30).read().decode()
     token = page.split('csrf_token = "')[1].split('"')[0]
 
     def call(method, **values):
         request = urllib.request.Request(f"{URL}/api/method/led_planning.api.{method}", urllib.parse.urlencode(values).encode(), {"X-Frappe-CSRF-Token": token})
         try:
-            return 200, json.loads(opener.open(request).read()).get("message")
+            return 200, json.loads(opener.open(request, timeout=60).read()).get("message")
         except urllib.error.HTTPError as error:
             return error.code, json.loads(error.read() or b"{}").get("exception", "")[:160]
     return call
@@ -41,13 +42,13 @@ print(plan, "approve", manager("approve", name=plan))
 start, results = threading.Barrier(4), []
 
 
-def press(doctype, user, method):
-    call = sign_in(user)
-    start.wait()
+def press(doctype, user, method, call):
+    start.wait(timeout=30)
     results.append((doctype, user, *call(method, name=plan)))
 
 
-threads = [threading.Thread(target=press, args=(doctype, user, method)) for doctype, (*pair, method) in PEOPLE.items() for user in pair]
+# Everybody signs in first, one after the other: Frappe may refuse two sign-ins of one person at the same moment.
+threads = [threading.Thread(target=press, args=(doctype, user, method, sign_in(user))) for doctype, (*pair, method) in PEOPLE.items() for user in pair]
 [thread.start() for thread in threads]
 [thread.join() for thread in threads]
 view = manager("view", name=plan)[1]

@@ -196,7 +196,7 @@ Khi duyệt, hệ thống từ chối nếu kế hoạch chưa tính, có vật 
 
 **Tạo đơn không trùng.** Hàm tạo đơn đọc kế hoạch, các dòng con và trạng thái đơn bằng truy vấn có khóa (`SELECT … FOR UPDATE`), rồi chỉ tạo đơn cho lô hoặc lần giao
 chưa có đơn còn sống. Đọc có khóa là cần thiết: một yêu cầu đọc thường chỉ thấy dữ liệu của lần đọc đầu tiên, nên có thể không thấy đơn mà người khác vừa tạo.
-Bấm hai lần, hoặc hai người cùng bấm, vẫn ra đúng một đơn; người đến sau nhận 0 đơn hoặc lời nhắc tải lại trang. Đơn nháp bị xóa thì kế hoạch tạo lại được; đơn được sửa đổi (Amend) thì kế hoạch trỏ sang đơn mới.
+Bấm hai lần, hoặc hai người cùng bấm, vẫn ra đúng một đơn; người đến sau nhận 0 đơn. Đơn nháp bị xóa thì kế hoạch tạo lại được; đơn được sửa đổi (Amend) thì kế hoạch trỏ sang đơn mới.
 
 ## 6. Mô phỏng sự cố
 
@@ -267,11 +267,11 @@ flowchart LR
 - Lần chạy đầu, `scripts/demo_site.py serve` tạo site và nạp dữ liệu. Các lần sau mở ngay.
 - Cổng chỉ mở cho chính máy đang chạy. Đây là bản demo, **không phải** cấu hình để vận hành thật: máy chủ web một tiến trình, tắt lịch chạy nền và email, không có HTTPS hay sao lưu.
 
-| Thành phần | Phiên bản |
-|---|---|
-| Frappe / ERPNext | 16.56.0 / 16.54.0 |
-| Python / MariaDB / Redis | 3.14 / 11.8 / 7 |
-| LightGBM / NumPy / SciPy | 4.7.0 / 2.5.5 / 1.18.1 |
+| Thành phần | Bản Docker | Máy phát triển |
+|---|---|---|
+| Frappe / ERPNext | 16.55.2 / 16.54.0 | 16.56.0 / 16.54.0 |
+| Python / MariaDB / Redis | 3.14.10 / 11.8 / 7 | 3.14.2 / 10.11.19 / 7 |
+| LightGBM / NumPy / SciPy | 4.7.0 / 2.5.5 / 1.18.1 | 4.7.0 / 2.5.5 / 1.18.1 |
 
 ## 11. Quyết định thiết kế chính
 

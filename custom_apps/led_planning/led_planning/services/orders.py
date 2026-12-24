@@ -8,11 +8,16 @@ def _locked(name):
     """The approved plan, held so that two people cannot create the same document twice.
 
     The rows are read with the lock too. A plain read shows them as they were at the first read of this request, which may be
-    before another person created the orders. MariaDB from 11.6 refuses that lock instead (error 1020).
+    before another person created the orders. MariaDB from 11.6 refuses that lock instead (error 1020) and asks for a new
+    transaction. Nothing is written before this point, so beginning again loses nothing.
     """
-    try:
-        plan = frappe.get_doc("LED Plan", name, for_update=True)
-    except frappe.QueryDeadlockError:
+    for _attempt in range(3):
+        try:
+            plan = frappe.get_doc("LED Plan", name, for_update=True)
+            break
+        except frappe.QueryDeadlockError:
+            frappe.db.rollback()
+    else:
         frappe.throw(_("Somebody else has just changed this plan or created its orders. Refresh the page."))
     plan.check_permission("read")
     if plan.docstatus != 1:
