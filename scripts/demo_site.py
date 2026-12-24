@@ -160,6 +160,8 @@ def frappe_count(doctype):
 def assets():
     """The built Desk files of the Bench: a copy of its small index files and links to the two public folders."""
     source, target = BENCH / "sites/assets", SITES / "assets"
+    if not source.exists():  # The official Docker image keeps them outside the sites volume.
+        source = BENCH / "assets"
     target.mkdir(exist_ok=True)
     for entry in source.iterdir():
         copy = target / entry.name
