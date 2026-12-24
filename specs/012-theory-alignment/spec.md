@@ -163,4 +163,5 @@ nếu chưa thì bạn có thể tìm để làm cơ sở lí thuyết cho chún
 thứ tự đề xuất phương án và các giả định ở mục 6 của `docs/CO_SO_LY_THUYET.md` cần chủ dự án xác nhận khi nghiệm thu.
 **Owner decision**: Ngày 2026-12-24, sau khi đọc kết quả, chủ dự án viết: "Đồng ý bỏ SC-006, commit vào nhánh 012 đi". SC-006 của Feature 011 được bỏ.
 **Owner decision**: Cùng ngày, chủ dự án viết: "Đồng ý các giả định ở mục 6", và đánh dấu CHK207, CHK208 (giới hạn tăng ca trên từng máy, thứ tự đề xuất phương án).
-Các giả định của feature này đã được xác nhận; còn lại tra hạng tạp chí (CHK202) và nghiệm thu (T222).
+Các giả định của feature này đã được xác nhận. Hạng tạp chí đã được tra ngày 2026-12-24 (mục 7.3 của `docs/CO_SO_LY_THUYET.md`), chờ chủ dự án
+đánh dấu CHK202; còn lại nghiệm thu (T222).

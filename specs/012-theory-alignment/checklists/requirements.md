@@ -5,6 +5,7 @@
 
 - [x] CHK201 Tiêu chí nguồn (SJR Q1, Q2; CORE A*, A, B; sách và luật là nguồn bổ sung) có đúng yêu cầu của khoa không?
 - [ ] CHK202 Hạng của từng tạp chí trong `docs/CO_SO_LY_THUYET.md` đã được tra lại trên scimagojr.com và portal.core.edu.au chưa?
+  Người triển khai đã tra ngày 2026-12-24, kết quả ở mục 7.3. Số SJR đọc qua bản trang đã lưu của công cụ tìm kiếm vì scimagojr.com chặn truy cập tự động.
 - [x] CHK203 Tồn an toàn theo công thức (5) thay cho z × σ (BR-008) có được chấp nhận không, kể cả khi Industrial Custom có tồn an toàn 0, tức là bỏ SC-006 của Feature 011?
   Trả lời của chủ dự án ngày 2026-12-24: "Đồng ý bỏ SC-006, commit vào nhánh 012 đi".
 - [ ] CHK204 Chi phí giữ hàng 20% mỗi năm có hợp với một nhà máy đèn LED ở Việt Nam không?

@@ -7,8 +7,8 @@ Cập nhật ngày 24/12/2026 cùng Feature 012 (nhánh `012-theory-alignment`).
 
 - **Nguồn chính**: bài trên tạp chí hạng Q1 hoặc Q2 của SJR (Scimago), hoặc bài hội nghị hạng A*, A, B của CORE.
 - **Nguồn bổ sung**, chỉ dùng khi ghi rõ: sách giáo khoa chuẩn của ngành; Bộ luật Lao động 2019 và Nghị định 145/2020/NĐ-CP.
-- **Hạng ghi trong tài liệu** là hạng thường gặp của tạp chí trong lĩnh vực chính của nó. SJR xếp lại hằng năm và theo từng ngành. Trước khi đưa vào
-  khóa luận, nhóm cần tra lại từng tạp chí trên scimagojr.com và từng hội nghị trên portal.core.edu.au.
+- **Hạng ghi trong tài liệu** được tra ngày 24/12/2026: SJR 2025 của Scimago (năm mới nhất), và CORE2023 cho hội nghị. Kết quả và cách tra ở mục 7.3.
+  Hạng là hạng hiện nay của tạp chí, không phải hạng vào năm bài được đăng. SJR xếp lại hằng năm và theo từng ngành.
 - **Bài báo PPC-WLS** của nhóm (Van, Dang, Tran) cho thiết kế cụ thể của phương pháp dự báo, cách đánh giá và công thức tồn an toàn. Nơi công bố
   và hạng của bài do nhóm cập nhật. Các tài liệu Q1 mà bài trích dẫn và sản phẩm dựa vào được liệt kê ở mục 7.2.
 
@@ -272,7 +272,7 @@ ngày 24/12/2026. Chúng vẫn là giả định, không phải số đo, và c�
 
 ### 7.1 Danh mục
 
-Cột Hạng ghi hạng thường gặp; nhóm cần tra lại trên SJR và CORE trước khi nộp.
+Cột Hạng ghi hạng cao nhất của tạp chí trong SJR 2025 (best quartile), và hạng ở ngành chính khi hai số khác nhau. Chi tiết ở mục 7.3.
 
 | Tài liệu | Hạng | Dùng cho |
 |---|---|---|
@@ -292,28 +292,28 @@ Cột Hạng ghi hạng thường gặp; nhóm cần tra lại trên SJR và COR
 | Hyndman, R. J., & Koehler, A. B. (2006). Another look at measures of forecast accuracy. *International Journal of Forecasting, 22*(4), 679–688. https://doi.org/10.1016/j.ijforecast.2006.03.001 | Q1 | Thước đo sai số, mốc so sánh |
 | Januschowski, T., Wang, Y., Torkkola, K., Erkkilä, T., Hasson, H., & Gasthaus, J. (2022). Forecasting with trees. *International Journal of Forecasting, 38*(4), 1473–1481. https://doi.org/10.1016/j.ijforecast.2021.10.004 | Q1 | Mô hình cây |
 | Karimi, B., Fatemi Ghomi, S. M. T., & Wilson, J. M. (2003). The capacitated lot sizing problem: A review of models and algorithms. *Omega, 31*(5), 365–378. https://doi.org/10.1016/S0305-0483(03)00059-8 | Q1 | San tải |
-| Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., & Liu, T.-Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. *Advances in Neural Information Processing Systems 30*, 3146–3154. | CORE A* | LightGBM |
+| Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., & Liu, T.-Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. *Advances in Neural Information Processing Systems 30*, 3146–3154. | CORE A* (CORE2023) | LightGBM |
 | Kolassa, S. (2020). Why the "best" point forecast depends on the error or accuracy measure. *International Journal of Forecasting, 36*(1), 208–211. https://doi.org/10.1016/j.ijforecast.2019.02.017 | Q1 | Chọn thước đo |
-| Kostenko, A. V., & Hyndman, R. J. (2006). A note on the categorization of demand patterns. *Journal of the Operational Research Society, 57*(10), 1256–1257. https://doi.org/10.1057/palgrave.jors.2602211 | Q1–Q2 | Ngưỡng ADI, CV² |
+| Kostenko, A. V., & Hyndman, R. J. (2006). A note on the categorization of demand patterns. *Journal of the Operational Research Society, 57*(10), 1256–1257. https://doi.org/10.1057/palgrave.jors.2602211 | Q1 (JORS: Q2 ở Management Science and Operations Research) | Ngưỡng ADI, CV² |
 | Kourentzes, N., & Athanasopoulos, G. (2021). Elucidate structure in intermittent demand series. *European Journal of Operational Research, 288*(1), 141–152. https://doi.org/10.1016/j.ejor.2020.05.046 | Q1 | Hàng thất thường |
-| Maes, J., & Van Wassenhove, L. N. (1988). Multi-item single-level capacitated dynamic lot-sizing heuristics: A general review. *Journal of the Operational Research Society, 39*(11), 991–1004. | Q1–Q2 | San tải |
+| Maes, J., & Van Wassenhove, L. N. (1988). Multi-item single-level capacitated dynamic lot-sizing heuristics: A general review. *Journal of the Operational Research Society, 39*(11), 991–1004. | Q1 (JORS: Q2 ở Management Science and Operations Research) | San tải |
 | Makridakis, S., Spiliotis, E., & Assimakopoulos, V. (2022). M5 accuracy competition: Results, findings, and conclusions. *International Journal of Forecasting, 38*(4), 1346–1364. https://doi.org/10.1016/j.ijforecast.2021.11.013 | Q1 | M5, mốc so sánh |
 | Montero-Manso, P., & Hyndman, R. J. (2021). Principles and algorithms for forecasting groups of time series: Locality and globality. *International Journal of Forecasting, 37*(4), 1632–1653. https://doi.org/10.1016/j.ijforecast.2021.03.004 | Q1 | Mô hình gộp |
 | Munson, C. L., & Rosenblatt, M. J. (1998). Theories and realities of quantity discounts: An exploratory study. *Production and Operations Management, 7*(4), 352–369. | Q1 | Bậc giá |
-| Nikolopoulos, K., Syntetos, A. A., Boylan, J. E., Petropoulos, F., & Assimakopoulos, V. (2011). An aggregate–disaggregate intermittent demand approach (ADIDA) to forecasting: An empirical proposition and analysis. *Journal of the Operational Research Society, 62*(3), 544–554. https://doi.org/10.1057/jors.2010.32 | Q1–Q2 | Hàng thất thường |
-| Özdamar, L., & Bozyel, M. A. (2000). The capacitated lot sizing problem with overtime decisions and setup times. *IIE Transactions, 32*(11), 1043–1057. https://doi.org/10.1080/07408170008967460 | Q1 | Lập lô có tăng ca |
+| Nikolopoulos, K., Syntetos, A. A., Boylan, J. E., Petropoulos, F., & Assimakopoulos, V. (2011). An aggregate–disaggregate intermittent demand approach (ADIDA) to forecasting: An empirical proposition and analysis. *Journal of the Operational Research Society, 62*(3), 544–554. https://doi.org/10.1057/jors.2010.32 | Q1 (JORS: Q2 ở Management Science and Operations Research) | Hàng thất thường |
+| Özdamar, L., & Bozyel, M. A. (2000). The capacitated lot sizing problem with overtime decisions and setup times. *IIE Transactions, 32*(11), 1043–1057. https://doi.org/10.1080/07408170008967460 | Q1 (nay là IISE Transactions) | Lập lô có tăng ca |
 | Panwalkar, S. S., & Iskander, W. (1977). A survey of scheduling rules. *Operations Research, 25*(1), 45–61. https://doi.org/10.1287/opre.25.1.45 | Q1 | Luật EDD |
 | Prak, D., Teunter, R., & Syntetos, A. (2017). On the calculation of safety stocks when demand is forecasted. *European Journal of Operational Research, 256*(2), 454–461. https://doi.org/10.1016/j.ejor.2016.06.035 | Q1 | Tồn an toàn |
 | Sahin, F., Narayanan, A., & Robinson, E. P. (2013). Rolling horizon planning in supply chains: Review, implications and directions for future research. *International Journal of Production Research, 51*(18), 5413–5436. https://doi.org/10.1080/00207543.2013.775523 | Q1 | Kế hoạch cuốn chiếu |
 | Sridharan, V., Berry, W. L., & Udayabhanu, V. (1987). Freezing the master production schedule under rolling planning horizons. *Management Science, 33*(9), 1137–1149. https://doi.org/10.1287/mnsc.33.9.1137 | Q1 | Đóng băng kế hoạch |
-| Syntetos, A. A., Boylan, J. E., & Croston, J. D. (2005). On the categorization of demand patterns. *Journal of the Operational Research Society, 56*(5), 495–503. https://doi.org/10.1057/palgrave.jors.2601841 | Q1–Q2 | Kiểu nhu cầu |
+| Syntetos, A. A., Boylan, J. E., & Croston, J. D. (2005). On the categorization of demand patterns. *Journal of the Operational Research Society, 56*(5), 495–503. https://doi.org/10.1057/palgrave.jors.2601841 | Q1 (JORS: Q2 ở Management Science and Operations Research) | Kiểu nhu cầu |
 | Syntetos, A. A., Nikolopoulos, K., & Boylan, J. E. (2010). Judging the judges through accuracy-implication metrics: The case of inventory forecasting. *International Journal of Forecasting, 26*(1), 134–143. https://doi.org/10.1016/j.ijforecast.2009.05.016 | Q1 | Đánh giá theo hệ quả tồn kho |
 | Tashman, L. J. (2000). Out-of-sample tests of forecasting accuracy: An analysis and review. *International Journal of Forecasting, 16*(4), 437–450. | Q1 | Điểm gốc dịch dần |
 | Teunter, R. H., Syntetos, A. A., & Babai, M. Z. (2011). Intermittent demand: Linking forecasting to inventory obsolescence. *European Journal of Operational Research, 214*(3), 606–615. https://doi.org/10.1016/j.ejor.2011.05.018 | Q1 | Hàng thất thường (TSB) |
 | Tomlin, B. (2009). Impact of supply learning when suppliers are unreliable. *Manufacturing & Service Operations Management, 11*(2), 192–209. https://doi.org/10.1287/msom.1070.0206 | Q1 | Tỷ lệ đúng hẹn |
 | Trapero, J. R., Cardós, M., & Kourentzes, N. (2019). Empirical safety stock estimation based on kernel and GARCH models. *Omega, 84*, 199–211. https://doi.org/10.1016/j.omega.2018.05.004 | Q1 | Tồn an toàn thực nghiệm |
-| Trigg, D. W. (1964). Monitoring a forecasting system. *Operational Research Quarterly, 15*(3), 271–274. https://doi.org/10.1057/jors.1964.48 | Tiền thân của JORS | Tín hiệu theo dõi (hướng phát triển) |
-| Vieira, G. E., Herrmann, J. W., & Lin, E. (2003). Rescheduling manufacturing systems: A framework of strategies, policies, and methods. *Journal of Scheduling, 6*(1), 39–62. https://doi.org/10.1023/A:1022235519958 | Q1–Q2 | Phương án khi có sự cố |
+| Trigg, D. W. (1964). Monitoring a forecasting system. *Operational Research Quarterly, 15*(3), 271–274. https://doi.org/10.1057/jors.1964.48 | Tiền thân của JORS; JORS: Q1, Q2 ở Management Science and Operations Research | Tín hiệu theo dõi (hướng phát triển) |
+| Vieira, G. E., Herrmann, J. W., & Lin, E. (2003). Rescheduling manufacturing systems: A framework of strategies, policies, and methods. *Journal of Scheduling, 6*(1), 39–62. https://doi.org/10.1023/A:1022235519958 | Q1 chỉ ở Engineering (miscellaneous); Q2 ở Management Science and Operations Research | Phương án khi có sự cố |
 | Weber, C. A., Current, J. R., & Benton, W. C. (1991). Vendor selection criteria and methods. *European Journal of Operational Research, 50*(1), 2–18. https://doi.org/10.1016/0377-2217(91)90033-R | Q1 | Tiêu chí chọn nhà cung cấp |
 | Whybark, D. C., & Williams, J. G. (1976). Material requirements planning under uncertainty. *Decision Sciences, 7*(4), 595–606. https://doi.org/10.1111/j.1540-5915.1976.tb00704.x | Q1 | Tồn an toàn hay thời gian đệm cho vật tư |
 | Wickramasuriya, S. L., Athanasopoulos, G., & Hyndman, R. J. (2019). Optimal forecast reconciliation for hierarchical and grouped time series through trace minimization. *Journal of the American Statistical Association, 114*(526), 804–819. https://doi.org/10.1080/01621459.2018.1448825 | Q1 | Hòa hợp dự báo |
@@ -335,7 +335,8 @@ Tashman (2000). Hãy bổ sung khi tra trên trang của nhà xuất bản.
 Bài báo trích dẫn 18 tài liệu. Sản phẩm dựa vào các tài liệu sau, đều đã có ở mục 7.1 hoặc dưới đây: [3] Athanasopoulos và cộng sự (2017), EJOR;
 [4] Babai, Boylan và Rostami-Tabar (2022), IJPR; [5] Hewamalage và cộng sự (2023), DMKD; [6] Hyndman và cộng sự (2011), CSDA; [7] Jia, Schrotenboer và Chen (2025),
 Transportation Science; [8] Ke và cộng sự (2017), NeurIPS; [9] Makridakis và cộng sự (2022), IJF; [15] Syntetos, Boylan và Croston (2005), JORS;
-[17] Wickramasuriya và cộng sự (2019), JASA. Các tạp chí này là Q1, riêng NeurIPS là CORE A*.
+[17] Wickramasuriya và cộng sự (2019), JASA. Theo SJR 2025, hạng cao nhất của các tạp chí này đều là Q1; JORS là Q2 ở ngành Management Science and
+Operations Research. NeurIPS là CORE A* (CORE2023).
 
 - Babai, M. Z., Boylan, J. E., & Rostami-Tabar, B. (2022). Demand forecasting in supply chains: A review of aggregation and hierarchical approaches.
   *International Journal of Production Research, 60*(1), 324–348. https://doi.org/10.1080/00207543.2021.2005268 (Q1)
@@ -344,6 +345,39 @@ Transportation Science; [8] Ke và cộng sự (2017), NeurIPS; [9] Makridakis v
 
 Các tài liệu còn lại của bài báo ([1], [2], [10]–[14], [16], [18]) nói về bài toán gần đó: hàng gián đoạn, phụ tùng, sản phẩm mới. Sản phẩm không dựa vào
 chúng cho quyết định nào.
+
+### 7.3 Kết quả tra hạng (24/12/2026)
+
+scimagojr.com chặn truy cập tự động, nên số SJR được đọc qua bản trang Scimago mà công cụ tìm kiếm đã lưu. Mỗi dòng có liên kết đến trang của
+tạp chí; nhóm nên mở lại một lần trên trình duyệt để xác nhận. Hạng CORE đọc trực tiếp trên portal.core.edu.au.
+
+| Tạp chí | SJR 2025 | Hạng cao nhất | Ghi chú |
+|---|---|---|---|
+| [European Journal of Operational Research](https://www.scimagojr.com/journalsearch.php?q=22489&tip=sid) | 2,373 | Q1 | Q1 ở cả năm ngành |
+| [International Journal of Forecasting](https://www.scimagojr.com/journalsearch.php?q=22706&tip=sid) | 2,272 | Q1 |  |
+| [Journal of the Operational Research Society](https://www.scimagojr.com/journalsearch.php?q=22236&tip=sid) | 0,831 | Q1 | Q1 ở Modeling and Simulation, Management Information Systems; **Q2** ở Management Science and Operations Research (Q1 năm 2022–2024), Strategy and Management, Statistics, Probability and Uncertainty |
+| [Journal of Scheduling](https://www.scimagojr.com/journalsearch.php?q=19294&tip=sid) | 0,671 | Q1 | Q1 chỉ ở Engineering (miscellaneous); **Q2** ở Management Science and Operations Research (2020–2025), Artificial Intelligence, Software |
+| [Management Science](https://www.scimagojr.com/journalsearch.php?q=21307&tip=sid) | 6,428 | Q1 | Hạng 1/231 ở Management Science and Operations Research |
+| [Operations Research](https://www.scimagojr.com/journalsearch.php?q=22238&tip=sid) | 3,759 | Q1 |  |
+| [Manufacturing & Service Operations Management](https://www.scimagojr.com/journalsearch.php?q=21789&tip=sid) | 4,661 | Q1 |  |
+| [Production and Operations Management](https://www.scimagojr.com/journalsearch.php?q=22405&tip=sid) | 3,612 | Q1 |  |
+| [Journal of Operations Management](https://www.scimagojr.com/journalsearch.php?q=19169&tip=sid) | 5,334 | Q1 |  |
+| [International Journal of Production Research](https://www.scimagojr.com/journalsearch.php?q=27656&tip=sid) | 2,215 | Q1 |  |
+| [IISE Transactions (trước là IIE Transactions)](https://www.scimagojr.com/journalsearch.php?q=21100794597&tip=sid) | 0,893 | Q1 | Hạng là của tên mới |
+| [Omega](https://www.scimagojr.com/journalsearch.php?q=21915&tip=sid) | 2,428 | Q1 |  |
+| [Decision Sciences](https://www.scimagojr.com/journalsearch.php?q=21926&tip=sid) | 1,204 | Q1 |  |
+| [Annual Reviews in Control](https://www.scimagojr.com/journalsearch.php?q=27843&tip=sid) | 3,687 | Q1 |  |
+| [The International Journal of Logistics Management](https://www.scimagojr.com/journalsearch.php?q=19700201449&tip=sid) | 2,113 | Q1 |  |
+| [Management Accounting Research](https://www.scimagojr.com/journalsearch.php?q=12277&tip=sid) | 1,625 | Q1 |  |
+| [Transportation Science](https://www.scimagojr.com/journalsearch.php?q=20910&tip=sid) | 2,371 | Q1 |  |
+| [Journal of the American Statistical Association](https://www.scimagojr.com/journalsearch.php?q=12094&tip=sid) | 3,790 | Q1 |  |
+| [The American Statistician](https://www.scimagojr.com/journalsearch.php?q=13631&tip=sid) | 0,867 | Q1 |  |
+| [Computational Statistics & Data Analysis](https://www.scimagojr.com/journalsearch.php?q=28461&tip=sid) | 0,926 | Q1 |  |
+| [Data Mining and Knowledge Discovery](https://www.scimagojr.com/journalsearch.php?q=13579&tip=sid) | 1,200 | Q1 |  |
+| NeurIPS (Advances in Neural Information Processing Systems) | – | CORE A* | [CORE2023](https://portal.core.edu.au/conf-ranks/?search=Neural+Information+Processing&by=all&source=CORE2023), cũng A* ở CORE2021 và CORE2018 |
+
+Hai tạp chí chỉ đạt Q1 ở ngành phụ: JORS và Journal of Scheduling. Nếu khoa tính hạng theo ngành Management Science and Operations Research
+thì hai tạp chí này là Q2. Q2 vẫn thỏa tiêu chí ở mục 1. Operational Research Quarterly (Trigg, 1964) là tên cũ của JORS, không có hạng riêng.
 
 ## 8. Hướng phát triển có cơ sở lý thuyết
 

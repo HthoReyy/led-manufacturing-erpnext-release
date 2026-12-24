@@ -175,7 +175,9 @@ Thay đổi so với bản đã duyệt trước đó:
 - Mười hai thời điểm cho ít thông tin về phân vị cao. Trong demo mỗi kiểu nhu cầu chỉ có một sản phẩm, nên phần nhóm chỉ được thử ở unit test
   và ở kiểm tra quy mô.
 - Chi phí giữ hàng 20%, độ mạnh 10 lần giao của số nhập tay, ngưỡng đúng hẹn 90% là giả định của nhóm.
-- Hạng Q1, Q2 và CORE trong `docs/CO_SO_LY_THUYET.md` ghi theo lúc viết; cần tra lại trên scimagojr.com và portal.core.edu.au (CHK202).
+- Hạng tạp chí được tra ngày 24/12/2026 (mục 7.3 của `docs/CO_SO_LY_THUYET.md`): 21 tạp chí đều có hạng cao nhất Q1 trong SJR 2025; JORS và
+  Journal of Scheduling là Q2 ở ngành Management Science and Operations Research; NeurIPS là CORE A* (CORE2023). scimagojr.com chặn truy cập
+  tự động (HTTP 403), nên số SJR được đọc qua bản trang đã lưu của công cụ tìm kiếm, chưa mở trực tiếp; CORE được đọc trực tiếp (CHK202).
   Nơi đăng và hạng của bài báo PPC-WLS chưa biết, nên tài liệu không ghi hạng cho nó.
 - Chưa thử nâng cấp từ dữ liệu của các bản 001 đến 009, kể cả `lmd.localhost`. Chưa đo thời gian đọc và ghi ERPNext của kế hoạch 200 sản phẩm.
 - Dữ liệu demo ghi giờ làm của các ngày đã qua mà không giới hạn giờ máy, như Feature 011.
