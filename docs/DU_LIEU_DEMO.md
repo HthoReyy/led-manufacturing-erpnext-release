@@ -10,7 +10,7 @@ Tài liệu này ghi lại **mỗi giả định và lý do**, để giảng vi�
 - Nơi đặt số liệu: [master_data.json](../custom_apps/led_planning/led_planning/demo/master_data.json) (danh mục),
   [synthetic_demand.py](../custom_apps/led_planning/led_planning/demo/synthetic_demand.py) (số bán),
   [seed.py](../custom_apps/led_planning/led_planning/demo/seed.py) (mua hàng và sản xuất đã diễn ra).
-- Nạp lại theo ngày hôm nay: `docker compose exec app demo today`, hoặc `python scripts/demo_site.py today` trên Bench, khoảng 1 phút.
+- Nạp lại theo ngày hôm nay: `docker compose exec app demo today`, hoặc `python scripts/demo_site.py today` trên Bench, khoảng 1 đến 2 phút.
 
 ## 1. Công ty và lịch làm việc
 

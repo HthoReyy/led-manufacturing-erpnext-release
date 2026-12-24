@@ -51,7 +51,7 @@ Chạy các lệnh trong thư mục dự án:
 | Xóa hẳn bản demo và dữ liệu của nó | `docker compose down -v` |
 
 **Vì sao cần `demo today`?** Dữ liệu demo gồm một quý đang chạy, một quý đã duyệt và một quý còn nháp, tính theo **ngày nạp**. Để vài tuần rồi mới mở lại thì các lô
-chưa làm sẽ bị tính là trễ. Lệnh này xóa mọi thay đổi bạn đã làm trên bản demo và dựng lại theo ngày hôm nay; lịch sử bán không đổi. Dữ liệu dùng được đến cuối năm 2027.
+chưa làm sẽ bị tính là trễ. Lệnh này mất 1 đến 2 phút, xóa mọi thay đổi bạn đã làm trên bản demo và dựng lại theo ngày hôm nay; lịch sử bán không đổi. Dữ liệu dùng được đến cuối năm 2027.
 
 Vì vậy số liệu trên máy bạn có thể khác các ảnh và số trong tài liệu, vốn lấy từ dữ liệu nạp ngày 24/12/2026.
 
