@@ -2,3 +2,4 @@
 
 [post_model_sync]
 led_planning.patches.v011_existing_plans
+led_planning.patches.v012_holding_rate

@@ -87,7 +87,21 @@ def _open_days(lot, made, is_working):
     return rows
 
 
-def _event(values):
+def overtime_limit(machines, workstation=None):
+    """The most overtime hours a day on the machines concerned: half of the shortest regular day (Labour Code 2019, article 107)."""
+    hours = [machine["hours"] for name, machine in machines.items() if not workstation or name == workstation]
+    return capacity.OVERTIME_SHARE * min(hours) if hours else 0.0
+
+
+def _overtime(hours, machines):
+    """Overtime hours a day offered by a response."""
+    most = overtime_limit(machines)
+    if not 0 <= flt(hours) <= most:
+        frappe.throw(_("Overtime is at most {0} hours a day: half of a regular working day (Labour Code 2019, article 107).").format(f"{most:g}"))
+    return flt(hours)
+
+
+def _event(values, machines):
     """One checked disruption from the page."""
     event = {key: values.get(key) for key in ("kind", "workstation", "from_date", "to_date", "hours", "loss", "note")}
     if event["kind"] not in (*capacity.STOPS, "Staff shortage", "Overtime"):
@@ -98,8 +112,9 @@ def _event(values):
         frappe.throw(_("Choose the machine that stops."))
     if event["kind"] == "Staff shortage" and not 0 < flt(event["loss"]) <= 100:
         frappe.throw(_("Enter the lost capacity between 1 and 100 percent."))
-    if event["kind"] == "Overtime" and not 0 < flt(event["hours"]) <= 12:
-        frappe.throw(_("Enter 1 to 12 overtime hours per day."))
+    if event["kind"] == "Overtime" and not 0 < flt(event["hours"]) <= overtime_limit(machines, event["workstation"]):
+        frappe.throw(_("Overtime is at most {0} hours a day: half of a regular working day (Labour Code 2019, article 107).").format(
+            f"{overtime_limit(machines, event['workstation']):g}"))
     return event
 
 
@@ -139,7 +154,8 @@ def _load(shop, result):
 
 def compare(plan, values, overtime):
     """The four responses to one event, side by side, with a recommendation."""
-    shop, event = Shop(plan), _event(values)
+    shop = Shop(plan)
+    event, overtime = _event(values, shop.machines), _overtime(overtime, shop.machines)
     outcomes = {response: shop.run([event], response, overtime)[0] for response in capacity.RESPONSES}
     before = shop.run()[0]
     keep = ("late_lots", "missed_lots", "max_delay", "total_delay", "overtime_hours", "extra_cost", "shortages")
@@ -151,8 +167,9 @@ def apply(plan, values, response, overtime):
     """Record the event with the chosen response and move the expected finish of the open lots."""
     if response not in capacity.RESPONSES:
         frappe.throw(_("Choose a response."))
-    event = _event(values)
-    found = Shop(plan).run([event], response, overtime)[0]
+    shop = Shop(plan)
+    event, overtime = _event(values, shop.machines), _overtime(overtime, shop.machines)
+    found = shop.run([event], response, overtime)[0]
     doc = frappe.new_doc("LED Production Event")
     doc.update({**event, "plan": plan.name, "response": response, "overtime_hours": flt(overtime) if capacity.RESPONSES[response][1] else 0,
                 "late_lots": found["late_lots"], "extra_cost": found["extra_cost"]})

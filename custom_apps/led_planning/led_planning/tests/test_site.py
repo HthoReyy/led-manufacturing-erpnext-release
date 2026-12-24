@@ -13,6 +13,7 @@ import frappe
 from frappe.utils import add_days, add_months, flt, getdate, nowdate
 
 from led_planning import api
+from led_planning.engine import purchasing
 from led_planning.services import masters
 from led_planning.services import plan as planning
 
@@ -101,11 +102,18 @@ class Site(unittest.TestCase):
 
     def test_safety_stock_follows_the_rule_of_the_plan(self):
         frappe.set_user(PLANNER)
-        for item in api.view(self.draft)["items"]:
+        items = api.view(self.draft)["items"]
+        for item in items:
             basis = json.loads(item["safety_basis"])
-            if basis["method"] == "Service level":
-                self.assertEqual(item["safety_stock"], max(0, math.ceil(round(basis["z"] * basis["sigma"], 6))))
-                self.assertEqual(basis["window"], 14)
+            self.assertEqual(basis["method"], "Service level")
+            # Equation (5): the quantile of the product shrunk toward the quantile of its demand pattern, lambda = 12 / (12 + 24).
+            self.assertEqual((basis["origins"], basis["window"], basis["pattern"]), (12, 14, item["demand_pattern"]))
+            self.assertAlmostEqual(basis["weight"], 1 / 3)
+            self.assertEqual(item["safety_stock"], max(0, math.ceil(round(basis["weight"] * basis["own"] + (1 - basis["weight"]) * basis["group"], 6))))
+            same = sum(other["demand_pattern"] == item["demand_pattern"] for other in items)
+            self.assertEqual(basis["products"], same)
+            if same == 1:
+                self.assertAlmostEqual(basis["group"], basis["own"])
         api.set_safety_rule(self.draft, "Days of sales", days=3)
         for item in api.view(self.draft)["items"]:
             self.assertEqual(item["safety_stock"], round(item["daily_average"] * 3))
@@ -133,8 +141,9 @@ class Site(unittest.TestCase):
                 self.assertLessEqual(used, hours * 60 + 1, (machine, day))
 
     def test_material_rows_keep_safety_stock_and_use_price_breaks(self):
-        for name in (self.approved, self.running):
+        for name in (self.approved, self.running, self.draft):
             self.material_rules(name)
+        self.assertTrue(any(row["on_time_source"] == "Entered and measured" for row in api.view(self.draft)["materials"]))
         self.assertTrue(any(row["price_break"] for row in api.view(self.running)["materials"]))
 
     def material_rules(self, name):
@@ -144,13 +153,18 @@ class Site(unittest.TestCase):
             self.assertGreaterEqual(row["order_qty"], row["net_qty"])
             if row["price_break"]:
                 self.assertLess(row["rate"], row["list_rate"])
-            self.assertIn(row["on_time_source"], ("Measured", "Entered"))
+            if row["supplier"]:
+                self.assertIn(row["on_time_source"], ("Entered and measured", "Entered"))
         measured = masters.on_time_rates(getdate(frappe.db.get_value("LED Plan", name, "plan_date")))
         for row in view["materials"]:
-            if row["on_time_source"] == "Measured" and row["supplier"] in measured:
+            entered = flt(frappe.db.get_value("Supplier", row["supplier"], "on_time_rate")) if row["supplier"] else None
+            if row["on_time_source"] == "Entered":  # no delivery was received before the plan was calculated
+                self.assertAlmostEqual(row["on_time"], entered, places=1)
+            elif row["on_time_source"]:
+                # BR-012: the entered rate counts as ten deliveries, then every measured delivery counts once.
                 rate, deliveries = measured[row["supplier"]]
-                self.assertGreaterEqual(deliveries, masters.MEASURED_DELIVERIES)
-                self.assertAlmostEqual(row["on_time"], rate, places=1)
+                expected = (masters.PRIOR_DELIVERIES * entered + rate * deliveries) / (masters.PRIOR_DELIVERIES + deliveries)
+                self.assertAlmostEqual(row["on_time"], expected, places=1, msg=row["supplier"])
 
     def test_lost_units_and_added_costs_are_read_from_stock_entries(self):
         rows = [row for row in api.lot_costs(self.running) if row["recorded"]]
@@ -215,12 +229,37 @@ class Site(unittest.TestCase):
         orders = [frappe.get_doc("Purchase Order", name) for name in purchases]
         self.assertTrue(all(o.docstatus == 0 for o in orders))
         self.assertAlmostEqual(sum(o.net_total for o in orders), plan.purchase_amount, places=0)
+        for row in (r for r in plan.materials if r.purchase_order):
+            line = frappe.get_doc("Purchase Order Item", row.purchase_order_item)
+            self.assertEqual(line.qty, row.order_qty)
+            self.assertAlmostEqual(line.rate, row.rate, places=2)
+            self.assertAlmostEqual(line.price_list_rate, max(row.list_rate, row.rate), places=2)
+        self.assertTrue(any(r.rate < r.list_rate for r in plan.materials if r.purchase_order), "The draft should reach a price break.")
         self.assertEqual(len(works), len(plan.lots))
         for lot in plan.lots:
             order = frappe.get_doc("Work Order", lot.work_order)
             self.assertEqual((order.docstatus, order.production_item, order.qty, getdate(order.planned_start_date)), (0, lot.item_code, lot.qty, getdate(lot.start_date)))
         frappe.delete_doc("Work Order", works[0])
         self.assertEqual(len(api.create_work_orders(self.draft)), 1)
+
+    def test_a_buyer_without_the_pricing_permission_gets_the_break_of_the_plan(self):
+        """ERPNext keeps ignore_pricing_rule only for users with its permission. For the others its Pricing Rules give the plan's price (BR-010)."""
+        frappe.set_user(MANAGER)
+        plan = frappe.get_doc("LED Plan", self.draft)
+        supplier, item, day = "Viet LED Components", "RM-LED-CHIP-3030", getdate(nowdate())
+        rate = flt(frappe.db.get_value("Item Price", {"item_code": item, "supplier": supplier, "buying": 1}, "price_list_rate"))
+        breaks = masters.price_breaks(item, supplier, plan.company, day, rate)
+        self.assertEqual(len(breaks), 2)
+        for quantity in (4000, 6000, 12000):  # No break, the first, both
+            order = frappe.new_doc("Purchase Order")
+            order.update({"company": plan.company, "supplier": supplier, "transaction_date": day, "schedule_date": add_days(day, 30),
+                          "set_warehouse": plan.material_warehouse})
+            order.append("items", {"item_code": item, "qty": quantity, "uom": "Nos", "conversion_factor": 1, "price_list_rate": rate, "rate": rate,
+                                   "schedule_date": add_days(day, 30), "warehouse": plan.material_warehouse})
+            order.set_missing_values()
+            order.insert()
+            self.assertEqual(order.ignore_pricing_rule, 0)
+            self.assertAlmostEqual(order.items[0].rate, purchasing.rate_for(quantity, rate, breaks), places=2)
 
     def test_orders_can_be_cancelled_and_amended(self):
         for doctype, table, field in (("Purchase Order", "LED Plan Material", "purchase_order"), ("Work Order", "LED Plan Lot", "work_order")):
@@ -292,6 +331,9 @@ class Site(unittest.TestCase):
         self.assertEqual(after["summary"]["late_lots"], options["both"]["late_lots"])
         costs, drafts = 0, 0
         for lot in after["lots"]:
+            if lot["done"]:  # A lot made early keeps the end date of its Work Order; only open lots have an expected finish.
+                self.assertEqual(lot["finish"], before[lot["lot"]])
+                continue
             order = frappe.get_doc("Work Order", lot["work_order"])
             finish, overtime = frappe.db.get_value("LED Plan Lot", {"parent": self.approved, "lot": lot["lot"]}, ["expected_finish", "overtime_cost"])
             self.assertEqual(finish, lot["finish"])
@@ -308,8 +350,12 @@ class Site(unittest.TestCase):
         day = nowdate()
         for event in ({"kind": "Party", "from_date": day, "to_date": day}, {"kind": "Breakdown", "from_date": day, "to_date": day},
                       {"kind": "Staff shortage", "loss": 0, "from_date": day, "to_date": day}, {"kind": "Overtime", "hours": 20, "from_date": day, "to_date": day},
-                      {"kind": "Overtime", "hours": 2, "from_date": day, "to_date": add_days(day, -1)}):
+                      {"kind": "Overtime", "hours": 2, "from_date": day, "to_date": add_days(day, -1)},
+                      {"kind": "Overtime", "hours": 4.5, "workstation": "", "from_date": day, "to_date": day}):  # more than half of 8 hours
             self.assertRaises(frappe.ValidationError, api.compare_responses, self.approved, event)
+        stop = {"kind": "Breakdown", "workstation": "Final Assembly Bench 2", "from_date": day, "to_date": day}
+        self.assertRaises(frappe.ValidationError, api.compare_responses, self.approved, stop, 5)
+        self.assertTrue(api.compare_responses(self.approved, stop, 4)["options"])
 
     # Cost
 

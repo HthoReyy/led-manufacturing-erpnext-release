@@ -64,7 +64,13 @@ def standard_rate(item):
     return flt(price) or flt(frappe.db.get_value("Item", item, "valuation_rate"))
 
 
-MEASURED_DELIVERIES = 10  # Fewer receipts than this are too few to measure (BR-012).
+PRIOR_DELIVERIES = 10  # The entered on-time rate counts as this many deliveries (BR-012).
+
+
+def on_time_estimate(entered, on_time, deliveries, prior=PRIOR_DELIVERIES):
+    """On-time rate in %: the mean of a Beta prior centred on the entered rate and worth `prior` deliveries, updated by the deliveries
+    measured (Bayesian learning of supplier reliability, Tomlin 2009). Without deliveries it is the entered rate."""
+    return (prior * flt(entered) + 100 * on_time) / (prior + deliveries) if prior + deliveries else flt(entered)
 
 
 def on_time_rates(day, days=365):
@@ -108,12 +114,12 @@ def supplier_offers(item, company, day, measured=None):
         supplier = frappe.get_cached_doc("Supplier", price.supplier)
         if supplier.disabled or supplier.on_hold:
             continue
-        rate, (share, lines) = flt(price.price_list_rate), measured.get(price.supplier, (None, 0))
-        enough = lines >= MEASURED_DELIVERIES
+        rate, (share, lines) = flt(price.price_list_rate), measured.get(price.supplier, (0.0, 0))
+        entered, kept = flt(supplier.get("on_time_rate")), round(flt(share) * lines / 100)
         offers[price.supplier] = {"supplier": price.supplier, "supplier_name": supplier.supplier_name, "rate": rate,
             "lead_days": cint(price.lead_time_days), "pack": cint(price.packing_unit), "minimum": flt(minimum),
-            "on_time": share if enough else flt(supplier.get("on_time_rate")), "on_time_source": "Measured" if enough else "Entered", "deliveries": lines,
-            "breaks": price_breaks(item, price.supplier, company, day, rate)}
+            "on_time": on_time_estimate(entered, kept, lines), "on_time_source": "Entered and measured" if lines else "Entered",
+            "on_time_entered": entered, "on_time_kept": kept, "deliveries": lines, "breaks": price_breaks(item, price.supplier, company, day, rate)}
     return list(offers.values())
 
 

@@ -105,10 +105,11 @@ def view(name):
     return {
         "plan": {f: plan.get(f) for f in ("name", "plan_name", "company", "docstatus", "closed", "plan_date", "from_date", "to_date", "forecast_method", "history_until", "total_forecast",
             "total_production", "purchase_amount", "standard_cost", "calculated_on", "purchase_cycle", "final_inspection_days", "incoming_inspection_days", "safety_days", "min_on_time",
-            "safety_method", "service_level", "moved_qty", "capacity_short")},
+            "safety_method", "service_level", "moved_qty", "capacity_short", "holding_rate", "overtime_premium")},
         "currency": frappe.get_cached_value("Company", plan.company, "default_currency"),
         "items": pick(plan.items, ("item_code", "item_name", "opening_stock", "opening_entered", "opening_source", "safety_stock", "forecast_qty", "daily_average", "production_qty", "closing_stock",
-            "wape_ppc", "wape_naive", "wape_ppc_week", "wape_naive_week", "error_window", "demand_pattern", "adi", "cv2", "safety_basis", "fallback_blocks", "std_material", "std_operation", "std_total")),
+            "wape_ppc", "wape_naive", "wape_ppc_week", "wape_naive_week", "wape_ppc_p", "wape_naive_p", "error_window", "demand_pattern", "adi", "cv2", "safety_basis", "fallback_blocks",
+            "std_material", "std_operation", "std_total")),
         "days": pick(plan.days, ("item_code", "date", "forecast_qty", "production_qty", "projected_stock")),
         "lots": pick(plan.lots, ("lot", "item_code", "qty", "sale_date", "start_date", "end_date", "expected_finish", "work_order", "moved_qty")),
         "materials": pick(plan.materials, ("name", "item_code", "item_name", "uom", "required_by", "gross_qty", "stock_qty", "net_qty", "safety_qty", "supplier", "chosen_by_hand", "order_qty", "rate", "amount",
@@ -172,12 +173,12 @@ def production_overview(name):
 
 @frappe.whitelist()
 def compare_responses(name, event, overtime=2):
-    return control.compare(_planned(name), frappe.parse_json(event), min(12.0, max(0.0, flt(overtime))))
+    return control.compare(_planned(name), frappe.parse_json(event), flt(overtime))
 
 
 @frappe.whitelist(methods=["POST"])
 def apply_response(name, event, response, overtime=2):
-    return control.apply(_planned(name, True), frappe.parse_json(event), response, min(12.0, max(0.0, flt(overtime))))
+    return control.apply(_planned(name, True), frappe.parse_json(event), response, flt(overtime))
 
 
 @frappe.whitelist(methods=["POST"])

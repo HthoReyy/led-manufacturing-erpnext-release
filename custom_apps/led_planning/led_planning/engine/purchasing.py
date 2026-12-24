@@ -51,27 +51,35 @@ def order_quantity(need, minimum=0, pack=0):
     return ceil(quantity / pack) * pack if pack else quantity
 
 
-def compare(need, required_by, offers, today, reliability):
+def compare(need, required_by, offers, today, reliability, holding=0.0, hold_days=0):
     """Every supplier for one need, the best first, each with a reason in plain words.
 
     1. in time and reliable enough, lowest amount; 2. in time; 3. earliest arrival.
+    holding: cost of holding stock per year in % of its price; hold_days: days the extra units of a price break wait for their use.
     """
     options = []
     for offer in offers:
         lead = timedelta(days=int(offer["lead_days"] or 0))
         order_date = max(today, required_by - lead)
         base, breaks = float(offer["rate"]), offer.get("breaks") or ()
-        quantity = order_quantity(need, offer.get("minimum"), offer.get("pack"))
-        rate = rate_for(quantity, base, breaks)
-        price_break = None
-        # Buying up to a price break is worth it when the whole amount is lower (BR-010).
+        needed = order_quantity(need, offer.get("minimum"), offer.get("pack"))
+
+        def cost(quantity):
+            """Amount plus the holding cost of the units beyond the need of this delivery."""
+            rate = rate_for(quantity, base, breaks)
+            return quantity * rate + (quantity - needed) * rate * holding / 100 * hold_days / 365
+
+        # Buying up to a price break is worth it when the amount plus the holding cost of the extra units is lower (BR-010).
+        quantity, price_break = needed, None
         for minimum, _rate in sorted(breaks):
             larger = order_quantity(minimum, offer.get("minimum"), offer.get("pack"))
-            if larger > quantity and larger * rate_for(larger, base, breaks) < quantity * rate - EPSILON:
-                quantity, rate, price_break = larger, rate_for(larger, base, breaks), minimum
+            if larger > quantity and cost(larger) < cost(quantity) - EPSILON:
+                quantity, price_break = larger, minimum
+        rate = rate_for(quantity, base, breaks)
         receipt = order_date + lead
         in_time, reliable = receipt <= required_by, float(offer["on_time"] or 0) >= reliability
-        options.append({**offer, "list_rate": base, "rate": rate, "order_qty": quantity, "amount": quantity * rate, "price_break": price_break, "order_date": order_date,
+        options.append({**offer, "list_rate": base, "rate": rate, "order_qty": quantity, "amount": quantity * rate, "price_break": price_break,
+                        "holding_cost": cost(quantity) - quantity * rate, "order_date": order_date,
                         "receipt_date": receipt, "in_time": in_time, "reliable": reliable, "late_days": max(0, (receipt - required_by).days)})
     options.sort(key=lambda o: (not o["in_time"], not o["reliable"] if o["in_time"] else o["receipt_date"].toordinal(), o["amount"],
                                 -float(o["on_time"] or 0), o["supplier"]))

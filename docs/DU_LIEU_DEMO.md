@@ -119,14 +119,29 @@ Giá nằm trong **Item Price** của bảng giá "Báo giá nhà cung cấp", c
 | Hanoi Electronic Parts | IC nguồn | 1.000 | 4% |
 | Binh Duong Metal Works | Vỏ nhôm, tản nhiệt nhôm | 1.000 | 5% |
 
+Hai bậc của chip 3030 có độ ưu tiên 1 và 2 (Priority của Pricing Rule). Nhờ đó ERPNext áp bậc lớn nhất mà đơn đạt, giống kế hoạch; nếu không,
+ERPNext từ chối đơn từ 10.000 chip vì hai quy tắc trùng điều kiện.
+
 ### Giao hàng trễ
 
 Mỗi dòng của Đơn mua hàng được giao đúng hẹn với xác suất bằng tỷ lệ đúng hẹn nhập tay của nhà cung cấp. Nếu trễ thì trễ 1–10 ngày, trung bình
 khoảng 3–4 ngày. Nếu một lô đang làm cần vật tư mà hàng chưa về, hàng được coi là về đúng ngày lô cần, và vẫn tính là giao trễ.
 
-Từ các Phiếu nhập kho đó, hệ thống **tự đo** tỷ lệ đúng hẹn của 365 ngày gần nhất. Số đo chỉ được dùng khi nhà cung cấp có ít nhất **10 lần nhận hàng**.
-Trên dữ liệu hiện tại: Viet LED 91,3% (23 lần), Saigon 88,9% (18 lần), Binh Duong 83,3% (18 lần), Hanoi 100% (11 lần). Vì Binh Duong và Saigon
-đo được dưới mức tối thiểu 90%, Quý 2/2027 mua vật tư nhôm của Dong Nai, đắt hơn nhưng đúng hẹn.
+Từ các Phiếu nhập kho đó, hệ thống đếm số lần giao đúng hẹn trong 365 ngày gần nhất, rồi gộp với số nhập tay, tính như **10 lần giao** (BR-012):
+(10 × số nhập tay + 100 × số lần đúng hẹn) / (10 + số lần giao). Trên dữ liệu hiện tại, ở Quý 2/2027:
+
+| Nhà cung cấp | Nhập tay | Đúng hẹn / số lần giao | Ước lượng |
+|---|---|---|---|
+| Viet LED Components | 95% | 21 / 24 | 89,7% |
+| Hanoi Electronic Parts | 98% | 19 / 20 | 96,0% |
+| Pearl Opto Import | 80% | chưa giao | 80,0% |
+| Saigon Industrial Materials | 93% | 16 / 18 | 90,4% |
+| Binh Duong Metal Works | 91% | 18 / 18 | 96,8% |
+| Dong Nai Express Supply | 99% | 10 / 10 | 99,5% |
+
+Viet LED và Pearl Opto dưới mức tối thiểu 90%, nên Quý 2/2027 mua linh kiện điện tử của Hanoi, đắt hơn một chút nhưng đúng hẹn.
+Việc trễ của từng dòng được rút ngẫu nhiên theo số Đơn mua. Khi các kế hoạch đổi thì số đơn đổi, nên số lần trễ của từng nhà cung cấp cũng đổi:
+ở dữ liệu của Feature 011, Binh Duong trễ 3 trong 18 lần.
 
 ## 5. Những gì "đã diễn ra" trước ngày demo
 
@@ -135,7 +150,7 @@ Ngày demo là ngày chạy `seed`. Dữ liệu được dựng tương đối t
 | Kế hoạch | Lập ngày | Trạng thái |
 |---|---|---|
 | Quý đang chạy (Quý 4/2026) | Đầu quý trước | Đã duyệt, các lô đến hôm nay đã làm xong hoặc đang làm |
-| Quý kế tiếp (Quý 1/2027) | Đầu quý này | Đã duyệt. Các lô được làm sớm trước Tết cũng đã bắt đầu |
+| Quý kế tiếp (Quý 1/2027) | Đầu quý này | Đã duyệt. Phần lô được san sớm, từ đầu tháng 10, đã làm xong hoặc đang làm |
 | Quý sau nữa (Quý 2/2027) | Hôm nay | Nháp, để trình bày |
 
 Để phần giá thành có chênh lệch thật, `seed.py` cố ý tạo các tình huống sau:
@@ -153,17 +168,20 @@ Ngày demo là ngày chạy `seed`. Dữ liệu được dựng tương đối t
 
 | Thông số | Mặc định | Ý nghĩa |
 |---|---|---|
-| Cách tính tồn an toàn | Mức phục vụ 95% | Xác suất tồn kho đủ cho nhu cầu 14 ngày tới |
+| Cách tính tồn an toàn | Mức phục vụ 95% | Xác suất tồn kho đủ bù sai số của nhu cầu 14 ngày tới; công thức (5) của bài báo PPC-WLS. Bài báo thử từ 90% đến 97,5% |
 | Số ngày bán (cách dự phòng) | 3 | Dùng khi chưa đo được sai số dự báo |
 | Kiểm tra vật tư đầu vào / thành phẩm | 2 / 2 ngày | |
 | Chu kỳ mua | Hằng tháng | Mỗi vật tư một lần giao mỗi tháng |
 | Tỷ lệ đúng hẹn tối thiểu | 90% | Dưới mức này, nhà cung cấp chỉ được chọn khi không nơi nào vừa kịp hạn vừa đạt mức |
-| Phụ phí tăng ca | 50% | Trên đơn giá giờ máy |
+| Phụ phí tăng ca | 50% | Trên đơn giá giờ máy. Mức tối thiểu cho ngày thường theo Điều 98 Bộ luật Lao động 2019. Tăng ca tối đa 4 giờ mỗi ngày và 40 giờ mỗi tháng trên mỗi máy (Điều 107) |
+| Chi phí lưu kho mỗi năm | 20% | % giá trị hàng: vốn khoảng 8% (lãi vay ngắn hạn), kho bãi và bốc xếp 5%, bảo hiểm 1%, hư hỏng và lỗi thời 6%. Cách tách theo Azzi và cộng sự (2014); các con số là ước đoán của nhóm |
+| Độ mạnh của số nhập tay | 10 lần giao | Số nhập tay trên hồ sơ nhà cung cấp được tính như 10 lần giao khi ước lượng tỷ lệ đúng hẹn |
 
 ## 7. Giới hạn của dữ liệu
 
 - Số bán sinh từ công thức nên "sạch" hơn thực tế: không có đơn bị hủy, không có trả hàng, không có khách bỏ đi khi hết hàng.
-- Đèn công nghiệp được giả lập là thất thường để kiểm tra hệ thống với loại nhu cầu khó. Trên loại này, dự báo từng ngày của PPC-WLS sai nhiều
-  (xem [evidence.md](../specs/011-planning-depth/evidence.md)).
-- Lịch sử mua hàng chỉ bắt đầu từ tháng 9/2026, nên mỗi nhà cung cấp mới có 11–23 lần nhận hàng.
+- Đèn công nghiệp được giả lập là thất thường để kiểm tra hệ thống với loại nhu cầu khó. Trên loại này, dự báo của PPC-WLS sai nhiều
+  (xem [evidence.md](../specs/012-theory-alignment/evidence.md)).
+- Mỗi kiểu nhu cầu chỉ có một sản phẩm, nên phần nhóm của công thức tồn an toàn bằng chính sản phẩm đó.
+- Lịch sử mua hàng chỉ bắt đầu từ tháng 9/2026, nên mỗi nhà cung cấp mới có 10–24 lần nhận hàng.
 - Giá, thời gian giao và giờ máy là ước đoán hợp lý, chưa được đối chiếu với báo giá thật.

@@ -31,7 +31,11 @@ def create_purchase_orders(name):
                                         "schedule_date": r.receipt_date, "warehouse": plan.material_warehouse}) for r in rows]
         order.set_missing_values()
         for line, row in zip(lines, rows):
-            line.rate = line.price_list_rate = flt(row.rate)
+            # The list price and the price break of the plan. ERPNext keeps ignore_pricing_rule only for buyers with the permission for it;
+            # for the others it applies the Pricing Rule of the break again, which arrives at the same rate.
+            listed, rate = max(flt(row.list_rate), flt(row.rate)), flt(row.rate)
+            line.update({"price_list_rate": listed, "rate": rate, "discount_percentage": (1 - rate / listed) * 100 if listed else 0,
+                         "discount_amount": listed - rate})
         order.insert()
         for line, row in zip(lines, rows):
             row.db_set({"purchase_order": order.name, "purchase_order_item": line.name}, update_modified=False)

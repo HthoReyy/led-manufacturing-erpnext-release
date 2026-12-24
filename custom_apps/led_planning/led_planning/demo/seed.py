@@ -112,14 +112,20 @@ def suppliers():
 
 
 def price_breaks():
-    """Lower prices for larger orders, as buying Pricing Rules of one supplier and item (BR-010)."""
-    for supplier, code, minimum, discount in DATA["price_breaks"]:
-        title = f"{supplier} · {code} · {minimum}"
-        if frappe.db.exists("Pricing Rule", {"title": title}):
+    """Lower prices for larger orders, as buying Pricing Rules of one supplier and item (BR-010).
+
+    Of the breaks of one material the larger one has the higher priority, so that ERPNext applies the largest break a quantity reaches, as the
+    plan does. Without priorities ERPNext refuses an order that reaches two breaks."""
+    rank = defaultdict(int)
+    for supplier, code, minimum, discount in sorted(DATA["price_breaks"]):
+        rank[supplier, code] += 1
+        title, priority = f"{supplier} · {code} · {minimum}", str(rank[supplier, code])
+        if name := frappe.db.get_value("Pricing Rule", {"title": title}):
+            frappe.db.set_value("Pricing Rule", name, {"has_priority": 1, "priority": priority})  # A site seeded before the priorities.
             continue
         _new("Pricing Rule", title=title, apply_on="Item Code", items=[{"item_code": code}], price_or_product_discount="Price", buying=1, selling=0,
              applicable_for="Supplier", supplier=supplier, company=COMPANY, currency="VND", min_qty=minimum, rate_or_discount="Discount Percentage",
-             discount_percentage=discount, valid_from="2024-01-01")
+             discount_percentage=discount, valid_from="2024-01-01", has_priority=1, priority=priority)
 
 
 def machines():
@@ -236,7 +242,9 @@ def purchase():
                 continue
             for line in order.items:
                 if line.item_code in PRICE_RISE and getdate(line.schedule_date) >= rise and getdate(plan.from_date) <= today:
-                    line.rate = line.price_list_rate = round(line.rate * 1.18)
+                    line.price_list_rate = round(line.price_list_rate * 1.18)  # The list price rises; a price break keeps its discount.
+                    line.rate = flt(line.price_list_rate * (1 - flt(line.discount_percentage) / 100), 2)
+                    line.discount_amount = line.price_list_rate - line.rate
             order.save()
             order.submit()
 
@@ -310,9 +318,10 @@ def produce():
     orders.create_work_orders(following.name)
     current.reload()
     following.reload()
-    # Lots of the next quarter that levelling moved before today have started too, as they would in the factory.
-    in_order = lambda plan: sorted(plan.lots, key=lambda row: (min(getdate(row.end_date), today), row.idx))
-    for index, lot in enumerate([*in_order(current), *in_order(following)]):
+    # Lots of the next quarter that levelling moved before today have started too, as they would in the factory. Both plans share one
+    # order of dates, since a lot of the next quarter may be made before a lot of this one.
+    lots = sorted([*current.lots, *following.lots], key=lambda row: (min(getdate(row.end_date), today), getdate(row.start_date), row.parent, row.idx))
+    for index, lot in enumerate(lots):
         start, end = getdate(lot.start_date), getdate(lot.end_date)
         if start >= today or frappe.db.get_value("Work Order", lot.work_order, "docstatus") != 0:
             continue
@@ -340,7 +349,8 @@ def produce():
             card.submit()
         _receive(end if end < today else today - timedelta(days=1), start)
         entry = frappe.get_doc(make_stock_entry(order.name, "Manufacture", started))
-        entry.update({"set_posting_time": 1, "posting_date": min(end, today), "posting_time": f"{6 if end >= today else 20}:{index:02d}:00"})  # One minute apart keeps the order.
+        at = datetime.combine(min(end, today), datetime.min.time()).replace(hour=6 if end >= today else 20) + timedelta(minutes=index)  # One minute apart keeps the order.
+        entry.update({"set_posting_time": 1, "posting_date": min(end, today), "posting_time": at.strftime("%H:%M:%S")})
         if index % 11 == 5:  # Overtime decided after the order was submitted, recorded by a person on the entry.
             entry.append("additional_costs", {"expense_account": f"Expenses Included In Valuation - {ABBR}", "description": "Tăng ca sau khi gửi lệnh", "amount": 320000})
         if index % 5 == 2:

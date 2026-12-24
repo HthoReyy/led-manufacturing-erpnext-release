@@ -3,6 +3,8 @@
 **Feature Branch**: `011-planning-depth`
 **Created**: 2026-12-24
 **Status**: Đã được chủ dự án duyệt phạm vi và cho phép thực hiện (xem cuối tài liệu)
+**Thay đổi sau**: Feature 012 định nghĩa lại BR-008, BR-009, BR-010, BR-012, BR-013 và bỏ SC-006 theo quyết định của chủ dự án ngày 2026-12-24
+(`specs/012-theory-alignment/spec.md`)
 **Input**: Đề xuất ngày 2026-12-24 (sáu cải tiến nghiệp vụ, sáu yêu cầu phi chức năng) và câu trả lời của chủ dự án cùng ngày
 
 ## Scope and Evidence
@@ -145,7 +147,8 @@ tối ưu toán học cho lịch máy (chỉ dùng quy tắc san tải đơn gi�
 ## Success Criteria *(mandatory)*
 
 - **SC-005**: Trên dữ liệu mới, mọi kế hoạch demo sau khi tính có 0 lô trễ khi không có sự cố, hoặc báo rõ số giờ thiếu.
-- **SC-006**: Tồn an toàn của Industrial Custom lớn hơn của hai sản phẩm downlight tính theo số ngày bán tương đương.
+- **SC-006**: Tồn an toàn của Industrial Custom lớn hơn của hai sản phẩm downlight tính theo số ngày bán tương đương. **Đã bỏ** ngày 2026-12-24,
+  xem Feature 012.
 - **SC-007**: Tổng năm nguyên nhân chênh lệch bằng tổng chênh lệch của từng lô, sai số không quá 1 ₫.
 - **SC-008**: NFR-001 đến NFR-003 có bằng chứng trong `evidence.md`.
 

@@ -12,6 +12,9 @@ from datetime import timedelta
 DAY = timedelta(days=1)
 EPSILON = 1e-6
 STOPS = ("Breakdown", "Maintenance")
+# Labour Code 2019 of Vietnam, article 107(2)(b), with Decree 145/2020/ND-CP, article 59: overtime on a working day is at most half of its
+# regular hours, and at most 40 hours a month. A machine stands for the crew that runs it.
+OVERTIME_SHARE, OVERTIME_MONTH = 0.5, 40.0
 RESPONSES = {
     "none": (False, False), "alternate": (True, False), "overtime": (False, True), "both": (True, True),
 }
@@ -21,12 +24,13 @@ def simulate(lots, routes, machines, start, events=(), alternate=False, overtime
     """Finish date of every lot when each step waits for the previous one and machines have limited hours.
 
     Work is released by the plan and done in order of due date. Alternate machines are machines of the same type and serve
-    their own lots first. Overtime is used only for work that regular hours leave behind.
+    their own lots first. Overtime is used only for work that regular hours leave behind, and on each machine at most
+    OVERTIME_SHARE of its regular hours a day and OVERTIME_MONTH hours a month.
     """
     queue = sorted(lots, key=lambda l: (l["end_date"], l["sale_date"], l["name"]))
     done = {lot["name"]: [0.0] * len(routes[lot["item"]]) for lot in queue}
     finish, output, extra = {}, {}, {}
-    used, available = {}, {}
+    used, available, month_used = {}, {}, {}
     stages = max((len(route) for route in routes.values()), default=0)
     peers = {name: [m for m in machines if m != name and machines[m]["type"] == machines[name]["type"]] for name in machines}
     day = min([start, *(d for lot in queue for d, _ in lot["days"])]) if queue else start
@@ -42,10 +46,12 @@ def simulate(lots, routes, machines, start, events=(), alternate=False, overtime
                          and e["from"] <= day <= e["to"]), default=0)
             if overtime and (overtime_from is None or day >= overtime_from):
                 added = max(added, overtime)
+            added = min(added, OVERTIME_SHARE * machine["hours"], max(0.0, OVERTIME_MONTH - month_used.get((name, day.year, day.month), 0.0)))
             regular[name] = 0.0 if stopped else machine["hours"] * 60 * (1 - loss / 100)
             late_hours[name] = 0.0 if stopped else added * 60
             if day not in machine["off"]:
                 available.setdefault(name, {})[day] = machine["hours"] * 60
+        offered = dict(late_hours)
         for stage in range(stages):
             for pool, others in ((regular, False), (regular, True), (late_hours, False), (late_hours, True)):
                 if others and not alternate:
@@ -71,6 +77,9 @@ def simulate(lots, routes, machines, start, events=(), alternate=False, overtime
                             hours[name] = hours.get(name, 0.0) + minutes / 60
                         if stage == len(route) - 1:
                             output.setdefault(lot["name"], {})[day] = output.get(lot["name"], {}).get(day, 0.0) + units
+        for name, minutes in offered.items():
+            if minutes > late_hours[name]:
+                month_used[name, day.year, day.month] = month_used.get((name, day.year, day.month), 0.0) + (minutes - late_hours[name]) / 60
         for lot in open_lots:
             if done[lot["name"]][-1] >= lot["qty"] - EPSILON * 10:
                 finish[lot["name"]] = day

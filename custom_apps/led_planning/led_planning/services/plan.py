@@ -4,6 +4,7 @@ from collections import defaultdict
 from datetime import timedelta
 
 import frappe
+import numpy as np
 from frappe import _
 from frappe.utils import flt, getdate, now_datetime
 
@@ -44,12 +45,12 @@ def _forecast(plan):
     for row in plan.items:
         quantities = [round(float(q), 2) for q in result["daily"][row.item_code][skip:]]
         daily[row.item_code] = [(start + timedelta(days=i), q) for i, q in enumerate(quantities)]
-        for field, table in (("wape_{}", "wape"), ("wape_{}_week", "wape_week")):
+        for field, table in (("wape_{}", "wape"), ("wape_{}_week", "wape_week"), ("wape_{}_p", "wape_protection")):
             error = result[table][row.item_code]
             row.set(field.format("ppc"), (error["PPC-WLS"] or 0) * 100)
             row.set(field.format("naive"), (error["Seasonal Naive"] or 0) * 100)
-        errors[row.item_code] = result["risk"][row.item_code][plan.forecast_method]
-        row.error_window = (errors[row.item_code] or {}).get("rmse") or 0
+        errors[row.item_code] = result["residuals"][row.item_code][plan.forecast_method]
+        row.error_window = float(np.sqrt(np.mean(np.square(errors[row.item_code])))) if errors[row.item_code] else 0
         pattern = result["pattern"][row.item_code]
         row.demand_pattern, row.adi, row.cv2 = pattern["pattern"], pattern["adi"] or 0, pattern["cv2"] or 0
         row.fallback_blocks = result["notes"].get(row.item_code, {}).get("fallback_blocks", 0)
@@ -90,6 +91,9 @@ def _production(plan, daily, errors, routes):
     """Lots of every product, then levelled to the regular hours of the machines (BR-001, BR-002, BR-008, BR-009)."""
     is_working = masters.company_calendar(plan.company)
     lots, days, made, plan.standard_cost = [], [], {}, 0
+    groups = defaultdict(list)  # errors of every product with the same demand pattern, for equation (5)
+    for row in plan.items:
+        groups[row.demand_pattern] += errors.get(row.item_code) or []
     for row in plan.items:
         row.item_name = frappe.get_cached_value("Item", row.item_code, "item_name")
         if row.opening_entered:
@@ -97,10 +101,14 @@ def _production(plan, daily, errors, routes):
         else:
             row.opening_stock, row.opening_source = opening_stock(plan, row.item_code)
         try:
-            basis = production.safety_stock(plan.safety_method or "Days of sales", flt(plan.service_level), errors.get(row.item_code), row.daily_average, plan.safety_days or 0)
+            basis = production.safety_stock(plan.safety_method or "Days of sales", flt(plan.service_level), errors.get(row.item_code), groups[row.demand_pattern],
+                                            row.daily_average, plan.safety_days or 0)
             made[row.item_code] = production.plan_lots(daily[row.item_code], flt(row.opening_stock), basis["qty"], plan.final_inspection_days or 0, is_working)
         except ValueError as error:
             frappe.throw(_(str(error)))
+        if basis["method"] == "Service level":
+            basis.update({"window": forecasting.PROTECTION, "pattern": row.demand_pattern,
+                          "products": sum(1 for other in plan.items if other.demand_pattern == row.demand_pattern and errors.get(other.item_code))})
         row.safety_stock, row.safety_basis = basis["qty"], json.dumps(basis)
         for lot in made[row.item_code]:  # The same objects: levelling changes their days.
             week = (lot["sale_date"] - getdate(plan.from_date)).days // 7 + 1
@@ -109,7 +117,9 @@ def _production(plan, daily, errors, routes):
     minutes = {item: masters.minutes_per_machine(route) for item, route in routes.items()}
     machines = masters.machines(plan.company, {machine for per in minutes.values() for machine in per})
     capacity = lambda machine, day: 0.0 if day in machines[machine]["off"] else machines[machine]["hours"] * 60
-    short, moved = production.level(lots, minutes, capacity, getdate(plan.plan_date) + timedelta(days=1), is_working, approved_load(plan))
+    reach = production.reach(minutes, {row.item_code: flt(row.std_total) for row in plan.items}, {name: m["rate"] for name, m in machines.items()},
+                             flt(plan.overtime_premium), flt(plan.holding_rate))
+    short, moved = production.level(lots, minutes, capacity, getdate(plan.plan_date) + timedelta(days=1), is_working, approved_load(plan), reach)
     plan.capacity_short = json.dumps({machine: round(value / 60, 1) for machine, value in short.items() if value > 1}) if short else None
     plan.moved_qty = sum(moved.values())
     for lot in lots:
@@ -191,7 +201,7 @@ def _materials(plan, lots, structures):
     measured = masters.on_time_rates(getdate(plan.plan_date))
     plan.set("materials", [])
     surplus = defaultdict(float)
-    for need in needs:
+    for index, need in enumerate(needs):
         item = need["item"]
         quantity = max(0.0, need["net"] - surplus[item])
         surplus[item] -= need["net"] - quantity
@@ -199,23 +209,33 @@ def _materials(plan, lots, structures):
         row = plan.append("materials", {"item_code": item, "item_name": name, "uom": uom, "required_by": need["required_by"], "gross_qty": need["gross"],
             "stock_qty": max(0.0, need["gross"] + need["safety"] - quantity), "net_qty": quantity, "safety_qty": need["safety"], "standard_rate": masters.standard_rate(item)})
         if quantity:
-            assign_supplier(plan, row, chosen.get((item, str(need["required_by"]))), measured)
+            assign_supplier(plan, row, chosen.get((item, str(need["required_by"]))), measured, hold_days(plan, needs, index))
             surplus[item] += max(0.0, flt(row.order_qty) - quantity)
         else:
             row.reason = "In stock"
     plan.purchase_amount = sum(flt(row.amount) for row in plan.materials)
 
 
-def supplier_options(plan, row, measured=None):
+def hold_days(plan, needs, index):
+    """Days the extra units of a price break wait: until the next need of the material in the plan, else until the end of the plan."""
+    need = needs[index]
+    later = next((other["required_by"] for other in needs[index + 1:] if other["item"] == need["item"]), getdate(plan.to_date))
+    return max(0, (getdate(later) - getdate(need["required_by"])).days)
+
+
+def supplier_options(plan, row, measured=None, days=None):
     """Every supplier with a price that is valid on the planning date, the best first."""
     today = getdate(plan.plan_date)
     offers = masters.supplier_offers(row.item_code, plan.company, today, measured)
-    return purchasing.compare(flt(row.net_qty), getdate(row.required_by), offers, today, flt(plan.min_on_time))
+    if days is None:
+        later = [m.required_by for m in plan.materials if m.item_code == row.item_code and getdate(m.required_by) > getdate(row.required_by)]
+        days = max(0, (getdate(min(later) if later else plan.to_date) - getdate(row.required_by)).days)
+    return purchasing.compare(flt(row.net_qty), getdate(row.required_by), offers, today, flt(plan.min_on_time), flt(plan.holding_rate), days)
 
 
-def assign_supplier(plan, row, supplier=None, measured=None):
+def assign_supplier(plan, row, supplier=None, measured=None, days=None):
     """The recommended supplier, or the one a person chose as long as it still offers the material."""
-    options = supplier_options(plan, row, measured)
+    options = supplier_options(plan, row, measured, days)
     choice = next((o for o in options if o["supplier"] == supplier), None)
     row.chosen_by_hand = int(bool(choice))
     choice = choice or (options[0] if options else None)

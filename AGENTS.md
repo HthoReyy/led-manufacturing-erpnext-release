@@ -5,8 +5,10 @@ The project owner decides scope, business rules and acceptance. Reply to the own
 ## Read first
 
 1. `.specify/memory/constitution.md`
-2. `specs/010-quarterly-production-planning/` and `specs/011-planning-depth/` (`spec.md`, `plan.md`, `tasks.md`, `evidence.md`): the present product
+2. `specs/010-quarterly-production-planning/`, `specs/011-planning-depth/` and `specs/012-theory-alignment/` (`spec.md`, `plan.md`, `tasks.md`,
+   `evidence.md`): the present product
 3. `docs/HUONG_DAN_SU_DUNG.md`: how people use it; `docs/DU_LIEU_DEMO.md`: the assumptions of the demo data
+4. `docs/CO_SO_LY_THUYET.md`: the source of each rule and formula. A change of a rule or formula updates it
 
 `specs/001` to `specs/009`, `specs/integration-*` and `archive/` describe the earlier product. They are history, not requirements.
 
@@ -31,7 +33,7 @@ PY=/workspace/development/lmd-bench/env/bin/python
 $PY scripts/demo_site.py start          # http://led-plan-demo.localhost:18511
 $PY scripts/demo_site.py test           # site tests, rolled back
 $PY scripts/demo_site.py restore demo   # the demonstration data again
-$PY specs/011-planning-depth/browser/journey.py /tmp/shots   # changes data: restore afterwards
+$PY specs/012-theory-alignment/browser/journey.py /tmp/shots   # changes data: restore afterwards
 ```
 
 Restart the web server after a change of Python code. Run `migrate` on the demo site after a change of a DocType, workspace or hook.

@@ -14,7 +14,7 @@ const LED_CAUSES = {price: "Material price", usage: "Material quantity", loss: "
 const LED_PATTERNS = {
     Smooth: "Orders come almost every day in similar sizes.", Erratic: "Orders come almost every day, but their size varies a lot.",
     Intermittent: "Many days have no order; orders are of similar size.", Lumpy: "Many days have no order, and orders vary a lot in size, as for projects.",
-    Unknown: "Too little history to say.",
+    Unknown: "Fewer than 20 days with orders in the last year: too few to say.",
 };
 
 class LEDPlanner {
@@ -124,6 +124,31 @@ class LEDPlanner {
         const grid = this.el("div", "led-tiles").appendTo(parent);
         rows.forEach(([label, value, note, kind]) => this.el("div", `led-tile ${kind ? "led-tile-" + kind : ""}`)
             .append(this.el("div", "led-tile-label", label), this.el("div", "led-tile-value", value), note ? this.el("div", "text-muted", note) : null).appendTo(grid));
+    }
+
+    /** WAPE of the 14-day demand (the paper's measure), then by day and by week. Plans before Feature 012 have only the last two. */
+    error_tile(label, protection, daily, weekly) {
+        const percent = value => `${this.number(value, 1)}%`;
+        if (protection) return [label, percent(protection), __("demand of 14 days; by day {0}, by week {1}; last 84 known days", [percent(daily), percent(weekly)])];
+        return [label, daily ? percent(daily) : "–", weekly ? __("by day; {0}% by week, last 84 known days", [this.number(weekly, 1)]) : __("on the last 84 known days")];
+    }
+
+    /** How the safety stock was found: equation (5) of the paper, the rule of Feature 011, or days of sales. */
+    safety_text(basis, plan, item) {
+        const n = (value, digits = 1) => this.number(value, digits);
+        if (basis.method === "Service level" && basis.tau) {
+            const group = basis.products > 1 ? __("{0} products with the pattern {1}", [basis.products, __(basis.pattern)]) : __("only this product has the pattern {0}", [__(basis.pattern)]);
+            const box = this.el("div", "text-muted");
+            this.el("p", null, __("Safety stock for a service level of {0}%: the demand of 14 days minus its forecast, at {1} earlier forecast dates. The {0}% quantile of this product is {2}; of the group ({3}) it is {4}.",
+                [n(basis.tau * 100), basis.origins, n(basis.own), group, n(basis.group)])).appendTo(box);
+            this.el("p", null, __("Safety stock = max(0; {0} × {1} + {2} × {3}) = {4}, rounded up. The weight {0} = 12 / (12 + 24) follows equation (5) of the PPC-WLS paper.",
+                [n(basis.weight, 2), n(basis.own), n(1 - basis.weight, 2), n(basis.group), this.number(item.safety_stock)])).appendTo(box);
+            if (basis.qty === 0 && basis.own < 0) this.el("p", null, __("The forecast was above the demand at almost every date, so it already holds a reserve.")).appendTo(box);
+            return box;
+        }
+        if (basis.method === "Service level") return this.el("p", "text-muted", __("Safety stock for a service level of {0}%: z {1} × {2} (error of the demand over {3} days, measured on the last 84 known days) = {4}.",
+            [n(plan.service_level), this.number(basis.z, 3), n(basis.sigma), basis.window, this.number(item.safety_stock)]));
+        return this.el("p", "text-muted", __("Safety stock: {0} days of average sales = {1}.", [basis.days ?? plan.safety_days, this.number(item.safety_stock)]));
     }
 
     /** columns: [label, cell, numeric]. A cell gives text, a node, or a list of nodes. */
@@ -348,8 +373,8 @@ class LEDPlanner {
         this.tiles([
             [__("Sales per day"), this.number(item.daily_average, 1), __("average of the period")],
             [__("Sales in the period"), this.number(item.forecast_qty), `${this.date(plan.from_date)} – ${this.date(plan.to_date)}`],
-            [__("Error of PPC-WLS"), item.wape_ppc ? `${this.number(item.wape_ppc, 1)}%` : "–", item.wape_ppc_week ? __("by day; {0}% by week, last 84 known days", [this.number(item.wape_ppc_week, 1)]) : __("on the last 84 known days")],
-            [__("Error of Seasonal Naive"), item.wape_naive ? `${this.number(item.wape_naive, 1)}%` : "–", item.wape_naive_week ? __("by day; {0}% by week, last 84 known days", [this.number(item.wape_naive_week, 1)]) : __("on the last 84 known days")],
+            this.error_tile(__("Error of PPC-WLS"), item.wape_ppc_p, item.wape_ppc, item.wape_ppc_week),
+            this.error_tile(__("Error of Seasonal Naive"), item.wape_naive_p, item.wape_naive, item.wape_naive_week),
         ]);
         const irregular = ["Intermittent", "Lumpy"].includes(item.demand_pattern);
         const kind = this.section(__("Demand pattern: {0}", [__(item.demand_pattern || "Unknown")]), __(LED_PATTERNS[item.demand_pattern || "Unknown"]));
@@ -364,9 +389,11 @@ class LEDPlanner {
             {name: __("Forecast"), color: this.color(item.item_code), values: [...known.map(() => null), ...rows.map(d => d.forecast_qty)]}], __("units"));
         if (history.length && moment(plan.from_date).diff(history.at(-1).date, "days") > 1)
             this.el("p", "text-muted", __("The chart leaves out the days between the last order and the start of the period.")).appendTo(box);
-        if (item.wape_ppc && item.wape_naive) {
-            const better = item.wape_ppc <= item.wape_naive ? "PPC-WLS" : "Seasonal Naive";
-            box.append(this.badge(__("On the last 84 known days {0} was closer for this product.", [better]), better === plan.forecast_method ? "good" : "neutral"));
+        const [ppc, naive] = item.wape_ppc_p && item.wape_naive_p ? [item.wape_ppc_p, item.wape_naive_p] : [item.wape_ppc, item.wape_naive];
+        if (ppc && naive) {
+            const better = ppc <= naive ? "PPC-WLS" : "Seasonal Naive";
+            box.append(this.badge(item.wape_ppc_p ? __("On the last 84 known days {0} was closer for the demand of the next 14 days, which the order uses.", [better])
+                : __("On the last 84 known days {0} was closer for this product.", [better]), better === plan.forecast_method ? "good" : "neutral"));
         }
         const weeks = [];
         rows.forEach((d, i) => {
@@ -414,9 +441,7 @@ class LEDPlanner {
         if (can.write) this.button(sum.tools, __("Change Opening Stock"), () => frappe.prompt([{fieldname: "quantity", label: __("Opening Stock"), fieldtype: "Data", default: item.opening_entered ? item.opening_stock : "",
             description: __("Leave empty to use the calculated stock.")}, {fieldname: "reason", label: __("Reason"), fieldtype: "Small Text", description: __("Kept in the timeline of the plan, for example a stock count.")}],
             ({quantity, reason}) => this.act("set_opening_stock", {item_code: item.item_code, quantity, reason}, __("Calculating the plan…")), item.item_name, __("Save")));
-        this.el("p", "text-muted", basis.method === "Service level"
-            ? __("Safety stock for a service level of {0}%: z {1} × {2} (error of the demand over {3} days, measured on the last 84 known days) = {4}.", [this.number(plan.service_level, 1), this.number(basis.z, 3), this.number(basis.sigma, 1), basis.window, this.number(item.safety_stock)])
-            : __("Safety stock: {0} days of average sales = {1}.", [basis.days ?? plan.safety_days, this.number(item.safety_stock)])).appendTo(sum);
+        this.safety_text(basis, plan, item).appendTo(sum);
         if (can.write) this.button(sum.tools, __("Change Safety Stock Rule"), () => frappe.prompt([
             {fieldname: "method", label: __("Safety Stock Method"), fieldtype: "Select", options: [{value: "Service level", label: __("Service level")}, {value: "Days of sales", label: __("Days of sales")}], default: plan.safety_method || "Days of sales"},
             {fieldname: "service_level", label: __("Service Level"), fieldtype: "Percent", default: plan.service_level || 95, depends_on: "eval:doc.method=='Service level'", description: __("The chance that the stock covers the demand of the next 14 days. 95% is common.")},
@@ -428,7 +453,7 @@ class LEDPlanner {
         this.chart(this.section(__("Projected stock"), __("After each day of sales, if sales and production follow the plan.")), sales.map(d => d.date), [
             {name: __("Projected stock"), color: this.color(item.item_code), values: sales.map(d => d.projected_stock)},
             {name: __("Safety stock"), color: "var(--led-muted)", values: sales.map(() => item.safety_stock), dashed: 1}], __("units"));
-        const box = this.section(__("Production lots"), __("One lot per product and sales week. When a machine has too much work on a day, part of a lot is made on earlier working days."));
+        const box = this.section(__("Production lots"), __("One lot per product and sales week. When a machine has too much work on a day, part of a lot is made on earlier working days, as long as holding it ({0}% a year) costs less than overtime ({1}% more per hour).", [this.number(plan.holding_rate || 0), this.number(plan.overtime_premium || 0)]));
         const short = JSON.parse(plan.capacity_short || "{}");
         Object.entries(short).forEach(([machine, hours]) => box.append(this.badge(__("{0} lacks {1} regular hours.", [machine, this.number(hours, 1)]), "bad"), " "));
         const open = lots.filter(l => !l.work_order);
@@ -491,12 +516,13 @@ class LEDPlanner {
         const options = await this.call("supplier_options", {name: this.name, row: material.name});
         const dialog = new frappe.ui.Dialog({title: __("Suppliers of {0}", [material.item_name]), size: "extra-large"});
         this.el("p", "text-muted", __("Need {0} by {1}.", [this.number(material.net_qty), this.date(material.required_by)])).appendTo(dialog.body);
-        this.el("p", "text-muted", __("On-time delivery is measured from Purchase Receipts of the last 365 days when a supplier has at least 10; otherwise it is the rate entered on the supplier.")).appendTo(dialog.body);
+        this.el("p", "text-muted", __("On-time delivery joins the rate entered on the supplier, counted as 10 deliveries, with the Purchase Receipts of the last 365 days. A price break is bought only when its amount plus holding the extra units ({0}% a year) is lower.", [this.number(this.data.plan.holding_rate || 0)])).appendTo(dialog.body);
         this.table($(dialog.body), [
             [__("Supplier"), o => [this.el("div", null, o.supplier_name), o.supplier === material.supplier ? this.badge(__("Chosen"), "good") : ""]],
             [__("Price"), o => o.rate < o.list_rate ? [this.el("div", null, this.money(o.rate)), this.el("div", "small text-muted", o.price_break ? __("bought up to the break of {0}", [this.number(o.price_break)]) : __("price break, list {0}", [this.money(o.list_rate)]))] : this.money(o.rate), 1],
             [__("Order quantity"), o => this.number(o.order_qty), 1], [__("Amount"), o => this.money(o.amount), 1], [__("Lead time"), o => __("{0} days", [o.lead_days]), 1],
-            [__("On time"), o => [this.el("div", null, `${this.number(o.on_time)}%`), this.el("div", "small text-muted", o.on_time_source === "Measured" ? __("measured, {0} deliveries", [o.deliveries]) : __("entered"))], 1],
+            [__("On time"), o => [this.el("div", null, `${this.number(o.on_time, 1)}%`), this.el("div", "small text-muted", o.deliveries
+                ? __("{0}% entered, {1} of {2} deliveries on time", [this.number(o.on_time_entered), o.on_time_kept, o.deliveries]) : __("entered, no delivery yet"))], 1],
             [__("Receipt Date"), o => this.date(o.receipt_date)], [__("Assessment"), o => this.badge(__(o.reason), !o.in_time ? "bad" : o.reliable ? "good" : "warn")],
             ["", o => this.data.can.write && o.supplier !== material.supplier ? this.button($("<div>"), __("Choose"), () => {
                 dialog.hide();
@@ -556,8 +582,9 @@ class LEDPlanner {
         add("from_date", __("From"), "Date", {default: frappe.datetime.add_days(data.today, 1)});
         add("days", __("Number of Days"), "Int", {default: 7});
         add("loss", __("Capacity Lost (%)"), "Int", {default: 30});
-        add("hours", __("Hours per Day"), "Float", {default: 2, precision: 1});
-        add("overtime", __("Overtime Available (Hours per Day)"), "Float", {default: 2, precision: 1});
+        const legal = __("At most half of a regular working day, and 40 hours a month on each machine (Labour Code 2019, article 107).");
+        add("hours", __("Hours per Day"), "Float", {default: 2, precision: 1, description: legal});
+        add("overtime", __("Overtime Available (Hours per Day)"), "Float", {default: 2, precision: 1, description: legal});
         toggle();
         const values = () => {
             const get = key => fields[key].get_value();

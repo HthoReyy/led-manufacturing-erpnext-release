@@ -30,7 +30,7 @@ def tracking(plan):
     rest = {}
     if until < end:
         try:
-            found = forecasting.run(history, first, (end - last).days, plan.forecast_method, masters.public_holidays(plan.company))["daily"]
+            found = forecasting.run(history, first, (end - last).days, plan.forecast_method, masters.public_holidays(plan.company), evaluate=False)["daily"]
         except forecasting.ForecastError as error:
             frappe.throw(_(str(error)), title=_("Forecast"))
         rest = {item: sum(float(q) for i, q in enumerate(path) if last + DAY * (i + 1) > until) for item, path in found.items()}

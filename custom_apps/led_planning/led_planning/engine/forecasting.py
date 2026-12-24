@@ -8,6 +8,10 @@ Time order, so that no step sees its own future:
 
     training | 12 calibration origins | 84 validation days | origin | forecast
 
+The twelve calibration origins also give the error of the demand over the protection period P = R + L of each method, from which
+section 3.5 sets the safety stock. The validation repeats the weekly reviews of the paper: a forecast every seven days, judged by the
+WAPE of its first P days (section 3.6), and by the WAPE of single days and weeks.
+
 Adaptation: there are three series instead of 200, so training origins advance by one day, not
 seven. M5-only predictors (store, state, SNAP) do not exist here. The calendar events of M5 become the
 holidays of the factory calendar, which are known in advance: the share of holidays in the block, in
@@ -39,6 +43,7 @@ REVIEW_DAYS, LEAD_DAYS, DELTA = 7, 7, 0.05
 PROTECTION = REVIEW_DAYS + LEAD_DAYS
 HELD_OUT = HORIZON + (CALIBRATION - 1) * SPACING + VALIDATION
 MIN_HISTORY = HELD_OUT + 6 * 28 + STOPPING_DAYS + 180
+MIN_POSITIVE = 20  # days with orders before a demand pattern is given, as in section 3.1 of the paper
 
 
 class ForecastError(ValueError):
@@ -131,16 +136,36 @@ def _until(history, day):
     return {item: series[:day] for item, series in history.items()}
 
 
+def calibration_origins(end):
+    """The twelve origins, seven days apart, whose 28 days are known at `end`."""
+    return [end - HORIZON - step * SPACING for step in range(CALIBRATION)]
+
+
 def _calibrate(models, history, first_day, end, count=NO_HOLIDAYS):
-    """Node variances and the demand scale from twelve origins whose outcome is known at `end`."""
-    errors, actuals = {i: [] for i in history}, {i: [] for i in history}
-    for step in range(CALIBRATION):
-        origin = end - HORIZON - step * SPACING
+    """Node variances and demand scale, and the protection-period errors of PPC-WLS, from origins whose outcome is known at `end`.
+
+    Error = actual demand of the first P days - the reconciled forecast of these days (section 3.5 of the paper).
+    """
+    forecasts, actuals = {i: [] for i in history}, {i: [] for i in history}
+    for origin in calibration_origins(end):
         for item, y_hat in base_forecasts(models, _until(history, origin), first_day, count).items():
-            actual = history[item][origin:origin + HORIZON]
-            errors[item].append(y_hat - S @ actual)
-            actuals[item].append(actual)
-    return {item: (variance_weights(errors[item]), protection_scale(actuals[item], PROTECTION)) for item in history}
+            forecasts[item].append(y_hat)
+            actuals[item].append(history[item][origin:origin + HORIZON])
+    calibration, residuals = {}, {}
+    for item in history:
+        variance = variance_weights([y_hat - S @ actual for y_hat, actual in zip(forecasts[item], actuals[item])])
+        calibration[item] = (variance, protection_scale(actuals[item], PROTECTION))
+        residuals[item] = [float(actual[:PROTECTION].sum() - ppc_wls(y_hat, variance, y_hat[-HORIZON:], DELTA, PROTECTION, calibration[item][1])["daily"][:PROTECTION].sum())
+                           for y_hat, actual in zip(forecasts[item], actuals[item])]
+    return calibration, residuals
+
+
+def naive_residuals(history, end):
+    """Protection-period errors of Seasonal Naive at the same origins, or None when the history is too short."""
+    origins = calibration_origins(end)
+    if origins[-1] < 7:
+        return None
+    return {item: [float(series[o:o + PROTECTION].sum() - seasonal_naive(series[:o], PROTECTION).sum()) for o in origins] for item, series in history.items()}
 
 
 def _project(models, calibration, history, first_day, horizon, count=NO_HOLIDAYS):
@@ -169,39 +194,29 @@ def weeks(series):
     return series[:len(series) // 7 * 7].reshape(-1, 7).sum(axis=1)
 
 
-def window_error(forecast, actual, window=PROTECTION):
-    """Error of the demand total over `window` days, for every window inside one 28-day forecast.
-
-    The windows start on each day of a block whose window still ends in the block, so they cover
-    horizons 1 to 28 as the plan does. Error = actual - forecast: positive when demand was higher.
-    """
-    forecast, actual = np.asarray(forecast, float), np.asarray(actual, float)
-    errors = [actual[b + o:b + o + window].sum() - forecast[b + o:b + o + window].sum()
-              for b in range(0, len(actual) - HORIZON + 1, HORIZON) for o in range(HORIZON - window + 1)]
-    if not errors:
-        return None
-    errors = np.array(errors)
-    return {"rmse": float(np.sqrt((errors ** 2).mean())), "bias": float(errors.mean()), "windows": len(errors), "days": window}
-
-
 def demand_pattern(series, days=365):
-    """ADI and CV² of the last year (Syntetos, Boylan and Croston, 2005), and the pattern they give."""
+    """ADI and CV² of the last year (Syntetos, Boylan and Croston, 2005), and the pattern they give.
+
+    ADI = days / days with orders; CV² of the quantities of the days with orders. Fewer than MIN_POSITIVE such days give no pattern.
+    """
     values = np.asarray(series, float)[-days:]
     positive = values[values > 0]
-    if positive.size < 2:
+    if positive.size < MIN_POSITIVE:
         return {"adi": None, "cv2": None, "pattern": "Unknown"}
     adi, cv2 = len(values) / positive.size, float(positive.var() / positive.mean() ** 2)
     pattern = ("Smooth" if cv2 < 0.49 else "Erratic") if adi < 1.32 else ("Intermittent" if cv2 < 0.49 else "Lumpy")
     return {"adi": adi, "cv2": cv2, "pattern": pattern}
 
 
-def run(history, first_day, horizon, method="PPC-WLS", holidays=()):
+def run(history, first_day, horizon, method="PPC-WLS", holidays=(), evaluate=True):
     """Forecast `horizon` days after the last observation, with the error of both methods.
 
     history: {item: daily quantities}, all of the same length, starting on first_day.
     holidays: days of the factory calendar that are not weekly days off, also those in the forecast period.
-    The error is WAPE over the three 28-day blocks of the 84 validation days, by day and by week, and the error of
-    the demand over the protection window (R + L days), which the safety stock uses.
+    The validation covers the last 84 known days. A forecast made every seven days is judged by the WAPE of the demand over its first P
+    days, as in section 3.6 of the paper; the three forecasts that start 28 days apart are also judged by day and by week.
+    residuals: the protection-period errors of each method at the twelve calibration origins, for the safety stock (section 3.5).
+    evaluate=False leaves out the validation, when only the forecast is needed.
     """
     if method not in METHODS:
         raise ForecastError("Choose PPC-WLS or Seasonal Naive.")
@@ -216,31 +231,39 @@ def run(history, first_day, horizon, method="PPC-WLS", holidays=()):
         raise ForecastError(f"PPC-WLS needs {MIN_HISTORY} days of history. Use Seasonal Naive.")
     count = calendar(holidays)
     models = calibration = None
+    residuals = {item: {name: None for name in METHODS} for item in history}
     if length >= MIN_HISTORY:
         models = train(_until(history, length - HELD_OUT), first_day, count)
-        calibration = _calibrate(models, history, first_day, length - VALIDATION, count)
+        calibration, found = _calibrate(models, history, first_day, length - VALIDATION, count)
+        for item, values in found.items():
+            residuals[item]["PPC-WLS"] = values
+    for item, values in (naive_residuals(history, length - VALIDATION) or {}).items():
+        residuals[item]["Seasonal Naive"] = values
     empty = lambda: {item: {"Seasonal Naive": None, "PPC-WLS": None} for item in history}
-    errors, weekly, risk = empty(), empty(), empty()
-    if length >= VALIDATION + 7:
-        predicted = {name: {item: [] for item in history} for name in METHODS}
-        for start in range(length - VALIDATION, length, HORIZON):
+    errors, weekly, protected = empty(), empty(), empty()
+    if evaluate and length >= VALIDATION + 7:
+        reviews = list(range(length - VALIDATION, length - PROTECTION + 1, SPACING))  # their first P days are known
+        blocks = list(range(length - VALIDATION, length, HORIZON))  # three 28-day forecasts that cover the 84 days
+        predicted = {name: {item: {} for item in history} for name in METHODS}
+        for start in sorted({*reviews, *blocks}):
             past = _until(history, start)
             for item, series in past.items():
-                predicted["Seasonal Naive"][item].append(seasonal_naive(series, HORIZON))
+                predicted["Seasonal Naive"][item][start] = seasonal_naive(series, HORIZON)
             if models:
                 for item, path in _project(models, calibration, past, first_day, HORIZON, count)[0].items():
-                    predicted["PPC-WLS"][item].append(path)
+                    predicted["PPC-WLS"][item][start] = path
         for name, paths in predicted.items():
-            for item, parts in paths.items():
-                if parts:
-                    path, actual = np.concatenate(parts), history[item][length - VALIDATION:]
+            for item, by_start in paths.items():
+                if by_start:
+                    series = history[item]
+                    path, actual = np.concatenate([by_start[s] for s in blocks]), series[length - VALIDATION:]
                     errors[item][name] = wape(path, actual)
                     weekly[item][name] = wape(weeks(path), weeks(actual))
-                    risk[item][name] = window_error(path, actual)
+                    protected[item][name] = wape([by_start[s][:PROTECTION].sum() for s in reviews], np.array([series[s:s + PROTECTION].sum() for s in reviews]))
     notes = {}
     if method == "PPC-WLS":
         daily, notes = _project(models, calibration, history, first_day, horizon, count)
     else:
         daily = {item: seasonal_naive(series, horizon) for item, series in history.items()}
-    return {"daily": daily, "wape": errors, "wape_week": weekly, "risk": risk, "notes": notes,
+    return {"daily": daily, "wape": errors, "wape_week": weekly, "wape_protection": protected, "residuals": residuals, "notes": notes,
             "pattern": {item: demand_pattern(series) for item, series in history.items()}}
