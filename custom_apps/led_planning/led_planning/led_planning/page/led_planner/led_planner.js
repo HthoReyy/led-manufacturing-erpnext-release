@@ -10,7 +10,12 @@ const LED_STEPS = [
     ["control", "4. Production Control"], ["cost", "5. Lot Cost"],
 ];
 const LED_RESPONSES = {none: "Do nothing", alternate: "Use the other machine", overtime: "Work overtime", both: "Other machine and overtime"};
-const LED_CAUSES = {price: "Material price", usage: "Material quantity", operation: "Labour and machine time", overtime: "Overtime"};
+const LED_CAUSES = {price: "Material price", usage: "Material quantity", loss: "Lost units", operation: "Labour and machine time", overtime: "Overtime and added costs"};
+const LED_PATTERNS = {
+    Smooth: "Orders come almost every day in similar sizes.", Erratic: "Orders come almost every day, but their size varies a lot.",
+    Intermittent: "Many days have no order; orders are of similar size.", Lumpy: "Many days have no order, and orders vary a lot in size, as for projects.",
+    Unknown: "Too little history to say.",
+};
 
 class LEDPlanner {
     constructor(page) {
@@ -309,6 +314,10 @@ class LEDPlanner {
         if (missing.length) notes.push(["bad", __("{0} materials have no supplier price.", [missing.length]), "purchasing"]);
         if (rushed.length) notes.push(["warn", __("{0} lots should start on or before the planning date. Plan earlier or reduce inspection days.", [rushed.length]), "production"]);
         items.filter(i => i.fallback_blocks).forEach(i => notes.push(["warn", __("{0}: the PPC-WLS optimisation failed for {1} blocks and the daily forecast was used.", [i.item_name, i.fallback_blocks]), "forecast"]));
+        const short = JSON.parse(plan.capacity_short || "{}");
+        Object.entries(short).forEach(([machine, hours]) => notes.push(["bad", __("{0} lacks {1} regular hours that no earlier day can take. Plan overtime or another machine.", [machine, this.number(hours, 1)]), "production"]));
+        if (plan.moved_qty) notes.push(["neutral", __("{0} units are made earlier than their week because the machines are full then.", [this.number(plan.moved_qty)]), "production"]);
+        items.filter(i => JSON.parse(i.safety_basis || "{}").fallback).forEach(i => notes.push(["warn", __("{0}: no measured forecast error, so the safety stock uses days of sales.", [i.item_name]), "production"]));
         const box = this.section(__("Needs attention")), list = this.el("div").appendTo(box), body = this.body;
         const show = () => {
             list.empty();
@@ -326,6 +335,7 @@ class LEDPlanner {
 
         this.table(this.section(__("Products")), [
             [__("Product"), i => i.item_name], [__("Sales per day"), i => this.number(i.daily_average, 1), 1], [__("Sales in the period"), i => this.number(i.forecast_qty), 1],
+            [__("Demand pattern"), i => __(i.demand_pattern || "Unknown")],
             [__("Opening stock"), i => this.number(i.opening_stock), 1], [__("Safety stock"), i => this.number(i.safety_stock), 1], [__("To produce"), i => this.el("b", null, this.number(i.production_qty)), 1],
             [__("Unit standard cost"), i => this.money(i.std_total), 1],
         ], items, "");
@@ -338,9 +348,14 @@ class LEDPlanner {
         this.tiles([
             [__("Sales per day"), this.number(item.daily_average, 1), __("average of the period")],
             [__("Sales in the period"), this.number(item.forecast_qty), `${this.date(plan.from_date)} – ${this.date(plan.to_date)}`],
-            [__("Error of PPC-WLS"), item.wape_ppc ? `${this.number(item.wape_ppc, 1)}%` : "–", __("on the last 84 known days")],
-            [__("Error of Seasonal Naive"), item.wape_naive ? `${this.number(item.wape_naive, 1)}%` : "–", __("on the last 84 known days")],
+            [__("Error of PPC-WLS"), item.wape_ppc ? `${this.number(item.wape_ppc, 1)}%` : "–", item.wape_ppc_week ? __("by day; {0}% by week, last 84 known days", [this.number(item.wape_ppc_week, 1)]) : __("on the last 84 known days")],
+            [__("Error of Seasonal Naive"), item.wape_naive ? `${this.number(item.wape_naive, 1)}%` : "–", item.wape_naive_week ? __("by day; {0}% by week, last 84 known days", [this.number(item.wape_naive_week, 1)]) : __("on the last 84 known days")],
         ]);
+        const irregular = ["Intermittent", "Lumpy"].includes(item.demand_pattern);
+        const kind = this.section(__("Demand pattern: {0}", [__(item.demand_pattern || "Unknown")]), __(LED_PATTERNS[item.demand_pattern || "Unknown"]));
+        this.el("p", "text-muted", __("Average days between orders (ADI) {0}, variation of order size (CV²) {1}, over the last 365 days. Limits 1.32 and 0.49 (Syntetos, Boylan and Croston).",
+            [this.number(item.adi, 2), this.number(item.cv2, 2)])).appendTo(kind);
+        if (irregular) kind.append(this.badge(__("Single days cannot be forecast for this product. Plan with the weekly and period totals below."), "warn"));
         const rows = days.filter(d => d.item_code === item.item_code && d.date >= plan.from_date);
         const box = this.section(__("Daily sales"), __("History comes from Sales Orders until {0}. Forecast method: {1}.", [this.date(plan.history_until), __(plan.forecast_method)]));
         const known = history.map(h => h[item.item_code]);
@@ -353,8 +368,36 @@ class LEDPlanner {
             const better = item.wape_ppc <= item.wape_naive ? "PPC-WLS" : "Seasonal Naive";
             box.append(this.badge(__("On the last 84 known days {0} was closer for this product.", [better]), better === plan.forecast_method ? "good" : "neutral"));
         }
-        if (item.wape_ppc > 50) this.el("p", "text-muted", __("Orders for this product are irregular, so single days are uncertain. Use the weekly or period total.")).appendTo(box);
-        this.table(this.section(__("Forecast by day")), [[__("Date"), d => `${this.weekday(d.date)} ${this.date(d.date)}`], [__("Expected sales"), d => this.number(d.forecast_qty, 1), 1]], rows, "");
+        const weeks = [];
+        rows.forEach((d, i) => {
+            if (i % 7 === 0) weeks.push({from: d.date, to: d.date, qty: 0});
+            weeks.at(-1).to = d.date;
+            weeks.at(-1).qty += d.forecast_qty;
+        });
+        this.table(this.section(__("Forecast by week"), __("Production lots follow these weeks.")), [[__("Week"), w => `${this.date(w.from)} – ${this.date(w.to)}`], [__("Expected sales"), w => this.number(w.qty, 1), 1]], weeks, "");
+        if (!irregular) this.table(this.section(__("Forecast by day")), [[__("Date"), d => `${this.weekday(d.date)} ${this.date(d.date)}`], [__("Expected sales"), d => this.number(d.forecast_qty, 1), 1]], rows, "");
+        if (plan.docstatus === 1 && plan.from_date < frappe.datetime.get_today()) this.tracking();
+    }
+
+    tracking() {
+        const box = this.section(__("This period so far"), __("Orders received since the period began against the forecast, and a new forecast of the rest. The approved plan does not change."));
+        const result = this.el("div").attr("aria-live", "polite").appendTo(box);
+        this.button(box.tools, __("Compare With Orders Received"), async () => {
+            const data = await this.call("period_tracking", {name: this.name}, __("Forecasting the rest of the period…"));
+            result.empty();
+            if (!data) return result.append(this.el("p", "text-muted", __("No orders of this period yet.")));
+            this.el("p", "text-muted", __("Day {0} of {1}, orders until {2}. Closing stock = opening + made + still to make − ordered − new forecast of the rest.", [data.days, data.period, this.date(data.until)])).appendTo(result);
+            const signed = v => v == null ? "–" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${this.number(Math.abs(v), 1)}%`;
+            this.table(result, [
+                [__("Product"), r => r.item_name], [__("Forecast so far"), r => this.number(r.forecast), 1], [__("Ordered so far"), r => this.number(r.actual), 1],
+                [__("Difference"), r => Math.abs(r.deviation || 0) >= 10 ? this.badge(signed(r.deviation), "warn") : signed(r.deviation), 1],
+                [__("Rest: planned / new forecast"), r => `${this.number(r.rest_planned)} / ${this.number(r.rest_forecast)}`, 1],
+                [__("Closing stock: planned / now expected"), r => `${this.number(r.planned_closing)} / ${this.number(r.closing)}`, 1], [__("Safety stock"), r => this.number(r.safety_stock), 1],
+                [__("Suggestion"), r => !r.change ? __("No change") : [this.badge(r.change > 0 ? __("Make {0} more", [this.number(r.change)]) : __("Make {0} less", [this.number(-r.change)]), r.change > 0 ? "warn" : "neutral"),
+                    this.el("div", "small text-muted led-wrap", r.lots.length ? __("in lots not started: {0}", [r.lots.join(", ")]) : __("no lot left to change; use it in the next plan"))]],
+            ], data.items, "");
+            this.el("p", "text-muted", __("Change the quantity of a draft Work Order in ERPNext, or enter the expected closing stock as the opening stock of the next plan.")).appendTo(result);
+        });
     }
 
     show_production() {
@@ -365,21 +408,34 @@ class LEDPlanner {
         const formula = this.el("div", "led-formula").appendTo(sum);
         const part = (value, label) => this.el("div").append(this.el("b", null, value), this.el("span", "text-muted", label)).appendTo(formula);
         const sign = text => this.el("span", "led-sign", text).appendTo(formula);
+        const basis = JSON.parse(item.safety_basis || "{}");
         part(this.number(item.forecast_qty), __("Expected sales")); sign("+"); part(this.number(item.safety_stock), __("Safety stock")); sign("−");
         part(this.number(item.opening_stock), ["Stock on hand", "Entered"].includes(item.opening_source) ? __(item.opening_source) : __("Closing stock of {0}", [item.opening_source])); sign("="); part(this.number(item.production_qty), __("To produce"));
         if (can.write) this.button(sum.tools, __("Change Opening Stock"), () => frappe.prompt([{fieldname: "quantity", label: __("Opening Stock"), fieldtype: "Data", default: item.opening_entered ? item.opening_stock : "",
-            description: __("Leave empty to use the calculated stock.")}], ({quantity}) => this.act("set_opening_stock", {item_code: item.item_code, quantity}, __("Calculating the plan…")), item.item_name, __("Save")));
+            description: __("Leave empty to use the calculated stock.")}, {fieldname: "reason", label: __("Reason"), fieldtype: "Small Text", description: __("Kept in the timeline of the plan, for example a stock count.")}],
+            ({quantity, reason}) => this.act("set_opening_stock", {item_code: item.item_code, quantity, reason}, __("Calculating the plan…")), item.item_name, __("Save")));
+        this.el("p", "text-muted", basis.method === "Service level"
+            ? __("Safety stock for a service level of {0}%: z {1} × {2} (error of the demand over {3} days, measured on the last 84 known days) = {4}.", [this.number(plan.service_level, 1), this.number(basis.z, 3), this.number(basis.sigma, 1), basis.window, this.number(item.safety_stock)])
+            : __("Safety stock: {0} days of average sales = {1}.", [basis.days ?? plan.safety_days, this.number(item.safety_stock)])).appendTo(sum);
+        if (can.write) this.button(sum.tools, __("Change Safety Stock Rule"), () => frappe.prompt([
+            {fieldname: "method", label: __("Safety Stock Method"), fieldtype: "Select", options: [{value: "Service level", label: __("Service level")}, {value: "Days of sales", label: __("Days of sales")}], default: plan.safety_method || "Days of sales"},
+            {fieldname: "service_level", label: __("Service Level"), fieldtype: "Percent", default: plan.service_level || 95, depends_on: "eval:doc.method=='Service level'", description: __("The chance that the stock covers the demand of the next 14 days. 95% is common.")},
+            {fieldname: "days", label: __("Safety Stock (Days of Sales)"), fieldtype: "Int", default: plan.safety_days, depends_on: "eval:doc.method=='Days of sales'"},
+        ], values => this.act("set_safety_rule", values, __("Calculating the plan…"), __("The plan is up to date.")), __("Safety stock of every product"), __("Calculate")));
         const rows = days.filter(d => d.item_code === item.item_code), sales = rows.filter(d => d.date >= plan.from_date);
         const making = rows.filter(d => d.date <= (lots.map(l => l.end_date).sort().at(-1) || plan.to_date));
         this.chart(this.section(__("To produce each day"), __("Working days only, up to the last production day.")), making.map(d => d.date), [{name: __("To produce"), color: this.color(item.item_code), values: making.map(d => d.production_qty), bars: 1}], __("units"));
         this.chart(this.section(__("Projected stock"), __("After each day of sales, if sales and production follow the plan.")), sales.map(d => d.date), [
             {name: __("Projected stock"), color: this.color(item.item_code), values: sales.map(d => d.projected_stock)},
             {name: __("Safety stock"), color: "var(--led-muted)", values: sales.map(() => item.safety_stock), dashed: 1}], __("units"));
-        const box = this.section(__("Production lots"), __("One lot per product and sales week."));
+        const box = this.section(__("Production lots"), __("One lot per product and sales week. When a machine has too much work on a day, part of a lot is made on earlier working days."));
+        const short = JSON.parse(plan.capacity_short || "{}");
+        Object.entries(short).forEach(([machine, hours]) => box.append(this.badge(__("{0} lacks {1} regular hours.", [machine, this.number(hours, 1)]), "bad"), " "));
         const open = lots.filter(l => !l.work_order);
         if (can.produce && open.length) this.button(box.tools, __("Create {0} Draft Work Orders", [open.length]), () => this.act("create_work_orders", {}, __("Creating Work Orders…"),
             made => __("{0} draft Work Orders were created.", [made.length])), true);
         this.table(box, [[__("Lot"), l => l.lot], [__("Quantity"), l => this.number(l.qty), 1], [__("Production"), l => `${this.date(l.start_date)} – ${this.date(l.end_date)}`], [__("For sale from"), l => this.date(l.sale_date)],
+            [__("Made earlier"), l => l.moved_qty ? this.badge(__("{0} units, machines full", [this.number(l.moved_qty)]), "neutral") : "–"],
             [__("Work Order"), l => l.work_order ? [this.link("Work Order", l.work_order), " ", this.el("span", "text-muted", __(work_orders[l.work_order]?.status || "Deleted"))] : "–"]],
         lots.filter(l => l.item_code === item.item_code), __("The stock covers all sales. Nothing to produce."));
     }
@@ -421,8 +477,10 @@ class LEDPlanner {
         this.table(box, [
             [__("Material"), m => m.item_name], [__("Needed by"), m => this.date(m.required_by)],
             [__("Total need"), m => this.number(m.gross_qty), 1], [__("From stock"), m => this.number(m.stock_qty), 1], [__("Order quantity"), m => this.el("b", null, this.number(m.order_qty)), 1],
+            [__("Safety stock"), m => m.safety_qty ? this.badge(__("+{0} to restore", [this.number(m.safety_qty)]), "neutral") : "–", 1],
             [__("Supplier"), m => m.supplier ? [this.el("div", null, m.supplier), this.el("div", "small text-muted", m.chosen_by_hand ? __("Chosen by hand") : __(m.reason))] : m.reason === "In stock" ? __("In stock") : this.badge(__(m.reason), "bad")],
-            [__("Price"), m => m.supplier ? this.money(m.rate) : "–", 1], [__("Order Date"), m => this.date(m.order_date)],
+            [__("Price"), m => !m.supplier ? "–" : m.rate < m.list_rate ? [this.el("div", null, this.money(m.rate)), this.el("div", "small text-muted", m.price_break
+                ? __("bought up to the break of {0}", [this.number(m.price_break)]) : __("price break, list {0}", [this.money(m.list_rate)]))] : this.money(m.rate), 1], [__("Order Date"), m => this.date(m.order_date)],
             [__("Receipt Date"), m => m.late_days > 0 ? [this.date(m.receipt_date), " ", this.badge(__("{0} days late", [m.late_days]), "warn")] : this.date(m.receipt_date)],
             ["", m => m.purchase_order ? [this.link("Purchase Order", m.purchase_order), this.el("div", "small text-muted", __(purchase_orders[m.purchase_order]?.status || "Deleted"))]
                 : m.net_qty ? this.button($("<div>"), __("Compare"), () => this.suppliers(m)) : ""],
@@ -433,13 +491,17 @@ class LEDPlanner {
         const options = await this.call("supplier_options", {name: this.name, row: material.name});
         const dialog = new frappe.ui.Dialog({title: __("Suppliers of {0}", [material.item_name]), size: "extra-large"});
         this.el("p", "text-muted", __("Need {0} by {1}.", [this.number(material.net_qty), this.date(material.required_by)])).appendTo(dialog.body);
+        this.el("p", "text-muted", __("On-time delivery is measured from Purchase Receipts of the last 365 days when a supplier has at least 10; otherwise it is the rate entered on the supplier.")).appendTo(dialog.body);
         this.table($(dialog.body), [
-            [__("Supplier"), o => [this.el("div", null, o.supplier_name), o.supplier === material.supplier ? this.badge(__("Chosen"), "good") : ""]], [__("Price"), o => this.money(o.rate), 1],
-            [__("Order quantity"), o => this.number(o.order_qty), 1], [__("Amount"), o => this.money(o.amount), 1], [__("Lead time"), o => __("{0} days", [o.lead_days]), 1], [__("On time"), o => `${this.number(o.on_time)}%`, 1],
+            [__("Supplier"), o => [this.el("div", null, o.supplier_name), o.supplier === material.supplier ? this.badge(__("Chosen"), "good") : ""]],
+            [__("Price"), o => o.rate < o.list_rate ? [this.el("div", null, this.money(o.rate)), this.el("div", "small text-muted", o.price_break ? __("bought up to the break of {0}", [this.number(o.price_break)]) : __("price break, list {0}", [this.money(o.list_rate)]))] : this.money(o.rate), 1],
+            [__("Order quantity"), o => this.number(o.order_qty), 1], [__("Amount"), o => this.money(o.amount), 1], [__("Lead time"), o => __("{0} days", [o.lead_days]), 1],
+            [__("On time"), o => [this.el("div", null, `${this.number(o.on_time)}%`), this.el("div", "small text-muted", o.on_time_source === "Measured" ? __("measured, {0} deliveries", [o.deliveries]) : __("entered"))], 1],
             [__("Receipt Date"), o => this.date(o.receipt_date)], [__("Assessment"), o => this.badge(__(o.reason), !o.in_time ? "bad" : o.reliable ? "good" : "warn")],
-            ["", o => this.data.can.write && o.supplier !== material.supplier ? this.button($("<div>"), __("Choose"), async () => {
+            ["", o => this.data.can.write && o.supplier !== material.supplier ? this.button($("<div>"), __("Choose"), () => {
                 dialog.hide();
-                await this.act("choose_supplier", {row: material.name, supplier: o.supplier}, __("Saving…"), __("The supplier was changed."));
+                frappe.prompt([{fieldname: "reason", label: __("Reason"), fieldtype: "Small Text", description: __("Kept in the timeline of the plan.")}],
+                    ({reason}) => this.act("choose_supplier", {row: material.name, supplier: o.supplier, reason}, __("Saving…"), __("The supplier was changed.")), __("Choose {0}", [o.supplier_name]), __("Choose"));
             }) : ""],
         ], options, __("No supplier has a valid price for this material."));
         dialog.show();
@@ -560,7 +622,9 @@ class LEDPlanner {
         const box = this.section(__("Cost of each lot"), __("The standard was fixed when the plan was calculated. Recorded cost comes from Work Orders, Job Cards and stock entries."));
         this.table(box, [
             [__("Lot"), l => l.lot], [__("Quantity"), l => this.number(l.qty), 1], [__("Standard per unit"), l => this.money(l.unit_standard), 1], [__("Cost per unit"), l => this.money(l.unit_actual), 1],
-            [__("Difference"), l => l.alert ? this.badge(`${signed(l.percent)}%`, "bad") : `${signed(l.percent || 0)}%`, 1], [__("Main cause"), l => l.main_cause ? __(LED_CAUSES[l.main_cause]) : "–"],
+            [__("Difference"), l => l.alert ? this.badge(`${signed(l.percent)}%`, "bad") : `${signed(l.percent || 0)}%`, 1],
+            [__("Main cause"), l => [l.main_cause ? __(LED_CAUSES[l.main_cause]) : "–", l.lost ? this.el("div", "small text-muted", __("{0} units lost", [this.number(l.lost)])) : "",
+                l.overtime_missing ? this.el("div").append(this.badge(__("Overtime {0} not recorded", [this.money(l.overtime_missing)]), "warn")) : ""]],
             [__("Source"), l => l.recorded ? l.complete ? __("Recorded") : __("Recorded so far") : __("Expected")], ["", l => this.button($("<div>"), __("Details"), () => this.cost_detail(l))],
         ], [...lots].sort((a, b) => b.alert - a.alert), "");
     }
@@ -573,6 +637,8 @@ class LEDPlanner {
             [__("Material"), m => m.item], [__("Standard quantity"), m => this.number(m.standard_qty), 1], [__("Quantity"), m => this.number(m.actual_qty), 1], [__("Standard price"), m => this.money(m.standard_rate), 1],
             [__("Price"), m => this.money(m.actual_rate), 1], [__("Due to price"), m => this.money(m.price), 1], [__("Due to quantity"), m => this.money(m.usage), 1],
         ], [...lot.materials].sort((a, b) => Math.abs(b.price + b.usage) - Math.abs(a.price + a.usage)), "");
+        if (lot.lost) this.el("p", "text-muted", __("{0} units were lost in the process. Their materials and time are the cause “Lost units”; the other causes compare with the standard of all {1} units started.", [this.number(lot.lost), this.number(lot.qty + lot.lost)])).appendTo(body);
+        if (lot.overtime_missing) this.el("p").append(this.badge(__("Overtime of {0} was applied after the Work Order was submitted. Add it as an additional cost on the Manufacture entry.", [this.money(lot.overtime_missing)]), "warn")).appendTo(body);
         if (lot.work_order) body.append(this.link("Work Order", lot.work_order, __("Open Work Order {0}", [lot.work_order])));
         dialog.show();
     }

@@ -7,6 +7,7 @@
     python scripts/demo_site.py run CODE      a Python statement inside the site
     python scripts/demo_site.py test          the site tests; each one is rolled back
     python scripts/demo_site.py save NAME | restore NAME
+    python scripts/demo_site.py reset --yes  moves the runtime folder aside (with its copies) and drops this site's database, then `create`
 
 It never touches another site or database. Passwords stay in the private runtime folder.
 """
@@ -53,7 +54,8 @@ def listening(port):
         return probe.connect_ex(("127.0.0.1", port)) == 0
 
 
-def create():
+def create(passwords=None):
+    passwords = passwords or {}
     if RUNTIME.exists() or listening(REDIS_PORT) or listening(WEB_PORT):
         raise SystemExit("The runtime folder or a port is already in use. Nothing was created.")
     host, port = database()
@@ -76,8 +78,8 @@ def create():
         "mute_emails": 1, **{key: f"redis://127.0.0.1:{REDIS_PORT}/{n}" for n, key in enumerate(("redis_cache", "redis_queue", "redis_socketio"))}})
     assets()
     start_redis()
-    admin_password = secrets.token_urlsafe(12)
-    people = {f"{name}@led.example": secrets.token_urlsafe(9) for name in ("kehoach", "quanly", "muahang")}
+    admin_password = passwords.get("Administrator") or secrets.token_urlsafe(12)
+    people = {address: passwords.get(address) or secrets.token_urlsafe(9) for address in (f"{name}@led.example" for name in ("kehoach", "quanly", "muahang"))}
     private(RUNTIME / "users.json", {"Administrator": admin_password, **people})
     frappe_command("new-site", SITE, "--no-setup-db", "--db-name", DATABASE, "--db-user", DATABASE, "--db-password", password, "--db-host", host, "--db-port", str(port),
                    "--admin-password", admin_password, "--install-app", "erpnext", "--install-app", "led_planning")
@@ -86,10 +88,29 @@ def create():
     seed()
 
 
+def reset(confirm=""):
+    """A new demonstration site from the code. The old runtime folder, with its saved copies, is kept beside it."""
+    if confirm != "--yes":
+        raise SystemExit("Add --yes: the database of this demonstration site is dropped. The runtime folder is kept as a backup.")
+    stop()
+    time.sleep(2)
+    passwords = json.loads((RUNTIME / "users.json").read_text()) if (RUNTIME / "users.json").exists() else {}
+    host, port = database()
+    admin = yaml.safe_load((BENCH.parents[1] / ".devcontainer/docker-compose.yml").read_text())["services"]["mariadb"]["environment"]
+    with pymysql.connect(host=host, port=port, user="root", password=str(admin.get("MYSQL_ROOT_PASSWORD") or admin["MARIADB_ROOT_PASSWORD"])) as db, db.cursor() as cursor:
+        cursor.execute(f"DROP DATABASE IF EXISTS `{DATABASE}`")
+        cursor.execute("DROP USER IF EXISTS %s@'%%'", DATABASE)
+    if RUNTIME.exists():
+        backup = RUNTIME.with_name(f"{RUNTIME.name}-backup-{time.strftime('%Y%m%d-%H%M%S')}")
+        RUNTIME.rename(backup)
+        print("Kept", backup)
+    create(passwords)
+
+
 def seed():
     """Demo data and users. It continues where an earlier attempt stopped."""
     load = "from led_planning.demo import seed; "
-    run(load + "seed.run('company', 'items', 'suppliers', 'machines', 'boms'); seed.sales_history(0, 2000)")
+    run(load + "seed.run('company', 'items', 'suppliers', 'price_breaks', 'machines', 'boms'); seed.sales_history(0, 2000)")
     workers = [subprocess.Popen(command(load + f"seed.sales_history({part}, 3)"), cwd=SITES, env=ENV) for part in range(3)]
     if any([worker.wait() for worker in workers]):
         raise SystemExit("The sales history is not complete. Run `seed` again.")
@@ -182,7 +203,7 @@ def snapshot(action, name):
 
 if __name__ == "__main__":
     action, *rest = sys.argv[1:] or [""]
-    actions = {"create": create, "seed": seed, "start": start, "stop": stop, "run": run, "test": test, "assets": assets, "migrate": lambda: frappe_command("--site", SITE, "migrate"), "save": lambda n: snapshot("save", n), "restore": lambda n: snapshot("restore", n)}
+    actions = {"create": create, "reset": reset, "seed": seed, "start": start, "stop": stop, "run": run, "test": test, "assets": assets, "migrate": lambda: frappe_command("--site", SITE, "migrate"), "save": lambda n: snapshot("save", n), "restore": lambda n: snapshot("restore", n)}
     if action not in actions:
         raise SystemExit(__doc__)
     actions[action](*rest)

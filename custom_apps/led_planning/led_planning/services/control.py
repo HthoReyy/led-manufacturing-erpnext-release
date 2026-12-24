@@ -6,10 +6,12 @@ import frappe
 from frappe import _
 from frappe.utils import flt, getdate, nowdate
 
-from led_planning.engine import capacity, production
+from led_planning.engine import capacity
 from led_planning.services import masters
+from led_planning.services import plan as planning
 
 DAY = timedelta(days=1)
+FINISHED = ("Completed", "Stopped", "Closed")
 
 
 class Shop:
@@ -31,15 +33,18 @@ class Shop:
                 frappe.throw(_("The BOM of {0} needs operations with a machine and a time.").format(item))
         self.machines = masters.machines(plan.company, {step["machine"] for route in self.routes.values() for step in route})
         names = [lot.work_order for p in self.plans for lot in p.lots if lot.work_order]
-        self.orders = {o.name: o for o in frappe.get_all("Work Order", {"name": ["in", names]}, ["name", "status", "produced_qty", "docstatus", "actual_end_date"])} if names else {}
+        self.orders = {o.name: o for o in frappe.get_all("Work Order", {"name": ["in", names]},
+            ["name", "status", "produced_qty", "process_loss_qty", "docstatus", "actual_end_date"])} if names else {}
         self.lots, self.made = [], defaultdict(float)
         for owner in self.plans:
             for lot in owner.lots:
                 order = self.orders.get(lot.work_order)
                 made = min(flt(lot.qty), flt(order.produced_qty)) if order and order.docstatus == 1 else 0.0
+                # A completed order is finished even when units were lost: nothing of it is made again.
+                finished = bool(order and order.docstatus == 1 and order.status in FINISHED)
                 if owner is plan:
                     self.made[lot.item_code] += made
-                self.lots.append({"name": self.key(owner, lot), "own": owner is plan, "item": lot.item_code, "qty": flt(lot.qty) - made,
+                self.lots.append({"name": self.key(owner, lot), "own": owner is plan, "item": lot.item_code, "qty": 0.0 if finished else flt(lot.qty) - made,
                                   "days": _open_days(lot, made, is_working), "end_date": getdate(lot.end_date), "sale_date": getdate(lot.sale_date)})
         self.demand, self.opening = defaultdict(list), {row.item_code: flt(row.opening_stock) for row in plan.items}
         for row in plan.days:
@@ -73,10 +78,8 @@ class Shop:
 
 def _open_days(lot, made, is_working):
     """The planned daily quantities of a lot that are not made yet."""
-    start, end = getdate(lot.start_date), getdate(lot.end_date)
-    days = [start + DAY * i for i in range((end - start).days + 1) if is_working(start + DAY * i)] or [end]
     rows = []
-    for day, quantity in zip(days, production.spread(lot.qty, len(days))):
+    for day, quantity in planning.lot_days(lot, is_working):
         used = min(made, quantity)
         made -= used
         if quantity > used:
@@ -174,7 +177,7 @@ def refresh(plan):
             row = rows.get(shop.key(owner, lot))
             if not row:
                 continue
-            lot.db_set("expected_finish", row["finish"], update_modified=False)
+            lot.db_set({"expected_finish": row["finish"], "overtime_cost": round(row["overtime_cost"])}, update_modified=False)
             if lot.work_order and row["finish"] and frappe.db.get_value("Work Order", lot.work_order, "docstatus") == 0:
                 order = frappe.get_doc("Work Order", lot.work_order)
                 order.planned_end_date = f"{row['finish']} 17:00:00"

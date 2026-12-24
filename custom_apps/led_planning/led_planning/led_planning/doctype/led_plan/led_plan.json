@@ -22,9 +22,13 @@
   "purchase_amount",
   "standard_cost",
   "calculated_on",
+  "moved_qty",
+  "capacity_short",
   "sb_items",
   "items",
   "tab_rules",
+  "safety_method",
+  "service_level",
   "safety_days",
   "final_inspection_days",
   "incoming_inspection_days",
@@ -170,6 +174,22 @@
    "no_copy": 1
   },
   {
+   "fieldname": "moved_qty",
+   "fieldtype": "Float",
+   "label": "Units Made Earlier for Machine Hours",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "capacity_short",
+   "fieldtype": "Code",
+   "label": "Machine Hours Short",
+   "options": "JSON",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
    "fieldname": "sb_items",
    "fieldtype": "Section Break",
    "label": "Products"
@@ -185,6 +205,21 @@
    "fieldname": "tab_rules",
    "fieldtype": "Tab Break",
    "label": "Settings"
+  },
+  {
+   "fieldname": "safety_method",
+   "fieldtype": "Select",
+   "label": "Safety Stock Method",
+   "options": "Service level\nDays of sales",
+   "default": "Service level",
+   "description": "Service level: the stock that covers the forecast error of 14 days with this probability. Days of sales: average sales times a number of days."
+  },
+  {
+   "fieldname": "service_level",
+   "fieldtype": "Percent",
+   "label": "Service Level",
+   "default": "95",
+   "depends_on": "eval:doc.safety_method=='Service level'"
   },
   {
    "fieldname": "safety_days",
@@ -309,7 +344,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-21 08:00:00.000000",
+ "modified": "2026-12-24 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "LED Planning",
  "name": "LED Plan",

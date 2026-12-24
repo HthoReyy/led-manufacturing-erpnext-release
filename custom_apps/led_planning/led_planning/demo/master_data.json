@@ -21,6 +21,17 @@
   ["RM-PACKAGING-CARTON", "LED Product Packaging Carton", 6000, 50, "mechanical"],
   ["RM-THERMAL-PASTE", "Thermal Paste", 3000, 100, "mechanical"]
  ],
+ "material_policy": {
+  "note": "Safety stock is about one week of use for imported or critical parts and three to five days for local ones; minimum order quantities follow common distributor terms.",
+  "RM-LED-CHIP-3030": [1000, 2000], "RM-LED-CHIP-5050": [100, 500], "RM-LED-PCB-ALUMINUM": [150, 0], "RM-DRIVER-PCB": [150, 0], "RM-DRIVER-IC-ACDC": [200, 0],
+  "RM-WIRE-CONNECTOR": [300, 0], "RM-ALUMINUM-HOUSING": [100, 0], "RM-ALUMINUM-HEAT-SINK": [100, 0], "RM-SILICONE-WIRE": [200, 0],
+  "RM-POLYCARBONATE-DIFFUSER": [100, 0], "RM-PACKAGING-CARTON": [150, 0], "RM-THERMAL-PASTE": [150, 0]
+ },
+ "price_breaks": [
+  ["Viet LED Components", "RM-LED-CHIP-3030", 5000, 5], ["Viet LED Components", "RM-LED-CHIP-3030", 10000, 8],
+  ["Viet LED Components", "RM-LED-PCB-ALUMINUM", 1000, 4], ["Hanoi Electronic Parts", "RM-DRIVER-IC-ACDC", 1000, 4],
+  ["Binh Duong Metal Works", "RM-ALUMINUM-HOUSING", 1000, 5], ["Binh Duong Metal Works", "RM-ALUMINUM-HEAT-SINK", 1000, 5]
+ ],
  "suppliers": [
   ["Viet LED Components", "electronic", 9, 95, [1.00, 0.97, 1.00, 1.02, 0.98, 1.00]],
   ["Hanoi Electronic Parts", "electronic", 4, 98, [1.03, 1.05, 0.99, 0.99, 1.06, 1.04]],
@@ -44,8 +55,18 @@
   ["LED-INDUSTRIAL-CUSTOM", {"LED-MODULE-INDUSTRIAL": 1, "DRIVER-ASSEMBLY-STANDARD": 1, "RM-ALUMINUM-HOUSING": 1, "RM-ALUMINUM-HEAT-SINK": 2, "RM-POLYCARBONATE-DIFFUSER": 1, "RM-SILICONE-WIRE": 2, "RM-PACKAGING-CARTON": 1},
    [["Final Assembly", 2, 32], ["Electrical Testing", 2, 24], ["Packaging", 1, 10]]]
  ],
- "holidays": {"2026-01-01": "Tết Dương lịch", "2026-02-16": "Tết Nguyên đán", "2026-02-17": "Tết Nguyên đán", "2026-02-18": "Tết Nguyên đán", "2026-02-19": "Tết Nguyên đán", "2026-02-20": "Tết Nguyên đán",
+ "tet": {"2024": "2024-02-10", "2025": "2025-01-29", "2026": "2026-02-17", "2027": "2027-02-06", "2028": "2028-01-26"},
+ "holidays": {
+  "2024-01-01": "Tết Dương lịch", "2024-02-08": "Tết Nguyên đán", "2024-02-09": "Tết Nguyên đán", "2024-02-10": "Tết Nguyên đán", "2024-02-12": "Tết Nguyên đán",
+  "2024-02-13": "Tết Nguyên đán", "2024-02-14": "Tết Nguyên đán", "2024-04-18": "Giỗ Tổ Hùng Vương", "2024-04-29": "Nghỉ bù", "2024-04-30": "Ngày Giải phóng miền Nam",
+  "2024-05-01": "Quốc tế Lao động", "2024-09-02": "Quốc khánh", "2024-09-03": "Quốc khánh",
+  "2025-01-01": "Tết Dương lịch", "2025-01-25": "Tết Nguyên đán", "2025-01-27": "Tết Nguyên đán", "2025-01-28": "Tết Nguyên đán", "2025-01-29": "Tết Nguyên đán",
+  "2025-01-30": "Tết Nguyên đán", "2025-01-31": "Tết Nguyên đán", "2025-02-01": "Tết Nguyên đán", "2025-04-07": "Giỗ Tổ Hùng Vương", "2025-04-30": "Ngày Giải phóng miền Nam",
+  "2025-05-01": "Quốc tế Lao động", "2025-05-02": "Nghỉ bù", "2025-09-01": "Quốc khánh", "2025-09-02": "Quốc khánh",
+  "2026-01-01": "Tết Dương lịch", "2026-02-14": "Tết Nguyên đán", "2026-02-16": "Tết Nguyên đán", "2026-02-17": "Tết Nguyên đán", "2026-02-18": "Tết Nguyên đán",
+  "2026-02-19": "Tết Nguyên đán", "2026-02-20": "Tết Nguyên đán", "2026-02-21": "Tết Nguyên đán", "2026-04-27": "Giỗ Tổ Hùng Vương (nghỉ bù)",
   "2026-04-30": "Ngày Giải phóng miền Nam", "2026-05-01": "Quốc tế Lao động", "2026-09-02": "Quốc khánh", "2026-09-03": "Quốc khánh",
-  "2027-01-01": "Tết Dương lịch", "2027-02-05": "Tết Nguyên đán", "2027-02-06": "Tết Nguyên đán", "2027-02-08": "Tết Nguyên đán", "2027-02-09": "Tết Nguyên đán", "2027-02-10": "Tết Nguyên đán",
-  "2027-04-16": "Giỗ Tổ Hùng Vương", "2027-04-30": "Ngày Giải phóng miền Nam", "2027-05-01": "Quốc tế Lao động", "2027-09-02": "Quốc khánh", "2027-09-03": "Quốc khánh"}
+  "2027-01-01": "Tết Dương lịch", "2027-02-04": "Tết Nguyên đán", "2027-02-05": "Tết Nguyên đán", "2027-02-06": "Tết Nguyên đán", "2027-02-08": "Tết Nguyên đán",
+  "2027-02-09": "Tết Nguyên đán", "2027-02-10": "Tết Nguyên đán", "2027-04-16": "Giỗ Tổ Hùng Vương", "2027-04-30": "Ngày Giải phóng miền Nam",
+  "2027-05-01": "Quốc tế Lao động", "2027-09-02": "Quốc khánh", "2027-09-03": "Quốc khánh"}
 }

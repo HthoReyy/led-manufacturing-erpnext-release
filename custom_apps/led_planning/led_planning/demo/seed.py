@@ -5,6 +5,7 @@
 It refuses a site that is not marked `led_demo_site` in its site_config.json, because it submits stock documents.
 """
 import json
+import random
 from collections import defaultdict
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -19,7 +20,7 @@ from led_planning.services import plan as planning
 
 DATA = json.loads((Path(__file__).parent / "master_data.json").read_text())
 COMPANY, ABBR = DATA["company"], DATA["abbr"]
-HISTORY = {"start": "2024-01-01", "months": 42, "seed": 20270101}  # Dataset SYN-SO-20270101-v1, unchanged.
+HISTORY = {"start": "2024-01-01", "months": 42, "seed": 20270101, "tet": DATA["tet"], "holidays": DATA["holidays"]}  # Dataset SYN-SO-20270101-v2
 CUSTOMER = "Dữ liệu bán hàng tổng hợp"
 MATERIAL, WIP, FINISHED = (f"{name} - {ABBR}" for name in ("Stores", "Work In Progress", "Finished Goods"))
 PRICE_RISE = ("RM-ALUMINUM-HEAT-SINK", "RM-ALUMINUM-HOUSING")
@@ -30,7 +31,7 @@ def run(*names):
     if not frappe.conf.get("led_demo_site"):
         frappe.throw("This site is not marked as a demo site.")
     frappe.flags.mute_emails = True
-    steps = (company, items, suppliers, machines, boms, sales_history, plans, purchase, produce, draft_plan)
+    steps = (company, items, suppliers, price_breaks, machines, boms, sales_history, plans, purchase, produce, draft_plan)
     for step in [s for s in steps if not names or s.__name__ in names]:
         print("..", step.__name__, flush=True)
         step()
@@ -57,7 +58,7 @@ def company():
             _new("Fiscal Year", year=str(year), year_start_date=f"{year}-01-01", year_end_date=f"{year}-12-31")
     if not frappe.db.exists("Holiday List", "Lịch nhà máy"):
         calendar = frappe.new_doc("Holiday List")
-        calendar.update({"holiday_list_name": "Lịch nhà máy", "from_date": "2026-01-01", "to_date": "2027-12-31", "weekly_off": "Sunday"})
+        calendar.update({"holiday_list_name": "Lịch nhà máy", "from_date": "2024-01-01", "to_date": "2027-12-31", "weekly_off": "Sunday"})
         calendar.get_weekly_off_dates()
         taken = {str(row.holiday_date) for row in calendar.holidays}
         for day, label in DATA["holidays"].items():
@@ -82,8 +83,11 @@ def items():
         _price(code, "Standard Selling", price, selling=1)
     for code, name in DATA["assemblies"]:
         _item(code, name, "Sub Assemblies", WIP)
+    policy = DATA["material_policy"]
     for code, name, price, _pack, _kind in DATA["materials"]:
         _item(code, name, "Raw Material", MATERIAL)
+        safety, minimum = policy[code]
+        frappe.db.set_value("Item", code, {"safety_stock": safety, "min_order_qty": minimum})
         _price(code, "Standard Buying", price, buying=1)
 
 
@@ -105,6 +109,17 @@ def suppliers():
         offered = [row for row in DATA["materials"] if row[4] == kind]
         for (code, _name, price, pack, _kind), factor in zip(offered, factors):
             _price(code, "Báo giá nhà cung cấp", round(price * factor / 50) * 50, name, buying=1, lead_time_days=lead, packing_unit=pack)
+
+
+def price_breaks():
+    """Lower prices for larger orders, as buying Pricing Rules of one supplier and item (BR-010)."""
+    for supplier, code, minimum, discount in DATA["price_breaks"]:
+        title = f"{supplier} · {code} · {minimum}"
+        if frappe.db.exists("Pricing Rule", {"title": title}):
+            continue
+        _new("Pricing Rule", title=title, apply_on="Item Code", items=[{"item_code": code}], price_or_product_discount="Price", buying=1, selling=0,
+             applicable_for="Supplier", supplier=supplier, company=COMPANY, currency="VND", min_qty=minimum, rate_or_discount="Discount Percentage",
+             discount_percentage=discount, valid_from="2024-01-01")
 
 
 def machines():
@@ -155,7 +170,7 @@ def sales_history(part=0, parts=1):
     done = {str(d) for d in frappe.get_all("Sales Order", {"customer": CUSTOMER, "docstatus": 1}, pluck="transaction_date")}
     days = defaultdict(list)
     for row in generate(**HISTORY)["rows"]:
-        if getdate(row["demand_date"]) < getdate(nowdate()) and row["quantity"] != "0":
+        if getdate(row["demand_date"]) < getdate(nowdate()) and row["quantity"]:
             days[row["demand_date"]].append(row)
     for day, rows in sorted(days.items())[part::parts]:
         if day in done:
@@ -198,6 +213,7 @@ def _plan(shift, plan_date, opening=None):
 
 def plans():
     """The current quarter, planned six months ago, and the next quarter, planned at the start of this one."""
+    price_breaks()  # A site seeded before the price breaks existed gets them before its first plan.
     first = _plan(0, _quarter(-1)[0], {row[0]: row[3] for row in DATA["products"]})
     if first.docstatus == 0:
         first.submit()
@@ -225,18 +241,39 @@ def purchase():
             order.submit()
 
 
-def _receive(until):
-    """Receive every ordered line that is due until this day, the oldest first."""
+def _delay(order, item, supplier):
+    """Days a delivery of one material arrives after the promised date: the supplier keeps its entered on-time rate on average."""
+    chance = random.Random(f"{order}-{item}-{supplier}")
+    on_time = flt(frappe.get_cached_value("Supplier", supplier, "on_time_rate")) / 100
+    return 0 if chance.random() < on_time else min(10, 1 + int(chance.expovariate(1 / 3)))
+
+
+_RECEIVED = defaultdict(int)  # receipts per day, over every call
+
+
+def _receive(until, needed=None):
+    """Receive the ordered lines that arrive until this day: on the promised date plus the delay of the supplier.
+
+    A line promised by `needed` (the start of a lot that is made now) and still missing arrives on `until`: the lot waited for it,
+    and the delivery counts as late. Other late lines stay open. Receipts are posted in the order of their dates."""
     from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
-    due = frappe.db.sql("""select i.schedule_date, i.parent, i.name from `tabPurchase Order Item` i
+    due = frappe.db.sql("""select i.schedule_date, i.parent, i.name, o.supplier, i.item_code from `tabPurchase Order Item` i join `tabPurchase Order` o on o.name = i.parent
         where i.docstatus = 1 and i.received_qty < i.qty and i.schedule_date <= %s order by i.schedule_date, i.parent""", until)
     receipts = defaultdict(list)
-    for day, name, line in due:
-        receipts[(day, name)].append(line)
-    for (day, name), lines in receipts.items():
+    until = getdate(until)
+    for day, name, line, supplier, item in due:
+        arrival = getdate(day) + timedelta(days=_delay(name, item, supplier))
+        if arrival > until and needed and getdate(day) <= getdate(needed):
+            arrival = until
+        if arrival <= until:
+            receipts[(arrival, name)].append(line)
+    minute = _RECEIVED
+    for (day, name), lines in sorted(receipts.items()):
         receipt = frappe.get_doc(make_purchase_receipt(name))
         receipt.items = [row for row in receipt.items if row.purchase_order_item in lines]
-        receipt.update({"set_posting_time": 1, "posting_date": day, "posting_time": "07:00:00"})
+        # Two receipts at the same moment would make ERPNext value the stock again: each one has its own minute.
+        receipt.update({"set_posting_time": 1, "posting_date": day, "posting_time": f"07:{minute[day]:02d}:00"})
+        minute[day] += 1
         receipt.insert()
         receipt.submit()
 
@@ -262,7 +299,7 @@ class Clock:
 
 
 def produce():
-    """Receive materials and finish lots day by day, start the lot of today, and leave the rest as drafts.
+    """Receive materials and finish lots day by day, start the lots of today, and leave the rest as drafts.
 
     Stock documents are entered in the order of their dates: a backdated one would need ERPNext to value the stock again.
     """
@@ -272,31 +309,40 @@ def produce():
     orders.create_work_orders(current.name)
     orders.create_work_orders(following.name)
     current.reload()
-    for index, lot in enumerate(sorted(current.lots, key=lambda row: (min(getdate(row.end_date), today), row.idx))):
+    following.reload()
+    # Lots of the next quarter that levelling moved before today have started too, as they would in the factory.
+    in_order = lambda plan: sorted(plan.lots, key=lambda row: (min(getdate(row.end_date), today), row.idx))
+    for index, lot in enumerate([*in_order(current), *in_order(following)]):
         start, end = getdate(lot.start_date), getdate(lot.end_date)
         if start >= today or frappe.db.get_value("Work Order", lot.work_order, "docstatus") != 0:
             continue
         share = 1.0 if end < today else (today - start).days / ((end - start).days + 1)
-        made = int(lot.qty * share)
+        started = int(lot.qty * share)
+        # About one lot in six loses 1.5 to 3% of its units at the electrical test (FR-019).
+        lost = max(1, round(started * (0.015 + 0.005 * (index % 4)))) if index % 6 == 1 and started >= 20 else 0
+        made = started - lost
         order = frappe.get_doc("Work Order", lot.work_order)
         if index % 7 == 3:
             order.additional_operating_cost = 450000 + 50000 * (index % 3)
         order.submit()
-        if not made:
+        if not started:
             continue
         slower = 1 + ((index * 7) % 11 - 4) / 100
         for name in frappe.get_all("Job Card", {"work_order": order.name, "docstatus": 0}, pluck="name", order_by="creation"):
             card = frappe.get_doc("Job Card", name)
-            card.for_quantity = made
+            card.for_quantity = started
+            good = made if card.operation in ("Electrical Testing", "Packaging") else started
             logs = list(clock.book(card.workstation, datetime.combine(start, datetime.min.time()).replace(hour=8), flt(card.time_required) * share * slower))
             card.time_logs = []
             for number, (begin, finish) in enumerate(logs):
-                card.append("time_logs", {"from_time": begin, "to_time": finish, "completed_qty": made if number == len(logs) - 1 else 0})
+                card.append("time_logs", {"from_time": begin, "to_time": finish, "completed_qty": good if number == len(logs) - 1 else 0})
             card.save()
             card.submit()
-        _receive(end if end < today else today - timedelta(days=1))
-        entry = frappe.get_doc(make_stock_entry(order.name, "Manufacture", made))
+        _receive(end if end < today else today - timedelta(days=1), start)
+        entry = frappe.get_doc(make_stock_entry(order.name, "Manufacture", started))
         entry.update({"set_posting_time": 1, "posting_date": min(end, today), "posting_time": f"{6 if end >= today else 20}:{index:02d}:00"})  # One minute apart keeps the order.
+        if index % 11 == 5:  # Overtime decided after the order was submitted, recorded by a person on the entry.
+            entry.append("additional_costs", {"expense_account": f"Expenses Included In Valuation - {ABBR}", "description": "Tăng ca sau khi gửi lệnh", "amount": 320000})
         if index % 5 == 2:
             for row in entry.items:
                 if row.item_code == "RM-LED-CHIP-3030":

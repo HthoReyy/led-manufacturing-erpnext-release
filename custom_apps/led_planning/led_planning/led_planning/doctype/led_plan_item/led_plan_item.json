@@ -10,6 +10,10 @@
   "opening_entered",
   "opening_source",
   "safety_stock",
+  "safety_basis",
+  "demand_pattern",
+  "adi",
+  "cv2",
   "forecast_qty",
   "daily_average",
   "production_qty",
@@ -18,6 +22,9 @@
   "bom_no",
   "wape_ppc",
   "wape_naive",
+  "wape_ppc_week",
+  "wape_naive_week",
+  "error_window",
   "fallback_blocks",
   "std_material",
   "std_operation",
@@ -68,6 +75,38 @@
    "read_only": 1,
    "in_list_view": 1,
    "columns": 1
+  },
+  {
+   "fieldname": "safety_basis",
+   "fieldtype": "Code",
+   "label": "Safety Stock Basis",
+   "options": "JSON",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "demand_pattern",
+   "fieldtype": "Data",
+   "label": "Demand Pattern",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "adi",
+   "fieldtype": "Float",
+   "label": "Average Days Between Orders",
+   "precision": "2",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "cv2",
+   "fieldtype": "Float",
+   "label": "CV² of Order Size",
+   "precision": "2",
+   "read_only": 1,
+   "no_copy": 1
   },
   {
    "fieldname": "forecast_qty",
@@ -124,6 +163,28 @@
    "read_only": 1
   },
   {
+   "fieldname": "wape_ppc_week",
+   "fieldtype": "Percent",
+   "label": "Weekly Error of PPC-WLS",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "wape_naive_week",
+   "fieldtype": "Percent",
+   "label": "Weekly Error of Seasonal Naive",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "error_window",
+   "fieldtype": "Float",
+   "label": "Error of 14-day Demand (RMSE)",
+   "precision": "2",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
    "fieldname": "fallback_blocks",
    "fieldtype": "Int",
    "label": "Blocks on Daily Forecast",
@@ -157,7 +218,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-21 08:00:00.000000",
+ "modified": "2026-12-24 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "LED Planning",
  "name": "LED Plan Item",

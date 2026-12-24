@@ -96,6 +96,61 @@ class Forecast(unittest.TestCase):
             forecasting.run({"A": [1] * 700}, date(2024, 1, 1), 28, "WLS")
 
 
+class SafetyStock(unittest.TestCase):
+    def test_service_level_uses_the_error_of_the_window(self):
+        found = production.safety_stock("Service level", 95, {"rmse": 20, "days": 14}, 10, 3)
+        self.assertEqual(found["qty"], 33)  # 1.645 x 20 = 32.9
+        self.assertAlmostEqual(found["z"], 1.6449, places=3)
+        self.assertGreater(production.safety_stock("Service level", 99, {"rmse": 20}, 10, 3)["qty"], 33)
+
+    def test_days_of_sales_and_the_fallback(self):
+        self.assertEqual(production.safety_stock("Days of sales", 95, {"rmse": 20}, 10.4, 3)["qty"], 31)
+        fallback = production.safety_stock("Service level", 95, None, 10.4, 3)
+        self.assertEqual((fallback["qty"], fallback["method"], fallback["fallback"]), (31, "Days of sales", True))
+        with self.assertRaises(ValueError):
+            production.safety_stock("Service level", 100, {"rmse": 1}, 1, 1)
+
+    def test_window_error(self):
+        actual, forecast = np.full(56, 10.0), np.full(56, 9.0)
+        found = forecasting.window_error(forecast, actual)
+        self.assertEqual((found["windows"], found["days"]), (30, 14))  # 15 windows in each of the two blocks
+        self.assertAlmostEqual(found["rmse"], 14)
+        self.assertAlmostEqual(found["bias"], 14)
+
+    def test_demand_pattern(self):
+        self.assertEqual(forecasting.demand_pattern([10, 11, 9, 10] * 90)["pattern"], "Smooth")
+        lumpy = forecasting.demand_pattern(([0] * 6 + [5]) * 30 + ([0] * 6 + [40]) * 22)
+        self.assertEqual(lumpy["pattern"], "Lumpy")
+        self.assertGreater(lumpy["adi"], 1.32)
+        self.assertEqual(forecasting.demand_pattern([0] * 300 + [3] * 2 + [4] * 3)["pattern"], "Intermittent")
+
+
+class Calendar(unittest.TestCase):
+    def test_holidays_are_counted_in_half_open_ranges(self):
+        count = forecasting.calendar([date(2027, 2, 5), date(2027, 2, 8), date(2027, 2, 8)])
+        first = date(2027, 2, 5).toordinal()
+        self.assertEqual((count(first, first + 1), count(first, first + 3), count(first + 1, first + 4)), (1, 1, 1))
+        self.assertEqual(count(first - 30, first + 30), 2)
+
+    def test_ppc_wls_learns_the_holidays(self):
+        """Five closed days at uneven gaps, like Tet, after two weeks of stocking up. The calendar is known in advance."""
+        first, days, horizon, start, closed, rush = date(2024, 1, 1), 800, 60, 30, set(), set()
+        for gap in (53, 97, 71, 120, 64, 88, 110, 59, 76, 62, 67, 90):
+            start += gap
+            closed |= {first + DAY * (start + i) for i in range(5)}
+            rush |= {first + DAY * (start - i) for i in range(1, 15)}
+        demand = lambda d: 0.0 if d in closed else [14, 14, 14, 14, 14, 9, 4][d.weekday()] * (1.4 if d in rush else 1)
+        series = np.array([demand(first + DAY * i) for i in range(days)])
+        truth = np.array([demand(first + DAY * (days + i)) for i in range(horizon)])
+        quiet = [i for i in range(horizon) if first + DAY * (days + i) in closed]
+        history = {"A": series, "B": np.round(series * 0.6)}
+        aware = forecasting.run(history, first, horizon, holidays=closed)["daily"]["A"]
+        blind = forecasting.run(history, first, horizon)["daily"]["A"]
+        self.assertEqual(len(quiet), 5)
+        self.assertLess(aware[quiet].mean(), blind[quiet].mean() * 0.6)
+        self.assertLess(forecasting.wape(aware, truth), forecasting.wape(blind, truth))
+
+
 class Production(unittest.TestCase):
     def test_total_is_demand_plus_safety_minus_opening(self):
         demand = [(MONDAY + DAY * i, 1000 / 91) for i in range(91)]
@@ -125,6 +180,45 @@ class Production(unittest.TestCase):
         self.assertTrue(all(len(lot["days"]) >= production.MIN_DAYS for lot in lots))
 
 
+class Leveling(unittest.TestCase):
+    minutes = {"A": {"M": 60}, "B": {"M": 30, "N": 10}}
+
+    def lots(self):
+        return [{"name": "A1", "item": "A", "sale_date": MONDAY + DAY * 14, "days": [(MONDAY + DAY * 7, 10)]},
+                {"name": "B1", "item": "B", "sale_date": MONDAY + DAY * 21, "days": [(MONDAY + DAY * 7, 4)]}]
+
+    def capacity(self, machine, day):
+        return 480 if workday(day) else 0
+
+    def test_excess_moves_to_earlier_working_days(self):
+        lots = self.lots()  # 10 x 60 + 4 x 30 = 720 minutes on a day of 480
+        short, moved = production.level(lots, self.minutes, self.capacity, MONDAY, workday)
+        self.assertEqual(short, {})
+        load = production.machine_load(lots, self.minutes)
+        self.assertTrue(all(minutes <= 480 for minutes in load["M"].values()))
+        self.assertEqual(sum(q for lot in lots for _, q in lot["days"]), 14)
+        self.assertEqual(moved, {"A1": 2, "B1": 4})  # The later sales week moves first, then what is still too much.
+        self.assertEqual(lots[1]["start_date"], MONDAY + DAY * 5)  # Sunday is skipped.
+
+    def test_no_free_day_leaves_a_shortage(self):
+        lots = self.lots()
+        short, _ = production.level(lots, self.minutes, self.capacity, MONDAY + DAY * 7, workday)
+        self.assertAlmostEqual(short["M"], 240)
+
+    def test_a_lot_moves_at_most_the_allowed_days(self):
+        lots = self.lots()  # 240 minutes too many on the day; one working day earlier is allowed only.
+        short, moved = production.level(lots, self.minutes, lambda m, d: 300 if workday(d) else 0, MONDAY, workday, max_days=1)
+        self.assertTrue(all(day >= MONDAY + DAY * 5 for lot in lots for day, _ in lot["days"]))
+        self.assertGreater(short["M"], 0)
+
+    def test_work_of_other_plans_is_kept(self):
+        lots = self.lots()
+        fixed = {"M": {MONDAY + DAY * 5: 480}}
+        production.level(lots, self.minutes, self.capacity, MONDAY, workday, fixed)
+        self.assertNotIn(MONDAY + DAY * 5, dict(lots[1]["days"]))
+        self.assertEqual(lots[1]["start_date"], MONDAY + DAY * 4)
+
+
 class Purchasing(unittest.TestCase):
     boms = {"FG": {"name": "B1", "output_qty": "1", "components": [{"item": "SFG", "stock_qty": "1"}, {"item": "RM", "stock_qty": "2"}]},
             "SFG": {"name": "B2", "output_qty": "1", "components": [{"item": "RM", "stock_qty": "3"}]}, "RM": None}
@@ -150,6 +244,21 @@ class Purchasing(unittest.TestCase):
     def test_nobody_in_time_takes_the_earliest(self):
         best = purchasing.compare(100, date(2027, 1, 3), self.offers(), date(2027, 1, 1), 90)[0]
         self.assertEqual((best["supplier"], best["late_days"], best["reason"]), ("Fast", 3, "Late"))
+
+    def test_buying_up_to_a_price_break(self):
+        offer = {"supplier": "Chips", "rate": 2400, "lead_days": 5, "on_time": 95, "minimum": 0, "pack": 500, "breaks": [(10000, 2250), (30000, 2160)]}
+        best = purchasing.compare(9300, date(2027, 1, 31), [offer], date(2027, 1, 1), 90)[0]
+        self.assertEqual((best["order_qty"], best["rate"], best["amount"], best["price_break"]), (10000, 2250, 22500000, 10000))
+        small = purchasing.compare(4000, date(2027, 1, 31), [offer], date(2027, 1, 1), 90)[0]
+        self.assertEqual((small["order_qty"], small["rate"], small["price_break"]), (4000, 2400, None))
+        self.assertEqual(purchasing.rate_for(31000, 2400, offer["breaks"]), 2160)
+
+    def test_safety_stock_of_materials(self):
+        lots = [{"name": "1", "item": "FG", "qty": 10, "start_date": date(2027, 1, 12)}]
+        low = purchasing.requirements(lots, self.boms, {"RM": 30}, 2, safety={"RM": 50})[0]
+        self.assertEqual((low["gross"], low["from_stock"], low["safety"], low["net"]), (50, 0, 20, 70))
+        high = purchasing.requirements(lots, self.boms, {"RM": 80}, 2, safety={"RM": 50})[0]
+        self.assertEqual((high["from_stock"], high["net"]), (30, 20))
 
     def test_minimum_and_pack(self):
         self.assertEqual(purchasing.order_quantity(101, 0, 50), 150)
@@ -187,6 +296,17 @@ class Capacity(unittest.TestCase):
         self.assertLess(extra["total_delay"], plain["total_delay"])
         self.assertAlmostEqual(extra["extra_cost"], extra["overtime_hours"] * 30)
 
+    def test_sub_assemblies_run_at_the_same_time(self):
+        machines = {name: {"type": name, "hours": 8, "rate": 1, "off": set()} for name in ("Module", "Driver", "Final")}
+        steps = [{"operation": "Module", "machine": "Module", "minutes": 48}, {"operation": "Driver", "machine": "Driver", "minutes": 48},
+                 {"operation": "Final", "machine": "Final", "minutes": 48}]
+        lot = [{"name": "L0", "item": "A", "qty": 10, "days": [(MONDAY, 10)], "end_date": MONDAY, "sale_date": MONDAY + DAY * 7}]
+        parallel = [{**steps[0], "after": []}, {**steps[1], "after": []}, {**steps[2], "after": [0, 1]}]
+        self.assertEqual(capacity.simulate(lot, {"A": parallel}, machines, MONDAY)["finish"]["L0"], MONDAY)
+        late = [{**steps[0], "after": []}, {**steps[1], "after": []}, {**steps[2], "after": [0, 1]}]
+        machines["Driver"]["hours"] = 4  # The assembly waits for the slower sub-assembly.
+        self.assertEqual(capacity.simulate(lot, {"A": late}, machines, MONDAY)["finish"]["L0"], MONDAY + DAY)
+
     def test_next_step_waits_for_the_previous_step(self):
         machines = {**self.machines, "P": {"type": "Pack", "hours": 1, "rate": 1, "off": set()}}
         routes = {"A": [*self.routes["A"], {"operation": "Pack", "machine": "P", "minutes": 15}]}
@@ -215,13 +335,56 @@ class Capacity(unittest.TestCase):
 class Costing(unittest.TestCase):
     def test_causes_add_up(self):
         result = costing.explain(10, {"X": (2, 100.0)}, {"X": (21, 108.0), "Y": (1, 7.0)}, 50, 530, 90)
-        self.assertEqual(result["causes"], {"price": 168.0, "usage": 107.0, "operation": 30, "overtime": 90})
+        self.assertEqual(result["causes"], {"price": 168.0, "usage": 107.0, "loss": 0, "operation": 30, "overtime": 90})
         self.assertAlmostEqual(sum(result["causes"].values()), result["difference"])
         self.assertEqual(result["standard"], 2500)
 
     def test_standard(self):
         self.assertEqual(costing.standard([(2, 100)], [(30, 60)]), {"material": 200, "operation": 30, "total": 230})
 
+    def test_lost_units_are_their_own_cause(self):
+        # 98 good units, 2 lost: the materials and time of 100 units at standard, nothing else.
+        result = costing.explain(98, {"X": (2, 100.0)}, {"X": (200, 100.0)}, 50, 5000, 0, lost=2)
+        self.assertEqual(result["causes"], {"price": 0, "usage": 0, "loss": 500, "operation": 0, "overtime": 0})
+        self.assertAlmostEqual(result["difference"], 500)
+        mixed = costing.explain(98, {"X": (2, 100.0)}, {"X": (204, 110.0)}, 50, 5200, 75, lost=2)
+        self.assertAlmostEqual(sum(mixed["causes"].values()), mixed["difference"])
+        self.assertAlmostEqual(mixed["causes"]["usage"], 400)
+
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DemoData(unittest.TestCase):
+    """US5: the synthetic history has Tet, project orders, and is the same for the same seed."""
+
+    @classmethod
+    def setUpClass(cls):
+        import json
+        from pathlib import Path
+
+        from led_planning.demo import synthetic_demand
+        data = json.loads((Path(__file__).resolve().parents[1] / "demo/master_data.json").read_text())
+        cls.make = staticmethod(lambda seed=20270101: synthetic_demand.generate("2025-01-01", 18, seed, data["tet"], sorted(data["holidays"])))
+        cls.found = cls.make()
+
+    def per_day(self, prefix, days):
+        rows = [r["quantity"] for r in self.found["rows"] if r["item_code"].startswith(prefix) and date.fromisoformat(r["demand_date"]) in days]
+        return sum(rows) / len(days)
+
+    def test_same_seed_same_data(self):
+        self.assertEqual(self.make(), self.found)
+        self.assertNotEqual(self.make(1), self.found)
+
+    def test_tet_is_quiet_and_the_weeks_before_are_busy(self):
+        tet = date(2026, 2, 17)
+        around = lambda first, last: {tet + DAY * i for i in range(first, last + 1)}
+        normal = self.per_day("LED-DOWNLIGHT", around(-35, -22))
+        self.assertGreater(self.per_day("LED-DOWNLIGHT", around(-21, -8)), normal * 1.15)
+        self.assertLess(self.per_day("LED-DOWNLIGHT", around(-3, 5)), normal * 0.1)
+
+    def test_project_orders_come_on_few_days(self):
+        days = [r["quantity"] for r in self.found["rows"] if r["item_code"] == "LED-INDUSTRIAL-CUSTOM"]
+        self.assertGreater(days.count(0) / len(days), 0.7)
+        self.assertEqual(forecasting.demand_pattern(np.array(days, float))["pattern"], "Lumpy")

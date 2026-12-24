@@ -11,6 +11,9 @@
   "start_date",
   "end_date",
   "expected_finish",
+  "moved_qty",
+  "overtime_cost",
+  "schedule",
   "work_order"
  ],
  "fields": [
@@ -66,6 +69,29 @@
    "no_copy": 1
   },
   {
+   "fieldname": "moved_qty",
+   "fieldtype": "Float",
+   "label": "Made Earlier",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "overtime_cost",
+   "fieldtype": "Currency",
+   "label": "Expected Overtime Cost",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "schedule",
+   "fieldtype": "Code",
+   "label": "Daily Quantities",
+   "options": "JSON",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
    "fieldname": "work_order",
    "fieldtype": "Link",
    "label": "Work Order",
@@ -77,7 +103,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-21 08:00:00.000000",
+ "modified": "2026-12-24 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "LED Planning",
  "name": "LED Plan Lot",

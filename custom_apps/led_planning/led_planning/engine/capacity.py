@@ -1,7 +1,9 @@
 """Day by day simulation of lots on machines, with disruptions and responses. No Frappe dependency.
 
 machines: {name: {"type", "hours" (per working day), "rate" (per hour), "off": set of days without work}}
-routes:   {item: [{"operation", "machine", "minutes" (per unit)}, ...]} in process order
+routes:   {item: [{"operation", "machine", "minutes" (per unit), "after"}, ...]} in process order.
+          "after" lists the steps that must finish a unit first. Without it a step follows the one before it, so
+          steps of two sub-assemblies on different machines run at the same time, and the assembly waits for both.
 lots:     [{"name", "item", "qty" (still to make), "days": [(day, qty)], "end_date", "sale_date"}]
 events:   [{"kind", "machine", "from", "to", "hours", "loss"}]
 """
@@ -53,7 +55,8 @@ def simulate(lots, routes, machines, start, events=(), alternate=False, overtime
                     if stage >= len(route):
                         continue
                     progress, step = done[lot["name"]], route[stage]
-                    ready = progress[stage - 1] if stage else min(lot["qty"], sum(q for d, q in lot["days"] if d <= day))
+                    after = step.get("after", [stage - 1] if stage else [])
+                    ready = min(progress[i] for i in after) if after else min(lot["qty"], sum(q for d, q in lot["days"] if d <= day))
                     for name in peers[step["machine"]] if others else [step["machine"]]:
                         waiting = ready - progress[stage]
                         if waiting <= EPSILON or pool[name] <= EPSILON:

@@ -2,13 +2,19 @@
 
     python scripts/demo_site.py test
 """
+import json
+import math
 import unittest
+from collections import defaultdict
+from datetime import timedelta
 from unittest.mock import patch
 
 import frappe
 from frappe.utils import add_days, add_months, flt, getdate, nowdate
 
 from led_planning import api
+from led_planning.services import masters
+from led_planning.services import plan as planning
 
 PLANNER, MANAGER, BUYER = (f"{name}@led.example" for name in ("kehoach", "quanly", "muahang"))
 APPROVED, DRAFT = {"docstatus": 1, "from_date": [">", nowdate()]}, {"docstatus": 0}
@@ -90,6 +96,112 @@ class Site(unittest.TestCase):
         plan = frappe.get_doc("LED Plan", self.draft)
         plan.from_date = plan.plan_date
         self.assertRaises(frappe.ValidationError, plan.save)
+
+    # Feature 011: safety stock, levelling, purchasing rules
+
+    def test_safety_stock_follows_the_rule_of_the_plan(self):
+        frappe.set_user(PLANNER)
+        for item in api.view(self.draft)["items"]:
+            basis = json.loads(item["safety_basis"])
+            if basis["method"] == "Service level":
+                self.assertEqual(item["safety_stock"], max(0, math.ceil(round(basis["z"] * basis["sigma"], 6))))
+                self.assertEqual(basis["window"], 14)
+        api.set_safety_rule(self.draft, "Days of sales", days=3)
+        for item in api.view(self.draft)["items"]:
+            self.assertEqual(item["safety_stock"], round(item["daily_average"] * 3))
+        self.assertRaises(frappe.ValidationError, api.set_safety_rule, self.draft, "Guess")
+        self.assertRaises(frappe.ValidationError, api.set_safety_rule, self.draft, "Service level", 100)
+
+    def test_levelled_lots_fit_the_regular_hours(self):
+        plan = frappe.get_doc("LED Plan", self.draft)
+        self.assertFalse(json.loads(plan.capacity_short or "{}"))
+        is_working = masters.company_calendar(plan.company)
+        minutes = {row.item_code: masters.minutes_per_machine(masters.product_structure(row.bom_no)[1]) for row in plan.items}
+        load = planning.approved_load(plan)
+        for lot in plan.lots:
+            days = planning.lot_days(lot, is_working)
+            self.assertEqual(sum(q for _, q in days), lot.qty)
+            self.assertTrue(all(is_working(day) for day, _ in days), lot.lot)
+            self.assertLess(max(day for day, _ in days), getdate(lot.sale_date), lot.lot)
+            for day, quantity in days:
+                for machine, per_unit in minutes[lot.item_code].items():
+                    load[machine][day] += quantity * per_unit
+        machines = masters.machines(plan.company, set(load))
+        for machine, days in load.items():
+            for day, used in days.items():
+                hours = 0 if day in machines[machine]["off"] else machines[machine]["hours"]
+                self.assertLessEqual(used, hours * 60 + 1, (machine, day))
+
+    def test_material_rows_keep_safety_stock_and_use_price_breaks(self):
+        for name in (self.approved, self.running):
+            self.material_rules(name)
+        self.assertTrue(any(row["price_break"] for row in api.view(self.running)["materials"]))
+
+    def material_rules(self, name):
+        view = api.view(name)
+        for row in view["materials"]:
+            self.assertAlmostEqual(row["net_qty"], row["gross_qty"] + row["safety_qty"] - row["stock_qty"], places=3, msg=row["item_code"])
+            self.assertGreaterEqual(row["order_qty"], row["net_qty"])
+            if row["price_break"]:
+                self.assertLess(row["rate"], row["list_rate"])
+            self.assertIn(row["on_time_source"], ("Measured", "Entered"))
+        measured = masters.on_time_rates(getdate(frappe.db.get_value("LED Plan", name, "plan_date")))
+        for row in view["materials"]:
+            if row["on_time_source"] == "Measured" and row["supplier"] in measured:
+                rate, deliveries = measured[row["supplier"]]
+                self.assertGreaterEqual(deliveries, masters.MEASURED_DELIVERIES)
+                self.assertAlmostEqual(row["on_time"], rate, places=1)
+
+    def test_lost_units_and_added_costs_are_read_from_stock_entries(self):
+        rows = [row for row in api.lot_costs(self.running) if row["recorded"]]
+        lost = [row for row in rows if row["lost"]]
+        self.assertTrue(lost)
+        for row in lost:
+            entry = frappe.db.sql("select sum(process_loss_qty) from `tabStock Entry` where work_order = %s and docstatus = 1 and purpose = 'Manufacture'", row["work_order"])[0][0]
+            self.assertEqual(row["lost"], flt(entry))
+            self.assertGreater(row["causes"]["loss"], 0)
+        added = [row for row in rows if row["causes"]["overtime"] > 0]
+        self.assertTrue(added)
+        for row in rows:
+            self.assertAlmostEqual(sum(row["causes"].values()), row["difference"], places=2)
+
+    # Feature 011: following a running plan
+
+    def test_tracking_compares_orders_received_and_changes_nothing(self):
+        before = frappe.db.get_value("LED Plan", self.running, "modified")
+        frappe.set_user(BUYER)
+        found = api.period_tracking(self.running)
+        plan = frappe.get_doc("LED Plan", self.running)
+        start, until = getdate(plan.from_date), getdate(found["until"])
+        self.assertEqual(until, getdate(add_days(nowdate(), -1)))
+        for row in found["items"]:
+            sold = frappe.db.sql("""select sum(i.stock_qty) from `tabSales Order Item` i join `tabSales Order` o on o.name = i.parent
+                where o.docstatus = 1 and o.company = %s and i.item_code = %s and o.transaction_date <= %s and i.delivery_date between %s and %s""",
+                (plan.company, row["item_code"], until, start, until))[0][0]
+            self.assertAlmostEqual(row["actual"], flt(sold), places=3, msg=row["item_code"])
+            item = next(i for i in plan.items if i.item_code == row["item_code"])
+            self.assertAlmostEqual(row["closing"], item.opening_stock + row["made"] + row["still"] - row["actual"] - row["rest_forecast"], places=3)
+            self.assertEqual(row["change"], round(row["safety_stock"] - row["closing"]))
+        self.assertIsNone(api.period_tracking(self.approved))
+        self.assertEqual(before, frappe.db.get_value("LED Plan", self.running, "modified"))
+
+    def test_changes_by_hand_are_written_with_their_reason(self):
+        frappe.set_user(PLANNER)
+        view = api.view(self.draft)
+        row = next(m for m in view["materials"] if m["net_qty"])
+        other = next(o for o in api.supplier_options(self.draft, row["name"]) if o["supplier"] != row["supplier"])
+        api.choose_supplier(self.draft, row["name"], other["supplier"], "Giao nhanh hơn")
+        item = view["items"][0]
+        api.set_opening_stock(self.draft, item["item_code"], item["opening_stock"] + 5, "Kiểm kê ngày 31/3")
+        notes = frappe.get_all("Comment", {"reference_doctype": "LED Plan", "reference_name": self.draft, "comment_type": "Info"}, ["content", "owner"])
+        self.assertTrue(any("Kiểm kê ngày 31/3" in n.content and n.owner == PLANNER for n in notes))
+        self.assertTrue(any("Giao nhanh hơn" in n.content for n in notes))
+
+    def test_new_methods_keep_their_roles(self):
+        self.denied(BUYER, lambda: api.set_safety_rule(self.draft, "Days of sales"))
+        user = frappe.get_doc({"doctype": "User", "email": "none@led.example", "first_name": "None", "send_welcome_email": 0, "roles": [{"role": "Sales User"}]})
+        user.insert(ignore_permissions=True)
+        self.denied(user.name, lambda: api.period_tracking(self.running), lambda: api.set_safety_rule(self.draft, "Days of sales"))
 
     # Orders
 
@@ -178,11 +290,16 @@ class Site(unittest.TestCase):
         name = api.apply_response(self.approved, event, "both")
         after = api.production_overview(self.approved)
         self.assertEqual(after["summary"]["late_lots"], options["both"]["late_lots"])
-        costs = 0
+        costs, drafts = 0, 0
         for lot in after["lots"]:
             order = frappe.get_doc("Work Order", lot["work_order"])
-            self.assertEqual(getdate(order.planned_end_date), lot["finish"])
-            costs += flt(order.additional_operating_cost)
+            finish, overtime = frappe.db.get_value("LED Plan Lot", {"parent": self.approved, "lot": lot["lot"]}, ["expected_finish", "overtime_cost"])
+            self.assertEqual(finish, lot["finish"])
+            if order.docstatus == 0:  # A submitted order belongs to the shop floor: its dates and costs stay, the lot keeps the overtime.
+                drafts += 1
+                self.assertEqual((getdate(order.planned_end_date), flt(order.additional_operating_cost)), (lot["finish"], flt(overtime)))
+            costs += flt(overtime)
+        self.assertGreater(drafts, 0)
         self.assertAlmostEqual(costs, options["both"]["extra_cost"], delta=len(after["lots"]))
         api.cancel_event(name)
         self.assertEqual(before, {row["lot"]: row["finish"] for row in api.production_overview(self.approved)["lots"]})

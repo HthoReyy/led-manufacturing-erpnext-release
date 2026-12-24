@@ -19,7 +19,8 @@
 .led-section-head p { margin: 0; }
 .led-scroll { overflow-x: auto; }
 .led-table.table { margin: 0 0 8px; }
-.led-table th { color: var(--text-muted); font-weight: 500; white-space: nowrap; border-top: 0; }
+.led-table th { color: var(--text-muted); font-weight: 500; border-top: 0; min-width: 64px; }
+.led-table td .led-wrap { white-space: normal; min-width: 200px; }
 .led-table td { vertical-align: middle; white-space: nowrap; }
 .led-table td:first-child { white-space: normal; min-width: 170px; }
 .led-table td.text-right { font-variant-numeric: tabular-nums; white-space: nowrap; }

@@ -6,7 +6,8 @@ import frappe.permissions
 from frappe import _
 from frappe.utils import add_days, add_months, flt, getdate, nowdate
 
-from led_planning.services import control, cost, demand, orders
+from led_planning.engine import production
+from led_planning.services import control, cost, demand, orders, tracking
 from led_planning.services import plan as planning
 
 
@@ -57,14 +58,33 @@ def calculate(name):
     plan.save()
 
 
+def _note(plan, text, reason):
+    """A change by hand, with its reason, in the timeline of the plan (FR-021)."""
+    plan.add_comment("Info", text + (f" {_('Reason')}: {reason}" if reason else ""))
+
+
 @frappe.whitelist(methods=["POST"])
-def set_opening_stock(name, item_code, quantity=None):
+def set_opening_stock(name, item_code, quantity=None, reason=None):
     """A stock entered by a person. An empty value returns to the calculated one."""
     plan = _plan(name, "write")
     row = next((r for r in plan.items if r.item_code == item_code), None) or frappe.throw(_("This product is not in the plan."))
+    before = flt(row.opening_stock)
     row.opening_entered = int(quantity not in (None, ""))
     if row.opening_entered:
         row.opening_stock = max(0.0, flt(quantity))
+    planning.calculate(plan)
+    plan.save()
+    _note(plan, _("Opening stock of {0}: {1} → {2}.").format(row.item_code, before, flt(row.opening_stock)) if row.opening_entered
+          else _("Opening stock of {0} is calculated again: {1}.").format(row.item_code, flt(row.opening_stock)), reason)
+
+
+@frappe.whitelist(methods=["POST"])
+def set_safety_rule(name, method, service_level=95, days=3):
+    """The safety stock rule of the whole plan, then a new calculation."""
+    plan = _plan(name, "write")
+    if method not in production.SAFETY_METHODS:
+        frappe.throw(_("Choose a safety stock method."))
+    plan.update({"safety_method": method, "service_level": flt(service_level), "safety_days": max(0, int(flt(days)))})
     planning.calculate(plan)
     plan.save()
 
@@ -84,14 +104,15 @@ def view(name):
     documents = lambda doctype, field, rows: {d.name: d for d in frappe.get_all(doctype, {"name": ["in", list({r.get(field) for r in rows if r.get(field)}) or [""]]}, ["name", "docstatus", "status"])}
     return {
         "plan": {f: plan.get(f) for f in ("name", "plan_name", "company", "docstatus", "closed", "plan_date", "from_date", "to_date", "forecast_method", "history_until", "total_forecast",
-            "total_production", "purchase_amount", "standard_cost", "calculated_on", "purchase_cycle", "final_inspection_days", "incoming_inspection_days", "safety_days", "min_on_time")},
+            "total_production", "purchase_amount", "standard_cost", "calculated_on", "purchase_cycle", "final_inspection_days", "incoming_inspection_days", "safety_days", "min_on_time",
+            "safety_method", "service_level", "moved_qty", "capacity_short")},
         "currency": frappe.get_cached_value("Company", plan.company, "default_currency"),
         "items": pick(plan.items, ("item_code", "item_name", "opening_stock", "opening_entered", "opening_source", "safety_stock", "forecast_qty", "daily_average", "production_qty", "closing_stock",
-            "wape_ppc", "wape_naive", "fallback_blocks", "std_material", "std_operation", "std_total")),
+            "wape_ppc", "wape_naive", "wape_ppc_week", "wape_naive_week", "error_window", "demand_pattern", "adi", "cv2", "safety_basis", "fallback_blocks", "std_material", "std_operation", "std_total")),
         "days": pick(plan.days, ("item_code", "date", "forecast_qty", "production_qty", "projected_stock")),
-        "lots": pick(plan.lots, ("lot", "item_code", "qty", "sale_date", "start_date", "end_date", "expected_finish", "work_order")),
-        "materials": pick(plan.materials, ("name", "item_code", "item_name", "uom", "required_by", "gross_qty", "stock_qty", "net_qty", "supplier", "chosen_by_hand", "order_qty", "rate", "amount",
-            "standard_rate", "order_date", "receipt_date", "late_days", "reason", "purchase_order")),
+        "lots": pick(plan.lots, ("lot", "item_code", "qty", "sale_date", "start_date", "end_date", "expected_finish", "work_order", "moved_qty")),
+        "materials": pick(plan.materials, ("name", "item_code", "item_name", "uom", "required_by", "gross_qty", "stock_qty", "net_qty", "safety_qty", "supplier", "chosen_by_hand", "order_qty", "rate", "amount",
+            "standard_rate", "list_rate", "price_break", "on_time", "on_time_source", "order_date", "receipt_date", "late_days", "reason", "purchase_order")),
         "purchase_orders": documents("Purchase Order", "purchase_order", plan.materials), "work_orders": documents("Work Order", "work_order", plan.lots),
         "history": demand.recent(plan.company, items, getdate(plan.plan_date) - timedelta(days=1), 90) if items else [],
         "can": {"write": plan.docstatus == 0 and _may("LED Plan", "write", plan), "approve": plan.docstatus == 0 and _may("LED Plan", "submit", plan),
@@ -108,13 +129,15 @@ def supplier_options(name, row):
 
 
 @frappe.whitelist(methods=["POST"])
-def choose_supplier(name, row, supplier):
+def choose_supplier(name, row, supplier, reason=None):
     """The choice stays when the plan is calculated again."""
     plan = _plan(name, "write")
     line = next((r for r in plan.materials if r.name == row), None) or frappe.throw(_("Refresh the page. The plan was calculated again."))
+    before = line.supplier
     planning.assign_supplier(plan, line, supplier)
     plan.purchase_amount = sum(flt(r.amount) for r in plan.materials)
     plan.save()
+    _note(plan, _("Supplier of {0} needed by {1}: {2} → {3}.").format(line.item_code, line.required_by, before or "–", line.supplier or "–"), reason)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -170,3 +193,9 @@ def maintenance_dates(name, workstation, days):
 @frappe.whitelist()
 def lot_costs(name):
     return cost.lots(_plan(name))
+
+
+@frappe.whitelist()
+def period_tracking(name):
+    """Demand of a running plan so far against its forecast, with a new forecast of the rest (US11)."""
+    return tracking.tracking(_plan(name))

@@ -392,3 +392,92 @@ Lots that miss their sales week,Lô lỡ tuần bán
 Miss their sales week,Lô lỡ tuần bán
 Misses its sales week,Lỡ tuần bán
 "Recommended: the fewest lots that miss their sales week, then the shortest delay, then the lowest cost.","Khuyên dùng theo thứ tự: ít lô lỡ tuần bán nhất, trễ ngắn nhất, chi phí thấp nhất."
++{0} to restore,+{0} để bù tồn an toàn
+Average Days Between Orders,Số ngày trung bình giữa hai đơn
+"Average days between orders (ADI) {0}, variation of order size (CV²) {1}, over the last 365 days. Limits 1.32 and 0.49 (Syntetos, Boylan and Croston).","Số ngày trung bình giữa hai đơn (ADI) {0}, độ biến động của cỡ đơn (CV²) {1}, tính trên 365 ngày gần nhất. Ngưỡng 1,32 và 0,49 (Syntetos, Boylan và Croston)."
+CV² of Order Size,CV² của cỡ đơn
+Calculate,Tính
+Change Safety Stock Rule,Đổi cách tính tồn an toàn
+"Change the quantity of a draft Work Order in ERPNext, or enter the expected closing stock as the opening stock of the next plan.","Sửa số lượng của Lệnh sản xuất nháp trong ERPNext, hoặc nhập tồn cuối dự kiến làm tồn đầu kỳ của kế hoạch sau."
+Choose a safety stock method.,Hãy chọn cách tính tồn an toàn.
+Choose {0},Chọn {0}
+Closing stock: planned / now expected,Tồn cuối kỳ: theo kế hoạch / dự kiến lúc này
+Compare With Orders Received,So với đơn đã nhận
+Daily Quantities,Số lượng từng ngày
+"Day {0} of {1}, orders until {2}. Closing stock = opening + made + still to make − ordered − new forecast of the rest.","Ngày {0} trên {1}, đơn tính đến {2}. Tồn cuối = tồn đầu + đã làm + còn làm − đã đặt − dự báo mới cho phần còn lại."
+Days of sales,Số ngày bán
+Demand Pattern,Kiểu nhu cầu
+Demand pattern,Kiểu nhu cầu
+Demand pattern: {0},Kiểu nhu cầu: {0}
+Erratic,Dao động
+Error of 14-day Demand (RMSE),Sai số nhu cầu 14 ngày (RMSE)
+Expected Overtime Cost,Chi phí tăng ca dự kiến
+Forecast by week,Dự báo từng tuần
+Forecast so far,Dự báo đến nay
+Forecasting the rest of the period…,Đang dự báo phần còn lại của kỳ…
+Intermittent,Gián đoạn
+"Kept in the timeline of the plan, for example a stock count.","Được lưu trong dòng thời gian của kế hoạch, ví dụ: kết quả kiểm kê."
+Kept in the timeline of the plan.,Được lưu trong dòng thời gian của kế hoạch.
+Lost units,Hao hụt
+Lumpy,Thất thường
+Machine Hours Short,Giờ máy còn thiếu
+Made Earlier,Làm sớm
+Made earlier,Làm sớm
+Make {0} less,Làm bớt {0}
+Make {0} more,Làm thêm {0}
+"Many days have no order, and orders vary a lot in size, as for projects.","Nhiều ngày không có đơn, cỡ đơn chênh lệch lớn, như hàng theo dự án."
+Many days have no order; orders are of similar size.,Nhiều ngày không có đơn; cỡ đơn tương đối đều.
+Measured,Đo được
+No change,Không cần đổi
+No orders of this period yet.,Kỳ này chưa có đơn nào.
+On-time Source,Nguồn tỷ lệ đúng hạn
+On-time delivery is measured from Purchase Receipts of the last 365 days when a supplier has at least 10; otherwise it is the rate entered on the supplier.,"Tỷ lệ đúng hạn được đo từ phiếu nhập kho của 365 ngày gần nhất khi nhà cung cấp có ít nhất 10 lần nhận hàng; nếu không, dùng số nhập trên hồ sơ nhà cung cấp."
+"One lot per product and sales week. When a machine has too much work on a day, part of a lot is made on earlier working days.","Mỗi sản phẩm một lô cho mỗi tuần bán. Ngày nào máy quá tải thì một phần lô được làm vào các ngày làm việc trước đó."
+Opening stock of {0} is calculated again: {1}.,Tồn đầu kỳ của {0} được tính lại: {1}.
+Opening stock of {0}: {1} → {2}.,Tồn đầu kỳ của {0}: {1} → {2}.
+Ordered so far,Đã đặt đến nay
+Orders come almost every day in similar sizes.,Gần như ngày nào cũng có đơn và cỡ đơn tương đối đều.
+"Orders come almost every day, but their size varies a lot.","Gần như ngày nào cũng có đơn, nhưng cỡ đơn chênh lệch nhiều."
+"Orders received since the period began against the forecast, and a new forecast of the rest. The approved plan does not change.","Đơn đã nhận từ đầu kỳ so với dự báo, và dự báo mới cho phần còn lại. Kế hoạch đã duyệt không thay đổi."
+Overtime and added costs,Tăng ca và chi phí thêm
+Overtime of {0} was applied after the Work Order was submitted. Add it as an additional cost on the Manufacture entry.,"Tăng ca {0} được áp dụng sau khi Lệnh sản xuất đã gửi. Hãy ghi khoản này vào Chi phí thêm (Additional Costs) của phiếu sản xuất."
+Overtime {0} not recorded,Tăng ca {0} chưa được ghi
+Price Break Reached,Bậc giá đạt được
+Price List Rate,Giá niêm yết
+Production lots follow these weeks.,Các lô sản xuất theo đúng các tuần này.
+Rest: planned / new forecast,Phần còn lại: kế hoạch / dự báo mới
+Safety Stock Basis,Cơ sở tồn an toàn
+Safety Stock Method,Cách tính tồn an toàn
+"Safety stock for a service level of {0}%: z {1} × {2} (error of the demand over {3} days, measured on the last 84 known days) = {4}.","Tồn an toàn cho mức phục vụ {0}%: z {1} × {2} (sai số của nhu cầu {3} ngày, đo trên 84 ngày gần nhất đã biết) = {4}."
+Safety stock of every product,Tồn an toàn của mọi sản phẩm
+Safety stock: {0} days of average sales = {1}.,Tồn an toàn: {0} ngày bán trung bình = {1}.
+Service Level,Mức phục vụ
+Service level,Mức phục vụ
+"Service level: the stock that covers the forecast error of 14 days with this probability. Days of sales: average sales times a number of days.","Mức phục vụ: lượng tồn đủ bù sai số dự báo của 14 ngày với xác suất này. Số ngày bán: bán trung bình nhân với số ngày."
+Single days cannot be forecast for this product. Plan with the weekly and period totals below.,Không thể dự báo từng ngày cho sản phẩm này. Hãy lập kế hoạch theo tổng tuần và tổng kỳ bên dưới.
+Smooth,Đều
+Suggestion,Đề xuất
+Supplier of {0} needed by {1}: {2} → {3}.,Nhà cung cấp của {0} cần trước {1}: {2} → {3}.
+The chance that the stock covers the demand of the next 14 days. 95% is common.,Xác suất lượng tồn đủ cho nhu cầu của 14 ngày tới. Thường dùng 95%.
+This period so far,Kỳ này đến nay
+To Restore Safety Stock,Để bù tồn an toàn
+Too little history to say.,Lịch sử quá ngắn để kết luận.
+Units Made Earlier for Machine Hours,Số đơn vị làm sớm vì giờ máy
+Unknown,Chưa rõ
+Week,Tuần
+Weekly Error of PPC-WLS,Sai số theo tuần của PPC-WLS
+Weekly Error of Seasonal Naive,Sai số theo tuần của Seasonal Naive
+bought up to the break of {0},mua lên bậc {0}
+"by day; {0}% by week, last 84 known days","theo ngày; {0}% theo tuần, 84 ngày gần nhất đã biết"
+entered,nhập tay
+in lots not started: {0},ở các lô chưa bắt đầu: {0}
+"measured, {0} deliveries","đo được, {0} lần nhận hàng"
+no lot left to change; use it in the next plan,không còn lô nào để sửa; dùng số này cho kế hoạch sau
+"price break, list {0}","giá theo bậc, giá niêm yết {0}"
+{0} lacks {1} regular hours that no earlier day can take. Plan overtime or another machine.,{0} thiếu {1} giờ thường mà không ngày nào trước đó nhận được. Hãy tính tăng ca hoặc dùng máy khác.
+{0} lacks {1} regular hours.,{0} thiếu {1} giờ thường.
+{0} units are made earlier than their week because the machines are full then.,{0} đơn vị được làm sớm hơn tuần của chúng vì lúc đó máy đã kín việc.
+{0} units lost,hao hụt {0} đơn vị
+"{0} units were lost in the process. Their materials and time are the cause “Lost units”; the other causes compare with the standard of all {1} units started.","{0} đơn vị bị hao hụt trong sản xuất. Vật tư và thời gian của chúng là nguyên nhân “Hao hụt”; các nguyên nhân khác so với chuẩn của cả {1} đơn vị đã đưa vào sản xuất."
+"{0} units, machines full","{0} đơn vị, máy kín việc"
+"{0}: no measured forecast error, so the safety stock uses days of sales.","{0}: chưa đo được sai số dự báo nên tồn an toàn dùng số ngày bán."
