@@ -1,7 +1,6 @@
 # Hoạch định sản xuất đèn LED trên ERPNext v16
 
-Mã nguồn khóa luận tốt nghiệp. App `led_planning` giúp doanh nghiệp lập kế hoạch cho một kỳ bán sắp tới, ví dụ đầu tháng 1 lập kế hoạch
-cho tháng 4 đến tháng 6, và trả lời năm câu hỏi:
+Sản phẩm khóa luận tốt nghiệp. App `led_planning` giúp một xưởng đèn LED lập kế hoạch cho một quý bán sắp tới ngay trong ERPNext, và trả lời năm câu hỏi:
 
 | Bước | Câu hỏi |
 |---|---|
@@ -13,83 +12,75 @@ cho tháng 4 đến tháng 6, và trả lời năm câu hỏi:
 
 ![Trang Tổng quan](docs/images/1-overview.png)
 
-Sales Order chỉ dùng làm lịch sử cho dự báo. App không xử lý bán hàng, giao hàng và chăm sóc khách hàng.
+> Dự án không có doanh nghiệp thật để khảo sát. Mọi giá, thời gian, nhà cung cấp và nhu cầu trong bản demo là **số liệu tổng hợp**, xem [DU_LIEU_DEMO.md](docs/DU_LIEU_DEMO.md).
 
-## Dự báo
+## Chạy thử trên máy của bạn
 
-- **PPC-WLS** là phương pháp chính, làm theo bài báo của nhóm: bốn mô hình LightGBM cho khối 1, 7, 14 và 28 ngày, sau đó điều hòa để
-  các mức thời gian khớp nhau mà không lệch quá mức lượng nhu cầu trong thời gian bảo vệ.
-- **Seasonal Naive** là phương pháp so sánh.
-
-Mỗi kế hoạch cho thấy sai số của cả hai trên 84 ngày gần nhất đã biết, theo ngày, theo tuần và trên tổng 14 ngày như bài báo (P-WAPE),
-kể cả khi PPC-WLS kém hơn.
-Dự báo dùng lịch Tết và ngày lễ của nhà máy, và phân loại kiểu nhu cầu (đều, dao động, gián đoạn, thất thường).
-
-## Nghiệp vụ sâu hơn (Feature 011)
-
-- Tồn an toàn theo mức phục vụ, từ sai số dự báo đo được của 14 ngày.
-- San tải lô theo giờ máy, cùng với việc của các kế hoạch đã duyệt khác; module và bộ nguồn làm song song theo định mức.
-- Tồn an toàn của vật tư, lượng đặt tối thiểu, giá theo bậc (Pricing Rule), tỷ lệ đúng hẹn đo từ Phiếu nhập kho.
-- So kỳ đang chạy với đơn đã nhận và dự báo lại phần còn lại, không đổi kế hoạch đã duyệt.
-- Giá thành tách thêm hao hụt (Process Loss) và chi phí thêm ghi sau khi gửi Lệnh sản xuất.
-- Mọi thay đổi bằng tay được ghi vào lịch sử kế hoạch kèm lý do.
-
-## Cơ sở lý thuyết (Feature 012)
-
-Mỗi quyết định và công thức được đối chiếu với bài báo PPC-WLS và các nghiên cứu đăng trên tạp chí Q1/Q2 hoặc hội nghị hạng A/B,
-xem [CO_SO_LY_THUYET.md](docs/CO_SO_LY_THUYET.md). Những chỗ chưa khớp đã được sửa:
-
-- Tồn an toàn theo công thức (5) của bài báo: phân vị của sai số đo trên tổng 14 ngày, gộp sản phẩm với nhóm cùng kiểu nhu cầu.
-- San tải chỉ làm sớm khi chi phí giữ hàng còn rẻ hơn tăng ca; chi phí giữ hàng 20%/năm cũng được tính khi mua thêm để đạt bậc giá.
-- Tỷ lệ đúng hẹn gộp số nhập tay với số đo được (ước lượng Beta), không còn ngưỡng 10 lần giao.
-- Tăng ca tối đa 4 giờ mỗi ngày và 40 giờ mỗi tháng trên mỗi máy, theo Điều 107 Bộ luật Lao động 2019.
-- Phân loại nhu cầu cần ít nhất 20 ngày có đơn, như bài báo.
-
-## Chạy bản demo
-
-Cần có Bench với Frappe v16, ERPNext v16, MariaDB, và các thư viện `lightgbm`, `numpy`, `scipy`.
+Cần [Docker Desktop](https://www.docker.com/products/docker-desktop/) và [Git](https://git-scm.com/downloads). Chạy được trên Windows, macOS và Linux.
 
 ```sh
-PY=/workspace/development/lmd-bench/env/bin/python
-$PY scripts/demo_site.py create      # lần đầu: tạo site riêng và nạp dữ liệu
-$PY scripts/demo_site.py start       # mở http://localhost:18511
-$PY scripts/demo_site.py save demo       # lưu dữ liệu demo
-$PY scripts/demo_site.py restore demo    # trả dữ liệu demo về như lúc lưu
-$PY scripts/demo_site.py stop
+git clone https://github.com/HthoReyy/led-manufacturing-erpnext-release.git
+cd led-manufacturing-erpnext-release
+docker compose up -d
+docker compose logs -f app      # đợi dòng "Sẵn sàng", rồi bấm Ctrl+C
 ```
 
-Nếu Bench chạy trong dev container của VS Code, phải chuyển cổng ra máy trước khi mở trình duyệt: tab **Ports** → **Forward a Port** → `18511`. VS Code không tự chuyển cổng này.
+Mở <http://localhost:18511> và chọn **Bảng kế hoạch**. Dữ liệu demo đã có sẵn: ba năm lịch sử bán, một quý đang chạy, một quý đã duyệt và một quý còn nháp.
 
-Dữ liệu demo tính theo ngày nạp. Nếu trình bày vào một ngày khác, nạp lại (dưới một phút):
+| Tài khoản | Vai trò | Mật khẩu |
+|---|---|---|
+| `kehoach@led.example` | Lập kế hoạch | `LedPlan@2026` |
+| `quanly@led.example` | Duyệt, điều hành | `LedPlan@2026` |
+| `muahang@led.example` | Mua hàng | `LedPlan@2026` |
 
-```sh
-$PY scripts/demo_site.py restore history && $PY scripts/demo_site.py seed && $PY scripts/demo_site.py save demo
-```
+Lần đầu mất khoảng 10 đến 20 phút, các lần sau mở ngay. Các lệnh hằng ngày, cách xử lý lỗi và cách cài trên một Bench có sẵn: [CAI_DAT.md](docs/CAI_DAT.md).
 
-Tài khoản: `kehoach@led.example` (lập kế hoạch), `quanly@led.example` (duyệt, điều hành), `muahang@led.example` (mua hàng).
-Mật khẩu nằm trong tệp `users.json` của thư mục runtime, ngoài Git.
+## Đọc gì trước
 
-Cài vào một site khác: `bench --site TÊN_SITE install-app led_planning`. Site đang có dữ liệu của Feature 010 hoặc 011 nâng cấp bằng `migrate`;
-kế hoạch cũ giữ nguyên số đã duyệt. Chưa thử nâng cấp từ các bản 001 đến 009.
+| Bạn cần | Mở |
+|---|---|
+| Cài và chạy bản demo | [Cài đặt](docs/CAI_DAT.md) |
+| Hiểu sản phẩm làm được gì, từng màn hình | [Hướng dẫn sử dụng](docs/HUONG_DAN_SU_DUNG.md) |
+| Viết báo cáo khóa luận | [Dùng tài liệu nào để viết báo cáo](docs/BAO_CAO.md): chương nào lấy ở đâu, số liệu dùng được, điều phải nói đúng |
+| Trình bày trước hội đồng | [Kịch bản demo](docs/KICH_BAN_DEMO.md): 12 phút, câu hỏi thường gặp, phương án dự phòng |
+| Quy trình nghiệp vụ | [11 sơ đồ BPMN 2.0](docs/bpmn/README.md) |
+| Kiến trúc, dữ liệu, phân quyền | [Thiết kế hệ thống](docs/THIET_KE_HE_THONG.md) |
+| Nguồn của từng công thức và quyết định | [Cơ sở lý thuyết](docs/CO_SO_LY_THUYET.md), [tài liệu tham khảo dạng BibTeX](docs/THAM_KHAO.bib) |
+| Dữ liệu demo từ đâu ra | [Dữ liệu demo và các giả định](docs/DU_LIEU_DEMO.md) |
+| Yêu cầu, kiểm thử, kết quả đo | `spec.md` và `evidence.md` trong [specs/](specs) |
+
+![Sơ đồ tổng quan](docs/bpmn/QT-00_tong_quan.svg)
+
+## Điểm chính
+
+- **Dự báo** bằng PPC-WLS, làm theo bài báo của nhóm: bốn mô hình LightGBM cho khối 1, 7, 14 và 28 ngày, rồi điều hòa để các mức thời gian khớp nhau. Seasonal Naive là mốc so sánh.
+  Mỗi kế hoạch cho thấy sai số của cả hai, kể cả khi PPC-WLS kém hơn.
+- **Tồn an toàn** tính từ sai số dự báo đo được của 14 ngày, theo mức phục vụ.
+- **Lô sản xuất** được san theo giờ máy: làm sớm chừng nào giữ hàng còn rẻ hơn tăng ca; thiếu giờ thì báo rõ máy nào, bao nhiêu.
+- **Nhà cung cấp** được chọn theo giá bậc, hạn giao và tỷ lệ đúng hẹn đo từ Phiếu nhập kho.
+- **Khi có sự cố**, bốn phương án được mô phỏng và so sánh, trong giới hạn tăng ca của Bộ luật Lao động.
+- **Giá thành** thực tế so với chuẩn, tách thành năm nguyên nhân cộng lại đúng bằng chênh lệch.
+- **Con người quyết định**: chỉ quản lý duyệt được; đơn mua và lệnh sản xuất luôn là bản nháp trong ERPNext.
+
+Ngoài phạm vi: bán hàng, giao hàng, chăm sóc khách hàng. Đơn bán hàng chỉ là lịch sử để dự báo.
+
+## Cấu trúc thư mục
+
+| Thư mục | Nội dung |
+|---|---|
+| `custom_apps/led_planning/` | App ERPNext: `engine/` tính thuần, `services/` đọc ghi ERPNext, trang và DocType, dữ liệu demo, kiểm thử |
+| `docs/` | Tài liệu cho người dùng, người viết báo cáo và người trình bày; `docs/bpmn/` là sơ đồ quy trình |
+| `scripts/` | `demo_site.py` tạo và quản lý bản demo; `bpmn/` sinh các sơ đồ |
+| `compose.yaml`, `docker/` | Bản demo chạy bằng Docker |
+| `specs/` | Yêu cầu, thiết kế, công việc và bằng chứng của Feature 010 đến 013 |
+| `archive/` | [Sản phẩm và thí nghiệm cũ](archive/README.md), giữ làm lịch sử, không dùng làm kết quả hiện tại |
 
 ## Kiểm thử
 
 ```sh
-(cd custom_apps/led_planning && $PY -m unittest led_planning.tests.test_engine)   # thuật toán, không cần site
-$PY scripts/demo_site.py test                                                     # trên site demo, tự hoàn tác
-$PY specs/012-theory-alignment/checks/scale.py                                    # 200 sản phẩm, 91 ngày, dưới 120 giây
-$PY specs/012-theory-alignment/checks/concurrency.py                              # hai người cùng tạo đơn; tự trả lại dữ liệu demo
-$PY specs/012-theory-alignment/browser/journey.py /tmp/shots && $PY scripts/demo_site.py restore demo   # cả luồng trên trình duyệt
+docker compose exec app demo test engine     # thuật toán
+docker compose exec app demo test            # trên ERPNext, tự hoàn tác
 ```
 
-## Tài liệu
-
-- [Hướng dẫn sử dụng](docs/HUONG_DAN_SU_DUNG.md) và [sơ đồ quy trình BPMN](docs/QUY_TRINH_KE_HOACH_QUY.bpmn)
-- [Dữ liệu demo và các giả định](docs/DU_LIEU_DEMO.md)
-- [Cơ sở lý thuyết](docs/CO_SO_LY_THUYET.md): nguồn của từng quyết định, công thức và ví dụ tính
-- Feature 010: [đặc tả](specs/010-quarterly-production-planning/spec.md), [thiết kế](specs/010-quarterly-production-planning/plan.md) và [bằng chứng kiểm tra](specs/010-quarterly-production-planning/evidence.md)
-- Feature 011: [đặc tả](specs/011-planning-depth/spec.md), [thiết kế](specs/011-planning-depth/plan.md) và [bằng chứng kiểm tra](specs/011-planning-depth/evidence.md)
-- Feature 012: [đặc tả](specs/012-theory-alignment/spec.md), [thiết kế](specs/012-theory-alignment/plan.md) và [bằng chứng kiểm tra](specs/012-theory-alignment/evidence.md)
-- [Lưu trữ](archive/README.md): sản phẩm và thí nghiệm cũ
-
-Mọi giá, thời gian, nhà cung cấp và nhu cầu trong bản demo là số liệu tổng hợp, xem [DU_LIEU_DEMO.md](docs/DU_LIEU_DEMO.md).
+Mỗi khi `main` thay đổi, [GitHub Actions](https://github.com/HthoReyy/led-manufacturing-erpnext-release/actions) dựng bản demo từ đầu trên một máy sạch rồi chạy hai nhóm kiểm thử này.
+Hành trình trên trình duyệt và các phép đo quy mô, đồng thời chạy trên máy phát triển, xem `evidence.md` trong `specs/`.

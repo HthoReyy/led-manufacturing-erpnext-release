@@ -5,7 +5,7 @@
     python scripts/demo_site.py start | stop  Redis and web server of this site only
     python scripts/demo_site.py migrate       after a change of a DocType, workspace or hook
     python scripts/demo_site.py run CODE      a Python statement inside the site
-    python scripts/demo_site.py test          the site tests; each one is rolled back
+    python scripts/demo_site.py test          the site tests; each one is rolled back. `test engine`: the calculations, without a site
     python scripts/demo_site.py save NAME | restore NAME
     python scripts/demo_site.py today         the demo data again, made for today
     python scripts/demo_site.py reset --yes   moves the runtime folder aside (with its copies) and drops this site's database, then `create`
@@ -217,7 +217,7 @@ def serve():
         # A first start that was interrupted leaves half a site: begin again.
         drop_database()
         shutil.rmtree(RUNTIME, ignore_errors=True)
-        print("Lần chạy đầu: tạo site và nạp dữ liệu demo, mất khoảng 5 đến 10 phút.", flush=True)
+        print("Lần chạy đầu: tạo site và nạp dữ liệu demo, mất khoảng 10 phút.", flush=True)
         create()
         ready.touch()
     assets()
@@ -246,7 +246,9 @@ def run(code):
     subprocess.run(command(code), cwd=SITES, env=ENV, check=True)
 
 
-def test():
+def test(which="site"):
+    if which == "engine":  # Pure calculations, no site needed.
+        return subprocess.run([str(PYTHON), "-m", "unittest", "led_planning.tests.test_engine"], cwd=ROOT / "custom_apps/led_planning", env=ENV, check=True)
     run("import sys, unittest; result = unittest.main('led_planning.tests.test_site', argv=['test'], exit=False).result; frappe.db.rollback(); sys.exit(not result.wasSuccessful())")
 
 

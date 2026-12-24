@@ -2,10 +2,13 @@
 
 Mở `http://localhost:18511`, đăng nhập rồi chọn **Bảng kế hoạch** ở menu trái. Kế hoạch đang xem được chọn ở ô trên cùng.
 
-Nếu trình duyệt báo không kết nối được: trong VS Code mở tab **Ports**, bấm **Forward a Port**, nhập `18511`, rồi mở lại địa chỉ trên.
+Chưa có bản demo trên máy, hoặc trình duyệt báo không kết nối được: xem [CAI_DAT.md](CAI_DAT.md).
 
 Mọi số liệu trong bản demo là giả lập. Các giả định và lý do nằm ở [DU_LIEU_DEMO.md](DU_LIEU_DEMO.md).
-Nguồn nghiên cứu của từng quy tắc và phép tính nằm ở [CO_SO_LY_THUYET.md](CO_SO_LY_THUYET.md).
+Nguồn nghiên cứu của từng quy tắc và phép tính nằm ở [CO_SO_LY_THUYET.md](CO_SO_LY_THUYET.md). Sơ đồ quy trình của từng bước nằm ở [bpmn/](bpmn/README.md).
+
+Các ảnh và ví dụ dưới đây lấy từ dữ liệu nạp ngày 24/12/2026: Quý 4/2026 đang chạy, Quý 1/2027 đã duyệt, Quý 2/2027 còn nháp. Dữ liệu tính theo ngày nạp,
+nên trên máy bạn tên quý và con số có thể khác.
 
 ## Ai làm gì
 
@@ -150,22 +153,12 @@ hoàn thành, lô có nhãn **Tăng ca … chưa được ghi**.
 
 ![Giá thành](images/16-cost.png)
 
-## Kịch bản trình bày khoảng 10 phút
+## Trình bày trước hội đồng
 
-Dữ liệu demo có Quý 4/2026 gần làm xong, Quý 1/2027 đã duyệt (có Tết, máy Final Assembly Bench 2 kín việc) và Quý 2/2027 còn nháp.
+[KICH_BAN_DEMO.md](KICH_BAN_DEMO.md) có danh sách chuẩn bị, các bước theo phút, lời nói gợi ý, câu hỏi thường gặp và phương án dự phòng.
 
-1. `kehoach`: mở **Quý 2/2027**.
-   - Bước 1: xem sai số 14 ngày, theo ngày và theo tuần; chọn Industrial Custom để thấy cảnh báo nhu cầu thất thường.
-   - Bước 2: đọc cách tính tồn an toàn theo công thức (5), thử đổi mức phục vụ lên 98% và xem sản lượng tăng.
-   - Bước 3: mở **So sánh** chip LED 3030. Pearl Opto rẻ nhất nhưng chỉ 80% đúng hẹn. Viet LED rẻ thứ hai nhưng mới giao đúng hẹn 21/24 lần,
-     ước lượng 89,7%, dưới mức 90%. Hệ thống chọn Hanoi. Đổi nhà cung cấp kèm lý do.
-2. `quanly`: duyệt Quý 2/2027, tạo Lệnh sản xuất nháp.
-3. `muahang`: tạo Đơn mua hàng nháp. Mở **Quý 4/2026**, bước 1, bấm **So với đơn đã nhận**.
-4. `quanly`: mở **Quý 1/2027**, bước 4, thử máy Final Assembly Bench 1 hỏng 7 ngày, rồi tìm ngày bảo trì.
-5. `quanly`: mở **Quý 4/2026**, bước 5, xem các lô vượt chuẩn và các nguyên nhân giá nhôm, hao hụt, tăng ca.
-
-Xong thì chạy `python scripts/demo_site.py restore demo` để trả dữ liệu về ban đầu.
-Nếu trình bày vào ngày khác, hãy nạp lại dữ liệu theo lệnh trong [README](../README.md#chạy-bản-demo), nếu không các lô sẽ bị tính là trễ.
+Sau khi bấm thử, trả dữ liệu về ban đầu bằng `docker compose exec app demo restore demo`. Nếu mở bản demo sau vài tuần, dựng lại dữ liệu theo ngày hiện tại bằng
+`docker compose exec app demo today`, nếu không các lô sẽ bị tính là trễ. Trên Bench, dùng `python scripts/demo_site.py` thay cho `docker compose exec app demo`.
 
 ## Điều cần biết
 
@@ -189,6 +182,7 @@ Nếu trình bày vào ngày khác, hãy nạp lại dữ liệu theo lệnh tro
 | Feature 010 | Năm bước: dự báo, sản lượng, vật tư và nhà cung cấp, điều hành sản xuất, giá thành lô | Xong, chờ chủ dự án nghiệm thu |
 | Feature 011 | Tồn an toàn theo mức phục vụ; san tải theo giờ máy và định mức song song; tồn an toàn vật tư, lượng đặt tối thiểu, giá theo bậc, đúng hẹn đo được; nhu cầu thất thường và lịch lễ Tết; so kỳ đang chạy với đơn đã nhận; hao hụt và chi phí thêm trong giá thành; ghi lý do sửa tay | Xong, chờ chủ dự án nghiệm thu |
 | Feature 012 | Cơ sở lý thuyết: đối chiếu mọi quy tắc với bài báo PPC-WLS và các nguồn Q1, Q2, CORE A*, A, B ([CO_SO_LY_THUYET.md](CO_SO_LY_THUYET.md)). Sửa theo nguồn: tồn an toàn theo công thức (5), sai số 14 ngày, kiểu nhu cầu cần 20 ngày có đơn, san tải theo chi phí giữ hàng và tăng ca, mua lên bậc có chi phí giữ hàng, tỷ lệ đúng hẹn học dần, tăng ca trong giới hạn luật. Sửa lỗi: giờ thiếu đếm trùng, giá đơn mua bị chiết khấu hai lần | Xong, chờ chủ dự án nghiệm thu. Chủ dự án đã đồng ý các giả định ở mục 6 của tài liệu cơ sở lý thuyết và bỏ tiêu chí SC-006 của Feature 011 (tồn an toàn của hàng thất thường) |
+| Feature 013 | Đưa lên GitHub cho cả nhóm: 11 sơ đồ BPMN, bản demo chạy bằng Docker trên máy bất kỳ, dữ liệu dùng được đến cuối năm 2027, tài liệu cài đặt, thiết kế, viết báo cáo và kịch bản demo | Xong, chờ chủ dự án nghiệm thu |
 
-Chi tiết yêu cầu, kiểm thử và kết quả đo nằm trong `specs/010-quarterly-production-planning/`, `specs/011-planning-depth/` và
-`specs/012-theory-alignment/` (`spec.md`, `plan.md`, `tasks.md`, `evidence.md`).
+Chi tiết yêu cầu, kiểm thử và kết quả đo nằm trong `specs/010-quarterly-production-planning/`, `specs/011-planning-depth/`,
+`specs/012-theory-alignment/` và `specs/013-team-release/` (`spec.md`, `plan.md`, `tasks.md`, `evidence.md`).

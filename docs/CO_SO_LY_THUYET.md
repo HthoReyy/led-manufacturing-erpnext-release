@@ -278,7 +278,7 @@ Cột Hạng ghi hạng cao nhất của tạp chí trong SJR 2025 (best quartil
 |---|---|---|
 | Athanasopoulos, G., Hyndman, R. J., Kourentzes, N., & Petropoulos, F. (2017). Forecasting with temporal hierarchies. *European Journal of Operational Research, 262*(1), 60–74. https://doi.org/10.1016/j.ejor.2017.02.046 | Q1 | Phân cấp thời gian |
 | Azzi, A., Battini, D., Faccio, M., Persona, A., & Sgarbossa, F. (2014). Inventory holding costs measurement: A multi-case study. *The International Journal of Logistics Management, 25*(1), 109–132. https://doi.org/10.1108/IJLM-01-2012-0004 | Q1 | Chi phí giữ hàng |
-| Benton, W. C., & Park, S. (1996). A classification of literature on determining the lot size under quantity discounts. *European Journal of Operational Research, 92*(2), 219–238. | Q1 | Bậc giá |
+| Benton, W. C., & Park, S. (1996). A classification of literature on determining the lot size under quantity discounts. *European Journal of Operational Research, 92*(2), 219–238. https://doi.org/10.1016/0377-2217(95)00315-0 | Q1 | Bậc giá |
 | Dixon, P. S., & Silver, E. A. (1981). A heuristic solution procedure for the multi-item, single-level, limited capacity, lot-sizing problem. *Journal of Operations Management, 2*(1), 23–39. https://doi.org/10.1016/0272-6963(81)90033-4 | Q1 | San tải |
 | Dolgui, A., & Prodhon, C. (2007). Supply planning under uncertainties in MRP environments: A state of the art. *Annual Reviews in Control, 31*(2), 269–279. https://doi.org/10.1016/j.arcontrol.2007.02.007 | Q1 | MRP |
 | Emsley, D. (2001). Redesigning variance analysis for problem solving. *Management Accounting Research, 12*(1), 21–40. https://doi.org/10.1006/mare.2000.0138 | Q1 | Phân tích chênh lệch giá thành |
@@ -296,10 +296,10 @@ Cột Hạng ghi hạng cao nhất của tạp chí trong SJR 2025 (best quartil
 | Kolassa, S. (2020). Why the "best" point forecast depends on the error or accuracy measure. *International Journal of Forecasting, 36*(1), 208–211. https://doi.org/10.1016/j.ijforecast.2019.02.017 | Q1 | Chọn thước đo |
 | Kostenko, A. V., & Hyndman, R. J. (2006). A note on the categorization of demand patterns. *Journal of the Operational Research Society, 57*(10), 1256–1257. https://doi.org/10.1057/palgrave.jors.2602211 | Q1 (JORS: Q2 ở Management Science and Operations Research) | Ngưỡng ADI, CV² |
 | Kourentzes, N., & Athanasopoulos, G. (2021). Elucidate structure in intermittent demand series. *European Journal of Operational Research, 288*(1), 141–152. https://doi.org/10.1016/j.ejor.2020.05.046 | Q1 | Hàng thất thường |
-| Maes, J., & Van Wassenhove, L. N. (1988). Multi-item single-level capacitated dynamic lot-sizing heuristics: A general review. *Journal of the Operational Research Society, 39*(11), 991–1004. | Q1 (JORS: Q2 ở Management Science and Operations Research) | San tải |
+| Maes, J., & Van Wassenhove, L. N. (1988). Multi-item single-level capacitated dynamic lot-sizing heuristics: A general review. *Journal of the Operational Research Society, 39*(11), 991–1004. https://doi.org/10.1057/jors.1988.169 | Q1 (JORS: Q2 ở Management Science and Operations Research) | San tải |
 | Makridakis, S., Spiliotis, E., & Assimakopoulos, V. (2022). M5 accuracy competition: Results, findings, and conclusions. *International Journal of Forecasting, 38*(4), 1346–1364. https://doi.org/10.1016/j.ijforecast.2021.11.013 | Q1 | M5, mốc so sánh |
 | Montero-Manso, P., & Hyndman, R. J. (2021). Principles and algorithms for forecasting groups of time series: Locality and globality. *International Journal of Forecasting, 37*(4), 1632–1653. https://doi.org/10.1016/j.ijforecast.2021.03.004 | Q1 | Mô hình gộp |
-| Munson, C. L., & Rosenblatt, M. J. (1998). Theories and realities of quantity discounts: An exploratory study. *Production and Operations Management, 7*(4), 352–369. | Q1 | Bậc giá |
+| Munson, C. L., & Rosenblatt, M. J. (1998). Theories and realities of quantity discounts: An exploratory study. *Production and Operations Management, 7*(4), 352–369. https://doi.org/10.1111/j.1937-5956.1998.tb00129.x | Q1 | Bậc giá |
 | Nikolopoulos, K., Syntetos, A. A., Boylan, J. E., Petropoulos, F., & Assimakopoulos, V. (2011). An aggregate–disaggregate intermittent demand approach (ADIDA) to forecasting: An empirical proposition and analysis. *Journal of the Operational Research Society, 62*(3), 544–554. https://doi.org/10.1057/jors.2010.32 | Q1 (JORS: Q2 ở Management Science and Operations Research) | Hàng thất thường |
 | Özdamar, L., & Bozyel, M. A. (2000). The capacitated lot sizing problem with overtime decisions and setup times. *IIE Transactions, 32*(11), 1043–1057. https://doi.org/10.1080/07408170008967460 | Q1 (nay là IISE Transactions) | Lập lô có tăng ca |
 | Panwalkar, S. S., & Iskander, W. (1977). A survey of scheduling rules. *Operations Research, 25*(1), 45–61. https://doi.org/10.1287/opre.25.1.45 | Q1 | Luật EDD |
@@ -308,7 +308,7 @@ Cột Hạng ghi hạng cao nhất của tạp chí trong SJR 2025 (best quartil
 | Sridharan, V., Berry, W. L., & Udayabhanu, V. (1987). Freezing the master production schedule under rolling planning horizons. *Management Science, 33*(9), 1137–1149. https://doi.org/10.1287/mnsc.33.9.1137 | Q1 | Đóng băng kế hoạch |
 | Syntetos, A. A., Boylan, J. E., & Croston, J. D. (2005). On the categorization of demand patterns. *Journal of the Operational Research Society, 56*(5), 495–503. https://doi.org/10.1057/palgrave.jors.2601841 | Q1 (JORS: Q2 ở Management Science and Operations Research) | Kiểu nhu cầu |
 | Syntetos, A. A., Nikolopoulos, K., & Boylan, J. E. (2010). Judging the judges through accuracy-implication metrics: The case of inventory forecasting. *International Journal of Forecasting, 26*(1), 134–143. https://doi.org/10.1016/j.ijforecast.2009.05.016 | Q1 | Đánh giá theo hệ quả tồn kho |
-| Tashman, L. J. (2000). Out-of-sample tests of forecasting accuracy: An analysis and review. *International Journal of Forecasting, 16*(4), 437–450. | Q1 | Điểm gốc dịch dần |
+| Tashman, L. J. (2000). Out-of-sample tests of forecasting accuracy: An analysis and review. *International Journal of Forecasting, 16*(4), 437–450. https://doi.org/10.1016/S0169-2070(00)00065-0 | Q1 | Điểm gốc dịch dần |
 | Teunter, R. H., Syntetos, A. A., & Babai, M. Z. (2011). Intermittent demand: Linking forecasting to inventory obsolescence. *European Journal of Operational Research, 214*(3), 606–615. https://doi.org/10.1016/j.ejor.2011.05.018 | Q1 | Hàng thất thường (TSB) |
 | Tomlin, B. (2009). Impact of supply learning when suppliers are unreliable. *Manufacturing & Service Operations Management, 11*(2), 192–209. https://doi.org/10.1287/msom.1070.0206 | Q1 | Tỷ lệ đúng hẹn |
 | Trapero, J. R., Cardós, M., & Kourentzes, N. (2019). Empirical safety stock estimation based on kernel and GARCH models. *Omega, 84*, 199–211. https://doi.org/10.1016/j.omega.2018.05.004 | Q1 | Tồn an toàn thực nghiệm |
@@ -327,8 +327,8 @@ Cột Hạng ghi hạng cao nhất của tạp chí trong SJR 2025 (best quartil
 - Quốc hội. (2019). *Bộ luật Lao động* số 45/2019/QH14, Điều 98 và Điều 107.
 - Chính phủ. (2020). *Nghị định 145/2020/NĐ-CP* quy định chi tiết và hướng dẫn thi hành một số điều của Bộ luật Lao động về điều kiện lao động và quan hệ lao động, Điều 59.
 
-Bốn bài chưa xác nhận được DOI nên được ghi không có DOI: Benton và Park (1996), Maes và Van Wassenhove (1988), Munson và Rosenblatt (1998),
-Tashman (2000). Hãy bổ sung khi tra trên trang của nhà xuất bản.
+Danh mục này có sẵn ở dạng BibTeX để đưa vào Zotero, Mendeley hoặc LaTeX: [THAM_KHAO.bib](THAM_KHAO.bib).
+DOI, tập, số và trang của các bài trong đó được đối chiếu với Crossref ngày 24/12/2026.
 
 ### 7.2 Tài liệu của bài báo PPC-WLS mà sản phẩm dựa vào
 

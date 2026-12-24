@@ -5,12 +5,12 @@ xưởng lắp ráp đèn LED nhỏ ở Việt Nam. Không số nào là số th
 
 Tài liệu này ghi lại **mỗi giả định và lý do**, để giảng viên và thành viên nhóm biết số nào là đặt tay, số nào là do hệ thống tính ra.
 
-- Bộ số bán: `SYN-SO-20270101-v2`, hạt giống ngẫu nhiên `20270101`, từ 01-01-2024 đến 30-06-2027.
-  Cùng hạt giống thì luôn ra cùng một bộ số.
+- Bộ số bán: `SYN-SO-20270101-v2`, hạt giống ngẫu nhiên `20270101`, từ 01-01-2024 đến 31-12-2027.
+  Cùng hạt giống thì luôn ra cùng một bộ số. Feature 013 kéo dài bộ số từ 30-06-2027 đến 31-12-2027 để demo được trong cả năm 2027; phần trước đó giữ nguyên từng dòng.
 - Nơi đặt số liệu: [master_data.json](../custom_apps/led_planning/led_planning/demo/master_data.json) (danh mục),
   [synthetic_demand.py](../custom_apps/led_planning/led_planning/demo/synthetic_demand.py) (số bán),
   [seed.py](../custom_apps/led_planning/led_planning/demo/seed.py) (mua hàng và sản xuất đã diễn ra).
-- Nạp lại: `python scripts/demo_site.py restore history` rồi `python scripts/demo_site.py seed`, khoảng 1 phút.
+- Nạp lại theo ngày hôm nay: `docker compose exec app demo today`, hoặc `python scripts/demo_site.py today` trên Bench, khoảng 1 phút.
 
 ## 1. Công ty và lịch làm việc
 
@@ -19,7 +19,7 @@ Tài liệu này ghi lại **mỗi giả định và lý do**, để giảng vi�
 | Công ty | LED Manufacturing Demo, tiền VND | Một xưởng lắp ráp, mua linh kiện, không tự làm chip |
 | Giờ làm | 08:00–12:00 và 13:00–17:00, 8 giờ mỗi ngày | Một ca hành chính, phổ biến ở xưởng nhỏ |
 | Ngày nghỉ tuần | Chủ nhật | Thứ bảy vẫn làm, như nhiều nhà máy ở Việt Nam |
-| Ngày lễ 2024–2027 | Tết Dương lịch, khoảng 7 ngày Tết Nguyên đán, Giỗ Tổ Hùng Vương, 30/4, 1/5, 2/9 và ngày nghỉ bù | Theo lịch nghỉ lễ thường gặp. Vài ngày nghỉ bù là ước đoán |
+| Ngày lễ 2024–2028 | Tết Dương lịch, khoảng 7 ngày Tết Nguyên đán, Giỗ Tổ Hùng Vương, 30/4, 1/5, 2/9 và ngày nghỉ bù | Theo lịch nghỉ lễ thường gặp. Vài ngày nghỉ bù là ước đoán |
 | Ngày mùng 1 Tết | 10-02-2024, 29-01-2025, 17-02-2026, 06-02-2027, 26-01-2028 | Theo âm lịch |
 
 Lịch này nằm trong **Holiday List** "Lịch nhà máy" của ERPNext. Dự báo, lập lô và mô phỏng máy cùng dùng lịch này.

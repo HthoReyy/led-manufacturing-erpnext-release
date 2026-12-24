@@ -30,12 +30,20 @@ jobs:
           curl -fsS -b jar "$SITE/api/method/led_planning.api.plans" | tee plans.json
           test "$(jq '.message | length' plans.json)" = 3
           curl -fsS -o /dev/null -w 'Trang Bảng kế hoạch: %{http_code}\n' -b jar "$SITE/app/led-planner"
+          for plan in $(jq -r '.message[].name' plans.json); do
+            curl -fsS -b jar "$SITE/api/method/led_planning.api.view?name=$plan" | jq -c '.message | {plan: .plan.plan_name, ngay_lap: .plan.plan_date, du_bao: .plan.total_forecast, san_xuat: .plan.total_production, tien_mua: .plan.purchase_amount, so_lo: (.lots | length), don_mua: (.purchase_orders | length), lenh_san_xuat: (.work_orders | length)}'
+          done
       - name: Kiểm thử thuật toán
-        run: docker compose exec -T -w /home/frappe/led/custom_apps/led_planning app /home/frappe/frappe-bench/env/bin/python -m unittest led_planning.tests.test_engine
+        run: docker compose exec -T app demo test engine
       - name: Kiểm thử trên site
-        run: docker compose exec -T app /home/frappe/frappe-bench/env/bin/python scripts/demo_site.py test
+        run: docker compose exec -T app demo test
       - name: Trả dữ liệu demo và chạy lại
         run: |
-          docker compose exec -T app /home/frappe/frappe-bench/env/bin/python scripts/demo_site.py restore demo
+          docker compose exec -T app demo restore demo
           docker compose restart app
           docker compose up -d --wait --wait-timeout 120
+      - name: Nạp lại dữ liệu cho hôm nay
+        run: docker compose exec -T app demo today
+      - name: Dung lượng
+        if: always()
+        run: docker system df
