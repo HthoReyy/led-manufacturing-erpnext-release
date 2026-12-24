@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_05" targetNamespace="urn:process:bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_1" name="Nhà máy đèn LED" processRef="Process_1" />
+    <bpmn:participant id="Pool_1" name="Nhà cung cấp" />
+    <bpmn:messageFlow id="Message_1" name="Đơn mua hàng" sourceRef="send" targetRef="Pool_1" />
+    <bpmn:messageFlow id="Message_2" name="Vật tư giao" sourceRef="Pool_1" targetRef="arrive" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_1" name="Mua vật tư theo kế hoạch" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_1" name="Nhân viên mua hàng">
+        <bpmn:flowNodeRef>start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>press</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>wait</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>check</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>right</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>edit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>merge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>send</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_2" name="Hệ thống (LED Planning, ERPNext)">
+        <bpmn:flowNodeRef>create</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>update</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_3" name="Nhân viên kho">
+        <bpmn:flowNodeRef>arrive</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>receive</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Kế hoạch đã duyệt">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="press" name="Bấm Tạo Đơn mua hàng nháp">
+      <bpmn:documentation>Người mua hàng hoặc quản lý sản xuất</bpmn:documentation>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="create" name="Tạo đơn nháp theo nơi bán và ngày đặt">
+      <bpmn:documentation>Bỏ qua dòng đã có đơn nên không tạo trùng. Giá và bậc giá lấy từ kế hoạch</bpmn:documentation>
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="Data_po"><bpmn:targetRef>po</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:dataStoreReference id="po" name="Purchase Order (nháp)" />
+    <bpmn:intermediateCatchEvent id="wait" name="Đến ngày đặt hàng">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="wait_def" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="check" name="Kiểm tra đơn mua nháp">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="right" name="Đơn còn đúng?">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="edit" name="Sửa đơn nháp">
+      <bpmn:documentation>Hoặc xóa đơn: kế hoạch cho tạo lại đơn khác</bpmn:documentation>
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="merge" name="">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="send" name="Gửi (Submit) đơn cho nhà cung cấp">
+      <bpmn:documentation>Chứng từ Purchase Order</bpmn:documentation>
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:intermediateCatchEvent id="arrive" name="Hàng đến kho">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="arrive_def" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="receive" name="Kiểm tra và lập Phiếu nhập kho">
+      <bpmn:documentation>Purchase Receipt. Kế hoạch chừa 2 ngày kiểm tra đầu vào</bpmn:documentation>
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="update" name="Tăng tồn kho, ghi ngày nhận thật">
+      <bpmn:documentation>ERPNext ghi sổ kho. Ngày nhận dùng để đo tỷ lệ đúng hẹn ở kế hoạch sau (BR-012)</bpmn:documentation>
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="Data_ledger"><bpmn:targetRef>ledger</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:dataStoreReference id="ledger" name="Stock Ledger, Purchase Receipt" />
+    <bpmn:endEvent id="end" name="Vật tư sẵn sàng cho lô">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" name="" sourceRef="start" targetRef="press" />
+    <bpmn:sequenceFlow id="Flow_2" name="" sourceRef="press" targetRef="create" />
+    <bpmn:sequenceFlow id="Flow_3" name="" sourceRef="create" targetRef="wait" />
+    <bpmn:sequenceFlow id="Flow_4" name="" sourceRef="wait" targetRef="check" />
+    <bpmn:sequenceFlow id="Flow_5" name="" sourceRef="check" targetRef="right" />
+    <bpmn:sequenceFlow id="Flow_6" name="Đúng" sourceRef="right" targetRef="merge" />
+    <bpmn:sequenceFlow id="Flow_7" name="Chưa đúng" sourceRef="right" targetRef="edit" />
+    <bpmn:sequenceFlow id="Flow_8" name="" sourceRef="edit" targetRef="merge" />
+    <bpmn:sequenceFlow id="Flow_9" name="" sourceRef="merge" targetRef="send" />
+    <bpmn:sequenceFlow id="Flow_10" name="" sourceRef="send" targetRef="arrive" />
+    <bpmn:sequenceFlow id="Flow_11" name="" sourceRef="arrive" targetRef="receive" />
+    <bpmn:sequenceFlow id="Flow_12" name="" sourceRef="receive" targetRef="update" />
+    <bpmn:sequenceFlow id="Flow_13" name="" sourceRef="update" targetRef="end" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true"><dc:Bounds x="40" y="40" width="2440" height="740" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1_di" bpmnElement="Lane_1" isHorizontal="true"><dc:Bounds x="70" y="40" width="2410" height="290" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_2_di" bpmnElement="Lane_2" isHorizontal="true"><dc:Bounds x="70" y="330" width="2410" height="290" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_3_di" bpmnElement="Lane_3" isHorizontal="true"><dc:Bounds x="70" y="620" width="2410" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pool_1_di" bpmnElement="Pool_1" isHorizontal="true"><dc:Bounds x="40" y="840" width="2440" height="60" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="start_di" bpmnElement="start"><dc:Bounds x="182" y="102" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="144" y="142" width="112" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="press_di" bpmnElement="press"><dc:Bounds x="320" y="80" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="create_di" bpmnElement="create"><dc:Bounds x="500" y="370" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="po_di" bpmnElement="po"><dc:Bounds x="535" y="515" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="491" y="566" width="139" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="wait_di" bpmnElement="wait"><dc:Bounds x="722" y="102" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="684" y="84" width="112" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="check_di" bpmnElement="check"><dc:Bounds x="860" y="80" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="right_di" bpmnElement="right" isMarkerVisible="true"><dc:Bounds x="1075" y="95" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1057" y="77" width="86" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="edit_di" bpmnElement="edit"><dc:Bounds x="1220" y="210" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="merge_di" bpmnElement="merge" isMarkerVisible="true"><dc:Bounds x="1435" y="95" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="send_di" bpmnElement="send"><dc:Bounds x="1580" y="80" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="arrive_di" bpmnElement="arrive"><dc:Bounds x="1802" y="682" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1780" y="664" width="79" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="receive_di" bpmnElement="receive"><dc:Bounds x="1940" y="660" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="update_di" bpmnElement="update"><dc:Bounds x="2120" y="370" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ledger_di" bpmnElement="ledger"><dc:Bounds x="2155" y="515" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="2127" y="566" width="106" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_di" bpmnElement="end"><dc:Bounds x="2342" y="392" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="2324" y="432" width="73" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1"><di:waypoint x="218" y="120" /><di:waypoint x="320" y="120" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2"><di:waypoint x="440" y="120" /><di:waypoint x="470" y="120" /><di:waypoint x="470" y="410" /><di:waypoint x="500" y="410" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3"><di:waypoint x="620" y="410" /><di:waypoint x="692" y="410" /><di:waypoint x="692" y="120" /><di:waypoint x="722" y="120" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4"><di:waypoint x="758" y="120" /><di:waypoint x="860" y="120" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5"><di:waypoint x="980" y="120" /><di:waypoint x="1075" y="120" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6"><di:waypoint x="1125" y="120" /><di:waypoint x="1435" y="120" /><bpmndi:BPMNLabel><dc:Bounds x="1126" y="99" width="44" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7"><di:waypoint x="1100" y="145" /><di:waypoint x="1100" y="250" /><di:waypoint x="1220" y="250" /><bpmndi:BPMNLabel><dc:Bounds x="1101" y="151" width="82" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8"><di:waypoint x="1340" y="250" /><di:waypoint x="1460" y="250" /><di:waypoint x="1460" y="145" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9"><di:waypoint x="1485" y="120" /><di:waypoint x="1580" y="120" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10"><di:waypoint x="1700" y="120" /><di:waypoint x="1772" y="120" /><di:waypoint x="1772" y="700" /><di:waypoint x="1802" y="700" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11"><di:waypoint x="1838" y="700" /><di:waypoint x="1940" y="700" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12"><di:waypoint x="2060" y="700" /><di:waypoint x="2090" y="700" /><di:waypoint x="2090" y="410" /><di:waypoint x="2120" y="410" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13"><di:waypoint x="2240" y="410" /><di:waypoint x="2342" y="410" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_1_di" bpmnElement="Message_1"><di:waypoint x="1640" y="160" /><di:waypoint x="1640" y="840" /><bpmndi:BPMNLabel><dc:Bounds x="1641" y="802" width="105" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Message_2_di" bpmnElement="Message_2"><di:waypoint x="1820" y="840" /><di:waypoint x="1820" y="718" /><bpmndi:BPMNLabel><dc:Bounds x="1821" y="802" width="98" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Data_po_di" bpmnElement="Data_po"><di:waypoint x="560" y="450" /><di:waypoint x="560" y="515" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Data_ledger_di" bpmnElement="Data_ledger"><di:waypoint x="2180" y="450" /><di:waypoint x="2180" y="515" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

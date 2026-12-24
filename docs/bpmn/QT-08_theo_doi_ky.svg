@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1980" height="790" viewBox="0 0 1980 790" font-family="Inter, Helvetica, Arial, sans-serif" fill="#111">
+<title>Theo dõi kỳ đang chạy</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker><marker id="arrO" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#fff" stroke="#111" stroke-width="1.2"/></marker><marker id="circ" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.5" fill="#fff" stroke="#111" stroke-width="1.2"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#111" stroke-width="1.2"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="40" y="40" width="1900" height="710" fill="#fff" stroke="#111" stroke-width="1.6"/><line x1="70" y1="40" x2="70" y2="750" stroke="#111" stroke-width="1.6"/>
+<text transform="translate(55, 395) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="600">Nhà máy đèn LED</text>
+<line x1="100" y1="40" x2="100" y2="460" stroke="#111" stroke-width="1.1"/>
+<text transform="translate(85, 250) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="12.5">Nhân viên kế hoạch</text>
+<line x1="70" y1="460" x2="1940" y2="460" stroke="#111" stroke-width="1.1"/>
+<line x1="100" y1="460" x2="100" y2="750" stroke="#111" stroke-width="1.1"/>
+<text transform="translate(78.5, 605) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="11">Hệ thống (LED</text>
+<text transform="translate(91.5, 605) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="11">Planning, ERPNext)</text>
+<path d="M 218,120 L 320,120" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 440,120 L 470,120 L 470,540 L 500,540" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 620,540 L 680,540" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 800,540 L 860,540" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 980,540 L 1010,540 L 1010,120 L 1040,120" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 1160,120 L 1255,120" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 1305,120 L 1442,120" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 1280,145 L 1280,250 L 1435,250" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 1485,250 L 1580,250" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 1460,275 L 1460,380 L 1580,380" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 1700,250 L 1802,250" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 1700,380 L 1802,380" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 560,645 L 560,580" fill="none" stroke="#111" stroke-width="1.2" stroke-dasharray="2,3" marker-end="url(#open)"/>
+<circle cx="200" cy="120" r="18" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<circle cx="200" cy="120" r="10" fill="#fff" stroke="#111" stroke-width="1.2"/><path d="M 200,114 v6 l4,3" stroke="#111" stroke-width="1.2" fill="none"/>
+<text x="200" y="151" text-anchor="middle" dominant-baseline="central" font-size="12" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Hằng tuần</text>
+<text x="200" y="165" text-anchor="middle" dominant-baseline="central" font-size="12" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">trong kỳ bán</text>
+<rect x="320.0" y="80.0" width="120" height="80" rx="10" fill="#fff" stroke="#111" stroke-width="1.6"/><circle cx="334.0" cy="90.0" r="4" fill="none" stroke="#111" stroke-width="1.2"/><path d="M 327.0,102.0 q7,-11 14,0" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="380" y="119.7" text-anchor="middle" dominant-baseline="central" font-size="12">Bấm So với</text><text x="380" y="134.3" text-anchor="middle" dominant-baseline="central" font-size="12">đơn đã nhận</text>
+<rect x="500.0" y="500.0" width="120" height="80" rx="10" fill="#fff" stroke="#111" stroke-width="1.6"/><circle cx="514.0" cy="513.0" r="6.5" fill="none" stroke="#111" stroke-width="1.2" stroke-dasharray="3,2"/><circle cx="514.0" cy="513.0" r="2.5" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="560" y="532.4" text-anchor="middle" dominant-baseline="central" font-size="12">Cộng số đã đặt,</text><text x="560" y="547" text-anchor="middle" dominant-baseline="central" font-size="12">so với dự báo</text><text x="560" y="561.6" text-anchor="middle" dominant-baseline="central" font-size="12">đến hôm qua</text>
+<path d="M 539.0,654.0 v32 c0,9 42,9 42,0 v-32 c0,-9 -42,-9 -42,0 c0,9 42,9 42,0" fill="#fff" stroke="#111" stroke-width="1.4"/><path d="M 539.0,659.0 c0,9 42,9 42,0" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="560" y="705" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-style="italic" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Sales Order,</text>
+<text x="560" y="719" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-style="italic" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Work Order</text>
+<rect x="680.0" y="500.0" width="120" height="80" rx="10" fill="#fff" stroke="#111" stroke-width="1.6"/><circle cx="694.0" cy="513.0" r="6.5" fill="none" stroke="#111" stroke-width="1.2" stroke-dasharray="3,2"/><circle cx="694.0" cy="513.0" r="2.5" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="740" y="539.7" text-anchor="middle" dominant-baseline="central" font-size="12">Dự báo lại phần</text><text x="740" y="554.3" text-anchor="middle" dominant-baseline="central" font-size="12">còn lại của kỳ</text>
+<rect x="860.0" y="500.0" width="120" height="80" rx="10" fill="#fff" stroke="#111" stroke-width="1.6"/><circle cx="874.0" cy="513.0" r="6.5" fill="none" stroke="#111" stroke-width="1.2" stroke-dasharray="3,2"/><circle cx="874.0" cy="513.0" r="2.5" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="920" y="539.7" text-anchor="middle" dominant-baseline="central" font-size="12">Tính tồn cuối dự</text><text x="920" y="554.3" text-anchor="middle" dominant-baseline="central" font-size="12">kiến và đề xuất</text>
+<rect x="1040.0" y="80.0" width="120" height="80" rx="10" fill="#fff" stroke="#111" stroke-width="1.6"/><circle cx="1054.0" cy="90.0" r="4" fill="none" stroke="#111" stroke-width="1.2"/><path d="M 1047.0,102.0 q7,-11 14,0" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="1100" y="119.7" text-anchor="middle" dominant-baseline="central" font-size="12">Xem chênh lệch</text><text x="1100" y="134.3" text-anchor="middle" dominant-baseline="central" font-size="12">và đề xuất</text>
+<path d="M 1280,95 L 1305,120 L 1280,145 L 1255,120 z" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<path d="M 1272,112 L 1288,128 M 1288,112 L 1272,128" stroke="#111" stroke-width="3.2"/>
+<text x="1280" y="86" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Cần đổi sản lượng?</text>
+<circle cx="1460" cy="120" r="18" fill="#fff" stroke="#111" stroke-width="4"/>
+<text x="1460" y="151" text-anchor="middle" dominant-baseline="central" font-size="12" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Giữ kế hoạch</text>
+<path d="M 1460,225 L 1485,250 L 1460,275 L 1435,250 z" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<path d="M 1452,242 L 1468,258 M 1468,242 L 1452,258" stroke="#111" stroke-width="3.2"/>
+<text x="1460" y="216" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Còn lô chưa bắt đầu?</text>
+<rect x="1580.0" y="210.0" width="120" height="80" rx="10" fill="#fff" stroke="#111" stroke-width="1.6"/><circle cx="1594.0" cy="220.0" r="4" fill="none" stroke="#111" stroke-width="1.2"/><path d="M 1587.0,232.0 q7,-11 14,0" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="1640" y="242.4" text-anchor="middle" dominant-baseline="central" font-size="12">Sửa số lượng</text><text x="1640" y="257" text-anchor="middle" dominant-baseline="central" font-size="12">trên Lệnh sản</text><text x="1640" y="271.6" text-anchor="middle" dominant-baseline="central" font-size="12">xuất nháp</text>
+<circle cx="1820" cy="250" r="18" fill="#fff" stroke="#111" stroke-width="4"/>
+<text x="1820" y="281" text-anchor="middle" dominant-baseline="central" font-size="12" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Sản lượng kỳ này</text>
+<text x="1820" y="295" text-anchor="middle" dominant-baseline="central" font-size="12" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">đã điều chỉnh</text>
+<rect x="1580.0" y="340.0" width="120" height="80" rx="10" fill="#fff" stroke="#111" stroke-width="1.6"/><circle cx="1594.0" cy="350.0" r="4" fill="none" stroke="#111" stroke-width="1.2"/><path d="M 1587.0,362.0 q7,-11 14,0" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="1640" y="372.4" text-anchor="middle" dominant-baseline="central" font-size="12">Nhập tồn cuối</text><text x="1640" y="387" text-anchor="middle" dominant-baseline="central" font-size="12">làm tồn đầu</text><text x="1640" y="401.6" text-anchor="middle" dominant-baseline="central" font-size="12">của kỳ sau</text>
+<circle cx="1820" cy="380" r="18" fill="#fff" stroke="#111" stroke-width="4"/>
+<text x="1820" y="411" text-anchor="middle" dominant-baseline="central" font-size="12" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Chênh lệch chuyển</text>
+<text x="1820" y="425" text-anchor="middle" dominant-baseline="central" font-size="12" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">sang kỳ sau</text>
+<text x="1313" y="109" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="500" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Không</text>
+<text x="1288" y="161" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="500" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Có</text>
+<text x="1493" y="239" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="500" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Có</text>
+<text x="1468" y="291" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="500" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Không</text>
+</svg>

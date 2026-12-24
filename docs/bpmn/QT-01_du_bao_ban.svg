@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2700" height="530" viewBox="0 0 2700 530" font-family="Inter, Helvetica, Arial, sans-serif" fill="#111">
+<title>Dự báo bán</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker><marker id="arrO" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#fff" stroke="#111" stroke-width="1.2"/></marker><marker id="circ" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.5" fill="#fff" stroke="#111" stroke-width="1.2"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#111" stroke-width="1.2"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="40" y="40" width="2620" height="450" fill="#fff" stroke="#111" stroke-width="1.6"/><line x1="70" y1="40" x2="70" y2="490" stroke="#111" stroke-width="1.6"/>
+<text transform="translate(55, 265) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="600">Nhà máy đèn LED</text>
+<line x1="100" y1="40" x2="100" y2="200" stroke="#111" stroke-width="1.1"/>
+<text transform="translate(85, 120) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="12.5">Nhân viên kế hoạch</text>
+<line x1="70" y1="200" x2="2660" y2="200" stroke="#111" stroke-width="1.1"/>
+<line x1="100" y1="200" x2="100" y2="490" stroke="#111" stroke-width="1.1"/>
+<text transform="translate(78.5, 345) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="11">Hệ thống (LED</text>
+<text transform="translate(91.5, 345) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="11">Planning, ERPNext)</text>
+<path d="M 218,120 L 320,120" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 440,120 L 560,120 L 560,255" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 585,280 L 680,280" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 800,280 L 895,280" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 945,280 L 1040,280" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 920,255 L 920,160" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 920,80 L 920,55 L 560,55 L 560,255" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 1160,280 L 1220,280" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 1340,280 L 1400,280" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 1520,280 L 1615,280" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 1665,280 L 1760,280" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 1640,305 L 1640,410 L 1760,410" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 1880,280 L 1975,280" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 1880,410 L 2000,410 L 2000,305" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 2025,280 L 2120,280" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 2240,280 L 2270,280 L 2270,120 L 2300,120" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 2420,120 L 2522,120" fill="none" stroke="#111" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M 740,385 L 740,320" fill="none" stroke="#111" stroke-width="1.2" stroke-dasharray="2,3" marker-end="url(#open)"/>
+<circle cx="200" cy="120" r="18" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<text x="200" y="151" text-anchor="middle" dominant-baseline="central" font-size="12" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Cần kế hoạch</text>
+<text x="200" y="165" text-anchor="middle" dominant-baseline="central" font-size="12" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">cho kỳ bán mới</text>
+<rect x="320.0" y="80.0" width="120" height="80" rx="10" fill="#fff" stroke="#111" stroke-width="1.6"/><circle cx="334.0" cy="90.0" r="4" fill="none" stroke="#111" stroke-width="1.2"/><path d="M 327.0,102.0 q7,-11 14,0" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="380" y="112.4" text-anchor="middle" dominant-baseline="central" font-size="12">Chọn kỳ bán,</text><text x="380" y="127" text-anchor="middle" dominant-baseline="central" font-size="12">kho và phương</text><text x="380" y="141.6" text-anchor="middle" dominant-baseline="central" font-size="12">pháp dự báo</text>
+<path d="M 560,255 L 585,280 L 560,305 L 535,280 z" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<path d="M 552,272 L 568,288 M 568,272 L 552,288" stroke="#111" stroke-width="3.2"/>
+<rect x="680.0" y="240.0" width="120" height="80" rx="10" fill="#fff" stroke="#111" stroke-width="1.6"/><circle cx="694.0" cy="253.0" r="6.5" fill="none" stroke="#111" stroke-width="1.2" stroke-dasharray="3,2"/><circle cx="694.0" cy="253.0" r="2.5" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="740" y="279.7" text-anchor="middle" dominant-baseline="central" font-size="12">Đọc lịch sử</text><text x="740" y="294.3" text-anchor="middle" dominant-baseline="central" font-size="12">bán và ngày lễ</text>
+<path d="M 719.0,394.0 v32 c0,9 42,9 42,0 v-32 c0,-9 -42,-9 -42,0 c0,9 42,9 42,0" fill="#fff" stroke="#111" stroke-width="1.4"/><path d="M 719.0,399.0 c0,9 42,9 42,0" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="740" y="445" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-style="italic" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Sales Order,</text>
+<text x="740" y="459" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-style="italic" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Holiday List</text>
+<path d="M 920,255 L 945,280 L 920,305 L 895,280 z" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<path d="M 912,272 L 928,288 M 928,272 L 912,288" stroke="#111" stroke-width="3.2"/>
+<text x="920" y="318" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Đủ dữ liệu để dự báo?</text>
+<rect x="860.0" y="80.0" width="120" height="80" rx="10" fill="#fff" stroke="#111" stroke-width="1.6"/><circle cx="874.0" cy="90.0" r="4" fill="none" stroke="#111" stroke-width="1.2"/><path d="M 867.0,102.0 q7,-11 14,0" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="920" y="112.4" text-anchor="middle" dominant-baseline="central" font-size="12">Bổ sung đơn bán,</text><text x="920" y="127" text-anchor="middle" dominant-baseline="central" font-size="12">BOM hoặc chọn</text><text x="920" y="141.6" text-anchor="middle" dominant-baseline="central" font-size="12">Seasonal Naive</text>
+<rect x="1040.0" y="240.0" width="120" height="80" rx="10" fill="#fff" stroke="#111" stroke-width="1.6"/><circle cx="1054.0" cy="253.0" r="6.5" fill="none" stroke="#111" stroke-width="1.2" stroke-dasharray="3,2"/><circle cx="1054.0" cy="253.0" r="2.5" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="1100" y="279.7" text-anchor="middle" dominant-baseline="central" font-size="12">Huấn luyện bốn</text><text x="1100" y="294.3" text-anchor="middle" dominant-baseline="central" font-size="12">mô hình LightGBM</text>
+<rect x="1220.0" y="240.0" width="120" height="80" rx="10" fill="#fff" stroke="#111" stroke-width="1.6"/><circle cx="1234.0" cy="253.0" r="6.5" fill="none" stroke="#111" stroke-width="1.2" stroke-dasharray="3,2"/><circle cx="1234.0" cy="253.0" r="2.5" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="1280" y="272.4" text-anchor="middle" dominant-baseline="central" font-size="12">Đo sai số 14</text><text x="1280" y="287" text-anchor="middle" dominant-baseline="central" font-size="12">ngày tại 12</text><text x="1280" y="301.6" text-anchor="middle" dominant-baseline="central" font-size="12">thời điểm gốc</text>
+<rect x="1400.0" y="240.0" width="120" height="80" rx="10" fill="#fff" stroke="#111" stroke-width="1.6"/><circle cx="1414.0" cy="253.0" r="6.5" fill="none" stroke="#111" stroke-width="1.2" stroke-dasharray="3,2"/><circle cx="1414.0" cy="253.0" r="2.5" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="1460" y="279.7" text-anchor="middle" dominant-baseline="central" font-size="12">Tính WAPE của</text><text x="1460" y="294.3" text-anchor="middle" dominant-baseline="central" font-size="12">hai phương pháp</text>
+<path d="M 1640,255 L 1665,280 L 1640,305 L 1615,280 z" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<path d="M 1632,272 L 1648,288 M 1648,272 L 1632,288" stroke="#111" stroke-width="3.2"/>
+<text x="1640" y="246" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Phương pháp đã chọn?</text>
+<rect x="1760.0" y="240.0" width="120" height="80" rx="10" fill="#fff" stroke="#111" stroke-width="1.6"/><circle cx="1774.0" cy="253.0" r="6.5" fill="none" stroke="#111" stroke-width="1.2" stroke-dasharray="3,2"/><circle cx="1774.0" cy="253.0" r="2.5" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="1820" y="272.4" text-anchor="middle" dominant-baseline="central" font-size="12">Dự báo PPC-WLS</text><text x="1820" y="287" text-anchor="middle" dominant-baseline="central" font-size="12">có đối chiếu</text><text x="1820" y="301.6" text-anchor="middle" dominant-baseline="central" font-size="12">nhất quán</text>
+<rect x="1760.0" y="370.0" width="120" height="80" rx="10" fill="#fff" stroke="#111" stroke-width="1.6"/><circle cx="1774.0" cy="383.0" r="6.5" fill="none" stroke="#111" stroke-width="1.2" stroke-dasharray="3,2"/><circle cx="1774.0" cy="383.0" r="2.5" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="1820" y="409.7" text-anchor="middle" dominant-baseline="central" font-size="12">Lặp lại 7 ngày</text><text x="1820" y="424.3" text-anchor="middle" dominant-baseline="central" font-size="12">bán gần nhất</text>
+<path d="M 2000,255 L 2025,280 L 2000,305 L 1975,280 z" fill="#fff" stroke="#111" stroke-width="1.6"/>
+<path d="M 1992,272 L 2008,288 M 2008,272 L 1992,288" stroke="#111" stroke-width="3.2"/>
+<rect x="2120.0" y="240.0" width="120" height="80" rx="10" fill="#fff" stroke="#111" stroke-width="1.6"/><rect x="2126.0" y="247.0" width="16" height="12" fill="#fff" stroke="#111"/><path d="M 2126.0,251.0 h16 M 2131.0,251.0 v8" stroke="#111"/>
+<text x="2180" y="272.4" text-anchor="middle" dominant-baseline="central" font-size="12">Phân loại kiểu</text><text x="2180" y="287" text-anchor="middle" dominant-baseline="central" font-size="12">nhu cầu theo</text><text x="2180" y="301.6" text-anchor="middle" dominant-baseline="central" font-size="12">ADI và CV²</text>
+<rect x="2300.0" y="80.0" width="120" height="80" rx="10" fill="#fff" stroke="#111" stroke-width="1.6"/><circle cx="2314.0" cy="90.0" r="4" fill="none" stroke="#111" stroke-width="1.2"/><path d="M 2307.0,102.0 q7,-11 14,0" fill="none" stroke="#111" stroke-width="1.2"/>
+<text x="2360" y="119.7" text-anchor="middle" dominant-baseline="central" font-size="12">Xem dự báo, sai</text><text x="2360" y="134.3" text-anchor="middle" dominant-baseline="central" font-size="12">số và cảnh báo</text>
+<circle cx="2540" cy="120" r="18" fill="#fff" stroke="#111" stroke-width="4"/>
+<text x="2540" y="151" text-anchor="middle" dominant-baseline="central" font-size="12" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Có dự báo theo</text>
+<text x="2540" y="165" text-anchor="middle" dominant-baseline="central" font-size="12" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">ngày cho cả kỳ</text>
+<text x="953" y="269" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="500" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Đủ</text>
+<text x="928" y="239" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="500" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Thiếu</text>
+<text x="1673" y="269" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="500" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">PPC-WLS</text>
+<text x="1648" y="321" text-anchor="start" dominant-baseline="central" font-size="12" font-weight="500" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Seasonal Naive</text>
+</svg>

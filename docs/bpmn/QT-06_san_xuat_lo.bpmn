@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_06" targetNamespace="urn:process:bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_1" name="Nhà máy đèn LED" processRef="Process_1" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_1" name="Sản xuất một lô" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_1" name="Nhân viên kế hoạch">
+        <bpmn:flowNodeRef>start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>press</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>wait</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>submit</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_2" name="Hệ thống (LED Planning, ERPNext)">
+        <bpmn:flowNodeRef>create</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>cards</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>post</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_3" name="Tổ sản xuất">
+        <bpmn:flowNodeRef>split</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>module</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>driver</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>join</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>assembly</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>test</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>pack</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_4" name="Nhân viên kho">
+        <bpmn:flowNodeRef>receipt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>final</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Kế hoạch đã duyệt">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="press" name="Bấm Tạo Lệnh sản xuất nháp">
+      <bpmn:documentation>Nhân viên kế hoạch hoặc quản lý sản xuất</bpmn:documentation>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="create" name="Tạo một lệnh nháp cho mỗi lô">
+      <bpmn:documentation>Số lượng, ngày và BOM theo kế hoạch; không tạo trùng</bpmn:documentation>
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="Data_wo"><bpmn:targetRef>wo</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:dataStoreReference id="wo" name="Work Order (nháp)" />
+    <bpmn:intermediateCatchEvent id="wait" name="Đến ngày bắt đầu lô">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="wait_def" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="submit" name="Kiểm tra và gửi Lệnh sản xuất">
+      <bpmn:documentation>Submit Work Order</bpmn:documentation>
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="cards" name="Tạo Thẻ công việc cho từng công đoạn">
+      <bpmn:documentation>ERPNext tạo Job Card</bpmn:documentation>
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:parallelGateway id="split" name="">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:manualTask id="module" name="Lắp module LED">
+      <bpmn:documentation>LED Module Bench. Ghi giờ trên Job Card</bpmn:documentation>
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:manualTask id="driver" name="Lắp bộ nguồn">
+      <bpmn:documentation>Driver Assembly Bench. Ghi giờ trên Job Card</bpmn:documentation>
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:parallelGateway id="join" name="">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:manualTask id="assembly" name="Lắp ráp cuối">
+      <bpmn:documentation>Final Assembly Bench. Chờ đủ module và bộ nguồn</bpmn:documentation>
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:manualTask id="test" name="Kiểm tra điện, ghi số hỏng">
+      <bpmn:documentation>Electrical Test Bench. Số hỏng là Process Loss</bpmn:documentation>
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:manualTask id="pack" name="Đóng gói đèn đạt">
+      <bpmn:documentation>Packaging Bench</bpmn:documentation>
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:userTask id="receipt" name="Lập phiếu hoàn thành, ghi chi phí thêm">
+      <bpmn:documentation>Stock Entry loại Manufacture; tăng ca ghi ở Additional Costs</bpmn:documentation>
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="post" name="Trừ vật tư, nhập thành phẩm, tính giá trị lô">
+      <bpmn:documentation>ERPNext ghi sổ kho. Số liệu dùng cho QT-09</bpmn:documentation>
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:manualTask id="final" name="Kiểm tra cuối trước tuần bán">
+      <bpmn:documentation>Kế hoạch chừa 2 ngày</bpmn:documentation>
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:endEvent id="end" name="Lô sẵn sàng để bán">
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" name="" sourceRef="start" targetRef="press" />
+    <bpmn:sequenceFlow id="Flow_2" name="" sourceRef="press" targetRef="create" />
+    <bpmn:sequenceFlow id="Flow_3" name="" sourceRef="create" targetRef="wait" />
+    <bpmn:sequenceFlow id="Flow_4" name="" sourceRef="wait" targetRef="submit" />
+    <bpmn:sequenceFlow id="Flow_5" name="" sourceRef="submit" targetRef="cards" />
+    <bpmn:sequenceFlow id="Flow_6" name="" sourceRef="cards" targetRef="split" />
+    <bpmn:sequenceFlow id="Flow_7" name="" sourceRef="split" targetRef="module" />
+    <bpmn:sequenceFlow id="Flow_8" name="" sourceRef="split" targetRef="driver" />
+    <bpmn:sequenceFlow id="Flow_9" name="" sourceRef="module" targetRef="join" />
+    <bpmn:sequenceFlow id="Flow_10" name="" sourceRef="driver" targetRef="join" />
+    <bpmn:sequenceFlow id="Flow_11" name="" sourceRef="join" targetRef="assembly" />
+    <bpmn:sequenceFlow id="Flow_12" name="" sourceRef="assembly" targetRef="test" />
+    <bpmn:sequenceFlow id="Flow_13" name="" sourceRef="test" targetRef="pack" />
+    <bpmn:sequenceFlow id="Flow_14" name="" sourceRef="pack" targetRef="receipt" />
+    <bpmn:sequenceFlow id="Flow_15" name="" sourceRef="receipt" targetRef="post" />
+    <bpmn:sequenceFlow id="Flow_16" name="" sourceRef="post" targetRef="final" />
+    <bpmn:sequenceFlow id="Flow_17" name="" sourceRef="final" targetRef="end" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true"><dc:Bounds x="40" y="40" width="2980" height="900" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1_di" bpmnElement="Lane_1" isHorizontal="true"><dc:Bounds x="70" y="40" width="2950" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_2_di" bpmnElement="Lane_2" isHorizontal="true"><dc:Bounds x="70" y="200" width="2950" height="290" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_3_di" bpmnElement="Lane_3" isHorizontal="true"><dc:Bounds x="70" y="490" width="2950" height="290" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_4_di" bpmnElement="Lane_4" isHorizontal="true"><dc:Bounds x="70" y="780" width="2950" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="start_di" bpmnElement="start"><dc:Bounds x="182" y="102" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="144" y="142" width="112" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="press_di" bpmnElement="press"><dc:Bounds x="320" y="80" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="create_di" bpmnElement="create"><dc:Bounds x="500" y="240" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="wo_di" bpmnElement="wo"><dc:Bounds x="535" y="385" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="504" y="436" width="112" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="wait_di" bpmnElement="wait"><dc:Bounds x="722" y="102" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="707" y="70" width="66" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="submit_di" bpmnElement="submit"><dc:Bounds x="860" y="80" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="cards_di" bpmnElement="cards"><dc:Bounds x="1040" y="240" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="split_di" bpmnElement="split"><dc:Bounds x="1255" y="545" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="module_di" bpmnElement="module"><dc:Bounds x="1400" y="530" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="driver_di" bpmnElement="driver"><dc:Bounds x="1400" y="660" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="join_di" bpmnElement="join"><dc:Bounds x="1615" y="545" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="assembly_di" bpmnElement="assembly"><dc:Bounds x="1760" y="530" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="test_di" bpmnElement="test"><dc:Bounds x="1940" y="530" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="pack_di" bpmnElement="pack"><dc:Bounds x="2120" y="530" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="receipt_di" bpmnElement="receipt"><dc:Bounds x="2300" y="820" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="post_di" bpmnElement="post"><dc:Bounds x="2480" y="240" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="final_di" bpmnElement="final"><dc:Bounds x="2660" y="820" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_di" bpmnElement="end"><dc:Bounds x="2882" y="842" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="2841" y="882" width="119" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1"><di:waypoint x="218" y="120" /><di:waypoint x="320" y="120" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2"><di:waypoint x="440" y="120" /><di:waypoint x="470" y="120" /><di:waypoint x="470" y="280" /><di:waypoint x="500" y="280" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3"><di:waypoint x="620" y="280" /><di:waypoint x="692" y="280" /><di:waypoint x="692" y="120" /><di:waypoint x="722" y="120" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4"><di:waypoint x="758" y="120" /><di:waypoint x="860" y="120" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5"><di:waypoint x="980" y="120" /><di:waypoint x="1010" y="120" /><di:waypoint x="1010" y="280" /><di:waypoint x="1040" y="280" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6"><di:waypoint x="1160" y="280" /><di:waypoint x="1225" y="280" /><di:waypoint x="1225" y="570" /><di:waypoint x="1255" y="570" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7"><di:waypoint x="1305" y="570" /><di:waypoint x="1400" y="570" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8"><di:waypoint x="1280" y="595" /><di:waypoint x="1280" y="700" /><di:waypoint x="1400" y="700" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9"><di:waypoint x="1520" y="570" /><di:waypoint x="1615" y="570" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10"><di:waypoint x="1520" y="700" /><di:waypoint x="1640" y="700" /><di:waypoint x="1640" y="595" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11"><di:waypoint x="1665" y="570" /><di:waypoint x="1760" y="570" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12"><di:waypoint x="1880" y="570" /><di:waypoint x="1940" y="570" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13"><di:waypoint x="2060" y="570" /><di:waypoint x="2120" y="570" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14"><di:waypoint x="2240" y="570" /><di:waypoint x="2270" y="570" /><di:waypoint x="2270" y="860" /><di:waypoint x="2300" y="860" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15"><di:waypoint x="2420" y="860" /><di:waypoint x="2450" y="860" /><di:waypoint x="2450" y="280" /><di:waypoint x="2480" y="280" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16"><di:waypoint x="2600" y="280" /><di:waypoint x="2630" y="280" /><di:waypoint x="2630" y="860" /><di:waypoint x="2660" y="860" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17"><di:waypoint x="2780" y="860" /><di:waypoint x="2882" y="860" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Data_wo_di" bpmnElement="Data_wo"><di:waypoint x="560" y="320" /><di:waypoint x="560" y="385" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
