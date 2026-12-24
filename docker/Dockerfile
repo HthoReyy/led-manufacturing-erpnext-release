@@ -6,7 +6,7 @@ USER root
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libgomp1 \
  && rm -rf /var/lib/apt/lists/* \
- && mkdir -p /data && chown frappe:frappe /data
+ && mkdir -p /data && chown frappe: /data
 
 USER frappe
 WORKDIR /home/frappe/led
