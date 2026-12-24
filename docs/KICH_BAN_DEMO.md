@@ -136,7 +136,7 @@ Danh sách đầy đủ ở mục 6 của [CO_SO_LY_THUYET.md](CO_SO_LY_THUYET.m
 Phần tính của 200 sản phẩm trong 91 ngày mất 49,5 giây trên máy phát triển (giới hạn đặt ra là 120 giây). Nhóm chưa đo phần đọc và ghi ERPNext ở quy mô đó.
 
 **Hai người cùng bấm tạo đơn thì sao?**
-Không tạo trùng. Đã thử bốn tiến trình cùng lúc: số đơn đúng bằng số cần có.
+Không tạo trùng. Người đến sau phải chờ người trước xong, rồi hệ thống đọc lại và thấy đơn đã có. Đã thử với hai người đăng nhập cùng bấm một lúc.
 
 **Vì sao không có bán hàng, giao hàng?**
 Ngoài phạm vi. Đơn bán hàng chỉ là lịch sử để dự báo. Hệ quả: tồn thành phẩm trong kỳ là số dự kiến, và người dùng nên nhập số kiểm kê ở đầu kỳ.

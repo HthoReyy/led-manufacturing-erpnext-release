@@ -37,6 +37,10 @@ jobs:
         run: docker compose exec -T app demo test engine
       - name: Kiểm thử trên site
         run: docker compose exec -T app demo test
+      - name: Hai người cùng tạo đơn, không trùng
+        run: |
+          docker compose exec -T app /home/frappe/frappe-bench/env/bin/python specs/013-team-release/checks/late_reader.py
+          python3 specs/013-team-release/checks/two_people.py "$SITE" 'LedPlan@2026'
       - name: Trả dữ liệu demo và chạy lại
         run: |
           docker compose exec -T app demo restore demo

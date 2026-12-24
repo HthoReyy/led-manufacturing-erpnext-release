@@ -51,6 +51,9 @@ Dữ liệu demo được trả lại sau đó.
 17 và 0 Đơn mua hàng. Số chứng từ mới đúng bằng số lô (39) và số Đơn mua mà kế hoạch liên kết (17); mọi dòng vật tư cần mua đều có đơn.
 Dòng chip 5050 có tồn đủ nên không cần đơn. Dữ liệu demo được trả lại sau đó.
 
+**Đính chính (Feature 013).** Phép thử này chưa đủ: mỗi tiến trình khóa kế hoạch trước khi đọc bất cứ gì. Nếu yêu cầu đã đọc dữ liệu trước khi khóa thì vẫn tạo trùng cả
+17 Đơn mua hàng và 39 Lệnh sản xuất. Lỗi được sửa và thử lại ở [Feature 013](../013-team-release/evidence.md).
+
 **NFR-005.** Trang hiện công thức (5) với từng số (phân vị của sản phẩm, của nhóm, trọng số, số thời điểm), sai số 14 ngày của cả hai phương pháp,
 chi phí giữ hàng khi so nhà cung cấp, cách tính tỷ lệ đúng hẹn ("nhập tay a%, k/n lần giao đúng hạn") và giới hạn tăng ca. Xem các chữ mà hành trình
 kiểm ở trên.

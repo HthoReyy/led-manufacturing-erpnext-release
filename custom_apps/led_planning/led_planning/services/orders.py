@@ -5,13 +5,24 @@ from frappe.utils import flt, get_datetime, getdate
 
 
 def _locked(name):
-    """The approved plan, held so that two clicks cannot create the same document twice."""
-    frappe.db.get_value("LED Plan", name, "name", for_update=True)
-    plan = frappe.get_doc("LED Plan", name)
+    """The approved plan, held so that two people cannot create the same document twice.
+
+    The rows are read with the lock too. A plain read shows them as they were at the first read of this request, which may be
+    before another person created the orders. MariaDB from 11.6 refuses that lock instead (error 1020).
+    """
+    try:
+        plan = frappe.get_doc("LED Plan", name, for_update=True)
+    except frappe.QueryDeadlockError:
+        frappe.throw(_("Somebody else has just changed this plan or created its orders. Refresh the page."))
     plan.check_permission("read")
     if plan.docstatus != 1:
         frappe.throw(_("Approve the plan first."))
     return plan
+
+
+def _live(doctype, name):
+    """The order still exists and is not cancelled, also when it was created a moment ago by another person."""
+    return bool(name) and frappe.db.get_value(doctype, name, "docstatus", for_update=True) in (0, 1)
 
 
 def create_purchase_orders(name):
@@ -19,7 +30,7 @@ def create_purchase_orders(name):
     plan = _locked(name)
     groups = {}
     for row in plan.materials:
-        if not row.supplier or not flt(row.order_qty) or (row.purchase_order and frappe.db.get_value("Purchase Order", row.purchase_order, "docstatus") in (0, 1)):
+        if not row.supplier or not flt(row.order_qty) or _live("Purchase Order", row.purchase_order):
             continue
         groups.setdefault((str(row.order_date), row.supplier), []).append(row)
     created = []
@@ -49,7 +60,7 @@ def create_work_orders(name, until=None):
     boms = {row.item_code: row.bom_no for row in plan.items}
     created = []
     for lot in plan.lots:
-        if (until and getdate(lot.start_date) > getdate(until)) or (lot.work_order and frappe.db.get_value("Work Order", lot.work_order, "docstatus") in (0, 1)):
+        if (until and getdate(lot.start_date) > getdate(until)) or _live("Work Order", lot.work_order):
             continue
         order = frappe.new_doc("Work Order")
         order.update({"company": plan.company, "production_item": lot.item_code, "bom_no": boms[lot.item_code], "qty": lot.qty, "use_multi_level_bom": 1,

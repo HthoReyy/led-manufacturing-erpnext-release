@@ -135,13 +135,10 @@ def reset(confirm=""):
 def seed():
     """Demo data and users. It continues where an earlier attempt stopped."""
     load = "from led_planning.demo import seed; "
-    run(load + "seed.run('company', 'items', 'suppliers', 'price_breaks', 'machines', 'boms'); seed.sales_history(0, 2000)")
-    workers = [subprocess.Popen(command(load + f"seed.sales_history({part}, 3)"), cwd=SITES, env=ENV) for part in range(3)]
-    if any([worker.wait() for worker in workers]):
-        raise SystemExit("The sales history is not complete. Run `seed` again.")
+    run(load + "seed.run('company', 'items', 'suppliers', 'price_breaks', 'machines', 'boms', 'sales_history')")
     if frappe_count("LED Plan") == 0:
         snapshot("save", "history")  # `restore history` and `seed` make the plans again for another day.
-    run(load + "seed.run('sales_history', 'plans', 'purchase', 'produce', 'draft_plan')")
+    run(load + "seed.run('plans', 'purchase', 'produce', 'draft_plan')")
     run(f"import json; from led_planning.demo import seed; data = json.load(open({str(RUNTIME / 'users.json')!r})); data.pop('Administrator'); seed.users(data)")
 
 

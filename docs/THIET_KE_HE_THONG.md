@@ -194,8 +194,9 @@ stateDiagram-v2
 
 Khi duyệt, hệ thống từ chối nếu kế hoạch chưa tính, có vật tư chưa có nhà cung cấp, hoặc trùng ngày với một kế hoạch đã duyệt còn mở.
 
-**Tạo đơn không trùng.** Hàm tạo đơn khóa dòng LED Plan trong cơ sở dữ liệu (`SELECT … FOR UPDATE`), rồi chỉ tạo đơn cho lô hoặc lần giao chưa có đơn còn sống.
-Bấm hai lần, hoặc hai người cùng bấm, vẫn ra đúng một đơn. Đơn nháp bị xóa thì kế hoạch tạo lại được; đơn được sửa đổi (Amend) thì kế hoạch trỏ sang đơn mới.
+**Tạo đơn không trùng.** Hàm tạo đơn đọc kế hoạch, các dòng con và trạng thái đơn bằng truy vấn có khóa (`SELECT … FOR UPDATE`), rồi chỉ tạo đơn cho lô hoặc lần giao
+chưa có đơn còn sống. Đọc có khóa là cần thiết: một yêu cầu đọc thường chỉ thấy dữ liệu của lần đọc đầu tiên, nên có thể không thấy đơn mà người khác vừa tạo.
+Bấm hai lần, hoặc hai người cùng bấm, vẫn ra đúng một đơn; người đến sau nhận 0 đơn hoặc lời nhắc tải lại trang. Đơn nháp bị xóa thì kế hoạch tạo lại được; đơn được sửa đổi (Amend) thì kế hoạch trỏ sang đơn mới.
 
 ## 6. Mô phỏng sự cố
 
@@ -242,7 +243,7 @@ và [012](../specs/012-theory-alignment/spec.md).
 |---|---|---|
 | Quy mô | Phần tính thuần, gộp mọi sản phẩm vào bốn mô hình | 200 sản phẩm × 91 ngày: 49,5 giây (giới hạn 120). Chưa đo phần đọc, ghi ERPNext |
 | Nâng cấp | Patch của Frappe | Dữ liệu Feature 011 lên 012: số đã lưu không đổi |
-| Đồng thời | Khóa dòng kế hoạch khi tạo đơn | Bốn tiến trình cùng lúc, không trùng đơn |
+| Đồng thời | Đọc kế hoạch và đơn bằng khóa khi tạo đơn | Hai người cùng bấm qua HTTP, và một người đến sau với dữ liệu cũ: không trùng đơn |
 | Truy vết | Lý do sửa tay nằm trong lịch sử chứng từ; lịch sử phiên bản của Frappe | Có kiểm thử |
 | Minh bạch | Công thức, nguồn số liệu và sai số hiện trên trang | Có kiểm thử trình duyệt |
 | Tái lập | Hạt giống cố định, LightGBM chạy tất định, phiên bản thư viện cố định | Lịch sử bán luôn giống nhau; kế hoạch phụ thuộc ngày nạp |

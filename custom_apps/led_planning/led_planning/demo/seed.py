@@ -11,7 +11,6 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import frappe
-from erpnext.stock.utils import get_bin
 from frappe.utils import add_days, add_months, flt, getdate, nowdate
 
 from led_planning.demo.synthetic_demand import generate
@@ -165,38 +164,28 @@ def boms():
         bom.submit()
 
 
-def sales_history(part=0, parts=1):
-    """One Sales Order per day until yesterday. Several processes may each take a part of the days."""
+def sales_history():
+    """One Sales Order per day until yesterday, without the days that are already there."""
     if not frappe.db.exists("Customer", CUSTOMER):
         _new("Customer", customer_name=CUSTOMER, customer_group="Commercial", territory="Vietnam", customer_type="Company")
         frappe.db.commit()
-    for row in DATA["products"]:  # before the parallel part: two processes must not create the same Bin
-        get_bin(row[0], FINISHED)
-    frappe.db.commit()
     prices = {row[0]: row[2] for row in DATA["products"]}
     done = {str(d) for d in frappe.get_all("Sales Order", {"customer": CUSTOMER, "docstatus": 1}, pluck="transaction_date")}
     days = defaultdict(list)
     for row in generate(**HISTORY)["rows"]:
         if getdate(row["demand_date"]) < getdate(nowdate()) and row["quantity"]:
             days[row["demand_date"]].append(row)
-    for day, rows in sorted(days.items())[part::parts]:
+    for day, rows in sorted(days.items()):
         if day in done:
             continue
-        for attempt in range(5):
-            try:
-                order = frappe.new_doc("Sales Order")
-                order.update({"company": COMPANY, "customer": CUSTOMER, "transaction_date": day, "delivery_date": day, "currency": "VND", "selling_price_list": "Standard Selling",
-                              "set_warehouse": FINISHED, "ignore_pricing_rule": 1})
-                for row in rows:
-                    order.append("items", {"item_code": row["item_code"], "qty": row["quantity"], "rate": prices[row["item_code"]], "delivery_date": day, "warehouse": FINISHED})
-                order.insert()
-                order.submit()
-                frappe.db.commit()
-                break
-            except (frappe.QueryDeadlockError, frappe.QueryTimeoutError):
-                frappe.db.rollback()
-                if attempt == 4:
-                    raise
+        order = frappe.new_doc("Sales Order")
+        order.update({"company": COMPANY, "customer": CUSTOMER, "transaction_date": day, "delivery_date": day, "currency": "VND", "selling_price_list": "Standard Selling",
+                      "set_warehouse": FINISHED, "ignore_pricing_rule": 1})
+        for row in rows:
+            order.append("items", {"item_code": row["item_code"], "qty": row["quantity"], "rate": prices[row["item_code"]], "delivery_date": day, "warehouse": FINISHED})
+        order.insert()
+        order.submit()
+        frappe.db.commit()
 
 
 def _quarter(shift):

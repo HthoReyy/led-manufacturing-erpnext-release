@@ -26,6 +26,8 @@ Yêu cầu này cũng là chỉ thị push cho repo `HthoReyy/led-manufacturing-
 - **FR-032**: Repo MUST có tài liệu cài đặt, thiết kế, viết báo cáo, kịch bản demo và danh mục tham khảo dạng BibTeX.
 - **FR-033**: Repo công khai MUST NOT chứa mật khẩu riêng, cấu hình site, bài báo PPC-WLS hoặc `.thesis-inputs/`. Mật khẩu demo mặc định là mật khẩu công khai, chỉ dùng trên máy cá nhân.
 
+- **NFR-003** (Feature 011) áp dụng cả khi yêu cầu của người thứ hai đã đọc dữ liệu trước khi người thứ nhất tạo đơn.
+
 ## Success Criteria
 
 - **SC-012**: Trên một máy sạch, bản Docker dựng xong, đăng nhập được, có ba kế hoạch, và kiểm thử thuật toán cùng kiểm thử trên site đều đạt.

@@ -47,7 +47,7 @@ Chạy các lệnh trong thư mục dự án:
 | Trả dữ liệu demo về ban đầu, sau khi bấm thử | `docker compose exec app demo restore demo` |
 | Dựng lại dữ liệu cho hôm nay | `docker compose exec app demo today` |
 | Lưu một bản dữ liệu của mình, rồi trả về bản đó | `docker compose exec app demo save TEN`, `docker compose exec app demo restore TEN` |
-| Lấy mã mới của nhóm | `git pull`, `docker compose up -d --build`, `docker compose restart app`, `docker compose exec app demo migrate` |
+| Lấy mã mới của nhóm | `git pull`, `docker compose up -d --build`, `docker compose exec app demo migrate`, `docker compose restart app` |
 | Xóa hẳn bản demo và dữ liệu của nó | `docker compose down -v` |
 
 **Vì sao cần `demo today`?** Dữ liệu demo gồm một quý đang chạy, một quý đã duyệt và một quý còn nháp, tính theo **ngày nạp**. Để vài tuần rồi mới mở lại thì các lô
@@ -81,7 +81,7 @@ Vẫn lỗi thì gửi cho nhóm kết quả của `docker compose ps` và `dock
 
 ## Cách 2. Trên một Bench có sẵn
 
-Dành cho người sửa mã. Cần Bench với Frappe v16, ERPNext v16, MariaDB và `redis-server`. Bản đang dùng: Frappe 16.56.0, ERPNext 16.54.0, Python 3.14, MariaDB 11.8.
+Dành cho người sửa mã. Cần Bench với Frappe v16, ERPNext v16, MariaDB và `redis-server`. Bản đang dùng: Frappe 16.56.0, ERPNext 16.54.0, Python 3.14, MariaDB 10.11 (bản Docker dùng 11.8).
 
 ```sh
 cd TÊN_BENCH
