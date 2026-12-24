@@ -1,0 +1,41 @@
+name: Bản demo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SITE: http://localhost:18511
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dựng và nạp dữ liệu, như trên máy của thành viên nhóm
+        run: docker compose up -d --build --wait --wait-timeout 1800
+      - name: Nhật ký lần chạy đầu
+        if: always()
+        run: docker compose logs --no-color app | tail -80
+      - name: Phiên bản
+        run: docker compose exec -T app /home/frappe/frappe-bench/env/bin/python -c "import frappe, erpnext, sys, lightgbm; print('frappe', frappe.__version__, 'erpnext', erpnext.__version__, 'python', sys.version.split()[0], 'lightgbm', lightgbm.__version__)"
+      - name: Đăng nhập và mở kế hoạch
+        run: |
+          curl -fsS -c jar -d 'usr=quanly@led.example' --data-urlencode 'pwd=LedPlan@2026' "$SITE/api/method/login" >/dev/null
+          curl -fsS -b jar "$SITE/api/method/led_planning.api.plans" | tee plans.json
+          test "$(jq '.message | length' plans.json)" = 3
+          curl -fsS -o /dev/null -w 'Trang Bảng kế hoạch: %{http_code}\n' -b jar "$SITE/app/led-planner"
+      - name: Kiểm thử thuật toán
+        run: docker compose exec -T -w /home/frappe/led/custom_apps/led_planning app /home/frappe/frappe-bench/env/bin/python -m unittest led_planning.tests.test_engine
+      - name: Kiểm thử trên site
+        run: docker compose exec -T app /home/frappe/frappe-bench/env/bin/python scripts/demo_site.py test
+      - name: Trả dữ liệu demo và chạy lại
+        run: |
+          docker compose exec -T app /home/frappe/frappe-bench/env/bin/python scripts/demo_site.py restore demo
+          docker compose restart app
+          docker compose up -d --wait --wait-timeout 120

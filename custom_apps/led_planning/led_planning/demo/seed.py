@@ -20,7 +20,7 @@ from led_planning.services import plan as planning
 
 DATA = json.loads((Path(__file__).parent / "master_data.json").read_text())
 COMPANY, ABBR = DATA["company"], DATA["abbr"]
-HISTORY = {"start": "2024-01-01", "months": 42, "seed": 20270101, "tet": DATA["tet"], "holidays": DATA["holidays"]}  # Dataset SYN-SO-20270101-v2
+HISTORY = {"start": "2024-01-01", "months": 48, "seed": 20270101, "tet": DATA["tet"], "holidays": DATA["holidays"]}  # Dataset SYN-SO-20270101-v2
 CUSTOMER = "Dữ liệu bán hàng tổng hợp"
 MATERIAL, WIP, FINISHED = (f"{name} - {ABBR}" for name in ("Stores", "Work In Progress", "Finished Goods"))
 PRICE_RISE = ("RM-ALUMINUM-HEAT-SINK", "RM-ALUMINUM-HOUSING")
@@ -56,15 +56,16 @@ def company():
     for year in range(2024, today.year + 3):
         if not frappe.db.exists("Fiscal Year", {"year_start_date": f"{year}-01-01"}):
             _new("Fiscal Year", year=str(year), year_start_date=f"{year}-01-01", year_end_date=f"{year}-12-31")
-    if not frappe.db.exists("Holiday List", "Lịch nhà máy"):
-        calendar = frappe.new_doc("Holiday List")
-        calendar.update({"holiday_list_name": "Lịch nhà máy", "from_date": "2024-01-01", "to_date": "2027-12-31", "weekly_off": "Sunday"})
+    known = frappe.db.exists("Holiday List", "Lịch nhà máy")
+    calendar = frappe.get_doc("Holiday List", known) if known else frappe.new_doc("Holiday List")
+    if not known or getdate(calendar.to_date) < getdate("2028-12-31"):  # An older demo site has a calendar until 2027.
+        calendar.update({"holiday_list_name": "Lịch nhà máy", "from_date": "2024-01-01", "to_date": "2028-12-31", "weekly_off": "Sunday"})
         calendar.get_weekly_off_dates()
         taken = {str(row.holiday_date) for row in calendar.holidays}
         for day, label in DATA["holidays"].items():
             if day not in taken:
                 calendar.append("holidays", {"holiday_date": day, "description": label})
-        calendar.insert()
+        calendar.save()
     doc = frappe.get_doc("Company", COMPANY)
     doc.default_holiday_list = "Lịch nhà máy"
     doc.default_operating_cost_account = f"Expenses Included In Valuation - {ABBR}"

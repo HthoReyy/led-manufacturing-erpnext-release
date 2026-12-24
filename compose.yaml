@@ -1,0 +1,65 @@
+# Bản demo trên máy của bạn: `docker compose up -d`, rồi mở http://localhost:18511
+# Hướng dẫn: docs/CAI_DAT.md
+name: led-planning
+
+services:
+  db:
+    image: mariadb:11.8
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --skip-character-set-client-handshake
+    environment:
+      # Chỉ dùng trong mạng riêng của compose, không mở ra ngoài.
+      MARIADB_ROOT_PASSWORD: led-demo-root
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --save "" --appendonly no
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: led-planning-demo
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      LED_BENCH: /home/frappe/frappe-bench
+      LED_RUNTIME: /data/site
+      LED_DB_HOST: db
+      LED_DB_ROOT_PASSWORD: led-demo-root
+      LED_REDIS: redis:6379
+      LED_WEB_HOST: 0.0.0.0
+      # Mật khẩu chung của các tài khoản demo. Đổi trong tệp .env trước lần chạy đầu.
+      LED_DEMO_PASSWORD: ${LED_DEMO_PASSWORD:-LedPlan@2026}
+      PYTHONDONTWRITEBYTECODE: "1"
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      # Chỉ mở cho chính máy này.
+      - "127.0.0.1:${LED_PORT:-18511}:18511"
+    volumes:
+      - .:/home/frappe/led:ro
+      - site:/data
+    healthcheck:
+      test: ["CMD", "/home/frappe/frappe-bench/env/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:18511/api/method/ping', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30m
+    restart: unless-stopped
+
+volumes:
+  db:
+  site:

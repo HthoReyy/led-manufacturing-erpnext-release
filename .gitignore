@@ -7,6 +7,11 @@
 !/custom_apps/
 !/scripts/
 !/docs/
+!/compose.yaml
+!/docker/
+!/.dockerignore
+!/.gitattributes
+!/.github/
 
 # Generated files and local environment
 **/__pycache__/

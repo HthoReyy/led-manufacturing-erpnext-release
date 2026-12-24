@@ -1,0 +1,7 @@
+# Scripts and code keep Unix line ends, also on Windows, because they run inside Linux.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.gz binary
+# History keeps its bytes.
+archive/** -text

@@ -7,10 +7,20 @@
     python scripts/demo_site.py run CODE      a Python statement inside the site
     python scripts/demo_site.py test          the site tests; each one is rolled back
     python scripts/demo_site.py save NAME | restore NAME
-    python scripts/demo_site.py reset --yes  moves the runtime folder aside (with its copies) and drops this site's database, then `create`
+    python scripts/demo_site.py today         the demo data again, made for today
+    python scripts/demo_site.py reset --yes   moves the runtime folder aside (with its copies) and drops this site's database, then `create`
+    python scripts/demo_site.py serve         the start command of the Docker container: creates the site once, then serves it
 
 It never touches another site or database. Passwords stay in the private runtime folder.
+
+Without settings it uses the Bench beside this repository. The Docker container sets:
+    LED_BENCH, LED_RUNTIME                    folders of the Bench and of this site
+    LED_DB_HOST, LED_DB_ROOT_PASSWORD         database server
+    LED_REDIS                                 host:port of a running Redis; without it a private one is started
+    LED_WEB_HOST                              address the web server listens on
+    LED_DEMO_PASSWORD                         one password for every demo account; without it they are random
 """
+import glob
 import json
 import os
 import secrets
@@ -26,11 +36,11 @@ import pymysql
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-BENCH = ROOT.parent
-RUNTIME = BENCH / "verification/plan010-runtime"
+BENCH = Path(os.environ.get("LED_BENCH") or ROOT.parent)
+RUNTIME = Path(os.environ.get("LED_RUNTIME") or BENCH / "verification/plan010-runtime")
 SITES, SITE, DATABASE = RUNTIME / "sites", "led-plan-demo.localhost", "led_plan_demo_010"
 REDIS_PORT, WEB_PORT = 16511, 18511
-REDIS = Path("/tmp/feature01-debs.lLBcbt/root/usr/bin/redis-server")
+REDIS, WEB_HOST = os.environ.get("LED_REDIS") or f"127.0.0.1:{REDIS_PORT}", os.environ.get("LED_WEB_HOST") or "127.0.0.1"
 PYTHON = BENCH / "env/bin/python"
 ENV = {**os.environ, "PYTHONPATH": str(ROOT / "custom_apps/led_planning")}
 
@@ -41,8 +51,20 @@ def private(path, value):
 
 
 def database():
+    if os.environ.get("LED_DB_HOST"):
+        return os.environ["LED_DB_HOST"], int(os.environ.get("LED_DB_PORT") or 3306)
     base = json.loads((BENCH / "sites/common_site_config.json").read_text())
     return base.get("db_host", "mariadb"), int(base.get("db_port", 3306))
+
+
+def database_server():
+    """A connection as root, to create or drop the database of this site."""
+    host, port = database()
+    password = os.environ.get("LED_DB_ROOT_PASSWORD")
+    if not password:  # The dev container of frappe_docker.
+        settings = yaml.safe_load((BENCH.parents[1] / ".devcontainer/docker-compose.yml").read_text())["services"]["mariadb"]["environment"]
+        password = settings.get("MYSQL_ROOT_PASSWORD") or settings["MARIADB_ROOT_PASSWORD"]
+    return pymysql.connect(host=host, port=port, user="root", password=str(password))
 
 
 def frappe_command(*args):
@@ -56,12 +78,11 @@ def listening(port):
 
 def create(passwords=None):
     passwords = passwords or {}
-    if RUNTIME.exists() or listening(REDIS_PORT) or listening(WEB_PORT):
+    if RUNTIME.exists() or listening(WEB_PORT) or (not os.environ.get("LED_REDIS") and listening(REDIS_PORT)):
         raise SystemExit("The runtime folder or a port is already in use. Nothing was created.")
     host, port = database()
-    admin = yaml.safe_load((BENCH.parents[1] / ".devcontainer/docker-compose.yml").read_text())["services"]["mariadb"]["environment"]
     password = secrets.token_urlsafe(24)
-    with pymysql.connect(host=host, port=port, user="root", password=str(admin.get("MYSQL_ROOT_PASSWORD") or admin["MARIADB_ROOT_PASSWORD"])) as db, db.cursor() as cursor:
+    with database_server() as db, db.cursor() as cursor:
         cursor.execute("SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME=%s", DATABASE)
         if cursor.fetchone()[0]:
             raise SystemExit("The database already exists. Nothing was created.")
@@ -75,17 +96,25 @@ def create(passwords=None):
         (RUNTIME / "apps" / name).symlink_to(target)
     (SITES / "apps.txt").write_text("frappe\nerpnext\nled_planning\n")
     private(SITES / "common_site_config.json", {"db_host": host, "db_port": port, "webserver_port": WEB_PORT, "serve_default_site": False, "disable_scheduler": 1, "pause_scheduler": 1,
-        "mute_emails": 1, **{key: f"redis://127.0.0.1:{REDIS_PORT}/{n}" for n, key in enumerate(("redis_cache", "redis_queue", "redis_socketio"))}})
+        "mute_emails": 1, **{key: f"redis://{REDIS}/{n}" for n, key in enumerate(("redis_cache", "redis_queue", "redis_socketio"))}})
     assets()
     start_redis()
-    admin_password = passwords.get("Administrator") or secrets.token_urlsafe(12)
-    people = {address: passwords.get(address) or secrets.token_urlsafe(9) for address in (f"{name}@led.example" for name in ("kehoach", "quanly", "muahang"))}
+    shared = os.environ.get("LED_DEMO_PASSWORD")
+    admin_password = passwords.get("Administrator") or shared or secrets.token_urlsafe(12)
+    people = {address: passwords.get(address) or shared or secrets.token_urlsafe(9) for address in (f"{name}@led.example" for name in ("kehoach", "quanly", "muahang"))}
     private(RUNTIME / "users.json", {"Administrator": admin_password, **people})
     frappe_command("new-site", SITE, "--no-setup-db", "--db-name", DATABASE, "--db-user", DATABASE, "--db-password", password, "--db-host", host, "--db-port", str(port),
                    "--admin-password", admin_password, "--install-app", "erpnext", "--install-app", "led_planning")
     config = SITES / SITE / "site_config.json"
     private(config, {**json.loads(config.read_text()), "led_demo_site": 1})
     seed()
+    snapshot("save", "demo")
+
+
+def drop_database():
+    with database_server() as db, db.cursor() as cursor:
+        cursor.execute(f"DROP DATABASE IF EXISTS `{DATABASE}`")
+        cursor.execute("DROP USER IF EXISTS %s@'%%'", DATABASE)
 
 
 def reset(confirm=""):
@@ -95,11 +124,7 @@ def reset(confirm=""):
     stop()
     time.sleep(2)
     passwords = json.loads((RUNTIME / "users.json").read_text()) if (RUNTIME / "users.json").exists() else {}
-    host, port = database()
-    admin = yaml.safe_load((BENCH.parents[1] / ".devcontainer/docker-compose.yml").read_text())["services"]["mariadb"]["environment"]
-    with pymysql.connect(host=host, port=port, user="root", password=str(admin.get("MYSQL_ROOT_PASSWORD") or admin["MARIADB_ROOT_PASSWORD"])) as db, db.cursor() as cursor:
-        cursor.execute(f"DROP DATABASE IF EXISTS `{DATABASE}`")
-        cursor.execute("DROP USER IF EXISTS %s@'%%'", DATABASE)
+    drop_database()
     if RUNTIME.exists():
         backup = RUNTIME.with_name(f"{RUNTIME.name}-backup-{time.strftime('%Y%m%d-%H%M%S')}")
         RUNTIME.rename(backup)
@@ -118,6 +143,13 @@ def seed():
         snapshot("save", "history")  # `restore history` and `seed` make the plans again for another day.
     run(load + "seed.run('sales_history', 'plans', 'purchase', 'produce', 'draft_plan')")
     run(f"import json; from led_planning.demo import seed; data = json.load(open({str(RUNTIME / 'users.json')!r})); data.pop('Administrator'); seed.users(data)")
+
+
+def today():
+    """The plans, orders and lots for today: from the sales history that `create` kept. The saved copy `demo` is replaced."""
+    snapshot("restore", "history")
+    seed()
+    snapshot("save", "demo")
 
 
 def frappe_count(doctype):
@@ -143,8 +175,11 @@ def assets():
 
 
 def start_redis():
-    if not listening(REDIS_PORT):
-        subprocess.run([str(REDIS), "--bind", "127.0.0.1", "--port", str(REDIS_PORT), "--save", "", "--appendonly", "no", "--daemonize", "yes",
+    if not os.environ.get("LED_REDIS") and not listening(REDIS_PORT):
+        found = shutil.which("redis-server") or next(iter(sorted(glob.glob("/tmp/feature01-debs.*/root/usr/bin/redis-server"))), None)
+        if not found:
+            raise SystemExit("redis-server was not found. Install it, or set LED_REDIS to a running Redis.")
+        subprocess.run([found, "--bind", "127.0.0.1", "--port", str(REDIS_PORT), "--save", "", "--appendonly", "no", "--daemonize", "yes",
                         "--pidfile", str(RUNTIME / "redis.pid"), "--logfile", str(RUNTIME / "logs/redis.log")], check=True)
         time.sleep(1)
 
@@ -153,12 +188,40 @@ def start():
     start_redis()
     if listening(WEB_PORT):
         return print("Already running")
-    code = (f"import frappe.app; from werkzeug.serving import run_simple; frappe.app._site={SITE!r}; frappe.app._sites_path='.'; "
-            f"run_simple('127.0.0.1', {WEB_PORT}, frappe.app.application_with_statics(), threaded=True)")
     with (RUNTIME / "logs/web.log").open("ab") as log:
-        process = subprocess.Popen([str(PYTHON), "-c", code], cwd=SITES, env=ENV, stdout=log, stderr=log, start_new_session=True)
+        process = subprocess.Popen(web_server(), cwd=SITES, env=ENV, stdout=log, stderr=log, start_new_session=True)
     (RUNTIME / "web.pid").write_text(str(process.pid))
     print(f"http://{SITE}:{WEB_PORT}")
+
+
+def web_server():
+    code = (f"import frappe.app; from werkzeug.serving import run_simple; frappe.app._site={SITE!r}; frappe.app._sites_path='.'; "
+            f"run_simple({WEB_HOST!r}, {WEB_PORT}, frappe.app.application_with_statics(), threaded=True)")
+    return [str(PYTHON), "-c", code]
+
+
+def serve():
+    """Docker only: wait for the database, create the site the first time, and stay in the foreground."""
+    if not os.environ.get("LED_RUNTIME") or not os.environ.get("LED_DEMO_PASSWORD"):
+        raise SystemExit("`serve` is the start command of the Docker container. On a Bench use `create` and `start`.")
+    for _attempt in range(60):
+        try:
+            database_server().close()
+            break
+        except pymysql.err.OperationalError:
+            time.sleep(2)
+    ready = RUNTIME / "ready"
+    if not ready.exists():
+        # A first start that was interrupted leaves half a site: begin again.
+        drop_database()
+        shutil.rmtree(RUNTIME, ignore_errors=True)
+        print("Lần chạy đầu: tạo site và nạp dữ liệu demo, mất khoảng 5 đến 10 phút.", flush=True)
+        create()
+        ready.touch()
+    assets()
+    print(f"\nSẵn sàng: http://localhost:{WEB_PORT}\nTài khoản: kehoach@led.example, quanly@led.example, muahang@led.example\n", flush=True)
+    os.chdir(SITES)
+    os.execve(str(PYTHON), web_server(), ENV)
 
 
 def stop():
@@ -203,7 +266,7 @@ def snapshot(action, name):
 
 if __name__ == "__main__":
     action, *rest = sys.argv[1:] or [""]
-    actions = {"create": create, "reset": reset, "seed": seed, "start": start, "stop": stop, "run": run, "test": test, "assets": assets, "migrate": lambda: frappe_command("--site", SITE, "migrate"), "save": lambda n: snapshot("save", n), "restore": lambda n: snapshot("restore", n)}
+    actions = {"create": create, "reset": reset, "seed": seed, "start": start, "stop": stop, "serve": serve, "today": today, "run": run, "test": test, "assets": assets, "migrate": lambda: frappe_command("--site", SITE, "migrate"), "save": lambda n: snapshot("save", n), "restore": lambda n: snapshot("restore", n)}
     if action not in actions:
         raise SystemExit(__doc__)
     actions[action](*rest)

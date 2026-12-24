@@ -436,7 +436,7 @@ class DemoData(unittest.TestCase):
 
         from led_planning.demo import synthetic_demand
         data = json.loads((Path(__file__).resolve().parents[1] / "demo/master_data.json").read_text())
-        cls.make = staticmethod(lambda seed=20270101: synthetic_demand.generate("2025-01-01", 18, seed, data["tet"], sorted(data["holidays"])))
+        cls.make = staticmethod(lambda seed=20270101, months=18: synthetic_demand.generate("2025-01-01", months, seed, data["tet"], sorted(data["holidays"])))
         cls.found = cls.make()
 
     def per_day(self, prefix, days):
@@ -446,6 +446,11 @@ class DemoData(unittest.TestCase):
     def test_same_seed_same_data(self):
         self.assertEqual(self.make(), self.found)
         self.assertNotEqual(self.make(1), self.found)
+
+    def test_a_longer_history_begins_with_the_same_days(self):
+        """The demo data may be loaded until the end of 2027; the days before do not change with the length."""
+        longer = self.make(months=24)["rows"]
+        self.assertEqual(longer[:len(self.found["rows"])], self.found["rows"])
 
     def test_tet_is_quiet_and_the_weeks_before_are_busy(self):
         tet = date(2026, 2, 17)
