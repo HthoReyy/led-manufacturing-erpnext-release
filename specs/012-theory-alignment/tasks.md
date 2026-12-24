@@ -33,6 +33,6 @@
 - [x] T218 Hành trình trình duyệt `browser/journey.py`, ảnh mới cho hướng dẫn
 - [x] T219 `docs/HUONG_DAN_SU_DUNG.md`, `docs/DU_LIEU_DEMO.md`, README, AGENTS, `evidence.md`
 - [x] T220 Đối chiếu lại spec với kết quả (Converge)
-- [ ] T221 Chủ dự án xác nhận các giả định ở mục 6 của `docs/CO_SO_LY_THUYET.md` và giới hạn tăng ca. Việc bỏ SC-006 của Feature 011 đã được
+- [x] T221 Chủ dự án xác nhận các giả định ở mục 6 của `docs/CO_SO_LY_THUYET.md` và giới hạn tăng ca ("Đồng ý các giả định ở mục 6", CHK207, ngày 2026-12-24). Việc bỏ SC-006 của Feature 011 đã được
   chủ dự án đồng ý ngày 2026-12-24
 - [ ] T222 Chủ dự án nghiệm thu

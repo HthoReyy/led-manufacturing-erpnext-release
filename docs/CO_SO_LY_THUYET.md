@@ -90,7 +90,7 @@ Dòng không có mã là quyết định thiết kế, không phải quy tắc n
 |---|---|---|---|
 | Mô phỏng từng ngày: làm theo hạn sớm nhất (EDD); công đoạn sau chờ công đoạn trước; module LED và bộ nguồn làm song song (BR-006) | Luật điều độ theo hạn; ràng buộc thứ tự công đoạn | Panwalkar và Iskander (1977); Pinedo (2016), sách | Theo lý thuyết |
 | Bốn phương án: không làm gì, máy cùng loại, tăng ca, cả hai | Điều độ lại kiểu dự đoán – phản ứng: sửa lịch có sẵn khi có sự cố | Vieira, Herrmann và Lin (2003) | Theo lý thuyết |
-| Đề xuất: ít lô lỡ tuần bán nhất, rồi ít ngày trễ nhất, rồi ít tiền nhất | Đánh giá phương án theo hiệu quả và độ ổn định của lịch | Vieira, Herrmann và Lin (2003) | Theo lý thuyết về khung; thứ tự ưu tiên là **giả định**, cần chủ dự án xác nhận |
+| Đề xuất: ít lô lỡ tuần bán nhất, rồi ít ngày trễ nhất, rồi ít tiền nhất | Đánh giá phương án theo hiệu quả và độ ổn định của lịch | Vieira, Herrmann và Lin (2003) | Theo lý thuyết về khung; thứ tự ưu tiên là **giả định**, chủ dự án đã xác nhận (24/12/2026) |
 | Tăng ca tối đa nửa ngày làm việc và 40 giờ mỗi tháng trên mỗi máy (BR-016) | Giới hạn giờ làm thêm | Bộ luật Lao động 2019, Điều 107; Nghị định 145/2020/NĐ-CP, Điều 59 | **Đã sửa theo pháp luật** (mục 4.7) |
 | Tìm ngày bảo trì: thử từng ngày bắt đầu trong 8 tuần, chọn ngày ít ảnh hưởng nhất | Tìm kiếm bằng mô phỏng | Không có | **Giả định** (heuristic) |
 
@@ -252,7 +252,8 @@ Cách giả lập ghi sổ của dữ liệu demo cũng được sửa: lô củ
 
 ## 6. Giả định chưa có nguồn đo và giới hạn
 
-Các giả định dưới đây đều hiện trên trang hoặc trong `DU_LIEU_DEMO.md`; người dùng đổi được khi có số thật.
+Các giả định dưới đây đều hiện trên trang hoặc trong `DU_LIEU_DEMO.md`; người dùng đổi được khi có số thật. Chủ dự án đồng ý các giả định này
+ngày 24/12/2026. Chúng vẫn là giả định, không phải số đo, và cần được nói rõ như vậy khi trình bày.
 
 - **Tham số nghiệp vụ**: chi phí giữ hàng 20%/năm; mức phục vụ 95%; ngưỡng đúng hẹn 90%; độ mạnh tiên nghiệm 10 lần giao; kiểm định thành phẩm và
   kiểm hàng 2 ngày; 3 ngày bán khi chưa có sai số; lô ít nhất 5 ngày làm việc; ngưỡng vượt chuẩn 5%; chu kỳ giao tháng.
