@@ -10,7 +10,7 @@
 |---|---|---|
 | Thuật toán | `python -m unittest led_planning.tests.test_engine` | 51/51 đạt (Feature 011: 44) |
 | Tích hợp, quyền, giá thành | `python scripts/demo_site.py test` | 25/25 đạt, mỗi test tự hoàn tác (Feature 011: 24) |
-| Trọn luồng bằng chuột, ba người dùng | `python specs/012-theory-alignment/browser/journey.py THƯ_MỤC` | 15/15 bước, không có lỗi JavaScript, 34 giây |
+| Trọn luồng bằng chuột, ba người dùng | `python specs/012-theory-alignment/browser/journey.py THƯ_MỤC` | 15/15 bước, không có lỗi JavaScript, 34 giây; sau sửa lỗi ngày 24/12 (mục dưới): 16/16 |
 | NFR-001 quy mô | `python specs/012-theory-alignment/checks/scale.py` | 49,5 giây cho 200 sản phẩm × 91 ngày (giới hạn 120) |
 | NFR-002 nâng cấp | `checks/upgrade.py` trên dữ liệu Feature 011, trước và sau `migrate` | Đạt, xem dưới |
 | NFR-003 đồng thời | `python specs/012-theory-alignment/checks/concurrency.py` | Đạt, xem dưới |
@@ -154,6 +154,13 @@ vì 88,9%, nên được chọn. Saigon sát ngưỡng 90%; thêm một lần tr
 | `seed.py` ghi sổ lô làm sớm của Quý 1 sau lô Quý 4 | 24 chứng từ Repost Item Valuation chờ xử lý | Ghi sổ lô của hai quý theo một thứ tự ngày |
 | Tăng ca nhập được đến 12 giờ mỗi ngày | Trái Điều 107 Bộ luật Lao động 2019 | BR-016: tối đa nửa ngày làm việc và 40 giờ mỗi tháng trên mỗi máy |
 | `seed.py` tăng giá nhôm bằng cách ghi giá niêm yết bằng giá đã chiết khấu | Đơn mua lịch sử mất chiết khấu của bậc | Tăng giá niêm yết 18%, giữ chiết khấu |
+
+**Sửa sau khi chủ dự án kiểm tra (24/12/2026).** Chủ dự án mở bước 3 của Quý 1/2027 và không thấy nút tạo đơn mua. Lý do: cả 79 dòng vật tư
+đã có đơn (27 Đơn mua hàng: 14 đã gửi, 13 nháp), nên nút bị ẩn để không tạo trùng, nhưng trang không nói gì. Người không có quyền tạo đơn cũng chỉ thấy
+chỗ trống. Bây giờ bước 2 và bước 3 ghi lý do: chưa duyệt, mọi lô hoặc mọi lần giao đã có đơn, hoặc người dùng không có quyền tạo. Hành trình trình duyệt
+kiểm ba trường hợp: người mua hàng ở bước 2 thấy "Chỉ người lập kế hoạch và quản lý tạo được Lệnh sản xuất."; sau khi tạo đơn mua thấy "Mọi lần giao
+đã có Đơn mua hàng."; quản lý sau khi tạo lệnh thấy "Mọi lô đã có Lệnh sản xuất." Kết quả 16/16 bước, không có lỗi JavaScript. Trường hợp người lập
+kế hoạch ở bước 3 dùng cùng một hàm nhưng chưa được kiểm trên trình duyệt.
 
 ## Đối chiếu với spec
 

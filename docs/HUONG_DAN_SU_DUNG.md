@@ -81,7 +81,8 @@ Chi phí giữ hàng mặc định là 20% giá trị mỗi năm (ô **Chi phí 
 ở máy lắp ráp cuối, 14 ngày ở máy đóng gói. Cột **Làm sớm** cho biết bao nhiêu.
 Nếu vẫn không đủ, mục Cần chú ý báo **máy nào thiếu bao nhiêu giờ**. Khi đó hãy tính tăng ca hoặc dùng máy khác ở bước 4.
 
-Sau khi duyệt, bấm **Tạo … Lệnh sản xuất nháp**, rồi kiểm tra và gửi (Submit) từng lệnh trong ERPNext.
+Sau khi duyệt, bấm **Tạo … Lệnh sản xuất nháp**, rồi kiểm tra và gửi (Submit) từng lệnh trong ERPNext. Khi mọi lô đã có lệnh, nút không còn và
+trang ghi "Mọi lô đã có Lệnh sản xuất"; lệnh của từng lô ở cột cuối của bảng lô. Người mua hàng không tạo được Lệnh sản xuất.
 
 ![Sản lượng](images/3-production.png)
 
@@ -104,6 +105,9 @@ Bấm **So sánh** để xem mọi báo giá và **Chọn** nơi khác, kèm lý
 ![So sánh nhà cung cấp](images/10-suppliers.png)
 
 Ô **Lần đặt tiếp theo** cho biết ngày phải đặt và số tiền. Sau khi duyệt, bấm **Tạo Đơn mua hàng nháp**: mỗi nhà cung cấp và ngày đặt có một đơn.
+Khi mọi lần giao đã có đơn, như Quý 1/2027 của bản demo, nút không còn và trang ghi "Mọi lần giao đã có Đơn mua hàng"; đơn của từng lần giao ở
+cột cuối của bảng **Các đợt giao**. Người lập kế hoạch không tạo được Đơn mua hàng. Hệ thống không dùng Yêu cầu mua hàng (Material Request):
+việc duyệt kế hoạch thay cho bước đó.
 Giá lấy từ **Bảng giá** (Item Price) có ghi nhà cung cấp. Dòng đơn ghi giá niêm yết và chiết khấu của bậc, nên khi ERPNext tự áp Pricing Rule,
 giá vẫn đúng bằng giá của kế hoạch.
 

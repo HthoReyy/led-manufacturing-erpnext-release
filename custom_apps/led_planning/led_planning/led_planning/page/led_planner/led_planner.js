@@ -120,6 +120,12 @@ class LEDPlanner {
         return this.el("button", `btn btn-sm ${primary ? "btn-primary" : "btn-default"}`, label).attr("type", "button").on("click", action).appendTo(parent);
     }
 
+    orders_note(tools, plan, rows, open, done, denied) {
+        // Says why there is no button to create orders: not approved yet, everything has its order, or no right to create them.
+        const text = plan.docstatus === 0 ? __("Orders can be created after approval.") : plan.docstatus !== 1 || !rows ? "" : open ? denied : done;
+        if (text) tools.append(this.el("span", "text-muted", text));
+    }
+
     tiles(rows, parent = this.body) {
         const grid = this.el("div", "led-tiles").appendTo(parent);
         rows.forEach(([label, value, note, kind]) => this.el("div", `led-tile ${kind ? "led-tile-" + kind : ""}`)
@@ -459,6 +465,7 @@ class LEDPlanner {
         const open = lots.filter(l => !l.work_order);
         if (can.produce && open.length) this.button(box.tools, __("Create {0} Draft Work Orders", [open.length]), () => this.act("create_work_orders", {}, __("Creating Work Orders…"),
             made => __("{0} draft Work Orders were created.", [made.length])), true);
+        else this.orders_note(box.tools, plan, lots.length, open.length, __("Every lot has a Work Order."), __("Only planners and managers can create Work Orders."));
         this.table(box, [[__("Lot"), l => l.lot], [__("Quantity"), l => this.number(l.qty), 1], [__("Production"), l => `${this.date(l.start_date)} – ${this.date(l.end_date)}`], [__("For sale from"), l => this.date(l.sale_date)],
             [__("Made earlier"), l => l.moved_qty ? this.badge(__("{0} units, machines full", [this.number(l.moved_qty)]), "neutral") : "–"],
             [__("Work Order"), l => l.work_order ? [this.link("Work Order", l.work_order), " ", this.el("span", "text-muted", __(work_orders[l.work_order]?.status || "Deleted"))] : "–"]],
@@ -485,7 +492,7 @@ class LEDPlanner {
         const top = this.section(__("Suppliers"), __("The lowest amount among suppliers that deliver in time and are on time at least {0}% of the time.", [this.number(plan.min_on_time)]));
         if (can.purchase && open.length) this.button(top.tools, __("Create Draft Purchase Orders"), () => this.act("create_purchase_orders", {}, __("Creating Purchase Orders…"),
             made => __("{0} draft Purchase Orders were created.", [made.length])), true);
-        else if (plan.docstatus === 0) top.tools.append(this.el("span", "text-muted", __("Orders can be created after approval.")));
+        else this.orders_note(top.tools, plan, buys.length, open.length, __("Every delivery has a Purchase Order."), __("Only managers and buyers can create Purchase Orders."));
         this.table(top, [[__("Supplier"), s => this.link("Supplier", s.supplier)], [__("Deliveries"), s => s.rows, 1], [__("Amount"), s => this.money(s.amount), 1],
             [__("Delivery"), s => s.late ? this.badge(__("{0} late", [s.late]), "warn") : this.badge(__("In time"), "good")]], suppliers, __("Nothing to buy."));
         const totals = Object.values(materials.reduce((all, m) => {
