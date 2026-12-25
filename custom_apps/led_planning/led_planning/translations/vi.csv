@@ -309,7 +309,6 @@ Closed,Đã đóng
 Draft,Nháp
 Approved,Đã duyệt
 Deleted,Đã xóa
-A closed plan no longer reserves stock or machines.,Kế hoạch đã đóng không còn giữ tồn kho hay máy.
 Result,Kết quả
 Sales History Until,Lịch sử bán đến ngày
 Purchase Amount,Tổng tiền mua
@@ -508,3 +507,11 @@ Somebody else has just changed this plan or created its orders. Refresh the page
 Delete,Xóa
 Delete,Xóa,Button in list view actions menu
 Delete,Xóa,Button in web form
+The plan is closed. It can only be viewed.,Kế hoạch đã đóng. Chỉ xem được.
+A closed plan can only be viewed. It no longer reserves materials or machines.,Kế hoạch đã đóng chỉ xem được. Nó không còn giữ vật tư và giờ máy.
+The plan is out of date,Kế hoạch đã cũ
+"The data changed after the calculation of {0}: {1} lots and {2} material rows are different now. Choose Calculate Again, check the numbers, then approve.","Dữ liệu đã đổi sau lần tính lúc {0}: {1} lô và {2} dòng vật tư nay khác. Hãy bấm Tính lại, xem lại số liệu, rồi duyệt."
+"Plan {0} is cancelled, so {1} cannot be amended. Create the order from the amended plan.","Kế hoạch {0} đã hủy nên không sửa đổi được {1}. Hãy tạo đơn từ bản kế hoạch sửa đổi."
+"Plan {0} already has {1} in place of {2}. Delete {1} first, or keep it and do not amend {2}.","Kế hoạch {0} đã có {1} thay cho {2}. Hãy xóa {1} trước, hoặc giữ nó và không sửa đổi {2}."
+{0} draft Purchase Orders and {1} draft Work Orders of this plan will be deleted. Continue?,{0} Đơn mua hàng nháp và {1} Lệnh sản xuất nháp của kế hoạch này sẽ bị xóa. Tiếp tục?
+Replaced Orders,Các đơn đã thay

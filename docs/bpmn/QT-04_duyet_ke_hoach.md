@@ -30,7 +30,7 @@ Tệp BPMN 2.0 để mở và sửa: [QT-04_duyet_ke_hoach.bpmn](QT-04_duyet_ke_
 | 3 | Xem sản lượng, tiền mua và cảnh báo | Quản lý sản xuất | Người, trên hệ thống | 4 |  |
 | 4 | Đồng ý duyệt? | Quản lý sản xuất | Quyết định | Có: 5, Không: 8 |  |
 | 5 | Bấm Duyệt kế hoạch | Quản lý sản xuất | Người, trên hệ thống | 6 | Cần quyền Submit của LED Plan; máy chủ kiểm tra quyền |
-| 6 | Kiểm tra điều kiện duyệt | Hệ thống (LED Planning, ERPNext) | Hệ thống, theo quy tắc | 7 | Đã tính, không trùng ngày với kế hoạch đã duyệt khác, mọi vật tư cần mua có nhà cung cấp |
+| 6 | Kiểm tra điều kiện duyệt | Hệ thống (LED Planning, ERPNext) | Hệ thống, theo quy tắc | 7 | Đã tính, số liệu còn mới, không trùng ngày với kế hoạch đã duyệt khác, mọi vật tư cần mua có nhà cung cấp |
 | 7 | Đạt mọi điều kiện? | Hệ thống (LED Planning, ERPNext) | Quyết định | Đạt: 9, Không đạt: 8 |  |
 | 8 | Điều chỉnh rồi tính lại kế hoạch | Nhân viên kế hoạch | Người, trên hệ thống | 2 | Theo QT-02 và QT-03 |
 | 9 | Chốt số liệu và giá chuẩn | Hệ thống (LED Planning, ERPNext) | Hệ thống | 10 | Kế hoạch đã duyệt không thay đổi. Muốn đổi thì theo QT-10 |
@@ -38,9 +38,10 @@ Tệp BPMN 2.0 để mở và sửa: [QT-04_duyet_ke_hoach.bpmn](QT-04_duyet_ke_
 
 ## Chạy thử với tình huống thật của bản demo
 
-1. **Quý 2/2027.** Quản lý xem sản lượng 2.370 đèn và tiền mua 531.333.000 ₫, đồng ý, bấm duyệt. Hệ thống kiểm tra rồi chốt số liệu. Nút tạo đơn xuất hiện.
+1. **Quý 2/2027.** Quản lý xem sản lượng 2.370 đèn và tiền mua 531.370.250 ₫, đồng ý, bấm duyệt. Hệ thống kiểm tra rồi chốt số liệu. Nút tạo đơn xuất hiện.
 2. **Trùng kỳ.** Có người lập kế hoạch thứ hai cho Quý 1/2027 và bấm duyệt. Hệ thống từ chối và nêu tên kế hoạch đã duyệt cho các ngày đó.
-3. **Nhân viên kế hoạch tự duyệt.** Tài khoản `kehoach` không có quyền Submit nên không thấy nút, và máy chủ từ chối nếu gọi trực tiếp.
+3. **Số liệu đã cũ.** Kế hoạch kỳ trước bị đóng sau lần tính của bản nháp. Khi bấm duyệt, hệ thống tính thử lại, thấy lô và vật tư khác đi nên từ chối. Nhân viên kế hoạch bấm Tính lại, quản lý xem lại rồi duyệt.
+4. **Nhân viên kế hoạch tự duyệt.** Tài khoản `kehoach` không có quyền Submit nên không thấy nút, và máy chủ từ chối nếu gọi trực tiếp.
 
 ## Phân tích
 

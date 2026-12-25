@@ -121,8 +121,8 @@ class LEDPlanner {
     }
 
     orders_note(tools, plan, rows, open, done, denied) {
-        // Says why there is no button to create orders: not approved yet, everything has its order, or no right to create them.
-        const text = plan.docstatus === 0 ? __("Orders can be created after approval.") : plan.docstatus !== 1 || !rows ? "" : open ? denied : done;
+        // Says why there is no button to create orders: not approved yet, closed, everything has its order, or no right to create them.
+        const text = plan.docstatus === 0 ? __("Orders can be created after approval.") : plan.docstatus !== 1 || !rows ? "" : !open ? done : plan.closed ? __("The plan is closed. It can only be viewed.") : denied;
         if (text) tools.append(this.el("span", "text-muted", text));
     }
 
@@ -635,7 +635,7 @@ class LEDPlanner {
             if (this.data.can.control) this.button(card, __("Apply"), () => frappe.confirm(__("Record this event with the response “{0}”? Expected finish dates and draft Work Orders are updated.", [__(LED_RESPONSES[option.response])]),
                 () => this.act("apply_response", {event, response: option.response, overtime}, __("Saving…"), __("The response was applied."))), best);
         });
-        if (!this.data.can.control) this.el("p", "text-muted", this.data.plan.docstatus ? __("A production manager can apply a response.") : __("A response can be applied after the plan is approved.")).appendTo(parent);
+        if (!this.data.can.control) this.el("p", "text-muted", this.data.plan.closed ? __("The plan is closed. It can only be viewed.") : this.data.plan.docstatus ? __("A production manager can apply a response.") : __("A response can be applied after the plan is approved.")).appendTo(parent);
         this.el("p", "text-muted", __("Recommended: the fewest lots that miss their sales week, then the shortest delay, then the lowest cost.")).appendTo(parent);
         const none = data.options[0];
         this.el("p", "text-muted", none.late_lots ? __("Without a response these lots finish late:") : __("This event does not delay any lot.")).appendTo(parent);

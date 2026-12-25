@@ -142,7 +142,7 @@ Không tạo trùng. Người đến sau phải chờ người trước xong, r�
 Ngoài phạm vi. Đơn bán hàng chỉ là lịch sử để dự báo. Hệ quả: tồn thành phẩm trong kỳ là số dự kiến, và người dùng nên nhập số kiểm kê ở đầu kỳ.
 
 **Làm sao biết các công thức đúng?**
-52 kiểm thử thuật toán, 29 kiểm thử trên ERPNext và một hành trình 16 bước trên trình duyệt. GitHub chạy lại hai nhóm đầu trên một máy sạch mỗi khi mã trên `main` thay đổi.
+53 kiểm thử thuật toán, 41 kiểm thử trên ERPNext và một hành trình 16 bước trên trình duyệt. GitHub chạy lại hai nhóm đầu trên một máy sạch mỗi khi mã trên `main` thay đổi.
 
 ## 4. Phương án dự phòng
 

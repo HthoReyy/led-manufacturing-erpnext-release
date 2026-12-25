@@ -240,6 +240,11 @@ class Leveling(unittest.TestCase):
         short, _ = production.level(lots, self.minutes, self.capacity, MONDAY + DAY * 7, workday)
         self.assertAlmostEqual(short["M"], 240)
 
+    def test_work_before_the_first_possible_day_is_short(self):
+        lots = self.lots()  # 720 minutes on a day that is already past, although it has 480 regular minutes
+        short, _ = production.level(lots, self.minutes, self.capacity, MONDAY + DAY * 8, workday)
+        self.assertAlmostEqual(short["M"], 720)
+
     def test_a_lot_moves_at_most_the_days_its_holding_cost_allows(self):
         lots = self.lots()  # 720 minutes on a day of 300; Saturday is two days earlier and allowed, Friday is not.
         days = {"A": {"M": 2}, "B": {"M": 2, "N": 2}}

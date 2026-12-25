@@ -33,7 +33,7 @@ Tệp BPMN 2.0 để mở và sửa: [QT-09_gia_thanh_lo.bpmn](QT-09_gia_thanh_l
 | 6 | Có lô vượt chuẩn? | Hệ thống (LED Planning, ERPNext) | Quyết định | Không: 8, Có: 7 |  |
 | 7 | Xem chi tiết vật tư và nguyên nhân chính | Quản lý sản xuất | Người, trên hệ thống | 8 |  |
 | 8 | Kỳ đã kết thúc? | Quản lý sản xuất | Quyết định | Rồi: 9, Chưa: 10 | Hết kỳ bán, mọi lô đã làm xong |
-| 9 | Đánh dấu Đã đóng trên kế hoạch | Quản lý sản xuất | Người, trên hệ thống | 11 |  |
+| 9 | Đánh dấu Đã đóng trên kế hoạch | Quản lý sản xuất | Người, trên hệ thống | 11 | Từ đây kế hoạch chỉ xem được. Bỏ dấu để mở lại |
 | 10 | Đã biết giá thành đến nay | Quản lý sản xuất | Kết thúc | – |  |
 | 11 | Thôi giữ vật tư và giờ máy của kế hoạch | Hệ thống (LED Planning, ERPNext) | Hệ thống | 12 | Kế hoạch đã đóng không còn tính vào QT-02, QT-03 và QT-07 của kỳ khác |
 | 12 | Kỳ đã đóng | Hệ thống (LED Planning, ERPNext) | Kết thúc | – |  |

@@ -262,7 +262,7 @@ def snapshot(action, name):
     else:
         with path.open("rb") as source:
             subprocess.run(["mariadb", *access, DATABASE], env=env, stdin=source, check=True)
-        run("frappe.clear_cache()")
+        frappe_command("--site", SITE, "migrate")  # A copy saved before an update has the tables of the older version.
 
 
 if __name__ == "__main__":

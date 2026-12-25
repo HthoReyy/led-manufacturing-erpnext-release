@@ -34,7 +34,7 @@ Tệp BPMN 2.0 để mở và sửa: [QT-08_theo_doi_ky.bpmn](QT-08_theo_doi_ky.
 | 7 | Cần đổi sản lượng? | Nhân viên kế hoạch | Quyết định | Không: 8, Có: 9 |  |
 | 8 | Giữ kế hoạch | Nhân viên kế hoạch | Kết thúc | – |  |
 | 9 | Còn lô chưa bắt đầu? | Nhân viên kế hoạch | Quyết định | Có: 10, Không: 11 |  |
-| 10 | Sửa số lượng trên Lệnh sản xuất nháp | Nhân viên kế hoạch | Người, trên hệ thống | 12 | Người dùng sửa trong ERPNext; kế hoạch đã duyệt không đổi |
+| 10 | Sửa số lượng trên Lệnh sản xuất nháp | Nhân viên kế hoạch | Người, trên hệ thống | 12 | Người dùng sửa trong ERPNext; kế hoạch đã duyệt không đổi. Lần so sau tính theo số lượng mới của lệnh |
 | 11 | Nhập tồn cuối làm tồn đầu của kỳ sau | Nhân viên kế hoạch | Người, trên hệ thống | 13 | Ở kế hoạch nháp của kỳ sau, theo QT-02 |
 | 12 | Sản lượng kỳ này đã điều chỉnh | Nhân viên kế hoạch | Kết thúc | – |  |
 | 13 | Chênh lệch chuyển sang kỳ sau | Nhân viên kế hoạch | Kết thúc | – |  |

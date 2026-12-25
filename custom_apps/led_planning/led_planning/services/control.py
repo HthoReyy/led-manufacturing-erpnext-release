@@ -11,7 +11,7 @@ from led_planning.services import masters
 from led_planning.services import plan as planning
 
 DAY = timedelta(days=1)
-FINISHED = ("Completed", "Stopped", "Closed")
+FIELDS = ("kind", "workstation", "from_date", "to_date", "hours", "loss", "note")
 
 
 class Shop:
@@ -32,20 +32,15 @@ class Shop:
             if not route or any(not step["machine"] for step in route):
                 frappe.throw(_("The BOM of {0} needs operations with a machine and a time.").format(item))
         self.machines = masters.machines(plan.company, {step["machine"] for route in self.routes.values() for step in route})
-        names = [lot.work_order for p in self.plans for lot in p.lots if lot.work_order]
-        self.orders = {o.name: o for o in frappe.get_all("Work Order", {"name": ["in", names]},
-            ["name", "status", "produced_qty", "process_loss_qty", "docstatus", "actual_end_date"])} if names else {}
+        self.orders = planning.lot_orders(self.plans)
         self.lots, self.made = [], defaultdict(float)
         for owner in self.plans:
             for lot in owner.lots:
-                order = self.orders.get(lot.work_order)
-                made = min(flt(lot.qty), flt(order.produced_qty)) if order and order.docstatus == 1 else 0.0
-                # A completed order is finished even when units were lost: nothing of it is made again.
-                finished = bool(order and order.docstatus == 1 and order.status in FINISHED)
+                quantity, made, finished = planning.lot_state(lot, self.orders.get(lot.work_order))
                 if owner is plan:
                     self.made[lot.item_code] += made
-                self.lots.append({"name": self.key(owner, lot), "own": owner is plan, "item": lot.item_code, "qty": 0.0 if finished else flt(lot.qty) - made,
-                                  "days": _open_days(lot, made, is_working), "end_date": getdate(lot.end_date), "sale_date": getdate(lot.sale_date)})
+                self.lots.append({"name": self.key(owner, lot), "own": owner is plan, "item": lot.item_code, "qty": 0.0 if finished else quantity - made,
+                                  "days": _open_days(lot, quantity, made, is_working), "end_date": getdate(lot.end_date), "sale_date": getdate(lot.sale_date)})
         self.demand, self.opening = defaultdict(list), {row.item_code: flt(row.opening_stock) for row in plan.items}
         for row in plan.days:
             if getdate(plan.from_date) <= getdate(row.date) <= getdate(plan.to_date):
@@ -76,14 +71,14 @@ class Shop:
         return self.assess(result), result
 
 
-def _open_days(lot, made, is_working):
+def _open_days(lot, quantity, made, is_working):
     """The planned daily quantities of a lot that are not made yet."""
     rows = []
-    for day, quantity in planning.lot_days(lot, is_working):
-        used = min(made, quantity)
+    for day, units in planning.lot_days(lot, is_working, quantity):
+        used = min(made, units)
         made -= used
-        if quantity > used:
-            rows.append((day, quantity - used))
+        if units > used:
+            rows.append((day, units - used))
     return rows
 
 
@@ -102,8 +97,8 @@ def _overtime(hours, machines):
 
 
 def _event(values, machines):
-    """One checked disruption from the page."""
-    event = {key: values.get(key) for key in ("kind", "workstation", "from_date", "to_date", "hours", "loss", "note")}
+    """One checked disruption, from the page or from its document."""
+    event = {key: values.get(key) for key in FIELDS}
     if event["kind"] not in (*capacity.STOPS, "Staff shortage", "Overtime"):
         frappe.throw(_("Choose the kind of event."))
     if not event["from_date"] or not event["to_date"] or getdate(event["to_date"]) < getdate(event["from_date"]):
@@ -125,7 +120,7 @@ def overview(plan):
     rows = []
     for lot in plan.lots:
         order, state = shop.orders.get(lot.work_order), by_lot.get(shop.key(plan, lot))
-        rows.append({"lot": lot.lot, "item_code": lot.item_code, "qty": lot.qty, "made": flt(order.produced_qty) if order and order.docstatus == 1 else 0,
+        rows.append({"lot": lot.lot, "item_code": lot.item_code, "qty": planning.lot_state(lot, order)[0], "made": flt(order.produced_qty) if order and order.docstatus == 1 else 0,
             "start_date": lot.start_date, "end_date": lot.end_date, "sale_date": lot.sale_date, "work_order": lot.work_order, "order_status": order and order.status,
             "finish": state["finish"] if state else (getdate(order.actual_end_date) if order and order.actual_end_date else None), "delay": state["delay"] if state else 0,
             "late_for_sale": bool(state and state["late_for_sale"]), "done": state is None})
@@ -164,25 +159,30 @@ def compare(plan, values, overtime):
 
 
 def apply(plan, values, response, overtime):
-    """Record the event with the chosen response and move the expected finish of the open lots."""
-    if response not in capacity.RESPONSES:
+    """Record the event with the chosen response. Saving it moves the expected finish of the open lots."""
+    doc = frappe.new_doc("LED Production Event")
+    doc.update({key: values.get(key) for key in FIELDS})
+    doc.update({"plan": plan.name, "response": response, "overtime_hours": flt(overtime)})
+    doc.insert()
+    return doc.name
+
+
+def settle(doc, plan):
+    """Check an active event and write what its response leads to."""
+    if doc.response not in capacity.RESPONSES:
         frappe.throw(_("Choose a response."))
     shop = Shop(plan)
-    event, overtime = _event(values, shop.machines), _overtime(overtime, shop.machines)
-    found = shop.run([event], response, overtime)[0]
-    doc = frappe.new_doc("LED Production Event")
-    doc.update({**event, "plan": plan.name, "response": response, "overtime_hours": flt(overtime) if capacity.RESPONSES[response][1] else 0,
-                "late_lots": found["late_lots"], "extra_cost": found["extra_cost"]})
-    doc.insert()
-    refresh(plan)
-    return doc.name
+    shop.active = [event for event in shop.active if event.name != doc.name]
+    event = _event(doc, shop.machines)
+    doc.overtime_hours = _overtime(doc.overtime_hours, shop.machines) if capacity.RESPONSES[doc.response][1] else 0
+    found = shop.run([event], doc.response, doc.overtime_hours)[0]
+    doc.update({"late_lots": found["late_lots"], "extra_cost": found["extra_cost"]})
 
 
 def cancel_event(name):
     doc = frappe.get_doc("LED Production Event", name)
     doc.status = "Cancelled"
     doc.save()
-    refresh(frappe.get_doc("LED Plan", doc.plan))
 
 
 def refresh(plan):

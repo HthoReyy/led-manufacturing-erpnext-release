@@ -116,7 +116,7 @@
    "label": "Closed",
    "allow_on_submit": 1,
    "no_copy": 1,
-   "description": "A closed plan no longer reserves stock or machines."
+   "description": "A closed plan can only be viewed. It no longer reserves materials or machines."
   },
   {
    "fieldname": "sb_result",
@@ -352,7 +352,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-24 18:00:00.000000",
+ "modified": "2026-12-25 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "LED Planning",
  "name": "LED Plan",

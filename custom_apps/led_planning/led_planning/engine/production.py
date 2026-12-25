@@ -121,7 +121,8 @@ def level(lots, minutes, capacity, earliest, is_working, fixed=None, days=None):
 
     Days are visited from the last to the first. On a day with too much work for a machine, units of the lot with the
     latest sales week that may still move go to the working day before; that day is checked when the sweep reaches it.
-    Returns {machine: minutes above the regular hours after levelling, from `earliest` to the last day of work} and, per lot, the units made
+    Returns {machine: minutes above the regular hours after levelling, to the last day of work; before `earliest` nothing can be made, so
+    all work there counts} and, per lot, the units made
     before its own first day.
     """
     first = [min((d for d, q in lot["days"] if q), default=None) for lot in lots]
@@ -170,6 +171,10 @@ def level(lots, minutes, capacity, earliest, is_working, fixed=None, days=None):
         for day, used in used_days.items():
             if earliest <= day <= last and used - capacity(machine, day) > EPSILON:
                 short[machine] += used - capacity(machine, day)
+    for lot, made in zip(lots, plan):
+        for machine, per_unit in minutes[lot["item"]].items():
+            if past := sum(quantity for day, quantity in made.items() if day < earliest):
+                short[machine] += past * per_unit
     moved = {}
     for lot, made, start in zip(lots, plan, first):
         lot["days"] = sorted((d, q) for d, q in made.items() if q)

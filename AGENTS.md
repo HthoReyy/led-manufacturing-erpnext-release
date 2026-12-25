@@ -6,7 +6,8 @@ The project owner decides scope, business rules and acceptance. Reply to the own
 
 1. `.specify/memory/constitution.md`
 2. `specs/010-quarterly-production-planning/`, `specs/011-planning-depth/` and `specs/012-theory-alignment/` (`spec.md`, `plan.md`, `tasks.md`,
-   `evidence.md`): the present product. `specs/013-team-release/`: how it reaches the team. `specs/014-guide-and-diagrams/`: the guide and the diagrams
+   `evidence.md`): the present product. `specs/013-team-release/`: how it reaches the team. `specs/014-guide-and-diagrams/`: the guide and the diagrams.
+   `specs/015-document-lifecycle/`: closed, outdated and cancelled plans, one live order for one need
 3. `docs/HUONG_DAN_SU_DUNG.md`: how people use it; `docs/DU_LIEU_DEMO.md`: the assumptions of the demo data
 4. `docs/CO_SO_LY_THUYET.md`: the source of each rule and formula. A change of a rule or formula updates it, and `docs/THAM_KHAO.bib` for a new source
 5. `docs/THIET_KE_HE_THONG.md`: architecture and data model; `docs/SO_DO.md`: UML, DFD and ERD diagrams; `docs/bpmn/`: the processes

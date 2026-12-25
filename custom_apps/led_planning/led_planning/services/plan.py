@@ -11,6 +11,8 @@ from frappe.utils import flt, getdate, now_datetime
 from led_planning.engine import costing, forecasting, production, purchasing
 from led_planning.services import demand, masters
 
+FINISHED = ("Completed", "Stopped", "Closed")  # Work Orders of which nothing more is made, also when units were lost.
+
 
 def calculate(plan):
     """Fill the draft. The caller saves it."""
@@ -146,13 +148,40 @@ def _production(plan, daily, errors, routes):
     return lots
 
 
-def lot_days(lot, is_working):
-    """Planned daily quantities of a saved lot: its schedule, or for a plan of Feature 010 an even spread over its working days."""
+def lot_orders(plans):
+    """The Work Orders of the lots of these plans, by name."""
+    names = [lot.work_order for plan in plans for lot in plan.lots if lot.work_order]
+    return {order.name: order for order in frappe.get_all("Work Order", {"name": ["in", names]},
+        ["name", "status", "qty", "produced_qty", "docstatus", "actual_end_date"])} if names else {}
+
+
+def lot_state(lot, order):
+    """Quantity, units made, and whether nothing more is made of a lot. A person may change the quantity on its Work Order."""
+    if not order or order.docstatus == 2:
+        return flt(lot.qty), 0.0, False
+    submitted = order.docstatus == 1
+    return flt(order.qty), min(flt(order.qty), flt(order.produced_qty)) if submitted else 0.0, submitted and order.status in FINISHED
+
+
+def lot_days(lot, is_working, quantity=None):
+    """Planned daily quantities of a saved lot: its schedule, or for a plan of Feature 010 an even spread over its working days.
+
+    quantity: the units of its Work Order. What differs from the plan is added to, or taken from, the last days.
+    """
     if lot.get("schedule"):
-        return [(getdate(day), quantity) for day, quantity in json.loads(lot.schedule)]
-    start, end = getdate(lot.start_date), getdate(lot.end_date)
-    open_days = [start + timedelta(days=i) for i in range((end - start).days + 1) if is_working(start + timedelta(days=i))] or [end]
-    return list(zip(open_days, production.spread(lot.qty, len(open_days))))
+        rows = [(getdate(day), units) for day, units in json.loads(lot.schedule)]
+    else:
+        start, end = getdate(lot.start_date), getdate(lot.end_date)
+        open_days = [start + timedelta(days=i) for i in range((end - start).days + 1) if is_working(start + timedelta(days=i))] or [end]
+        rows = list(zip(open_days, production.spread(lot.qty, len(open_days))))
+    change = 0 if quantity is None else flt(quantity) - flt(lot.qty)
+    while change and rows:
+        day, units = rows.pop()
+        if units + change > 0:
+            rows.append((day, units + change))
+            break
+        change += units
+    return rows
 
 
 def approved_load(plan):
@@ -164,30 +193,51 @@ def approved_load(plan):
         for row in other.items:
             if row.item_code not in minutes and row.bom_no:
                 minutes[row.item_code] = masters.minutes_per_machine(masters.product_structure(row.bom_no)[1])
+        orders = lot_orders([other])
         for lot in other.lots:
-            for day, quantity in lot_days(lot, is_working):
-                if day >= first:
+            units, _made, finished = lot_state(lot, orders.get(lot.work_order))
+            for day, quantity in lot_days(lot, is_working, units):
+                if day >= first and not finished:
                     for machine, per_unit in minutes.get(lot.item_code, {}).items():
                         load[machine][day] += quantity * per_unit
     return load
 
 
 def free_materials(plan, items):
-    """Stock on hand, plus what earlier plans will still receive, less what their open lots still need."""
-    free = {item: flt(quantity) for item, quantity in frappe.get_all("Bin", {"warehouse": plan.material_warehouse, "item_code": ["in", items]},
-                                                                      ["item_code", "actual_qty"], as_list=True)}
-    for name in frappe.get_all("LED Plan", {"docstatus": 1, "closed": 0, "company": plan.company, "name": ["!=", plan.name or ""],
-                                            "to_date": ["<", plan.from_date]}, pluck="name"):
-        other = frappe.get_doc("LED Plan", name)
+    """Stock on hand, plus what is still to arrive, less what the open lots of earlier plans still need (FR-006).
+
+    Still to arrive: the open lines of submitted Purchase Orders, also of orders made outside a plan, and what earlier plans have yet to
+    order: the line of a draft, or the planned quantity when there is no live order, because the plan offers to create it again.
+    Orders of the other open plans, for the same or a later period, belong to those plans.
+    """
+    free = defaultdict(float, {item: flt(quantity) for item, quantity in frappe.get_all(
+        "Bin", {"warehouse": plan.material_warehouse, "item_code": ["in", items]}, ["item_code", "actual_qty"], as_list=True)})
+    others = [frappe.get_doc("LED Plan", name) for name in frappe.get_all("LED Plan", {"docstatus": 1, "closed": 0, "company": plan.company, "name": ["!=", plan.name or ""]}, pluck="name")]
+    earlier = [other for other in others if getdate(other.to_date) < getdate(plan.from_date)]
+    kept = {row.purchase_order_item for other in others if other not in earlier for row in other.materials if row.purchase_order_item}
+    lines = frappe.db.sql("""
+        select i.name, i.item_code, i.docstatus, (i.qty - i.received_qty) * i.conversion_factor as quantity
+        from `tabPurchase Order Item` i join `tabPurchase Order` o on o.name = i.parent
+        where o.docstatus < 2 and o.status != 'Closed' and o.company = %s and i.warehouse = %s and i.item_code in %s""",
+        (plan.company, plan.material_warehouse, tuple(items) or ("",)), as_dict=True)
+    drafts = {line.name: line for line in lines if line.docstatus == 0}
+    for line in lines:
+        if line.docstatus == 1 and line.name not in kept:
+            free[line.item_code] += max(0, flt(line.quantity))
+    live = set(frappe.get_all("Purchase Order", {"docstatus": ["<", 2], "name": ["in", [row.purchase_order for other in earlier for row in other.materials if row.purchase_order] or [""]]}, pluck="name"))
+    for other in earlier:
         for row in other.materials:
-            received = flt(frappe.db.get_value("Purchase Order Item", row.purchase_order_item, "received_qty")) if row.purchase_order_item else 0
-            free[row.item_code] = free.get(row.item_code, 0) + max(0, flt(row.order_qty) - received)
+            if row.purchase_order not in live:
+                free[row.item_code] += flt(row.order_qty)
+            elif line := drafts.pop(row.purchase_order_item, None):
+                free[line.item_code] += flt(line.quantity)
         usage = {row.item_code: json.loads(row.standard_detail or "{}").get("materials", {}) for row in other.items}
+        orders = lot_orders([other])
         for lot in other.lots:
-            made = flt(frappe.db.get_value("Work Order", lot.work_order, "produced_qty")) if lot.work_order else 0
+            units, made, finished = lot_state(lot, orders.get(lot.work_order))
             for item, (quantity, _rate) in usage[lot.item_code].items():
-                free[item] = free.get(item, 0) - max(0, flt(lot.qty) - made) * quantity
-    return {item: max(0.0, free.get(item, 0)) for item in items}
+                free[item] -= 0 if finished else (units - made) * quantity
+    return {item: max(0.0, free[item]) for item in items}
 
 
 def _materials(plan, lots, structures):
@@ -221,6 +271,30 @@ def hold_days(plan, needs, index):
     need = needs[index]
     later = next((other["required_by"] for other in needs[index + 1:] if other["item"] == need["item"]), getdate(plan.to_date))
     return max(0, (getdate(later) - getdate(need["required_by"])).days)
+
+
+def choose_supplier(plan, row, supplier):
+    """Take the supplier a person chose. The units beyond the need serve the later deliveries, so all material rows are made again."""
+    assign_supplier(plan, row, supplier)
+    lots = [{"lot": lot.lot, "item_code": lot.item_code, "qty": lot.qty, "start_date": getdate(lot.start_date)} for lot in plan.lots]
+    _materials(plan, lots, {row.item_code: masters.product_structure(row.bom_no)[2] for row in plan.items})
+
+
+def outdated(plan):
+    """How many lots and material rows of a draft a new calculation would change."""
+    fresh = frappe.get_doc(plan.as_dict())
+    fresh.docstatus = 0
+    calculate(fresh)
+
+    def rows(doc):
+        return ({(r.lot, flt(r.qty, 2), str(r.start_date), str(r.end_date)) for r in doc.lots},
+                {(r.item_code, str(r.required_by), r.supplier or "", flt(r.order_qty, 2), flt(r.rate, 2)) for r in doc.materials})
+
+    def changed(before, after, size):
+        return len({row[:size] for row in before ^ after})
+
+    (lots, materials), (new_lots, new_materials) = rows(plan), rows(fresh)
+    return changed(lots, new_lots, 1), changed(materials, new_materials, 2)
 
 
 def supplier_options(plan, row, measured=None, days=None):

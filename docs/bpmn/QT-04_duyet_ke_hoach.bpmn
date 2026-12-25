@@ -52,7 +52,7 @@
       <bpmn:outgoing>Flow_7</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:businessRuleTask id="check" name="Kiểm tra điều kiện duyệt">
-      <bpmn:documentation>Đã tính, không trùng ngày với kế hoạch đã duyệt khác, mọi vật tư cần mua có nhà cung cấp</bpmn:documentation>
+      <bpmn:documentation>Đã tính, số liệu còn mới, không trùng ngày với kế hoạch đã duyệt khác, mọi vật tư cần mua có nhà cung cấp</bpmn:documentation>
       <bpmn:incoming>Flow_7</bpmn:incoming>
       <bpmn:outgoing>Flow_8</bpmn:outgoing>
     </bpmn:businessRuleTask>

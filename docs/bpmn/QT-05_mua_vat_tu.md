@@ -40,7 +40,7 @@ Tệp BPMN 2.0 để mở và sửa: [QT-05_mua_vat_tu.bpmn](QT-05_mua_vat_tu.bp
 
 ## Chạy thử với tình huống thật của bản demo
 
-1. **Quý 2/2027.** Sau khi duyệt, `muahang` bấm một lần và có 17 đơn nháp, tổng 531.333.000 ₫, đúng bằng tiền mua của kế hoạch.
+1. **Quý 2/2027.** Sau khi duyệt, `muahang` bấm một lần và có 17 đơn nháp, tổng 531.370.250 ₫, đúng bằng tiền mua của kế hoạch.
 2. **Quý 1/2027.** Mọi lần giao đã có đơn (27 đơn: 14 đã gửi, 13 nháp chờ ngày đặt). Nút không còn, trang ghi “Mọi lần giao đã có Đơn mua hàng”.
 3. **Xóa nhầm đơn nháp.** Kế hoạch gỡ liên kết với đơn đã xóa. Bấm tạo lần nữa thì chỉ đơn bị thiếu được tạo lại.
 

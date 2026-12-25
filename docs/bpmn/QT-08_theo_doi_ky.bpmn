@@ -67,7 +67,7 @@
       <bpmn:outgoing>Flow_10</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:userTask id="edit" name="Sửa số lượng trên Lệnh sản xuất nháp">
-      <bpmn:documentation>Người dùng sửa trong ERPNext; kế hoạch đã duyệt không đổi</bpmn:documentation>
+      <bpmn:documentation>Người dùng sửa trong ERPNext; kế hoạch đã duyệt không đổi. Lần so sau tính theo số lượng mới của lệnh</bpmn:documentation>
       <bpmn:incoming>Flow_9</bpmn:incoming>
       <bpmn:outgoing>Flow_11</bpmn:outgoing>
     </bpmn:userTask>

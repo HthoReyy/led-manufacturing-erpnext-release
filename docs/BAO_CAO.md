@@ -40,7 +40,7 @@ Trong một báo cáo chỉ dùng **một** lần nạp, và ghi ngày nạp c�
 | Dự kiến bán | 2.772 | 2.660 | 2.423 |
 | Cần sản xuất | 2.787 | 2.647 | 2.370 |
 | Số lô | 41 | 39 | 39 |
-| Tiền mua vật tư | 646.139.000 ₫ | 585.558.000 ₫ | 531.333.000 ₫ |
+| Tiền mua vật tư | 646.139.000 ₫ | 585.558.000 ₫ | 531.370.250 ₫ |
 | Giá thành chuẩn của sản lượng | 810.973.800 ₫ | 753.595.800 ₫ | 673.890.000 ₫ |
 | Làm sớm do san tải | 277 | 323 | 45 |
 | Giờ máy thiếu khi lập | 0 | 57,2 | 0 |
@@ -85,8 +85,8 @@ Giá thành: 5 trong 41 lô vượt chuẩn từ 5%. Nguyên nhân chính: giá 
 
 | Loại | Kết quả |
 |---|---|
-| Thuật toán, không cần ERPNext | 52/52 |
-| Tích hợp trên ERPNext: số liệu, quyền, chứng từ, giá thành | 29/29 |
+| Thuật toán, không cần ERPNext | 53/53 |
+| Tích hợp trên ERPNext: số liệu, quyền, chứng từ, giá thành | 41/41 |
 | Trọn luồng trên trình duyệt, ba người dùng | 16/16 |
 | Quy mô: 200 sản phẩm × 91 ngày | 49,5 giây (giới hạn 120) |
 | Hai người cùng tạo đơn | Không trùng đơn |

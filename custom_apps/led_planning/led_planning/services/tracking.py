@@ -8,7 +8,7 @@ from frappe.utils import flt, getdate, nowdate
 
 from led_planning.engine import forecasting
 from led_planning.services import demand, masters
-from led_planning.services.control import FINISHED
+from led_planning.services import plan as planning
 
 DAY = timedelta(days=1)
 
@@ -38,8 +38,7 @@ def tracking(plan):
     for row in plan.days:
         if start <= getdate(row.date) <= until:
             planned[row.item_code] += flt(row.forecast_qty)
-    orders = {o.name: o for o in frappe.get_all("Work Order", {"name": ["in", [l.work_order for l in plan.lots if l.work_order] or [""]], "docstatus": 1},
-                                                ["name", "produced_qty", "status"])}
+    orders = planning.lot_orders([plan])
     rows = []
     for row in plan.items:
         series = history.get(row.item_code, [])
@@ -51,11 +50,10 @@ def tracking(plan):
             if lot.item_code != row.item_code:
                 continue
             order = orders.get(lot.work_order)
-            done = flt(order.produced_qty) if order else 0.0
-            made += min(flt(lot.qty), done)
-            if not (order and order.status in FINISHED):
-                still += max(0.0, flt(lot.qty) - done)
-            if not order and getdate(lot.start_date) > today:
+            quantity, done, finished = planning.lot_state(lot, order)
+            made += done
+            still += 0 if finished else quantity - done
+            if not (order and order.docstatus == 1) and getdate(lot.start_date) > today:
                 waiting.append(lot.lot)
         closing = flt(row.opening_stock) + made + still - actual - rest.get(row.item_code, 0.0)
         change = flt(row.safety_stock) - closing

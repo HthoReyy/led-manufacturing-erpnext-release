@@ -28,7 +28,8 @@
   "late_days",
   "reason",
   "purchase_order",
-  "purchase_order_item"
+  "purchase_order_item",
+  "replaced_orders"
  ],
  "fields": [
   {
@@ -200,10 +201,19 @@
    "allow_on_submit": 1,
    "no_copy": 1,
    "hidden": 1
+  },
+  {
+   "fieldname": "replaced_orders",
+   "fieldtype": "Small Text",
+   "label": "Replaced Orders",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1,
+   "hidden": 1
   }
  ],
  "links": [],
- "modified": "2026-12-24 10:00:00.000000",
+ "modified": "2026-12-25 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "LED Planning",
  "name": "LED Plan Material",

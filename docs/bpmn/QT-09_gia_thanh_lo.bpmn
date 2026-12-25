@@ -72,6 +72,7 @@
       <bpmn:outgoing>Flow_11</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:userTask id="close" name="Đánh dấu Đã đóng trên kế hoạch">
+      <bpmn:documentation>Từ đây kế hoạch chỉ xem được. Bỏ dấu để mở lại</bpmn:documentation>
       <bpmn:incoming>Flow_10</bpmn:incoming>
       <bpmn:outgoing>Flow_12</bpmn:outgoing>
     </bpmn:userTask>

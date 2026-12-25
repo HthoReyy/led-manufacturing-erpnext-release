@@ -265,7 +265,7 @@ flowchart TB
   d3 -->|"Đúng"| a6("Tồn an toàn<br/>theo công thức 5") --> a8
   d3 -->|"Không"| a7("Tồn an toàn = số ngày bán<br/>× bán trung bình ngày") --> a8
   a8("Mỗi tuần bán một lô, xong trước tuần bán") --> a9("San tải theo giờ máy còn trống<br/>(xem SD-09)")
-  a9 --> a10("Bung định mức, trừ tồn vật tư,<br/>gộp nhu cầu theo tháng")
+  a9 --> a10("Bung định mức, trừ tồn và hàng sắp về<br/>mà kỳ trước không cần, gộp theo tháng")
   a10 --> a11("Chọn nhà cung cấp cho từng đợt giao<br/>(xem SD-08)")
   a11 --> a12("Lưu kết quả và thời điểm tính<br/>vào LED Plan") --> e2(((" ")))
 ```
@@ -464,9 +464,10 @@ sequenceDiagram
     L->>L: đã tính chưa?
     L->>DB: có kế hoạch đã duyệt nào trùng ngày?
     L->>L: vật tư nào chưa có nhà cung cấp?
+    L->>L: tính thử lại, lô và vật tư có còn như bản đã lưu?
     alt một điều kiện không đạt
       L-->>U: thông báo lý do, kế hoạch vẫn là nháp
-    else đạt cả ba
+    else đạt cả bốn
       L->>DB: docstatus = 1
       L-->>U: thành công
       U->>A: view(name)
@@ -489,6 +490,7 @@ sequenceDiagram
   participant E as Đơn mua hàng (ERPNext)
   B1->>O: Tạo Đơn mua hàng nháp
   O->>DB: đọc kế hoạch và các dòng, có khóa
+  Note over O,DB: từ chối khi kế hoạch chưa duyệt hoặc đã đóng
   DB-->>O: đã khóa cho người mua 1
   B2->>O: Tạo Đơn mua hàng nháp
   O->>DB: đọc kế hoạch, có khóa
@@ -588,7 +590,8 @@ sequenceDiagram
   Note over M,C: đến đây chưa lưu gì
   M->>A: Áp dụng
   A->>C: apply(plan, event, response)
-  C->>DB: tạo Sự cố sản xuất (kiểm tra quyền)
+  C->>DB: lưu Sự cố sản xuất
+  Note over C,DB: Lưu, sửa hoặc xóa chứng từ này trên form<br/>cũng chạy từ đây: kiểm tra quyền, kế hoạch còn mở,<br/>giới hạn tăng ca
   C->>E: mô phỏng lại với sự cố đã ghi
   E-->>C: ngày xong mới của từng lô
   C->>DB: ghi ngày xong dự kiến, chi phí tăng ca vào lô
@@ -616,8 +619,10 @@ sequenceDiagram
   E-->>P: danh sách xếp hạng, mỗi nơi một lý do
   P->>A: Chọn, kèm lý do
   A->>A: kiểm tra quyền sửa bản nháp
-  A->>S: assign_supplier
+  A->>S: choose_supplier
   S->>L: ghi nhà cung cấp, giá, ngày và dấu Người dùng chọn
+  S->>E: tính lại các đợt giao, phần mua dư trừ vào đợt sau
+  S->>L: ghi lại các dòng vật tư
   A->>L: lưu, ghi lý do vào Hoạt động
   A-->>P: bảng và tổng tiền mới
   Note over S,L: Tính lại vẫn giữ lựa chọn này nếu nơi đó còn báo giá
@@ -639,7 +644,7 @@ sequenceDiagram
   T->>D: đơn theo ngày giao, đến hôm qua
   T->>F: dự báo lại đến cuối kỳ
   F-->>T: dự báo mới cho phần còn lại
-  T->>W: số đã làm, trạng thái từng lô
+  T->>W: số lượng của lệnh, số đã làm, trạng thái từng lô
   T->>T: tồn cuối dự kiến, làm thêm hay làm bớt
   T-->>U: bảng Kỳ này đến nay
   Note over U,T: không ghi gì, kế hoạch đã duyệt giữ nguyên
@@ -683,14 +688,14 @@ Trạng thái ghi bằng chữ hiện trên màn hình tiếng Việt, trong ngo
 ```mermaid
 stateDiagram-v2
   [*] --> Nhap: Tạo Đơn mua hàng nháp
-  Nhap --> [*]: Xóa, kế hoạch tạo lại được
+  Nhap --> [*]: Xóa (kế hoạch tạo lại được), hoặc xóa theo kế hoạch bị hủy
   Nhap --> Huy: Loại bỏ
   Nhap --> NhanVaTT: Gửi
   NhanVaTT --> CanTT: Gửi biên nhận, đã nhận đủ
   NhanVaTT --> NhanVaTT: Nhận một phần
   CanTT --> HoanThanh: Có hóa đơn, ngoài phạm vi
   NhanVaTT --> Huy: Hủy
-  Huy --> Nhap: Sửa đổi, hoặc tạo lại từ kế hoạch
+  Huy --> Nhap: Sửa đổi hoặc tạo lại từ kế hoạch, chỉ một trong hai
   HoanThanh --> [*]
   Nhap: Nháp (Draft)
   NhanVaTT: Nhận và thanh toán (To Receive and Bill)
@@ -938,7 +943,7 @@ flowchart LR
     std["Bảng giá chuẩn"]
     sup["Báo giá, bậc giá"]
     pr["Biên nhận mua hàng"]
-    stk["Tồn kho"]
+    stk["Tồn kho, đơn mua còn mở"]
     se["Bút toán, thẻ công việc"]
   end
   subgraph S["Số trên trang"]
@@ -1006,16 +1011,22 @@ classDiagram
     +validate_dates()
     +before_submit()
     +before_cancel()
+    +on_cancel()
+    +check_running()
   }
   class LEDProductionEvent {
     <<DocType>>
     +validate()
+    +on_update()
+    +after_delete()
   }
   class plan {
     <<services>>
     +calculate(plan)
     +supplier_options()
-    +assign_supplier()
+    +choose_supplier()
+    +free_materials()
+    +outdated(plan)
   }
   class orders {
     <<services>>
@@ -1027,7 +1038,9 @@ classDiagram
     +overview()
     +compare()
     +apply()
+    +settle()
     +cancel_event()
+    +refresh(plan)
     +maintenance_dates()
   }
   class tracking {

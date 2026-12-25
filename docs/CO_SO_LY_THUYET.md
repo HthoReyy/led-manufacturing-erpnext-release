@@ -75,7 +75,7 @@ Dòng không có mã là quyết định thiết kế, không phải quy tắc n
 
 | Quyết định | Cơ sở | Nguồn | Trạng thái |
 |---|---|---|---|
-| Nhu cầu vật tư theo BOM nhiều cấp, trừ tồn có thể dùng, lùi thời gian kiểm hàng (BR-003) | Logic MRP: nổ BOM, tính nhu cầu ròng, lùi thời gian | Dolgui và Prodhon (2007); Jacobs và cộng sự (2011), sách | Theo lý thuyết |
+| Nhu cầu vật tư theo BOM nhiều cấp, trừ tồn có thể dùng (tồn kho + hàng sắp về − nhu cầu còn lại của kỳ trước), lùi thời gian kiểm hàng (BR-003) | Logic MRP: nổ BOM, trừ tồn và lượng sẽ nhận theo lịch, lùi thời gian | Dolgui và Prodhon (2007); Jacobs và cộng sự (2011), sách | Theo lý thuyết |
 | Gom nhu cầu một vật tư theo tháng (hoặc tuần) thành một lần giao | Lập lô theo chu kỳ (periodic order quantity) | Silver, Pyke và Thomas (2017), sách | Theo lý thuyết; chu kỳ là **giả định** người dùng chọn |
 | Tồn an toàn vật tư lấy từ ô Safety Stock của Item, không tính từ dữ liệu (BR-011) | Rủi ro số lượng thì dùng tồn an toàn; rủi ro thời gian giao thì dùng thời gian đệm (safety lead time) | Whybark và Williams (1976) | **Giả định**; hướng phát triển ở mục 8 |
 | Chọn nhà cung cấp: kịp hạn và đủ tin cậy thì tổng tiền thấp nhất; nếu không có thì bên kịp hạn; nếu không có thì bên về sớm nhất (BR-004) | Giá, thời gian giao và chất lượng giao hàng là các tiêu chí được dùng nhiều nhất | Weber, Current và Benton (1991); Ho, Xu và Dey (2010) | Theo lý thuyết về tiêu chí. Cách xếp thứ tự lần lượt (không cộng điểm) là **giả định** để dễ giải thích |
@@ -265,6 +265,10 @@ ngày 24/12/2026. Chúng vẫn là giả định, không phải số đo, và c�
   - San tải chỉ dùng máy ghi trên BOM. Máy cùng loại chỉ dùng ở bước 4.
   - Mua lên bậc không tính giá trị của phần dư sau cuối kỳ.
   - Tồn an toàn vật tư do người nhập.
+  - Hàng sắp về được cộng theo tổng lượng, không xét ngày về. Bước 4 mô phỏng giờ máy, chưa dời lô khi vật tư về trễ.
+  - Mỗi vật tư và bán thành phẩm dùng một phiên bản BOM trong một kế hoạch. Hai thành phẩm dùng hai phiên bản BOM của cùng một bán thành phẩm thì chưa hỗ trợ.
+  - Tồn bán thành phẩm không được trừ, vì lệnh sản xuất làm bán thành phẩm ngay trong lô và không nhập kho.
+  - Giá chuẩn là giá mới nhất trong bảng Standard Buying lúc tính; ngày hết hạn của giá này chưa được kiểm.
   - Giới hạn tăng ca theo năm chưa được kiểm.
   - Mọi dữ liệu là tổng hợp, không phải số của doanh nghiệp thật.
 

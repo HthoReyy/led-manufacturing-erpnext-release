@@ -109,6 +109,7 @@ erDiagram
     date end_date
     date expected_finish
     json schedule "số lượng từng ngày"
+    text replaced_orders "các lệnh đã hủy trước đó"
   }
   LED_PLAN_MATERIAL {
     date required_by
@@ -119,6 +120,7 @@ erDiagram
     date order_date
     date receipt_date
     percent on_time
+    text replaced_orders "các đơn đã hủy trước đó"
   }
   LED_PRODUCTION_EVENT {
     string kind
@@ -185,10 +187,11 @@ sequenceDiagram
 stateDiagram-v2
   [*] --> Nhap: Tạo và tính
   Nhap --> Nhap: Tính lại, sửa tồn đầu kỳ, đổi nhà cung cấp
-  Nhap --> DaDuyet: Quản lý duyệt (Submit)
+  Nhap --> DaDuyet: Quản lý duyệt (Submit), khi số liệu còn mới
   DaDuyet --> DaDuyet: Tạo đơn nháp, ghi sự cố, theo dõi
-  DaDuyet --> DaDong: Hết kỳ
-  DaDuyet --> DaHuy: Hủy, khi không còn đơn đã gửi
+  DaDuyet --> DaDong: Hết kỳ, từ đây chỉ xem
+  DaDong --> DaDuyet: Mở lại, khi không trùng kỳ
+  DaDuyet --> DaHuy: Hủy, khi không còn đơn đã gửi. Đơn nháp bị xóa theo
   DaHuy --> Nhap: Lập bản sửa đổi (Amend)
   DaDong --> [*]
   Nhap: Nháp
@@ -197,11 +200,15 @@ stateDiagram-v2
   DaHuy: Đã hủy
 ```
 
-Khi duyệt, hệ thống từ chối nếu kế hoạch chưa tính, có vật tư chưa có nhà cung cấp, hoặc trùng ngày với một kế hoạch đã duyệt còn mở.
+Khi duyệt, hệ thống từ chối nếu kế hoạch chưa tính, có vật tư chưa có nhà cung cấp, trùng ngày với một kế hoạch đã duyệt còn mở, hoặc số liệu đã cũ.
+Để biết số liệu còn mới hay không, `outdated()` tính thử lại trong bộ nhớ rồi so lô và dòng vật tư với bản đã lưu; khác thì phải bấm **Tính lại**.
+
+Kế hoạch đã đóng chỉ xem được. Máy chủ kiểm tra điều này ở một chỗ, `check_running()` của `LED Plan`, cho việc tạo đơn và cho mọi thay đổi của Sự cố sản xuất, từ trang hay từ form.
 
 **Tạo đơn không trùng.** Hàm tạo đơn đọc kế hoạch, các dòng con và trạng thái đơn bằng truy vấn có khóa (`SELECT … FOR UPDATE`), rồi chỉ tạo đơn cho lô hoặc lần giao
 chưa có đơn còn sống. Đọc có khóa là cần thiết: một yêu cầu đọc thường chỉ thấy dữ liệu của lần đọc đầu tiên, nên có thể không thấy đơn mà người khác vừa tạo.
 Bấm hai lần, hoặc hai người cùng bấm, vẫn ra đúng một đơn; người đến sau nhận 0 đơn. Đơn nháp bị xóa thì kế hoạch tạo lại được; đơn được sửa đổi (Amend) thì kế hoạch trỏ sang đơn mới.
+Mỗi lô và mỗi lần giao nhớ các đơn đã hủy trước đó (`replaced_orders`), nên sửa đổi một đơn cũ bị từ chối khi đã có đơn khác còn sống cho cùng nhu cầu.
 
 ## 6. Mô phỏng sự cố
 

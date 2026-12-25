@@ -3,6 +3,8 @@ import frappe
 from frappe import _
 from frappe.utils import flt, get_datetime, getdate
 
+from led_planning.services import links
+
 
 def _locked(name):
     """The approved plan, held so that two people cannot create the same document twice.
@@ -20,8 +22,7 @@ def _locked(name):
     else:
         frappe.throw(_("Somebody else has just changed this plan or created its orders. Refresh the page."))
     plan.check_permission("read")
-    if plan.docstatus != 1:
-        frappe.throw(_("Approve the plan first."))
+    plan.check_running()
     return plan
 
 
@@ -54,7 +55,7 @@ def create_purchase_orders(name):
                          "discount_amount": listed - rate})
         order.insert()
         for line, row in zip(lines, rows):
-            row.db_set({"purchase_order": order.name, "purchase_order_item": line.name}, update_modified=False)
+            row.db_set({"purchase_order": order.name, "purchase_order_item": line.name, "replaced_orders": links.replaced(row, row.purchase_order)}, update_modified=False)
         created.append(order.name)
     return created
 
@@ -71,9 +72,9 @@ def create_work_orders(name, until=None):
         order.update({"company": plan.company, "production_item": lot.item_code, "bom_no": boms[lot.item_code], "qty": lot.qty, "use_multi_level_bom": 1,
             "skip_transfer": 1, "source_warehouse": plan.material_warehouse, "wip_warehouse": plan.wip_warehouse, "fg_warehouse": plan.fg_warehouse,
             "planned_start_date": get_datetime(f"{lot.start_date} 08:00:00"), "planned_end_date": get_datetime(f"{lot.expected_finish or lot.end_date} 17:00:00"),
-            "expected_delivery_date": lot.sale_date, "description": f"{plan.plan_name} · {lot.lot}"})
+            "expected_delivery_date": lot.sale_date, "additional_operating_cost": flt(lot.overtime_cost), "description": f"{plan.plan_name} · {lot.lot}"})
         order.set_work_order_operations()
         order.insert()
-        lot.db_set("work_order", order.name, update_modified=False)
+        lot.db_set({"work_order": order.name, "replaced_orders": links.replaced(lot, lot.work_order)}, update_modified=False)
         created.append(order.name)
     return created

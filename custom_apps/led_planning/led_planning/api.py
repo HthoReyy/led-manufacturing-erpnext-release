@@ -99,6 +99,7 @@ def approve(name):
 def view(name):
     """Everything the first three steps show."""
     plan = _plan(name)
+    running = plan.docstatus == 1 and not plan.closed
     items = [row.item_code for row in plan.items]
     pick = lambda rows, fields: [{f: row.get(f) for f in fields} for row in rows]
     documents = lambda doctype, field, rows: {d.name: d for d in frappe.get_all(doctype, {"name": ["in", list({r.get(field) for r in rows if r.get(field)}) or [""]]}, ["name", "docstatus", "status"])}
@@ -117,8 +118,8 @@ def view(name):
         "purchase_orders": documents("Purchase Order", "purchase_order", plan.materials), "work_orders": documents("Work Order", "work_order", plan.lots),
         "history": demand.recent(plan.company, items, getdate(plan.plan_date) - timedelta(days=1), 90) if items else [],
         "can": {"write": plan.docstatus == 0 and _may("LED Plan", "write", plan), "approve": plan.docstatus == 0 and _may("LED Plan", "submit", plan),
-            "purchase": plan.docstatus == 1 and _may("Purchase Order", "create"), "produce": plan.docstatus == 1 and _may("Work Order", "create"),
-            "control": plan.docstatus == 1 and _may("LED Production Event", "create")},
+            "purchase": running and _may("Purchase Order", "create"), "produce": running and _may("Work Order", "create"),
+            "control": running and _may("LED Production Event", "create")},
     }
 
 
@@ -135,8 +136,7 @@ def choose_supplier(name, row, supplier, reason=None):
     plan = _plan(name, "write")
     line = next((r for r in plan.materials if r.name == row), None) or frappe.throw(_("Refresh the page. The plan was calculated again."))
     before = line.supplier
-    planning.assign_supplier(plan, line, supplier)
-    plan.purchase_amount = sum(flt(r.amount) for r in plan.materials)
+    planning.choose_supplier(plan, line, supplier)  # `line` keeps the choice; the plan has new rows.
     plan.save()
     _note(plan, _("Supplier of {0} needed by {1}: {2} → {3}.").format(line.item_code, line.required_by, before or "–", line.supplier or "–"), reason)
 
@@ -161,8 +161,8 @@ def _planned(name, approved=False):
     plan = _plan(name)
     if not plan.calculated_on:
         frappe.throw(_("Calculate the plan first."))
-    if approved and plan.docstatus != 1:
-        frappe.throw(_("Approve the plan first."))
+    if approved:
+        plan.check_running()
     return plan
 
 

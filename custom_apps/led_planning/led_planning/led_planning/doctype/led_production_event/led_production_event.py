@@ -1,12 +1,25 @@
 import frappe
-from frappe import _
 from frappe.model.document import Document
-from frappe.utils import getdate
+
+from led_planning.services import control
 
 
 class LEDProductionEvent(Document):
+    """The page and the form follow the same rules: every change is checked and moves the expected finish of the open lots."""
+
     def validate(self):
-        if getdate(self.to_date) < getdate(self.from_date):
-            frappe.throw(_("Enter the first and last day of the event."))
-        if frappe.db.get_value("LED Plan", self.plan, "docstatus") != 1:
-            frappe.throw(_("Approve the plan first."))
+        plan = frappe.get_doc("LED Plan", self.plan)
+        plan.check_running()
+        if self.status == "Active":
+            control.settle(self, plan)
+
+    def on_update(self):
+        control.refresh(frappe.get_doc("LED Plan", self.plan))
+
+    def on_trash(self):
+        if frappe.db.get_value("LED Plan", self.plan, "docstatus") == 1:
+            frappe.get_doc("LED Plan", self.plan).check_running()
+
+    def after_delete(self):
+        if frappe.db.get_value("LED Plan", self.plan, "docstatus") == 1:
+            control.refresh(frappe.get_doc("LED Plan", self.plan))

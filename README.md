@@ -73,7 +73,7 @@ Ngoài phạm vi: bán hàng, giao hàng, chăm sóc khách hàng. Đơn bán h�
 | `docs/` | Tài liệu cho người dùng, người viết báo cáo và người trình bày; `docs/bpmn/` là sơ đồ quy trình, `docs/so-do/` là ảnh các sơ đồ còn lại |
 | `scripts/` | `demo_site.py` tạo và quản lý bản demo; `bpmn/` sinh sơ đồ BPMN; `diagrams.py` xuất ảnh các sơ đồ Mermaid |
 | `compose.yaml`, `docker/` | Bản demo chạy bằng Docker |
-| `specs/` | Yêu cầu, thiết kế, công việc và bằng chứng của Feature 010 đến 014 |
+| `specs/` | Yêu cầu, thiết kế, công việc và bằng chứng của Feature 010 đến 015 |
 | `archive/` | [Quy trình ERPNext gốc và thí nghiệm cũ](archive/README.md), để tham khảo, không dùng làm kết quả hiện tại |
 
 ## Kiểm thử

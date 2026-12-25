@@ -84,7 +84,8 @@ Tệp BPMN 2.0 để mở và sửa: [QT-07_dieu_hanh_su_co.bpmn](QT-07_dieu_han
 
 **Nhận xét**
 
-- Gỡ sự kiện khi máy chạy lại sớm: ngày xong dự kiến được tính lại như trước.
+- Gỡ sự kiện khi máy chạy lại sớm: ngày xong dự kiến được tính lại như trước. Sửa hoặc xóa chứng từ LED Production Event cũng vậy.
+- Kế hoạch đã đóng chỉ xem được, nên không ghi và không gỡ sự cố.
 - ERPNext không cho sửa chi phí tăng ca trên lệnh đã gửi. Khi đó tăng ca phải ghi vào phiếu hoàn thành ở QT-06; QT-09 nhắc nếu thiếu.
 
 Thời gian mỗi bước chưa được đo ở doanh nghiệp thật nên tài liệu không đưa ra thời gian trung bình của quy trình.

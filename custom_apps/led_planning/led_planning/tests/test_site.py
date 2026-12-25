@@ -323,6 +323,238 @@ class Site(unittest.TestCase):
     def test_plan_with_submitted_orders_is_not_cancelled(self):
         self.assertRaises(frappe.ValidationError, frappe.get_doc("LED Plan", self.running).cancel)
 
+    # Feature 015: the life of a plan and of its documents
+
+    def draft_order(self, doctype):
+        """A draft of the approved plan, with the rows that point to it."""
+        table, field = {"Purchase Order": ("LED Plan Material", "purchase_order"), "Work Order": ("LED Plan Lot", "work_order")}[doctype]
+        drafts = frappe.get_all(doctype, {"docstatus": 0}, pluck="name")
+        name = frappe.db.get_value(table, {"parent": self.approved, field: ["in", drafts]}, field)
+        return frappe.get_doc(doctype, name), frappe.get_all(table, {field: name}, pluck="name"), table, field
+
+    def cancelled_order(self, doctype):
+        order, rows, table, field = self.draft_order(doctype)
+        order.submit()
+        order.reload()
+        order.cancel()
+        return order, rows, table, field
+
+    @staticmethod
+    def amend(order):
+        amended = frappe.copy_doc(order)
+        amended.update({"amended_from": order.name, "docstatus": 0})
+        return amended.insert()
+
+    def test_a_closed_plan_can_only_be_viewed(self):
+        frappe.set_user(MANAGER)
+        stop = {"kind": "Breakdown", "workstation": "Final Assembly Bench 2", "from_date": add_days(nowdate(), 1), "to_date": add_days(nowdate(), 3)}
+        event = api.apply_response(self.approved, stop, "none")
+        frappe.delete_doc("Work Order", self.draft_order("Work Order")[0].name)
+        plan = frappe.get_doc("LED Plan", self.approved)
+        plan.closed = 1
+        plan.save()
+        self.assertFalse(any(api.view(self.approved)["can"].values()))
+        for call in (lambda: api.create_purchase_orders(self.approved), lambda: api.create_work_orders(self.approved), lambda: api.apply_response(self.approved, stop, "none"),
+                     lambda: api.cancel_event(event), lambda: frappe.delete_doc("LED Production Event", event)):
+            self.assertRaises(frappe.ValidationError, call)
+        self.assertTrue(api.lot_costs(self.approved) and api.production_overview(self.approved)["lots"])
+        plan.reload()
+        plan.closed = 0
+        plan.save()
+        self.assertEqual(len(api.create_work_orders(self.approved)), 1)
+
+    def test_a_plan_is_not_opened_again_over_another_one(self):
+        plan = frappe.get_doc("LED Plan", self.approved)
+        plan.closed = 1
+        plan.save()
+        copy = frappe.copy_doc(plan)
+        copy.update({"docstatus": 0, "closed": 0})
+        planning.calculate(copy)
+        copy.insert()
+        copy.submit()
+        plan.reload()
+        plan.closed = 0
+        self.assertRaises(frappe.ValidationError, plan.save)
+
+    def test_one_need_never_has_two_live_orders(self):
+        for doctype, create in (("Purchase Order", api.create_purchase_orders), ("Work Order", api.create_work_orders)):
+            old, rows, table, field = self.cancelled_order(doctype)
+            made = create(self.approved)
+            self.assertEqual(len(made), 1)
+            frappe.db.savepoint("amend")
+            self.assertRaises(frappe.ValidationError, self.amend, old)
+            frappe.db.rollback(save_point="amend")
+            # Without the second order the amended one takes the rows, also after the second one was deleted.
+            frappe.db.savepoint("discard")
+            frappe.get_doc(doctype, made[0]).discard()
+            self.assertEqual({frappe.db.get_value(table, row, field) for row in rows}, {made[0]})
+            amended = self.amend(old)
+            self.assertEqual({frappe.db.get_value(table, row, field) for row in rows}, {amended.name})
+            self.assertEqual(create(self.approved), [])
+            frappe.db.rollback(save_point="discard")
+            frappe.delete_doc(doctype, made[0])
+            amended = self.amend(old)
+            self.assertEqual({frappe.db.get_value(table, row, field) for row in rows}, {amended.name})
+
+    def test_an_event_changed_on_its_form_follows_the_same_rules(self):
+        frappe.set_user(MANAGER)
+        lots = lambda: {l.lot: (l.expected_finish, flt(l.overtime_cost)) for l in frappe.get_doc("LED Plan", self.approved).lots}
+        stop = {"kind": "Breakdown", "workstation": "Final Assembly Bench 2", "from_date": add_days(nowdate(), 1), "to_date": add_days(nowdate(), 14)}
+        api.cancel_event(api.apply_response(self.approved, stop, "none"))
+        quiet = lots()
+        event = frappe.get_doc("LED Production Event", api.apply_response(self.approved, stop, "none"))
+        disturbed, late = lots(), event.late_lots
+        self.assertNotEqual(quiet, disturbed)
+        event.to_date = add_days(nowdate(), 1)
+        event.save()
+        self.assertNotEqual(lots(), disturbed)
+        self.assertLess(event.late_lots, late)
+        event.status = "Cancelled"
+        event.save()
+        self.assertEqual(lots(), quiet)
+        event.status = "Active"
+        event.to_date = stop["to_date"]
+        event.save()
+        self.assertEqual(lots(), disturbed)
+        for wrong in ({"kind": "Overtime", "hours": 20}, {"kind": "Breakdown", "workstation": None}, {"response": "overtime", "overtime_hours": 9}):
+            event.reload()
+            event.update(wrong)
+            self.assertRaises(frappe.ValidationError, event.save)
+        frappe.delete_doc("LED Production Event", event.name)
+        self.assertEqual(lots(), quiet)
+
+    def test_an_outdated_draft_is_not_approved(self):
+        frappe.set_user(MANAGER)
+        earlier = frappe.get_doc("LED Plan", self.approved)
+        earlier.closed = 1  # Its closing stock and materials no longer lead to the draft.
+        earlier.save()
+        self.assertRaises(frappe.ValidationError, api.approve, self.draft)
+        api.calculate(self.draft)
+        api.approve(self.draft)
+        self.assertEqual(frappe.db.get_value("LED Plan", self.draft, "docstatus"), 1)
+
+    def test_a_cancelled_plan_takes_its_drafts_along(self):
+        frappe.set_user(MANAGER)
+        api.approve(self.draft)
+        made = {"Purchase Order": api.create_purchase_orders(self.draft), "Work Order": api.create_work_orders(self.draft)}
+        plan = frappe.get_doc("LED Plan", self.draft)
+        plan.cancel()
+        for doctype, names in made.items():
+            self.assertTrue(names)
+            self.assertEqual(frappe.get_all(doctype, {"name": ["in", names]}), [])
+        amended = frappe.copy_doc(plan, ignore_no_copy=False)  # As the Amend button copies it.
+        amended.update({"amended_from": plan.name, "docstatus": 0})
+        amended.insert()
+        api.calculate(amended.name)
+        api.approve(amended.name)
+        self.assertEqual(len(api.create_purchase_orders(amended.name)), len(made["Purchase Order"]))
+
+    def test_an_order_of_a_cancelled_plan_is_not_amended(self):
+        frappe.set_user(MANAGER)
+        api.approve(self.draft)
+        order = frappe.get_doc("Purchase Order", api.create_purchase_orders(self.draft)[0])
+        order.submit()
+        order.reload()
+        order.cancel()
+        frappe.get_doc("LED Plan", self.draft).cancel()
+        self.assertRaises(frappe.ValidationError, self.amend, order)
+
+    def test_another_supplier_renews_the_later_deliveries(self):
+        frappe.set_user(PLANNER)
+        plan = frappe.get_doc("LED Plan", self.draft)
+        rows = lambda item: {str(r.required_by): (r.supplier, r.net_qty, r.order_qty) for r in frappe.get_doc("LED Plan", self.draft).materials if r.item_code == item}
+        row, other = next((r, o) for r in plan.materials if r.net_qty and any(m.item_code == r.item_code and m.required_by > r.required_by and m.net_qty for m in plan.materials)
+                          for o in planning.supplier_options(plan, r) if o["supplier"] != r.supplier)
+        before, compare = rows(row.item_code), purchasing.compare
+
+        def large_minimum(*args, **kwargs):
+            options = compare(*args, **kwargs)
+            for option in options:
+                if option["supplier"] == other["supplier"]:
+                    option["order_qty"] += 1000
+            return options
+
+        with patch.object(purchasing, "compare", large_minimum):
+            api.choose_supplier(self.draft, row.name, other["supplier"])
+            after = rows(row.item_code)
+            self.assertEqual(after[str(row.required_by)][0], other["supplier"])
+            self.assertAlmostEqual(sum(q[1] for q in before.values()) - sum(q[1] for q in after.values()), min(1000, sum(q[1] for d, q in before.items() if d > str(row.required_by))), delta=100)
+            api.calculate(self.draft)
+            self.assertEqual(rows(row.item_code), after)
+
+    def test_materials_of_earlier_plans_follow_their_orders(self):
+        plan, order = frappe.get_doc("LED Plan", self.draft), self.draft_order("Purchase Order")[0]
+        line = order.items[0]
+        free = lambda: planning.free_materials(plan, [line.item_code])[line.item_code]
+        frappe.db.set_value("Bin", {"item_code": line.item_code, "warehouse": plan.material_warehouse}, "actual_qty", 100000)  # Away from the floor of zero.
+        start, quantity = free(), line.qty
+        line.qty = quantity + 100
+        order.save()
+        self.assertAlmostEqual(free(), start + 100)
+        order.submit()
+        self.assertAlmostEqual(free(), start + 100)
+        order.update_status("Closed")  # Nothing more will arrive.
+        self.assertAlmostEqual(free(), start - quantity)
+        order.reload()
+        order.update_status("Submitted")
+        order.reload()
+        order.cancel()  # The plan still needs the material and offers to create the order again.
+        self.assertAlmostEqual(free(), start)
+        outside = frappe.copy_doc(order)
+        outside.update({"docstatus": 0, "amended_from": None})
+        outside.insert()
+        self.assertAlmostEqual(free(), start)
+        outside.submit()
+        self.assertAlmostEqual(free(), start + quantity + 100)
+
+    def test_a_finished_lot_with_lost_units_needs_no_material(self):
+        plan, item = frappe.get_doc("LED Plan", self.draft), "RM-LED-CHIP-3030"
+        frappe.db.set_value("Bin", {"item_code": item, "warehouse": plan.material_warehouse}, "actual_qty", 100000)
+        after = planning.free_materials(plan, [item])[item]
+        with patch.object(planning, "FINISHED", ()):
+            before = planning.free_materials(plan, [item])[item]
+        lost = 0
+        running = frappe.get_doc("LED Plan", self.running)
+        usage = {row.item_code: json.loads(row.standard_detail)["materials"].get(item, [0])[0] for row in running.items}
+        for lot in running.lots:
+            order = frappe.db.get_value("Work Order", lot.work_order, ["status", "qty", "produced_qty"], as_dict=True)
+            lost += (order.qty - order.produced_qty) * usage[lot.item_code] if order.status == "Completed" else 0
+        self.assertGreater(lost, 0)
+        self.assertAlmostEqual(after - before, lost)
+
+    def test_a_changed_order_quantity_is_followed(self):
+        day = add_days(frappe.db.get_value("LED Plan", self.approved, "from_date"), 20)
+        order, rows, *_ = self.draft_order("Work Order")
+        lot = frappe.get_doc("LED Plan Lot", rows[0])
+        item = lambda: next(r for r in api.period_tracking(self.approved)["items"] if r["item_code"] == lot.item_code)
+        sold = frappe.get_doc("Sales Order", frappe.get_all("Sales Order", {"docstatus": 1}, pluck="name", order_by="transaction_date desc", limit=1)[0])
+        sale = frappe.copy_doc(sold)
+        sale.update({"docstatus": 0, "transaction_date": add_days(day, -1), "delivery_date": add_days(day, -1), "payment_schedule": []})
+        for line in sale.items:
+            line.delivery_date = add_days(day, -1)
+        sale.insert()
+        sale.submit()
+        with patch("led_planning.services.tracking.nowdate", lambda: str(day)):
+            before = item()
+            order.qty += 40
+            order.save()
+            after = item()
+        self.assertAlmostEqual(after["closing"] - before["closing"], 40)
+        self.assertEqual(before["change"] - after["change"], 40)
+        shown = next(l for l in api.production_overview(self.approved)["lots"] if l["lot"] == lot.lot)
+        self.assertEqual(shown["qty"], order.qty)
+
+    def test_overtime_accepted_first_is_on_the_new_orders(self):
+        frappe.set_user(MANAGER)
+        for name in {lot.work_order for lot in frappe.get_doc("LED Plan", self.approved).lots if frappe.db.get_value("Work Order", lot.work_order, "docstatus") == 0}:
+            frappe.delete_doc("Work Order", name)
+        api.apply_response(self.approved, {"kind": "Breakdown", "workstation": "Final Assembly Bench 2", "from_date": add_days(nowdate(), 1), "to_date": add_days(nowdate(), 14)}, "overtime")
+        made = set(api.create_work_orders(self.approved))
+        lots = [lot for lot in frappe.get_doc("LED Plan", self.approved).lots if lot.work_order in made]
+        self.assertTrue(any(lot.overtime_cost for lot in lots))
+        for lot in lots:
+            self.assertEqual(flt(frappe.db.get_value("Work Order", lot.work_order, "additional_operating_cost")), flt(lot.overtime_cost))
+
     # Permissions
 
     def test_people_do_only_their_part(self):

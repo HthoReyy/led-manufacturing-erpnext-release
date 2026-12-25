@@ -84,7 +84,7 @@ Nút không hiện khi bạn không có quyền. Máy chủ cũng kiểm tra l�
 |---|---|---|
 | 1 | Menu của sản phẩm | **Trang chính**; **Bảng kế hoạch** (nơi làm việc chính); **Danh sách kế hoạch**; **Sự cố sản xuất** |
 | 2 | **Chứng từ ERPNext** | Mở thẳng danh sách Đơn mua hàng, Lệnh sản xuất, Nhà cung cấp, Định mức (BOM), Máy |
-| 3 | Trạng thái kế hoạch | **Nháp** (cam): còn sửa được. **Đã duyệt** (xanh): số đã chốt. **Đã hủy** (đỏ). **Đã đóng** (xám): hết kỳ, không còn giữ vật tư và giờ máy |
+| 3 | Trạng thái kế hoạch | **Nháp** (cam): còn sửa được. **Đã duyệt** (xanh): số đã chốt. **Đã hủy** (đỏ). **Đã đóng** (xám): hết kỳ, chỉ xem được, không còn giữ vật tư và giờ máy |
 | 4 | Ô chọn kế hoạch | Gõ hoặc chọn tên kế hoạch khác |
 | 5 | Sáu thẻ | Tổng quan và năm bước. Đổi thẻ không làm mất dữ liệu |
 | 6 | Nút **⋯** | **Mở chứng từ kế hoạch** và **Kế hoạch mới**. Kế hoạch nháp có thêm nút **Tính lại**, **Duyệt kế hoạch** bên cạnh |
@@ -298,7 +298,7 @@ Mục này chỉ có ở kế hoạch **đã duyệt và đã vào kỳ bán**, 
 | 9 | **Tồn an toàn** | Mức muốn có ở cuối kỳ: 42 |
 | 10 | **Đề xuất** | **Làm thêm 166** = 42 − (−124). Dòng nhỏ cho biết sửa ở đâu |
 
-- "ở các lô chưa bắt đầu: …" nghĩa là còn Lệnh sản xuất nháp để sửa số lượng. Mở lệnh đó trong ERPNext, sửa ô **Số lượng Để Sản xuất**, rồi **Lưu**.
+- "ở các lô chưa bắt đầu: …" nghĩa là còn Lệnh sản xuất nháp để sửa số lượng. Mở lệnh đó trong ERPNext, sửa ô **Số lượng Để Sản xuất**, rồi **Lưu**. Lần so sau, **dự kiến lúc này** và **Đề xuất** tính theo số lượng mới của lệnh.
 - "không còn lô nào để sửa; dùng số này cho kế hoạch sau" nghĩa là nhập tồn cuối dự kiến làm **Tồn đầu kỳ** của kế hoạch sau.
 - "Không cần đổi" nghĩa là tồn cuối dự kiến đã đúng mức. "Kỳ này chưa có đơn nào" nghĩa là chưa có gì để so.
 
@@ -442,7 +442,7 @@ Thuật toán ở sơ đồ [SD-09 San tải](SO_DO.md#sd-09-san-tải).
 | 1 | **Nguyên vật liệu** | |
 | 2 | **Cần trước** | Ngày vật tư phải có trong kho: ngày bắt đầu lô sớm nhất cần nó, trừ 2 ngày kiểm tra đầu vào |
 | 3 | **Tổng nhu cầu** | Lượng mà các lô trong tháng đó cần. Nhu cầu gộp theo tháng, đổi thành tuần được ở thẻ Thiết lập |
-| 4 | **Lấy từ tồn** | Tồn kho còn dùng được, cộng phần dư của đợt trước |
+| 4 | **Lấy từ tồn** | Tồn kho còn dùng được, cộng phần dư của đợt trước. Cách tính tồn dùng được ở ngay dưới bảng |
 | 5 | **Số lượng đặt** | Phần còn thiếu, làm tròn lên theo lượng tối thiểu và hộp |
 | 6 | **Tồn an toàn** | "+… để bù tồn an toàn" khi tồn kho đang thấp hơn mức **Safety Stock** trên hồ sơ vật tư. Chỉ mua bù ở đợt đầu |
 | 7 | **Nhà cung cấp** | Tên, và lý do chọn bằng chữ nhỏ. "Đủ tồn kho" khi không phải mua |
@@ -450,6 +450,12 @@ Thuật toán ở sơ đồ [SD-09 San tải](SO_DO.md#sd-09-san-tải).
 | 9 | **Ngày đặt** | Phải gửi đơn vào ngày này |
 | 10 | **Ngày nhận** | Ngày đặt cộng thời gian giao. "! Trễ 4 ngày" khi về sau ngày cần |
 | 11 | Đơn mua hàng | Mã đơn và trạng thái. Kế hoạch nháp thì là nút **So sánh** |
+
+**Tồn dùng được** = tồn kho hiện có + hàng sắp về − vật tư mà các lô chưa xong của kế hoạch trước còn cần.
+
+- **Hàng sắp về** gồm phần chưa nhận của mọi Đơn mua hàng đã gửi, kể cả đơn lập ngoài kế hoạch, và phần kế hoạch trước còn phải đặt (đơn nháp, hoặc chưa có đơn).
+- Sửa số lượng trên đơn thì kế hoạch sau tính theo số mới. Đơn đã gửi được đóng sớm bằng nút **Đóng** của ERPNext thì phần chưa nhận không còn được tính.
+- Đơn bị hủy mà chưa tạo lại vẫn được tính là sẽ đặt, vì các lô của kế hoạch trước vẫn cần vật tư đó. Không cần nữa thì hủy hoặc đóng kế hoạch trước.
 
 **Đọc thử dòng 5:** đến 04-01-2027 cần 928 cái, còn dư 1, thiếu 927. Tản nhiệt đóng hộp 20 cái nên đặt 940. Binh Duong giao 14 ngày, nên phải đặt ngày 21-12-2026.
 
@@ -481,7 +487,7 @@ Bấm **So sánh** ở một dòng của kế hoạch nháp:
 | ! Kịp nhưng hay giao trễ | Giao kịp trên giấy, nhưng tỷ lệ đúng hẹn dưới 90% |
 | ✕ Trễ | Không kịp ngày cần, dù rẻ đến đâu |
 
-**Đổi nhà cung cấp:** bấm **Chọn** → ghi **Lý do** → **Chọn**. Bảng và tổng tiền cập nhật ngay, dòng đó ghi "Người dùng chọn". Khi **Tính lại**, lựa chọn này vẫn được giữ.
+**Đổi nhà cung cấp:** bấm **Chọn** → ghi **Lý do** → **Chọn**. Bảng và tổng tiền cập nhật ngay, dòng đó ghi "Người dùng chọn". Nơi mới bắt mua dư nhiều hơn thì các đợt sau của vật tư đó tự giảm. Khi **Tính lại**, lựa chọn này vẫn được giữ.
 
 **Tỷ lệ đúng hẹn** = (10 × số nhập tay + 100 × số lần đúng hẹn) / (10 + số lần giao). Số nhập tay nằm ở ô **Tỷ lệ giao đúng hẹn** trên hồ sơ nhà cung cấp, chỉ tính như 10 lần giao; càng
 nhiều lần giao thật, số đo càng nặng ký. "nhập tay, chưa có lần giao nào" nghĩa là chưa có số đo.
@@ -511,7 +517,12 @@ Toàn bộ quy tắc chọn: sơ đồ [SD-08](SO_DO.md#sd-08-chọn-nhà-cung-c
 1. Quản lý bấm **Duyệt kế hoạch**, đọc câu hỏi "Duyệt …? Sau khi duyệt, số liệu được chốt và có thể tạo đơn nháp.", rồi bấm **Có**.
 2. Trạng thái đổi sang **Đã duyệt**. Số liệu không đổi nữa, kể cả khi giá hay định mức gốc thay đổi. Muốn sửa phải [hủy và lập bản sửa đổi](#hủy-và-lập-bản-sửa-đổi).
 
-Hệ thống **từ chối duyệt** khi kế hoạch chưa tính, còn vật tư chưa có nhà cung cấp, hoặc trùng ngày với một kế hoạch đã duyệt còn mở.
+Hệ thống **từ chối duyệt** khi:
+
+- kế hoạch chưa tính, hoặc còn vật tư chưa có nhà cung cấp;
+- trùng ngày với một kế hoạch đã duyệt còn mở;
+- **số liệu đã cũ**: từ lần tính trước, tồn kho, giá, đơn mua hoặc kế hoạch kỳ trước đã đổi đến mức lô hay vật tư phải khác đi. Hệ thống tính thử lại lúc bấm duyệt để biết điều này.
+  Bấm **Tính lại**, xem lại số liệu, rồi duyệt.
 
 ### Tạo đơn nháp
 
@@ -594,13 +605,13 @@ ERPNext chép sẵn các dòng từ đơn mua:
 
 | Tình huống | Làm gì | Kế hoạch thay đổi thế nào |
 |---|---|---|
-| Đơn còn nháp, sai ít | Sửa ngay trên đơn, **Lưu** | Kế hoạch giữ số cũ; hai bên có thể khác nhau |
+| Đơn còn nháp, sai ít | Sửa ngay trên đơn, **Lưu** | Kế hoạch này giữ số cũ. Kế hoạch của kỳ sau tính theo số trên đơn |
 | Đơn còn nháp, muốn tạo lại từ kế hoạch | Mở đơn, **⋯ → Xóa** hoặc **Loại bỏ** | Nút **Tạo Đơn mua hàng nháp** hiện ra |
 | Đơn đã gửi, chưa nhận hàng | **Hủy**, rồi **Sửa đổi** để lập đơn thay thế | Kế hoạch tự trỏ sang đơn mới |
 | Đơn đã gửi, đã nhận hàng | Hủy Biên nhận mua hàng trước, rồi hủy đơn | |
 
 > **Xóa hay Loại bỏ?** Cả hai nằm trong menu **⋯** của đơn nháp, và cả hai đều cho tạo lại đơn từ kế hoạch. **Xóa** (Shift+Ctrl+D) bỏ hẳn đơn. **Loại bỏ** giữ đơn lại ở trạng thái Đã hủy để còn dấu vết.
-> Đơn đã hủy cũng vậy: nút **Tạo Đơn mua hàng nháp** hiện lại. Hãy chọn **một** cách, **Sửa đổi** đơn cũ hoặc tạo lại từ kế hoạch; làm cả hai sẽ ra hai đơn cho cùng một lần giao.
+> Đơn đã hủy cũng vậy: nút **Tạo Đơn mua hàng nháp** hiện lại. Hãy chọn **một** cách, **Sửa đổi** đơn cũ hoặc tạo lại từ kế hoạch. Đã tạo lại rồi mà còn bấm **Sửa đổi** đơn cũ thì hệ thống từ chối, để không có hai đơn cho cùng một lần giao. Lệnh sản xuất cũng vậy.
 
 Vòng đời của đơn mua: sơ đồ [SD-23](SO_DO.md#sd-23-đơn-mua-hàng).
 
@@ -762,7 +773,7 @@ Hệ thống thử dừng máy ở từng ngày trong 8 tuần tới và đưa r
 ### Sự cố đã ghi
 
 Bảng liệt kê các sự cố đang áp dụng: **Sự cố**, **Máy** ("Mọi máy" nếu để trống), **Số ngày**, **Phương án**, **Chi phí thêm**, **Ghi chú**. Quản lý bấm **Gỡ** khi sự cố không xảy ra hoặc đã xử lý xong sớm;
-ngày xong dự kiến được tính lại. "Chưa ghi sự cố nào. Sản xuất theo kế hoạch." là trạng thái ban đầu của bản demo.
+ngày xong dự kiến được tính lại. Mở chứng từ **Sự cố sản xuất** để sửa hoặc xóa cũng cho kết quả như trên trang: cùng giới hạn tăng ca, và ngày xong được tính lại. "Chưa ghi sự cố nào. Sản xuất theo kế hoạch." là trạng thái ban đầu của bản demo.
 
 ### Tải máy theo tuần
 
@@ -816,7 +827,7 @@ Bảng gồm 12 tuần kể từ tuần có việc đầu tiên. Tuần hiện t
 
 | Nguyên nhân | Cách tính | Đọc từ | Thường do |
 |---|---|---|---|
-| **Giá vật tư** | (giá thực tế − giá chuẩn) × lượng đã dùng | Đơn giá trên Biên nhận mua hàng | Nhà cung cấp tăng giá, mua gấp nơi đắt, được giá theo bậc |
+| **Giá vật tư** | (giá thực tế − giá chuẩn) × lượng đã dùng | Giá xuất kho của vật tư trên bút toán Sản xuất. ERPNext tính giá này từ các lần nhận hàng | Nhà cung cấp tăng giá, mua gấp nơi đắt, được giá theo bậc |
 | **Lượng vật tư** | (lượng đã dùng − lượng chuẩn của số đã bắt đầu) × giá chuẩn | Dòng vật tư của bút toán | Dùng dư, làm rơi vỡ, định mức chưa đúng |
 | **Hao hụt** | số sản phẩm hỏng × giá thành chuẩn một sản phẩm | Số lượng Lỗ | Hỏng ở kiểm tra điện |
 | **Giờ công và giờ máy** | chi phí công đoạn thật − chuẩn của số đã bắt đầu | Thẻ công việc | Làm chậm hoặc nhanh hơn định mức |
@@ -929,7 +940,7 @@ Bấm **⋯ → Mở chứng từ kế hoạch**. Đây là nơi lưu mọi th�
 | 1 | **Mở bảng kế hoạch** | Quay lại trang chính |
 | 2 | **Thiết lập** | Các quy tắc của kế hoạch, xem dưới |
 | 3 | **Chi tiết** | Toàn bộ dòng: các lô, vật tư, kế hoạch từng ngày |
-| 4 | **Đã đóng** | Đánh dấu khi hết kỳ |
+| 4 | **Đã đóng** | Đánh dấu khi hết kỳ. Sau đó kế hoạch chỉ xem được |
 | 5 | **Kết quả** | Các tổng đã tính, chỉ đọc: dự kiến bán, cần sản xuất, lịch sử bán đến ngày, tổng tiền mua, chi phí sản xuất chuẩn, thời điểm tính, số đơn vị làm sớm vì giờ máy, giờ máy còn thiếu |
 
 Nút **Gửi** ở đây có tác dụng như **Duyệt kế hoạch**.
@@ -965,15 +976,21 @@ Mở chứng từ kế hoạch, bấm **⋯ → Xóa**, rồi xác nhận.
 
 Dùng khi kế hoạch **đã duyệt** nhưng sai nhiều.
 
-1. Hủy các Đơn mua hàng và Lệnh sản xuất **đã gửi** của kế hoạch. Nếu còn, hệ thống báo "Hãy hủy … đã gửi trước". Xóa luôn các đơn **còn nháp**: chúng không tự mất, và bản sửa đổi sẽ tạo đơn mới.
-2. Quản lý mở chứng từ kế hoạch, bấm **Hủy**. Kế hoạch thành **Đã hủy**.
+1. Hủy các Đơn mua hàng và Lệnh sản xuất **đã gửi** của kế hoạch. Nếu còn, hệ thống báo "Hãy hủy … đã gửi trước". Đơn **còn nháp** thì không cần làm gì.
+2. Quản lý mở chứng từ kế hoạch, bấm **Hủy**. Nếu kế hoạch còn đơn nháp, hệ thống hỏi "… Đơn mua hàng nháp và … Lệnh sản xuất nháp của kế hoạch này sẽ bị xóa. Tiếp tục?".
+   Chọn **Có** thì các đơn đó bị xóa cùng lúc và kế hoạch thành **Đã hủy**; bản sửa đổi sẽ tạo đơn mới. Chọn **Không** thì không có gì thay đổi.
 3. Bấm **Sửa đổi** để có một bản nháp mới, giữ các thiết lập cũ nhưng chưa có kết quả. Lưu, rồi bấm **Tính lại** và duyệt như bình thường.
+
+Đơn đã hủy của một kế hoạch đã hủy thì không **Sửa đổi** được nữa. Hãy tạo đơn từ bản kế hoạch sửa đổi.
 
 Thay đổi nhỏ thì không cần hủy: sửa thẳng số lượng trên Lệnh sản xuất nháp, hoặc sửa Đơn mua hàng nháp.
 
 ### Đóng kế hoạch khi hết kỳ
 
-Quản lý mở chứng từ kế hoạch, đánh dấu **Đã đóng**, bấm **Cập nhật**. Kế hoạch không còn giữ vật tư và giờ máy, nên kế hoạch sau không bị tính trùng. Bước 1 đến 5 vẫn xem được.
+Quản lý mở chứng từ kế hoạch, đánh dấu **Đã đóng**, bấm **Cập nhật**. Kế hoạch không còn giữ vật tư và giờ máy, nên kế hoạch sau không bị tính trùng.
+
+Kế hoạch đã đóng **chỉ xem được**: bước 1 đến 5 vẫn mở được, nhưng không tạo đơn, không ghi hay gỡ sự cố. Đóng nhầm thì bỏ dấu **Đã đóng** rồi **Cập nhật**;
+hệ thống từ chối nếu trong lúc đó đã duyệt một kế hoạch khác cho cùng những ngày này.
 
 Sau khi đóng, kế hoạch lập sau đó không lấy tồn cuối dự kiến của kế hoạch này nữa mà lấy **tồn kho hiện có**. Vì vậy chỉ đóng khi sổ kho đã đúng với thực tế.
 
@@ -989,6 +1006,10 @@ Sau khi đóng, kế hoạch lập sau đó không lấy tồn cuối dự kiế
 | Kỳ bán phải bắt đầu sau ngày lập kế hoạch. | Ngày bán không hợp lệ | Sửa **Bán từ ngày** |
 | Kế hoạch … đã được duyệt cho các ngày này. Hãy đóng hoặc hủy kế hoạch đó trước. | Hai kế hoạch đã duyệt trùng kỳ | Đóng hoặc hủy kế hoạch cũ |
 | Chưa có nhà cung cấp cho: … | Vật tư không có báo giá còn hiệu lực. Bảng So sánh ghi "Chưa nhà cung cấp nào có giá còn hiệu lực cho vật tư này." | Thêm **Bảng giá** có nhà cung cấp, rồi **Tính lại** |
+| Dữ liệu đã đổi sau lần tính lúc …: … lô và … dòng vật tư nay khác. Hãy bấm Tính lại, xem lại số liệu, rồi duyệt. | Tồn kho, giá, đơn mua hoặc kế hoạch kỳ trước đã đổi sau lần tính | Bấm **Tính lại**, xem lại, rồi duyệt |
+| Kế hoạch đã đóng. Chỉ xem được. | Kế hoạch có dấu **Đã đóng** | Đóng nhầm thì bỏ dấu, xem [mục 15](#đóng-kế-hoạch-khi-hết-kỳ) |
+| Kế hoạch … đã có … thay cho …. Hãy xóa … trước, hoặc giữ nó và không sửa đổi …. | Sửa đổi một đơn đã hủy, trong khi đơn thay thế đã được tạo từ kế hoạch | Giữ một trong hai đơn |
+| Kế hoạch … đã hủy nên không sửa đổi được …. Hãy tạo đơn từ bản kế hoạch sửa đổi. | Đơn thuộc kế hoạch đã hủy | Tạo đơn từ bản kế hoạch sửa đổi |
 | Kế hoạch đã duyệt không thay đổi. Hãy hủy và lập bản sửa đổi. | Sửa kế hoạch đã duyệt | Xem [mục 15](#hủy-và-lập-bản-sửa-đổi) |
 | Hãy tải lại trang. Kế hoạch đã được tính lại. | Người khác vừa tính lại trong lúc bạn đang xem | Tải lại trang |
 | Người khác vừa đổi kế hoạch này hoặc vừa tạo đơn cho nó. Hãy tải lại trang. | Hai người cùng tạo đơn | Tải lại trang, đơn đã có sẵn |
@@ -1136,5 +1157,6 @@ Sau khi bấm thử, trả dữ liệu về ban đầu bằng `docker compose ex
 | Feature 012 | Cơ sở lý thuyết: đối chiếu mọi quy tắc với bài báo PPC-WLS và các nguồn Q1, Q2, CORE A*, A, B ([CO_SO_LY_THUYET.md](CO_SO_LY_THUYET.md)). Sửa theo nguồn: tồn an toàn theo công thức (5), sai số 14 ngày, kiểu nhu cầu cần 20 ngày có đơn, san tải theo chi phí giữ hàng và tăng ca, mua lên bậc có chi phí giữ hàng, tỷ lệ đúng hẹn học dần, tăng ca trong giới hạn luật. Sửa lỗi: giờ thiếu đếm trùng, giá đơn mua bị chiết khấu hai lần | Xong, chờ chủ dự án nghiệm thu. Chủ dự án đã đồng ý các giả định ở mục 6 của tài liệu cơ sở lý thuyết và bỏ tiêu chí SC-006 của Feature 011 (tồn an toàn của hàng thất thường) |
 | Feature 013 | Đưa lên GitHub cho cả nhóm: 11 sơ đồ BPMN, bản demo chạy bằng Docker trên máy bất kỳ, dữ liệu dùng được đến cuối năm 2027, tài liệu cài đặt, thiết kế, viết báo cáo và kịch bản demo | Xong, chờ chủ dự án nghiệm thu |
 | Feature 014 | Hướng dẫn sử dụng chi tiết với 40 ảnh đánh số; [36 sơ đồ](SO_DO.md) UML, ERD, DFD và luồng chứng từ có ảnh sẵn để đưa vào báo cáo | Xong, chờ chủ dự án nghiệm thu |
+| Feature 015 | Vòng đời chứng từ chặt hơn, theo một lượt kiểm tra độc lập: kế hoạch đã đóng chỉ xem, số liệu cũ phải tính lại mới duyệt được, hủy kế hoạch thì đơn nháp bị xóa theo, không có hai đơn cho một nhu cầu, vật tư của kỳ trước tính theo đơn thật | Xong, chờ chủ dự án nghiệm thu |
 
 Chi tiết yêu cầu, kiểm thử và kết quả đo nằm trong thư mục của từng feature ở [specs/](../specs) (`spec.md`, `plan.md`, `tasks.md`, `evidence.md`).

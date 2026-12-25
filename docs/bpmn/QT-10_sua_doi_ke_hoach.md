@@ -32,14 +32,14 @@ Tệp BPMN 2.0 để mở và sửa: [QT-10_sua_doi_ke_hoach.bpmn](QT-10_sua_doi
 | 5 | Các chứng từ đó hủy được? | Quản lý sản xuất | Quyết định | Có: 7, Không: 3 | Đã nhận hàng hoặc đã sản xuất thì không nên hủy |
 | 6 | Còn chứng từ đã gửi? | Hệ thống (LED Planning, ERPNext) | Quyết định | Không: 8, Có: 5 |  |
 | 7 | Hủy đơn mua, lệnh sản xuất đã gửi | Quản lý sản xuất | Người, trên hệ thống | 2 | Trong ERPNext, bởi người có quyền trên từng chứng từ |
-| 8 | Hủy kế hoạch, giữ lại làm lịch sử | Hệ thống (LED Planning, ERPNext) | Hệ thống | 9 |  |
+| 8 | Hủy kế hoạch, xóa các đơn còn nháp | Hệ thống (LED Planning, ERPNext) | Hệ thống | 9 | Hỏi xác nhận trước, nêu số đơn nháp. Kế hoạch đã hủy được giữ làm lịch sử |
 | 9 | Bấm Sửa đổi, đổi số liệu và tính lại | Nhân viên kế hoạch | Người, trên hệ thống | 10 | Amend tạo bản mới có liên kết với bản cũ |
 | 10 | QT-04 Duyệt kế hoạch | Quản lý sản xuất | Quy trình con | 11 |  |
 | 11 | Bản sửa đổi đã duyệt | Quản lý sản xuất | Kết thúc | – |  |
 
 ## Chạy thử với tình huống thật của bản demo
 
-1. **Quý 2/2027 vừa duyệt, đơn còn nháp.** Quản lý bấm Hủy, không có chứng từ nào đã gửi nên hủy được. Nhân viên kế hoạch bấm Sửa đổi, đổi mức phục vụ, tính lại, quản lý duyệt bản mới.
+1. **Quý 2/2027 vừa duyệt, đơn còn nháp.** Quản lý bấm Hủy, không có chứng từ nào đã gửi nên hủy được; 17 đơn mua và 39 lệnh sản xuất nháp bị xóa theo. Nhân viên kế hoạch bấm Sửa đổi, đổi mức phục vụ, tính lại, quản lý duyệt bản mới.
 2. **Quý 1/2027 đã gửi 14 đơn mua.** Hệ thống từ chối và nêu tên một số đơn đã gửi. Vì hàng đã về và 9 lô đã bắt đầu, quản lý giữ kế hoạch, dùng QT-07 và QT-08 để điều chỉnh.
 
 ## Phân tích
@@ -62,7 +62,7 @@ Tệp BPMN 2.0 để mở và sửa: [QT-10_sua_doi_ke_hoach.bpmn](QT-10_sua_doi
 
 - Quản lý sản xuất → Hệ thống (LED Planning, ERPNext) (từ “Bấm Hủy trên chứng từ LED Plan” đến “Kiểm tra đơn mua và lệnh đã gửi”)
 - Hệ thống (LED Planning, ERPNext) → Quản lý sản xuất (từ “Kiểm tra đơn mua và lệnh đã gửi” đến “Hủy đơn mua, lệnh sản xuất đã gửi”)
-- Hệ thống (LED Planning, ERPNext) → Nhân viên kế hoạch (từ “Hủy kế hoạch, giữ lại làm lịch sử” đến “Bấm Sửa đổi, đổi số liệu và tính lại”)
+- Hệ thống (LED Planning, ERPNext) → Nhân viên kế hoạch (từ “Hủy kế hoạch, xóa các đơn còn nháp” đến “Bấm Sửa đổi, đổi số liệu và tính lại”)
 - Nhân viên kế hoạch → Quản lý sản xuất (từ “Bấm Sửa đổi, đổi số liệu và tính lại” đến “QT-04 Duyệt kế hoạch”)
 
 **Vòng làm lại**
@@ -81,6 +81,7 @@ Tệp BPMN 2.0 để mở và sửa: [QT-10_sua_doi_ke_hoach.bpmn](QT-10_sua_doi
 **Nhận xét**
 
 - Kế hoạch đã duyệt không bao giờ bị sửa trực tiếp, nên số liệu trong báo cáo luôn truy được về một bản cụ thể.
+- Đơn đã hủy của kế hoạch đã hủy không sửa đổi được nữa; đơn mới tạo từ bản sửa đổi. Nhờ vậy một nhu cầu không có hai đơn.
 
 Thời gian mỗi bước chưa được đo ở doanh nghiệp thật nên tài liệu không đưa ra thời gian trung bình của quy trình.
 

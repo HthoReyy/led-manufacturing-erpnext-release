@@ -60,7 +60,8 @@
     <bpmn:endEvent id="stay" name="Giữ kế hoạch, xử lý theo QT-07, QT-08">
       <bpmn:incoming>Flow_8</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:serviceTask id="void" name="Hủy kế hoạch, giữ lại làm lịch sử">
+    <bpmn:serviceTask id="void" name="Hủy kế hoạch, xóa các đơn còn nháp">
+      <bpmn:documentation>Hỏi xác nhận trước, nêu số đơn nháp. Kế hoạch đã hủy được giữ làm lịch sử</bpmn:documentation>
       <bpmn:incoming>Flow_5</bpmn:incoming>
       <bpmn:outgoing>Flow_10</bpmn:outgoing>
     </bpmn:serviceTask>
