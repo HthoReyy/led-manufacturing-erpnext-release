@@ -10,16 +10,18 @@ Cách chia chương dưới đây là **đề xuất**. Hãy theo mẫu của kh
 |---|---|---|
 | 1. Giới thiệu | Bài toán, mục tiêu, phạm vi, đối tượng dùng | [README](../README.md); mục mở đầu và phạm vi của [spec 010](../specs/010-quarterly-production-planning/spec.md) |
 | 2. Cơ sở lý thuyết và công trình liên quan | Dự báo phân cấp thời gian, tồn an toàn, MRP, lập lô có giới hạn máy, chọn nhà cung cấp, điều độ lại, giá thành định mức | [CO_SO_LY_THUYET.md](CO_SO_LY_THUYET.md) mục 3 (quyết định và nguồn), 4 (công thức), 7 (tài liệu và hạng); bài báo PPC-WLS của nhóm |
-| 3. Phân tích yêu cầu | Vai trò, quy trình, yêu cầu chức năng và phi chức năng, quy tắc nghiệp vụ | [11 sơ đồ BPMN](bpmn/README.md); mã FR, BR, NFR, SC trong spec [010](../specs/010-quarterly-production-planning/spec.md), [011](../specs/011-planning-depth/spec.md), [012](../specs/012-theory-alignment/spec.md) |
-| 4. Thiết kế | Kiến trúc, dữ liệu, trình tự tính, vòng đời, phân quyền, quyết định thiết kế | [THIET_KE_HE_THONG.md](THIET_KE_HE_THONG.md) |
-| 5. Hiện thực | Từng bước trên trang, ảnh màn hình, cấu trúc mã, triển khai | [HUONG_DAN_SU_DUNG.md](HUONG_DAN_SU_DUNG.md), [images/](images), [CAI_DAT.md](CAI_DAT.md), `custom_apps/led_planning/` |
-| 6. Thực nghiệm và đánh giá | Dữ liệu tổng hợp, sai số dự báo, kết quả kế hoạch, kiểm thử, hiệu năng | [DU_LIEU_DEMO.md](DU_LIEU_DEMO.md); `evidence.md` của [010](../specs/010-quarterly-production-planning/evidence.md), [011](../specs/011-planning-depth/evidence.md), [012](../specs/012-theory-alignment/evidence.md), [013](../specs/013-team-release/evidence.md); mục 2 và 3 dưới đây |
+| 3. Phân tích yêu cầu | Vai trò, quy trình, yêu cầu chức năng và phi chức năng, quy tắc nghiệp vụ | [11 sơ đồ BPMN](bpmn/README.md); use case, ngữ cảnh, DFD ở [SO_DO.md](SO_DO.md) phần A; mã FR, BR, NFR, SC trong spec [010](../specs/010-quarterly-production-planning/spec.md), [011](../specs/011-planning-depth/spec.md), [012](../specs/012-theory-alignment/spec.md) |
+| 4. Thiết kế | Kiến trúc, dữ liệu, trình tự tính, vòng đời, phân quyền, quyết định thiết kế | [THIET_KE_HE_THONG.md](THIET_KE_HE_THONG.md); sơ đồ hoạt động, trình tự, trạng thái, ERD danh mục và ERD chứng từ ở [SO_DO.md](SO_DO.md) |
+| 5. Hiện thực | Từng bước trên trang, ảnh màn hình, chứng từ được sinh ra, cấu trúc mã, triển khai | [HUONG_DAN_SU_DUNG.md](HUONG_DAN_SU_DUNG.md), 40 ảnh có đánh số trong [images/huong-dan/](images/huong-dan), [CAI_DAT.md](CAI_DAT.md), `custom_apps/led_planning/` |
+| 6. Thực nghiệm và đánh giá | Dữ liệu tổng hợp, sai số dự báo, kết quả kế hoạch, kiểm thử, hiệu năng | [DU_LIEU_DEMO.md](DU_LIEU_DEMO.md); `evidence.md` của [010](../specs/010-quarterly-production-planning/evidence.md), [011](../specs/011-planning-depth/evidence.md), [012](../specs/012-theory-alignment/evidence.md), [013](../specs/013-team-release/evidence.md), [014](../specs/014-guide-and-diagrams/evidence.md); mục 2 và 3 dưới đây |
 | 7. Kết luận | Kết quả, hạn chế, hướng phát triển | [CO_SO_LY_THUYET.md](CO_SO_LY_THUYET.md) mục 6 và 8; mục "Chưa kiểm tra và giới hạn" của các `evidence.md` |
 | Tài liệu tham khảo | 43 bài báo và bài hội nghị, 4 sách, 2 văn bản luật | [THAM_KHAO.bib](THAM_KHAO.bib) |
-| Phụ lục | Hướng dẫn cài đặt, hướng dẫn sử dụng, toàn bộ BPMN | [CAI_DAT.md](CAI_DAT.md), [HUONG_DAN_SU_DUNG.md](HUONG_DAN_SU_DUNG.md), [bpmn/](bpmn/README.md) |
+| Phụ lục | Hướng dẫn cài đặt, hướng dẫn sử dụng, toàn bộ BPMN và sơ đồ | [CAI_DAT.md](CAI_DAT.md), [HUONG_DAN_SU_DUNG.md](HUONG_DAN_SU_DUNG.md), [bpmn/](bpmn/README.md), [SO_DO.md](SO_DO.md) |
 
-**Hình:** mỗi sơ đồ BPMN có sẵn `.svg` (nét, cho LaTeX hoặc Word mới) và `.png`. Các sơ đồ kiến trúc, dữ liệu và trình tự trong bản thiết kế viết bằng Mermaid: mở trang trên GitHub
-để chụp, hoặc dán mã vào [mermaid.live](https://mermaid.live) để xuất SVG, PNG.
+**Hình:** mọi sơ đồ có sẵn `.svg` và `.png`, không cần chụp màn hình: 11 sơ đồ BPMN trong [bpmn/](bpmn/README.md), 36 sơ đồ còn lại trong [so-do/](so-do). Word dùng `.png`, LaTeX dùng `.svg` (đổi sang PDF).
+Bảng "Chọn sơ đồ cho từng chương" ở đầu [SO_DO.md](SO_DO.md) gợi ý sơ đồ nào vào chương nào. Không cần đưa hết vào báo cáo: chọn sơ đồ trả lời được câu hỏi của đoạn đang viết, phần còn lại để ở phụ lục.
+Ảnh màn hình chụp ngày 25/12/2026 trên dữ liệu nạp ngày 24/12/2026. Mô phỏng sự cố tính từ ngày xem, nên ảnh bốn phương án có số khác bảng máy hỏng ở mục 2 (xem ngày 24/12/2026).
+Trong báo cáo chỉ dùng một trong hai.
 
 **Tài liệu tham khảo:** trong Zotero chọn File → Import → `THAM_KHAO.bib`. Với LaTeX, dùng `\bibliography{THAM_KHAO}`. Chỉ trích tài liệu mà người viết đã đọc phần liên quan.
 Danh mục chưa có bài báo PPC-WLS; nhóm tự thêm.

@@ -152,4 +152,4 @@ Ngoài phạm vi. Đơn bán hàng chỉ là lịch sử để dự báo. Hệ q
 | Trang trắng hoặc báo mất kết nối | `docker compose restart app`, đợi khoảng 20 giây, tải lại |
 | Nút tạo đơn không có | Kế hoạch chưa duyệt, đã có đủ đơn, hoặc sai người. Trang ghi lý do ngay tại chỗ đó |
 | Mọi lô đều trễ | Dữ liệu cũ. Không nạp lại giữa buổi; chuyển sang video, giải thích bằng ảnh |
-| Máy không chạy được | Máy thứ hai đã cài sẵn, rồi đến video, rồi đến ảnh trong `docs/images/` |
+| Máy không chạy được | Máy thứ hai đã cài sẵn, rồi đến video, rồi đến ảnh trong `docs/images/huong-dan/` |

@@ -1,7 +1,8 @@
 # Thiết kế hệ thống
 
 Dành cho người viết chương thiết kế và hiện thực của báo cáo, và cho người đọc mã. Quy trình nghiệp vụ nằm ở [bpmn/](bpmn/README.md), nguồn của công thức ở
-[CO_SO_LY_THUYET.md](CO_SO_LY_THUYET.md), cách dùng ở [HUONG_DAN_SU_DUNG.md](HUONG_DAN_SU_DUNG.md).
+[CO_SO_LY_THUYET.md](CO_SO_LY_THUYET.md), cách dùng ở [HUONG_DAN_SU_DUNG.md](HUONG_DAN_SU_DUNG.md). Trang này có 5 sơ đồ chính;
+31 sơ đồ chi tiết hơn (use case, DFD, hoạt động, trình tự, trạng thái, ERD) ở [SO_DO.md](SO_DO.md).
 
 ## 1. Nguyên tắc
 
@@ -13,6 +14,7 @@ Dành cho người viết chương thiết kế và hiện thực của báo cá
 
 ## 2. Kiến trúc
 
+<!-- so-do: TK-01_kien_truc -->
 ```mermaid
 flowchart TB
   user["Trình duyệt<br/>Nhân viên kế hoạch · Quản lý sản xuất · Mua hàng"]
@@ -54,6 +56,7 @@ flowchart TB
 
 ## 3. Mô hình dữ liệu
 
+<!-- so-do: TK-02_erd_ke_hoach -->
 ```mermaid
 erDiagram
   LED_PLAN ||--|{ LED_PLAN_ITEM : "sản phẩm"
@@ -142,6 +145,7 @@ App thêm **một** trường vào DocType của ERPNext: `Supplier.on_time_rate
 
 ## 4. Tính một kế hoạch
 
+<!-- so-do: TK-03_trinh_tu_tinh_ke_hoach -->
 ```mermaid
 sequenceDiagram
   actor P as Nhân viên kế hoạch
@@ -176,6 +180,7 @@ sequenceDiagram
 
 ## 5. Vòng đời của kế hoạch
 
+<!-- so-do: TK-04_trang_thai_ke_hoach -->
 ```mermaid
 stateDiagram-v2
   [*] --> Nhap: Tạo và tính
@@ -221,7 +226,7 @@ Mọi kế hoạch đã duyệt còn mở dùng chung máy nên được mô ph�
 | Tạo Lệnh sản xuất nháp | Theo quyền tạo Work Order của ERPNext | | | |
 
 Duyệt chính là quyền **Submit** của Frappe trên LED Plan. Trong bản demo: `kehoach` là người lập, `quanly` là quản lý, `muahang` là mua hàng; ai làm được việc gì xem ở
-[HUONG_DAN_SU_DUNG.md](HUONG_DAN_SU_DUNG.md#ai-làm-gì).
+[HUONG_DAN_SU_DUNG.md](HUONG_DAN_SU_DUNG.md#2-ai-làm-gì).
 
 ## 8. Truy vết từ câu hỏi đến mã và kiểm thử
 
@@ -250,6 +255,7 @@ và [012](../specs/012-theory-alignment/spec.md).
 
 ## 10. Triển khai bản demo
 
+<!-- so-do: TK-05_trien_khai_docker -->
 ```mermaid
 flowchart LR
   browser["Trình duyệt<br/>localhost:18511"] --> web

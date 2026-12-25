@@ -6,10 +6,10 @@ The project owner decides scope, business rules and acceptance. Reply to the own
 
 1. `.specify/memory/constitution.md`
 2. `specs/010-quarterly-production-planning/`, `specs/011-planning-depth/` and `specs/012-theory-alignment/` (`spec.md`, `plan.md`, `tasks.md`,
-   `evidence.md`): the present product. `specs/013-team-release/`: how it reaches the team
+   `evidence.md`): the present product. `specs/013-team-release/`: how it reaches the team. `specs/014-guide-and-diagrams/`: the guide and the diagrams
 3. `docs/HUONG_DAN_SU_DUNG.md`: how people use it; `docs/DU_LIEU_DEMO.md`: the assumptions of the demo data
 4. `docs/CO_SO_LY_THUYET.md`: the source of each rule and formula. A change of a rule or formula updates it, and `docs/THAM_KHAO.bib` for a new source
-5. `docs/THIET_KE_HE_THONG.md`: architecture and data model; `docs/bpmn/`: the processes
+5. `docs/THIET_KE_HE_THONG.md`: architecture and data model; `docs/SO_DO.md`: UML, DFD and ERD diagrams; `docs/bpmn/`: the processes
 
 `archive/` keeps what is still useful of the earlier product (Features 001 to 009): the native ERPNext processes and the summary of three old experiments.
 It is history, not requirements. The rest was removed on 2026-12-25 and is in the Git history at `6727e61`.
@@ -37,6 +37,8 @@ $PY scripts/demo_site.py test           # site tests, rolled back
 $PY scripts/demo_site.py restore demo   # the demonstration data again
 $PY scripts/demo_site.py today          # plans, orders and lots made again for today
 $PY scripts/bpmn/build.py --check       # after a change of scripts/bpmn/processes.py run build.py --png; do not edit docs/bpmn/QT-* by hand
+$PY scripts/diagrams.py --mermaid PATH/mermaid.min.js   # after a change of a Mermaid diagram in docs/; --check only draws
+$PY specs/014-guide-and-diagrams/checks/guide.py        # after a change of a text of the page, or of the guide
 $PY specs/012-theory-alignment/browser/journey.py /tmp/shots   # changes data: restore afterwards
 ```
 

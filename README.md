@@ -40,11 +40,12 @@ Lần đầu mất khoảng 10 đến 20 phút, các lần sau mở ngay. Các l
 | Bạn cần | Mở |
 |---|---|
 | Cài và chạy bản demo | [Cài đặt](docs/CAI_DAT.md) |
-| Hiểu sản phẩm làm được gì, từng màn hình | [Hướng dẫn sử dụng](docs/HUONG_DAN_SU_DUNG.md) |
+| Hiểu sản phẩm làm được gì, đọc từng màn hình, thao tác và chứng từ | [Hướng dẫn sử dụng](docs/HUONG_DAN_SU_DUNG.md) |
 | Viết báo cáo khóa luận | [Dùng tài liệu nào để viết báo cáo](docs/BAO_CAO.md): chương nào lấy ở đâu, số liệu dùng được, điều phải nói đúng |
 | Trình bày trước hội đồng | [Kịch bản demo](docs/KICH_BAN_DEMO.md): 12 phút, câu hỏi thường gặp, phương án dự phòng |
 | Quy trình nghiệp vụ | [11 sơ đồ BPMN 2.0](docs/bpmn/README.md) |
 | Kiến trúc, dữ liệu, phân quyền | [Thiết kế hệ thống](docs/THIET_KE_HE_THONG.md) |
+| Sơ đồ use case, DFD, hoạt động, trình tự, trạng thái, ERD | [31 sơ đồ phân tích và thiết kế](docs/SO_DO.md), ảnh sẵn trong [docs/so-do/](docs/so-do) |
 | Nguồn của từng công thức và quyết định | [Cơ sở lý thuyết](docs/CO_SO_LY_THUYET.md), [tài liệu tham khảo dạng BibTeX](docs/THAM_KHAO.bib) |
 | Dữ liệu demo từ đâu ra | [Dữ liệu demo và các giả định](docs/DU_LIEU_DEMO.md) |
 | Yêu cầu, kiểm thử, kết quả đo | `spec.md` và `evidence.md` trong [specs/](specs) |
@@ -69,10 +70,10 @@ Ngoài phạm vi: bán hàng, giao hàng, chăm sóc khách hàng. Đơn bán h�
 | Thư mục | Nội dung |
 |---|---|
 | `custom_apps/led_planning/` | App ERPNext: `engine/` tính thuần, `services/` đọc ghi ERPNext, trang và DocType, dữ liệu demo, kiểm thử |
-| `docs/` | Tài liệu cho người dùng, người viết báo cáo và người trình bày; `docs/bpmn/` là sơ đồ quy trình |
-| `scripts/` | `demo_site.py` tạo và quản lý bản demo; `bpmn/` sinh các sơ đồ |
+| `docs/` | Tài liệu cho người dùng, người viết báo cáo và người trình bày; `docs/bpmn/` là sơ đồ quy trình, `docs/so-do/` là ảnh các sơ đồ còn lại |
+| `scripts/` | `demo_site.py` tạo và quản lý bản demo; `bpmn/` sinh sơ đồ BPMN; `diagrams.py` xuất ảnh các sơ đồ Mermaid |
 | `compose.yaml`, `docker/` | Bản demo chạy bằng Docker |
-| `specs/` | Yêu cầu, thiết kế, công việc và bằng chứng của Feature 010 đến 013 |
+| `specs/` | Yêu cầu, thiết kế, công việc và bằng chứng của Feature 010 đến 014 |
 | `archive/` | [Quy trình ERPNext gốc và thí nghiệm cũ](archive/README.md), để tham khảo, không dùng làm kết quả hiện tại |
 
 ## Kiểm thử
