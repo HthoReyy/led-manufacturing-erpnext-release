@@ -5,6 +5,7 @@ cộng 5 sơ đồ trong [THIET_KE_HE_THONG.md](THIET_KE_HE_THONG.md). Mỗi sơ
 kèm một đoạn ngắn nói nó trả lời câu hỏi nào.
 
 - **Chèn vào báo cáo:** mỗi sơ đồ có sẵn ảnh `.svg` và `.png` trong [so-do/](so-do). Word dùng `.png`; LaTeX hoặc trang web dùng `.svg`.
+- **GitHub báo "Unable to render rich display":** trang có nhiều sơ đồ nên máy chậm có thể vẽ không kịp. Tải lại trang, hoặc mở ảnh cùng số trong [so-do/](so-do).
 - **Sửa sơ đồ:** sửa đoạn mã Mermaid ở trang này (hoặc dán vào [mermaid.live](https://mermaid.live)), rồi chạy `python scripts/diagrams.py` để xuất lại ảnh.
 - **Quy trình nghiệp vụ** vẽ bằng BPMN nằm riêng ở [bpmn/](bpmn/README.md). Sơ đồ hoạt động ở đây nói về cách **hệ thống** xử lý, không lặp lại BPMN.
 
