@@ -86,7 +86,7 @@ Giá thành: 5 trong 41 lô vượt chuẩn từ 5%. Nguyên nhân chính: giá 
 | Loại | Kết quả |
 |---|---|
 | Thuật toán, không cần ERPNext | 52/52 |
-| Tích hợp trên ERPNext: số liệu, quyền, chứng từ, giá thành | 25/25 |
+| Tích hợp trên ERPNext: số liệu, quyền, chứng từ, giá thành | 29/29 |
 | Trọn luồng trên trình duyệt, ba người dùng | 16/16 |
 | Quy mô: 200 sản phẩm × 91 ngày | 49,5 giây (giới hạn 120) |
 | Hai người cùng tạo đơn | Không trùng đơn |

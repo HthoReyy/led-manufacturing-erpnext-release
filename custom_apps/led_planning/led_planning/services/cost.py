@@ -75,14 +75,14 @@ def lots(plan):
             used = {item: (qty, amount / qty if qty else 0) for item, (qty, amount) in consumed[order.name].items()}
             entry = entries[order.name]
             found = costing.explain(made, base, used, operation, entry["operation"], entry["extra"], entry["lost"])
-            if order.status in ("Completed", "Stopped", "Closed"):
+            if order.status in control.FINISHED:
                 missing = max(0.0, flt(lot.overtime_cost) - entry["extra"])
         else:
             used = {item: (qty * flt(lot.qty), planned.get(item, rate)) for item, (qty, rate) in base.items()}
             found = costing.explain(flt(lot.qty), base, used, operation, operation * flt(lot.qty), overtime.get(lot.lot, 0))
         quantity = made or flt(lot.qty)
         main = max(found["causes"], key=lambda k: abs(found["causes"][k]))
-        result.append({"lot": lot.lot, "item_code": lot.item_code, "work_order": lot.work_order, "end_date": lot.end_date, "recorded": bool(made), "complete": bool(made and made >= flt(lot.qty)),
+        result.append({"lot": lot.lot, "item_code": lot.item_code, "work_order": lot.work_order, "end_date": lot.end_date, "recorded": bool(made), "complete": bool(made and (made >= flt(lot.qty) or order.status in control.FINISHED)),
             "qty": quantity, "unit_standard": found["standard"] / quantity, "unit_actual": found["actual"] / quantity, "alert": (found["percent"] or 0) >= ALERT,
             "main_cause": main if abs(found["causes"][main]) >= 1 else None, "overtime_missing": round(missing) if missing >= 1 else 0, **found})
     return result

@@ -46,6 +46,9 @@ Lắp ráp cuối chỉ bắt đầu khi cả hai đã có.
 Loại 12W và Industrial dùng máy số 2 ở lắp ráp cuối và kiểm tra. Vì vậy **Final Assembly Bench 2** là nút cổ chai: trong Quý 1/2027 máy này chạy
 gần 100% suốt tám tuần. Đây là chủ ý, để bản demo có tình huống thiếu giờ máy thật.
 
+Có 10 **nhân viên** tên giả lập, hai người cho mỗi công đoạn, để chọn khi bấm **Bắt đầu công việc** trên Thẻ công việc. Các thẻ đã ghi trước ngày demo không gắn tên người.
+Nhân viên không ảnh hưởng đến kế hoạch hay giá thành: đơn giá giờ đã gộp cả máy và công.
+
 ## 3. Số bán (lịch sử Đơn bán hàng)
 
 Đơn bán hàng chỉ dùng làm **lịch sử** cho dự báo. Bán hàng, giao hàng và chăm sóc khách hàng nằm ngoài phạm vi dự án.

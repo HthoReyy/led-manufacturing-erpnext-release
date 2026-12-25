@@ -505,3 +505,6 @@ Only planners and managers can create Work Orders.,Chỉ người lập kế ho�
 Every delivery has a Purchase Order.,Mọi lần giao đã có Đơn mua hàng.
 Only managers and buyers can create Purchase Orders.,Chỉ quản lý và người mua hàng tạo được Đơn mua hàng.
 Somebody else has just changed this plan or created its orders. Refresh the page.,Người khác vừa đổi kế hoạch này hoặc vừa tạo đơn cho nó. Hãy tải lại trang.
+Delete,Xóa
+Delete,Xóa,Button in list view actions menu
+Delete,Xóa,Button in web form

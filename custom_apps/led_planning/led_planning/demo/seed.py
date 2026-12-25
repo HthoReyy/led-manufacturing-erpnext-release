@@ -30,7 +30,7 @@ def run(*names):
     if not frappe.conf.get("led_demo_site"):
         frappe.throw("This site is not marked as a demo site.")
     frappe.flags.mute_emails = True
-    steps = (company, items, suppliers, price_breaks, machines, boms, sales_history, plans, purchase, produce, draft_plan)
+    steps = (company, items, suppliers, price_breaks, machines, employees, boms, sales_history, plans, purchase, produce, draft_plan)
     for step in [s for s in steps if not names or s.__name__ in names]:
         print("..", step.__name__, flush=True)
         step()
@@ -145,6 +145,15 @@ def machines():
             doc.db_set("hour_rate", rate)
         if not frappe.db.exists("Operation", operation):
             _new("Operation", operation, name=operation, workstation=f"{bench} 1")
+
+
+def employees():
+    """Invented people for Start Job of the Job Cards: two for each operation. The recorded lots before the demo day name nobody."""
+    for number, (name, gender, born, joined, job) in enumerate(DATA["employees"], 1):
+        if not frappe.db.exists("Designation", job):
+            _new("Designation", designation_name=job)
+        _new("Employee", {"employee_number": f"NV{number:02}"}, employee_number=f"NV{number:02}", first_name=name, gender=gender, date_of_birth=born,
+             date_of_joining=joined, designation=job, company=COMPANY, status="Active", holiday_list="Lịch nhà máy")
 
 
 def boms():

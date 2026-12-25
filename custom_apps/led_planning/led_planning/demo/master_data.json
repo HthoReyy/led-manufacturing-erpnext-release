@@ -44,6 +44,18 @@
   ["LED Module Assembly", "LED Module Bench", 48000], ["Driver Assembly", "Driver Assembly Bench", 48000], ["Final Assembly", "Final Assembly Bench", 60000],
   ["Electrical Testing", "Electrical Test Bench", 72000], ["Packaging", "Packaging Bench", 42000]
  ],
+  "employees": [
+    ["Nguyễn Văn An", "Male", "1992-03-14", "2021-02-15", "Công nhân lắp module LED"],
+    ["Trần Thị Bình", "Female", "1995-08-02", "2022-06-01", "Công nhân lắp module LED"],
+    ["Lê Văn Cường", "Male", "1990-11-23", "2020-09-07", "Công nhân lắp bộ nguồn"],
+    ["Phạm Thị Dung", "Female", "1997-05-19", "2023-03-01", "Công nhân lắp bộ nguồn"],
+    ["Hoàng Văn Em", "Male", "1988-01-30", "2019-04-01", "Công nhân lắp ráp cuối"],
+    ["Võ Thị Giang", "Female", "1994-12-08", "2021-10-04", "Công nhân lắp ráp cuối"],
+    ["Đặng Văn Hải", "Male", "1991-07-11", "2020-01-06", "Nhân viên kiểm tra điện"],
+    ["Bùi Thị Hoa", "Female", "1996-02-27", "2022-08-15", "Nhân viên kiểm tra điện"],
+    ["Đỗ Văn Khánh", "Male", "1999-09-05", "2024-02-19", "Công nhân đóng gói"],
+    ["Ngô Thị Lan", "Female", "1998-04-16", "2023-11-06", "Công nhân đóng gói"]
+  ],
  "boms": [
   ["LED-MODULE-STANDARD", {"RM-LED-PCB-ALUMINUM": 1, "RM-LED-CHIP-3030": 6, "RM-THERMAL-PASTE": 1}, [["LED Module Assembly", 1, 10]]],
   ["LED-MODULE-INDUSTRIAL", {"RM-LED-PCB-ALUMINUM": 1, "RM-LED-CHIP-5050": 6, "RM-THERMAL-PASTE": 1}, [["LED Module Assembly", 2, 16]]],

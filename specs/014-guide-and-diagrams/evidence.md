@@ -1,6 +1,6 @@
 # Bằng chứng kiểm tra
 
-**Ngày**: 2026-12-25. Từ `6baa7c9`. Mã của app không đổi. Site `led-plan-demo.localhost`, dữ liệu nạp ngày 24/12/2026.
+**Ngày**: 2026-12-25. Từ `6baa7c9`. Phần hướng dẫn và sơ đồ không đổi mã của app; bốn điều sửa sau đó ở mục cuối. Site `led-plan-demo.localhost`, dữ liệu nạp ngày 24/12/2026.
 
 | Kiểm tra | Lệnh | Kết quả |
 |---|---|---|
@@ -20,14 +20,22 @@ Các câu về quyền, hao hụt trên Thẻ công việc, đóng kế hoạch,
 
 Tám ảnh cũ trong `docs/images/` được thay bằng ảnh có đánh số trong `docs/images/huong-dan/`. Ảnh cũ mà evidence của Feature 012 nhắc tới còn trong lịch sử Git ở `6baa7c9`.
 
-## Tìm thấy khi viết hướng dẫn, chưa sửa
+## Tìm thấy khi viết hướng dẫn, đã sửa
 
-| Điều tìm thấy | Ảnh hưởng | Trong hướng dẫn |
+Chủ dự án yêu cầu sửa ngày 2026-12-25. Mỗi điều được tái hiện trên trình duyệt trước khi sửa. Quy tắc nghiệp vụ và công thức không đổi.
+
+| Điều tìm thấy | Cách sửa | Kiểm thử trên site |
 |---|---|---|
-| Loại bỏ hoặc hủy một Đơn mua hàng hay Lệnh sản xuất thì máy chủ cho tạo lại, nhưng trang vẫn báo đã có đơn và không hiện nút. Đơn đã hủy cũng được cộng vào ô **Đã đặt mua** | Người dùng tưởng vật tư đã được đặt | Hướng dẫn xóa đơn nháp hoặc sửa đổi đơn đã hủy, thay vì loại bỏ |
-| Cột **Nguồn số liệu** ghi "Thực tế đến nay" cho lô đã xong nhưng có hao hụt | Người dùng tưởng lô còn đang làm | Có ghi chú |
-| Bản dịch tiếng Việt của Frappe ghi nút xóa trong menu ⋯ là "Đã cập nhật giá trị mặc định" | Khó tìm nút xóa | Có ghi chú |
-| Dữ liệu demo không có hồ sơ nhân viên | Không dùng được nút **Bắt đầu công việc** trên Thẻ công việc | Ghi giờ ở thẻ **Nhật ký thời gian** |
+| Loại bỏ hoặc hủy một Đơn mua hàng hay Lệnh sản xuất thì máy chủ cho tạo lại, nhưng trang vẫn báo đã có đơn. Đơn đã hủy cũng được cộng vào ô **Đã đặt mua** | `led_planner.js`: đơn đã hủy không còn được tính là có, giống quy tắc của `services/orders.py` | `test_a_discarded_order_is_created_again` |
+| Cột **Nguồn số liệu** ghi "Thực tế đến nay" cho 7 lô đã xong nhưng có hao hụt | `services/cost.py`: lô xong khi lệnh đã hoàn thành, dừng hoặc đóng | `test_a_finished_lot_with_lost_units_is_complete` |
+| Bản dịch của Frappe ghi nút Delete là "Đã cập nhật giá trị mặc định" | Ba dòng trong `translations/vi.csv` của app | `test_delete_is_translated` |
+| Dữ liệu demo không có nhân viên | 10 nhân viên giả lập trong `demo/master_data.json` | `test_a_planner_starts_a_job_for_an_employee` |
+
+| Kiểm tra sau khi sửa | Kết quả |
+|---|---|
+| `python specs/014-guide-and-diagrams/browser/fixes.py THƯ_MỤC` | Trước khi sửa 1/9 (dừng ở bước chọn nhân viên), sau khi sửa 13/13. Sau đó trả dữ liệu `demo` |
+| Thuật toán, trên site | 52/52, 29/29 |
+| Nạp lại từ lịch sử bán, như lệnh `today` | Đủ ba kế hoạch và 10 nhân viên; 29/29 kiểm thử trên site đạt với dữ liệu này |
 
 ## Chưa kiểm tra
 

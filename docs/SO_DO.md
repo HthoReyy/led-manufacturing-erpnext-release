@@ -684,12 +684,13 @@ Trạng thái ghi bằng chữ hiện trên màn hình tiếng Việt, trong ngo
 stateDiagram-v2
   [*] --> Nhap: Tạo Đơn mua hàng nháp
   Nhap --> [*]: Xóa, kế hoạch tạo lại được
+  Nhap --> Huy: Loại bỏ
   Nhap --> NhanVaTT: Gửi
   NhanVaTT --> CanTT: Gửi biên nhận, đã nhận đủ
   NhanVaTT --> NhanVaTT: Nhận một phần
   CanTT --> HoanThanh: Có hóa đơn, ngoài phạm vi
   NhanVaTT --> Huy: Hủy
-  Huy --> Nhap: Sửa đổi, kế hoạch trỏ sang đơn mới
+  Huy --> Nhap: Sửa đổi, hoặc tạo lại từ kế hoạch
   HoanThanh --> [*]
   Nhap: Nháp (Draft)
   NhanVaTT: Nhận và thanh toán (To Receive and Bill)

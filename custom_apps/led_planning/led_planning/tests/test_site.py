@@ -10,6 +10,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 import frappe
+from frappe.desk.search import search_link
 from frappe.utils import add_days, add_months, flt, getdate, nowdate
 
 from led_planning import api
@@ -273,6 +274,45 @@ class Site(unittest.TestCase):
             amended.insert()
             self.assertFalse(frappe.db.exists(table, {field: name}))
             self.assertTrue(frappe.db.exists(table, {field: amended.name, "parent": self.approved}))
+
+    def test_a_discarded_order_is_created_again(self):
+        for doctype, rows, orders, field, create in (("Purchase Order", "materials", "purchase_orders", "purchase_order", api.create_purchase_orders),
+                                                     ("Work Order", "lots", "work_orders", "work_order", api.create_work_orders)):
+            view = api.view(self.approved)
+            old = next(name for name, order in view[orders].items() if order["docstatus"] == 0)
+            held = [i for i, row in enumerate(view[rows]) if row[field] == old]
+            frappe.get_doc(doctype, old).discard()
+            self.assertEqual(api.view(self.approved)[orders][old]["docstatus"], 2)  # The page offers the button for these rows.
+            created = create(self.approved)
+            self.assertEqual(len(created), 1)
+            view = api.view(self.approved)
+            self.assertEqual({view[rows][i][field] for i in held}, set(created))
+            self.assertEqual(create(self.approved), [])
+
+    def test_a_finished_lot_with_lost_units_is_complete(self):
+        lots = {lot["lot"]: lot for lot in api.lot_costs(self.running)}
+        orders = {row.work_order: frappe.db.get_value("Work Order", row.work_order, ["status", "qty", "produced_qty"], as_dict=True)
+                  for row in frappe.get_doc("LED Plan", self.running).lots}
+        short = [lot for lot in lots.values() if lot["recorded"] and orders[lot["work_order"]].produced_qty < orders[lot["work_order"]].qty]
+        self.assertTrue(any(orders[lot["work_order"]].status == "Completed" for lot in short))
+        for lot in short:
+            self.assertEqual(lot["complete"], orders[lot["work_order"]].status == "Completed", lot["lot"])
+
+    def test_delete_is_translated(self):
+        from frappe.translate import get_all_translations
+        words = get_all_translations("vi")
+        self.assertEqual({words[key] for key in ("Delete", "Delete:Button in list view actions menu", "Delete:Button in web form")}, {"Xóa"})
+
+    def test_a_planner_starts_a_job_for_an_employee(self):
+        lot = next(row for row in frappe.get_doc("LED Plan", self.approved).lots if frappe.db.get_value("Work Order", row.work_order, "docstatus") == 0)
+        frappe.set_user(PLANNER)
+        found = search_link("Employee", "", filters={"status": "Active"})
+        self.assertGreaterEqual(len(found), 10)
+        frappe.get_doc("Work Order", lot.work_order).submit()
+        card = frappe.get_doc("Job Card", frappe.get_all("Job Card", {"work_order": lot.work_order}, pluck="name", order_by="creation")[0])
+        card.start_timer(start_time=nowdate() + " 08:00:00", employees=[{"employee": found[0]["value"]}])
+        card.reload()
+        self.assertEqual((card.status, card.time_logs[0].employee), ("Work In Progress", found[0]["value"]))
 
     def test_two_approved_plans_do_not_overlap(self):
         copy = frappe.copy_doc(frappe.get_doc("LED Plan", self.approved))

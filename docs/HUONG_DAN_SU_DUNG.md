@@ -595,12 +595,12 @@ ERPNext chép sẵn các dòng từ đơn mua:
 | Tình huống | Làm gì | Kế hoạch thay đổi thế nào |
 |---|---|---|
 | Đơn còn nháp, sai ít | Sửa ngay trên đơn, **Lưu** | Kế hoạch giữ số cũ; hai bên có thể khác nhau |
-| Đơn còn nháp, muốn tạo lại từ kế hoạch | Mở đơn, **⋯ → Xóa** | Dòng vật tư trống trở lại, nút **Tạo Đơn mua hàng nháp** hiện ra |
+| Đơn còn nháp, muốn tạo lại từ kế hoạch | Mở đơn, **⋯ → Xóa** hoặc **Loại bỏ** | Nút **Tạo Đơn mua hàng nháp** hiện ra |
 | Đơn đã gửi, chưa nhận hàng | **Hủy**, rồi **Sửa đổi** để lập đơn thay thế | Kế hoạch tự trỏ sang đơn mới |
 | Đơn đã gửi, đã nhận hàng | Hủy Biên nhận mua hàng trước, rồi hủy đơn | |
 
-> **Lưu ý về chữ "Xóa".** Bản dịch tiếng Việt của Frappe ghi sai mục này: trong menu **⋯** nó hiện là **"Đã cập nhật giá trị mặc định"** (phím tắt Shift+Ctrl+D). Mục **Loại bỏ** thì khác: đơn chuyển
-> thành Đã hủy và vẫn gắn với kế hoạch, nên nút tạo đơn **không** hiện lại. Muốn tạo lại từ kế hoạch, hãy dùng mục xóa.
+> **Xóa hay Loại bỏ?** Cả hai nằm trong menu **⋯** của đơn nháp, và cả hai đều cho tạo lại đơn từ kế hoạch. **Xóa** (Shift+Ctrl+D) bỏ hẳn đơn. **Loại bỏ** giữ đơn lại ở trạng thái Đã hủy để còn dấu vết.
+> Đơn đã hủy cũng vậy: nút **Tạo Đơn mua hàng nháp** hiện lại. Hãy chọn **một** cách, **Sửa đổi** đơn cũ hoặc tạo lại từ kế hoạch; làm cả hai sẽ ra hai đơn cho cùng một lần giao.
 
 Vòng đời của đơn mua: sơ đồ [SD-23](SO_DO.md#sd-23-đơn-mua-hàng).
 
@@ -634,14 +634,23 @@ Vòng đời của đơn mua: sơ đồ [SD-23](SO_DO.md#sd-23-đơn-mua-hàng).
 |---|---|---|
 | 1 | **Mở** | Chưa làm |
 | 2 | Ba bước của ERPNext | Gợi ý tiến trình của thẻ |
-| 3 | **Bắt đầu công việc** | Bấm giờ theo nhân viên. **Bản demo chưa có hồ sơ nhân viên nên nút này không dùng được**; hãy ghi giờ như bên dưới |
+| 3 | **Bắt đầu công việc** | Cách 1: bấm giờ theo nhân viên, xem bên dưới |
 | 4 | **Lệnh sản xuất** | Lệnh mà thẻ thuộc về |
 | 5 | **Hoạt động** | Công đoạn, ví dụ Driver Assembly |
 | 6 | **Số lượng để sản xuất** | |
 | 7 | **Máy** | Máy theo định mức |
-| 8 | **Nhật ký thời gian** | Nơi ghi giờ làm thật |
+| 8 | **Nhật ký thời gian** | Nơi lưu giờ làm thật. Cách 2: tự nhập ở đây |
 
-Ghi giờ ở thẻ **Nhật ký thời gian**:
+**Cách 1. Bấm giờ khi đang làm**
+
+1. Bấm **Bắt đầu công việc**. Ở hộp **Gán Công việc cho Nhân viên**, bấm vào ô và chọn người làm (bản demo có 10 nhân viên giả lập), rồi bấm **Gửi**. Đồng hồ chạy, thẻ thành **Đang thực hiện**.
+2. Nghỉ giữa chừng thì bấm **Tạm dừng công việc**.
+3. Làm xong thì bấm **Hoàn thành Công việc**. Hộp hiện ra điền sẵn mọi sản phẩm là đạt. Có sản phẩm hỏng thì giảm **Số lượng Đã hoàn thành** và ghi phần hỏng vào **Số lượng Tổn thất**. Bấm **Cập nhật**.
+4. Bấm **Gửi**. Thẻ thành **Đã hoàn thành**.
+
+Giờ được tính theo đồng hồ thật, nên bấm bắt đầu rồi hoàn thành ngay thì chi phí công đoạn gần bằng 0. **Khi trình bày, nên dùng cách 2** để giá thành có số hợp lý.
+
+**Cách 2. Nhập giờ sau khi làm**, ở thẻ **Nhật ký thời gian**:
 
 ![Nhật ký thời gian](images/huong-dan/27-nhat-ky-thoi-gian.png)
 
@@ -649,7 +658,8 @@ Ghi giờ ở thẻ **Nhật ký thời gian**:
 2. Nhập **Từ thời gian** (số 2), giờ kết thúc, và **Số lượng Hoàn thành** (số 3).
 3. Có sản phẩm hỏng thì **chỉ nhập số đạt**. Khi lưu, ERPNext tự tính **Số lượng Lỗ** = số phải làm − số đạt. Ví dụ phải làm 107, đạt 104 thì lỗ 3. Các công đoạn sau cũng nhập 104.
 4. **Lưu** (thẻ thành **Đang thực hiện**), rồi **Gửi** (số 5). Thẻ thành **Đã hoàn thành**.
-5. Làm lần lượt cho cả năm thẻ: hai thẻ lắp module LED và lắp bộ nguồn làm song song, rồi lắp ráp cuối, kiểm tra điện, đóng gói.
+
+Với cả hai cách, làm lần lượt cho cả năm thẻ: hai thẻ lắp module LED và lắp bộ nguồn làm song song, rồi lắp ráp cuối, kiểm tra điện, đóng gói.
 
 **Dùng tiếp ở đâu:** giờ thật × đơn giá giờ của máy = chi phí công đoạn, đi vào nguyên nhân **Giờ công và giờ máy** ở bước 5.
 
@@ -824,7 +834,7 @@ Bảng gồm 12 tuần kể từ tuần có việc đầu tiên. Tuần hiện t
 | 4 | **Chi phí mỗi sản phẩm** | Tổng chi phí chia số đèn đạt |
 | 5 | **Chênh lệch** | ✕ khi từ +5% |
 | 6 | **Nguyên nhân chính** | Nguyên nhân lớn nhất trong năm nguyên nhân. Dòng nhỏ "hao hụt … đơn vị". Nhãn "Tăng ca … chưa được ghi" khi đã áp dụng tăng ca mà bút toán chưa có |
-| 7 | **Nguồn số liệu** | **Thực tế**: số đạt đã đủ số kế hoạch. **Thực tế đến nay**: số đạt còn ít hơn kế hoạch, vì đang làm dở **hoặc vì đã xong nhưng có hàng hỏng**. **Dự kiến**: chưa làm |
+| 7 | **Nguồn số liệu** | **Thực tế**: lô đã xong, kể cả khi có hàng hỏng. **Thực tế đến nay**: lô đang làm dở, mới nhập kho một phần. **Dự kiến**: chưa làm |
 | 8 | **Chi tiết** | Mở hộp chi tiết của lô |
 
 ### Chi tiết giá thành một lô
@@ -949,7 +959,7 @@ Cuối chứng từ kế hoạch có phần **Hoạt động**: ai sửa tồn �
 
 ### Xóa kế hoạch nháp
 
-Mở chứng từ kế hoạch, bấm **⋯**, chọn mục có phím tắt Shift+Ctrl+D (nghĩa là "Xóa", nhưng bản dịch của Frappe ghi "Đã cập nhật giá trị mặc định"), rồi xác nhận.
+Mở chứng từ kế hoạch, bấm **⋯ → Xóa**, rồi xác nhận.
 
 ### Hủy và lập bản sửa đổi
 
@@ -998,7 +1008,7 @@ Các câu "Đang tải kế hoạch…", "Đang tính kế hoạch…", "Đang d
 | "Ngày đăng … không thể trước ngày Đơn mua hàng" | Đơn có ngày đặt trong tương lai, nhưng nhận hàng hôm nay | Chọn đơn đã đến ngày đặt, hoặc sửa **Ngày** của đơn trước khi gửi |
 | Không gửi được bút toán vì thiếu tồn kho | Vật tư chưa về | Ghi Biên nhận mua hàng trước |
 | "Không được phép đối với Cài đặt tồn kho" khi bấm Hoàn thành | Tài khoản demo không đọc được trang cài đặt kho | Bấm **X**, làm tiếp |
-| Danh sách nhân viên trống khi bấm **Bắt đầu công việc** | Bản demo chưa có hồ sơ nhân viên | Ghi giờ ở thẻ **Nhật ký thời gian** |
+| Danh sách nhân viên trống khi bấm **Bắt đầu công việc** | Bản demo được dựng trước ngày 25/12/2026, chưa có nhân viên | Nạp lại dữ liệu bằng lệnh `today` ở [CAI_DAT.md](CAI_DAT.md), hoặc nhập giờ theo cách 2 |
 | Không thấy nút **Gửi** | Chưa lưu, hoặc không có quyền | Bấm **Lưu** trước; xem [mục 2](#2-ai-làm-gì) |
 | Mở **Bảng giá** bị từ chối | Tài khoản demo không có quyền xem | Xem giá ở nút **So sánh**, hoặc dùng tài khoản quản trị |
 

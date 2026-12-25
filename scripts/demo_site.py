@@ -135,7 +135,7 @@ def reset(confirm=""):
 def seed():
     """Demo data and users. It continues where an earlier attempt stopped."""
     load = "from led_planning.demo import seed; "
-    run(load + "seed.run('company', 'items', 'suppliers', 'price_breaks', 'machines', 'boms', 'sales_history')")
+    run(load + "seed.run('company', 'items', 'suppliers', 'price_breaks', 'machines', 'employees', 'boms', 'sales_history')")
     if frappe_count("LED Plan") == 0:
         snapshot("save", "history")  # `restore history` and `seed` make the plans again for another day.
     run(load + "seed.run('plans', 'purchase', 'produce', 'draft_plan')")

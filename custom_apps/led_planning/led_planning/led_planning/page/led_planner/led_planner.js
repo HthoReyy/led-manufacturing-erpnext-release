@@ -462,7 +462,7 @@ class LEDPlanner {
         const box = this.section(__("Production lots"), __("One lot per product and sales week. When a machine has too much work on a day, part of a lot is made on earlier working days, as long as holding it ({0}% a year) costs less than overtime ({1}% more per hour).", [this.number(plan.holding_rate || 0), this.number(plan.overtime_premium || 0)]));
         const short = JSON.parse(plan.capacity_short || "{}");
         Object.entries(short).forEach(([machine, hours]) => box.append(this.badge(__("{0} lacks {1} regular hours.", [machine, this.number(hours, 1)]), "bad"), " "));
-        const open = lots.filter(l => !l.work_order);
+        const open = lots.filter(l => !this.live(work_orders[l.work_order]));
         if (can.produce && open.length) this.button(box.tools, __("Create {0} Draft Work Orders", [open.length]), () => this.act("create_work_orders", {}, __("Creating Work Orders…"),
             made => __("{0} draft Work Orders were created.", [made.length])), true);
         else this.orders_note(box.tools, plan, lots.length, open.length, __("Every lot has a Work Order."), __("Only planners and managers can create Work Orders."));
@@ -470,6 +470,11 @@ class LEDPlanner {
             [__("Made earlier"), l => l.moved_qty ? this.badge(__("{0} units, machines full", [this.number(l.moved_qty)]), "neutral") : "–"],
             [__("Work Order"), l => l.work_order ? [this.link("Work Order", l.work_order), " ", this.el("span", "text-muted", __(work_orders[l.work_order]?.status || "Deleted"))] : "–"]],
         lots.filter(l => l.item_code === item.item_code), __("The stock covers all sales. Nothing to produce."));
+    }
+
+    /** The order exists and is not cancelled or discarded. Otherwise the server creates it again, as in services/orders.py. */
+    live(order) {
+        return Boolean(order) && order.docstatus < 2;
     }
 
     show_purchasing() {
@@ -482,7 +487,7 @@ class LEDPlanner {
             row.late += m.late_days > 0;
             return all;
         }, {})).sort((a, b) => b.amount - a.amount);
-        const open = buys.filter(m => !m.purchase_order), waiting = buys.filter(m => (purchase_orders[m.purchase_order]?.docstatus || 0) === 0);
+        const open = buys.filter(m => !this.live(purchase_orders[m.purchase_order])), waiting = buys.filter(m => purchase_orders[m.purchase_order]?.docstatus !== 1);
         const next = waiting.map(m => m.order_date).sort()[0], amount = rows => this.money(rows.reduce((s, m) => s + m.amount, 0));
         this.tiles([
             [__("Materials to buy"), amount(buys), __("{0} deliveries from {1} suppliers", [buys.length, suppliers.length])],

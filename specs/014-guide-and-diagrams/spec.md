@@ -6,7 +6,8 @@
 ví dụ như cách đọc biểu đồ, bảng, dashboard và kèm theo thao tác chi tiết và các chứng từ được sinh ra, sử dụng như thế nào trong toàn bộ luồng, cũng như bạn có thể vẽ thêm
 cho tôi toàn bộ các sơ đồ cần thiết ví dụ như cái sequence và ERD bạn đã vẽ này, tôi đánh giá rất cao sơ đồ đó, có thể thêm activity... để bổ sung cho phần viết báo cáo thêm tốt hơn"
 
-Chỉ đổi tài liệu và thêm script kiểm tra. Mã của app, quy tắc nghiệp vụ và công thức không đổi.
+Đổi tài liệu và thêm script kiểm tra. Theo yêu cầu tiếp theo cùng ngày ("sửa ba lỗi nhỏ trên và thêm vài nhân viên giả lập vào dữ liệu demo"), sửa bốn điều ghi trong `evidence.md`.
+Quy tắc nghiệp vụ và công thức không đổi.
 
 ## User Stories
 
@@ -29,4 +30,4 @@ Chỉ đổi tài liệu và thêm script kiểm tra. Mã của app, quy tắc n
 
 ## Ngoài phạm vi
 
-Sửa sản phẩm; viết hộ báo cáo; hướng dẫn các màn hình ERPNext không thuộc luồng này.
+Đổi quy tắc nghiệp vụ; viết hộ báo cáo; hướng dẫn các màn hình ERPNext không thuộc luồng này.
