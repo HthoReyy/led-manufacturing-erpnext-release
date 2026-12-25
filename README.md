@@ -73,7 +73,7 @@ Ngoài phạm vi: bán hàng, giao hàng, chăm sóc khách hàng. Đơn bán h�
 | `scripts/` | `demo_site.py` tạo và quản lý bản demo; `bpmn/` sinh các sơ đồ |
 | `compose.yaml`, `docker/` | Bản demo chạy bằng Docker |
 | `specs/` | Yêu cầu, thiết kế, công việc và bằng chứng của Feature 010 đến 013 |
-| `archive/` | [Sản phẩm và thí nghiệm cũ](archive/README.md), giữ làm lịch sử, không dùng làm kết quả hiện tại |
+| `archive/` | [Quy trình ERPNext gốc và thí nghiệm cũ](archive/README.md), để tham khảo, không dùng làm kết quả hiện tại |
 
 ## Kiểm thử
 

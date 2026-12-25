@@ -1,4 +1,0 @@
-INTEGRATED/01_INTEGRATED_OVERVIEW.bpmn errors: [] | accepted baseline: []
- removed nodes set() added [] | changed flow ends []
-INTEGRATED/02_INTEGRATED_FORECAST_TO_MR_DRAFT.bpmn errors: [] | accepted baseline: []
- removed nodes set() added ['I_Evaluate', 'I_GwEval', 'I_GwForecast', 'I_PreviewForecast', 'I_Recommend', 'I_SelectForecast'] | changed flow ends ['Flow_Integrated_Detail_03']

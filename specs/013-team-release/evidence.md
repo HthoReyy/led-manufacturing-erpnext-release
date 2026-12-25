@@ -69,3 +69,8 @@ Dữ liệu dựng ra so với máy phát triển (arm64). Hai kế hoạch đã
 - Dữ liệu demo hết vào 31/12/2027.
 - Bản Docker là để trình bày trên máy cá nhân, không phải cấu hình vận hành thật.
 - Chủ dự án chưa nghiệm thu.
+
+## Dọn `archive/` ngày 25/12/2026
+
+Chủ dự án yêu cầu chỉ giữ phần quan trọng. `archive/` giảm từ 522 còn 34 tệp, từ 32 MB còn 1,5 MB: giữ BPMN của ERPNext gốc và kết quả tóm tắt của ba thí nghiệm cũ.
+Mã của sản phẩm không đổi. Phần đã gỡ vẫn ở commit `6727e61`. Kiểm tra lại liên kết: 40 tệp, 156 liên kết, không có liên kết hỏng.

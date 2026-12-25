@@ -11,7 +11,8 @@ The project owner decides scope, business rules and acceptance. Reply to the own
 4. `docs/CO_SO_LY_THUYET.md`: the source of each rule and formula. A change of a rule or formula updates it, and `docs/THAM_KHAO.bib` for a new source
 5. `docs/THIET_KE_HE_THONG.md`: architecture and data model; `docs/bpmn/`: the processes
 
-`archive/`, including `archive/specs/001` to `009`, describes the earlier product. It is history, not requirements.
+`archive/` keeps what is still useful of the earlier product (Features 001 to 009): the native ERPNext processes and the summary of three old experiments.
+It is history, not requirements. The rest was removed on 2026-12-25 and is in the Git history at `6727e61`.
 
 ## Code
 

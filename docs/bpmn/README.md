@@ -52,4 +52,4 @@ Mọi tệp trong thư mục này, trừ `README.md`, do [scripts/bpmn/build.py]
 đi xuyên qua ô, bước không tới được, hoặc câu hỏi thiếu câu trả lời. Sửa tay tệp `.bpmn` thì lần chạy sau sẽ ghi đè.
 
 Quy trình vẽ theo mã nguồn của sản phẩm, không theo khảo sát doanh nghiệp thật. Giả định của từng sơ đồ nằm cuối tệp `.md` của nó.
-Sơ đồ của quy trình ERPNext gốc và của sản phẩm cũ nằm ở [archive/bpmn](../../archive/bpmn).
+Sơ đồ của quy trình ERPNext gốc nằm ở [archive/bpmn/NATIVE](../../archive/bpmn/NATIVE).
